@@ -18,7 +18,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 2.1.0
- * @version 4.1.0
+ * @version 4.3.0
  */
 public final class ApplicationPropertyValues {
 
@@ -42,7 +42,7 @@ public final class ApplicationPropertyValues {
         try {
             return ValidationRules.requireText(value, name);
         } catch (IllegalArgumentException exception) {
-            throw new OpenDataConfigurationException(
+            throw new ConfigurationException(
                     "Required application property is missing: " + name,
                     exception);
         }
@@ -66,7 +66,7 @@ public final class ApplicationPropertyValues {
         try {
             return Integer.parseInt(value.trim());
         } catch (NumberFormatException exception) {
-            throw new OpenDataConfigurationException("Application property must be an integer: " + name, exception);
+            throw new ConfigurationException("Application property must be an integer: " + name, exception);
         }
     }
 
@@ -79,7 +79,7 @@ public final class ApplicationPropertyValues {
         return switch (value.trim().toLowerCase(Locale.ROOT)) {
             case "true", "yes", "1", "on" -> true;
             case "false", "no", "0", "off" -> false;
-            default -> throw new OpenDataConfigurationException(
+            default -> throw new ConfigurationException(
                     "Application property must be a boolean: " + name);
         };
     }
@@ -93,7 +93,7 @@ public final class ApplicationPropertyValues {
         try {
             return Duration.parse(value.trim());
         } catch (DateTimeParseException exception) {
-            throw new OpenDataConfigurationException("Application property must be an ISO-8601 duration: " + name, exception);
+            throw new ConfigurationException("Application property must be an ISO-8601 duration: " + name, exception);
         }
     }
 

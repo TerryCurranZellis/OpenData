@@ -15,7 +15,7 @@ import java.time.Duration;
   *
  * @author Terry Curran
  * @since 2.1.0
- * @version 4.1.0
+ * @version 4.3.0
  */
 public record ExecutionConfiguration(int maxParallelPlugins, Duration shutdownTimeout) {
     /** 
@@ -28,7 +28,7 @@ public record ExecutionConfiguration(int maxParallelPlugins, Duration shutdownTi
             shutdownTimeout = ValidationRules.requirePositive(
                     shutdownTimeout, "execution.shutdown-timeout-seconds");
         } catch (IllegalArgumentException exception) {
-            throw new OpenDataConfigurationException(exception.getMessage(), exception);
+            throw new ConfigurationException(exception.getMessage(), exception);
         }
     }
 }

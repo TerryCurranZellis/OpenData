@@ -18,7 +18,7 @@ import java.util.Objects;
   *
  * @author Terry Curran
  * @since 2.1.0
- * @version 4.1.0
+ * @version 4.3.0
  */
 public record LoggingConfiguration(Path directory, int fileLimitBytes, int fileCount, boolean append) {
     /** 
@@ -31,7 +31,7 @@ public record LoggingConfiguration(Path directory, int fileLimitBytes, int fileC
                     fileLimitBytes, 1024, Integer.MAX_VALUE, "logging.file-limit-bytes");
             fileCount = ValidationRules.requireRange(fileCount, 1, 100, "logging.file-count");
         } catch (IllegalArgumentException exception) {
-            throw new OpenDataConfigurationException(exception.getMessage(), exception);
+            throw new ConfigurationException(exception.getMessage(), exception);
         }
     }
 }

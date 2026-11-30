@@ -10,10 +10,8 @@ import com.towermarsh.opendata.app.OpenDataApplication;
 import com.towermarsh.opendata.cli.CommandLineArguments;
 import com.towermarsh.opendata.cli.CommandLineArgumentsProcessor;
 import com.towermarsh.opendata.cli.CommandLineProcessingException;
-import com.towermarsh.opendata.config.OpenDataConfigurationException;
 import com.towermarsh.opendata.config.ApplicationBootstrapPropertiesLoader;
 import com.towermarsh.opendata.config.AesConfigurationPasswordCipher;
-import com.towermarsh.opendata.config.PluginDefinitionException;
 import com.towermarsh.opendata.database.DatabaseException;
 import com.towermarsh.opendata.core.logging.LoggingManager;
 import com.towermarsh.opendata.gui.GuiLauncher;
@@ -36,7 +34,7 @@ import java.util.logging.Logger;
  *
  * @author Terry Curran
  * @since 4.0.0
- * @version 4.2.0
+ * @version 4.3.0
  */
 public final class OpenData {
 
@@ -74,7 +72,7 @@ public final class OpenData {
             if (new ApplicationBootstrapPropertiesLoader(
                     new AesConfigurationPasswordCipher()).initialisationRequested()) {
                 if (GraphicsEnvironment.isHeadless()) {
-                    throw new OpenDataConfigurationException(
+                    throw new ConfigurationException(
                             "init=true requires a desktop session. Start OpenData with a graphical desktop.");
                 }
                 logger.info("init=true: opening GUI setup wizard instead of command-line execution.");
@@ -93,7 +91,7 @@ public final class OpenData {
             status = ExecutionStatus.COMMAND_LINE_ERROR;
             logger.log(Level.SEVERE, "Command-line error: {0}", rootCauseMessage(exception));
             processor.printHelp(new PrintWriter(System.err, true, StandardCharsets.UTF_8));
-        } catch (OpenDataConfigurationException exception) {
+        } catch (ConfigurationException exception) {
             status = ExecutionStatus.CONFIGURATION_ERROR;
             logger.log(Level.SEVERE, "Configuration error: {0}", rootCauseMessage(exception));
         } catch (DatabaseException exception) {
@@ -106,10 +104,6 @@ public final class OpenData {
         } catch (IOException exception) {
             status = ExecutionStatus.APPLICATION_FAILURE;
             logger.log(Level.SEVERE, "Application I/O failure: {0}", rootCauseMessage(exception));
-        } catch (PluginDefinitionException exception) {
-            status = ExecutionStatus.APPLICATION_FAILURE;
-            logger.log(Level.SEVERE, "Unexpected application failure: {0}", rootCauseMessage(exception));
-            logger.log(Level.FINE, "Unexpected application failure details.", exception);
         } finally {
             var duration = Duration.between(startedAt, Instant.now());
             logger.log(Level.INFO, "OpenData finished with status {0}; duration {1}",

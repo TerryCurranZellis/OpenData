@@ -27,7 +27,7 @@ import java.util.Properties;
  * successful wizard run is the only operation that changes it to false.</p>
  *
  * @author Terry Curran
- * @version 4.0.0
+ * @version 4.3.0
  */
 public final class ApplicationBootstrapPropertiesLoader {
 
@@ -92,7 +92,7 @@ public final class ApplicationBootstrapPropertiesLoader {
         var values = new LinkedHashMap<>(readProperties());
         values.putAll(Objects.requireNonNull(overrides, "overrides"));
         if (Boolean.parseBoolean(values.getOrDefault("init", "false"))) {
-            throw new OpenDataConfigurationException(
+            throw new ConfigurationException(
                     "Initialisation is required. Start the OpenData GUI to run the setup wizard.");
         }
         var properties = new ApplicationPropertyValues(values);
@@ -161,7 +161,7 @@ public final class ApplicationBootstrapPropertiesLoader {
                 Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
             }
         } catch (IOException exception) {
-            throw new OpenDataConfigurationException("Unable to write application bootstrap properties.", exception);
+            throw new ConfigurationException("Unable to write application bootstrap properties.", exception);
         } finally {
             if (temporary != null) {
                 try {
@@ -209,16 +209,16 @@ public final class ApplicationBootstrapPropertiesLoader {
                     = new InputStreamReader(input, StandardCharsets.UTF_8)) {
                 return load(reader);
             } catch (IOException exception) {
-                throw new OpenDataConfigurationException("Unable to read bootstrap file: " + filePath, exception);
+                throw new ConfigurationException("Unable to read bootstrap file: " + filePath, exception);
             }
         }
         try (var input = openPackagedResource()) {
             if (input == null) {
-                throw new OpenDataConfigurationException("Application bootstrap resource was not found.");
+                throw new ConfigurationException("Application bootstrap resource was not found.");
             }
             return load(new InputStreamReader(input, StandardCharsets.UTF_8));
         } catch (IOException exception) {
-            throw new OpenDataConfigurationException("Unable to read bootstrap defaults.", exception);
+            throw new ConfigurationException("Unable to read bootstrap defaults.", exception);
         }
     }
 

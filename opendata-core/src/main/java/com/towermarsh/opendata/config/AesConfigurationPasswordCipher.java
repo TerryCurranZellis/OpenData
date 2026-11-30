@@ -33,7 +33,7 @@ import javax.crypto.spec.SecretKeySpec;
  *
  * @author Terry Curran
  * @since 4.0.0
- * @version 4.2.0
+ * @version 4.3.0
  */
 public class AesConfigurationPasswordCipher implements ConfigurationPasswordCipher {
 
@@ -88,7 +88,7 @@ public class AesConfigurationPasswordCipher implements ConfigurationPasswordCiph
             return ENCRYPTED_PREFIX + Base64.getUrlEncoder().withoutPadding()
                     .encodeToString(combined);
         } catch (GeneralSecurityException exception) {
-            throw new OpenDataConfigurationException("Unable to encrypt database password.", exception);
+            throw new ConfigurationException("Unable to encrypt database password.", exception);
         }
     }
 
@@ -108,7 +108,7 @@ public class AesConfigurationPasswordCipher implements ConfigurationPasswordCiph
             var combined = Base64.getUrlDecoder()
                     .decode(storedValue.substring(ENCRYPTED_PREFIX.length()));
             if (combined.length < NONCE_LENGTH + TAG_LENGTH_BITS / 8) {
-                throw new OpenDataConfigurationException("Encrypted database password is truncated.");
+                throw new ConfigurationException("Encrypted database password is truncated.");
             }
             var nonce = Arrays.copyOfRange(combined, 0, NONCE_LENGTH);
             var encrypted = Arrays.copyOfRange(combined, NONCE_LENGTH, combined.length);
@@ -117,9 +117,9 @@ public class AesConfigurationPasswordCipher implements ConfigurationPasswordCiph
                     new GCMParameterSpec(TAG_LENGTH_BITS, nonce));
             return new String(cipher.doFinal(encrypted), StandardCharsets.UTF_8);
         } catch (IllegalArgumentException exception) {
-            throw new OpenDataConfigurationException("Invalid Base64 in encrypted database password.", exception);
+            throw new ConfigurationException("Invalid Base64 in encrypted database password.", exception);
         } catch (GeneralSecurityException exception) {
-            throw new OpenDataConfigurationException(
+            throw new ConfigurationException(
                     "Unable to decrypt database password (wrong key or changed data).", exception);
         }
     }
@@ -141,14 +141,14 @@ public class AesConfigurationPasswordCipher implements ConfigurationPasswordCiph
      */
     private SecretKeySpec loadKey() {
         if (keyFile == null) {
-            throw new OpenDataConfigurationException("AES key file is not configured. Set " + KEY_FILE_SETTING
+            throw new ConfigurationException("AES key file is not configured. Set " + KEY_FILE_SETTING
                     + " in config/application.properties.");
         }
         try {
             var key = Base64.getDecoder().decode(
                     Files.readString(keyFile, StandardCharsets.US_ASCII).trim());
             if (key.length != KEY_LENGTH_BYTES) {
-                throw new OpenDataConfigurationException(
+                throw new ConfigurationException(
                         "AES key file must contain exactly 32 random bytes encoded as Base64.");
             }
             try {
@@ -157,7 +157,7 @@ public class AesConfigurationPasswordCipher implements ConfigurationPasswordCiph
                 Arrays.fill(key, (byte) 0);
             }
         } catch (IOException | IllegalArgumentException exception) {
-            throw new OpenDataConfigurationException(
+            throw new ConfigurationException(
                     "Unable to read valid AES key file: " + keyFile.toAbsolutePath(), exception);
         }
     }
@@ -193,7 +193,7 @@ public class AesConfigurationPasswordCipher implements ConfigurationPasswordCiph
             var value = values.getProperty(KEY_FILE_SETTING, "").trim();
             return value.isBlank() ? null : Path.of(value);
         } catch (IOException exception) {
-            throw new OpenDataConfigurationException("Unable to read AES key path from " + file, exception);
+            throw new ConfigurationException("Unable to read AES key path from " + file, exception);
         }
     }
 
@@ -215,7 +215,7 @@ public class AesConfigurationPasswordCipher implements ConfigurationPasswordCiph
             var value = values.getProperty(KEY_FILE_SETTING, "").trim();
             return value.isBlank() ? null : Path.of(value);
         } catch (IOException exception) {
-            throw new OpenDataConfigurationException("Unable to read packaged AES key setting.", exception);
+            throw new ConfigurationException("Unable to read packaged AES key setting.", exception);
         }
     }
 
@@ -226,7 +226,7 @@ public class AesConfigurationPasswordCipher implements ConfigurationPasswordCiph
      */
     private static void rejectLegacyRsaValue(String value) {
         if (value.startsWith("{enc}")) {
-            throw new OpenDataConfigurationException(
+            throw new ConfigurationException(
                     "Legacy RSA password found. Restore the cleartext SQL password "
                     + "and re-register configuration using the AES key file.");
         }

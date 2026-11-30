@@ -24,7 +24,7 @@ import java.util.Objects;
   *
  * @author Terry Curran
  * @since 2.1.0
- * @version 4.1.0
+ * @version 4.3.0
  */
 public record DatabasePoolConfiguration(
         String driverClass,
@@ -50,10 +50,10 @@ public record DatabasePoolConfiguration(
         Objects.requireNonNull(maxWait, "maxWait");
         validationQuery = requireText(validationQuery, "validationQuery");
         if (maxTotal < 1 || maxIdle < 0 || minIdle < 0 || maxIdle > maxTotal || minIdle > maxIdle) {
-            throw new OpenDataConfigurationException("Invalid database pool size configuration.");
+            throw new ConfigurationException("Invalid database pool size configuration.");
         }
         if (maxWait.isNegative() || maxWait.isZero()) {
-            throw new OpenDataConfigurationException("database.pool.max-wait-seconds must be positive.");
+            throw new ConfigurationException("database.pool.max-wait-seconds must be positive.");
         }
     }
 
@@ -68,7 +68,7 @@ public record DatabasePoolConfiguration(
         try {
             return ValidationRules.requireText(value, name);
         } catch (IllegalArgumentException exception) {
-            throw new OpenDataConfigurationException(name + " must not be blank.", exception);
+            throw new ConfigurationException(name + " must not be blank.", exception);
         }
     }
 }

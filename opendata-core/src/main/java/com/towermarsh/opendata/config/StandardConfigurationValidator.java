@@ -7,14 +7,12 @@ package com.towermarsh.opendata.config;
 
 import java.time.Duration;
 
-import com.towermarsh.opendata.exception.ConfigurationException;
-
 /**
  * Performs framework-level validation common to every dataset plugin.
  *
  * @author Terry Curran
  * @since 2.1.0
- * @version 4.1.0
+ * @version 4.3.0
  */
 public class StandardConfigurationValidator implements ConfigurationValidator {
 
@@ -44,7 +42,7 @@ public class StandardConfigurationValidator implements ConfigurationValidator {
             if (properties.contains("pipeline.lock-timeout")) {
                 properties.duration("pipeline.lock-timeout", Duration.ZERO);
             }
-        } catch (OpenDataConfigurationException exception) {
+        } catch (ConfigurationException exception) {
             throw new ConfigurationException(exception.getMessage(), exception);
         }
     }

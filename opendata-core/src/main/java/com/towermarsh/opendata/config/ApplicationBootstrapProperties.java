@@ -23,7 +23,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 2.1.0
- * @version 4.1.0
+ * @version 4.3.0
  */
 public record ApplicationBootstrapProperties(
         String applicationVersion,
@@ -160,7 +160,7 @@ public record ApplicationBootstrapProperties(
         try {
             return ValidationRules.requireText(value, fieldName);
         } catch (IllegalArgumentException exception) {
-            throw new OpenDataConfigurationException(fieldName + " must not be blank.", exception);
+            throw new ConfigurationException(fieldName + " must not be blank.", exception);
         }
     }
 }
