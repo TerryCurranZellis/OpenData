@@ -8,53 +8,27 @@ package com.towermarsh.opendata.download;
 import com.towermarsh.opendata.model.DataFile;
 
 /**
- * Represents the result of a download operation.
+ * Immutable result of a download.
  *
+ * @param successful whether the transfer succeeded
+ * @param file downloaded file, if available
+ * @param message human-readable result
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.3.0
  */
-public final class DownloadResult {
+public record DownloadResult(boolean successful, DataFile file, String message) {
 
-    private final boolean successful;
-    private final DataFile file;
-    private final String message;
-
-    /**
-     *
-     * @param successful
-     * @param file
-     * @param message
-     */
-    public DownloadResult(
-            boolean successful,
-            DataFile file,
-            String message) {
-
-        this.successful = successful;
-        this.file = file;
-        this.message = message;
-    }
-
-    /**
-     * Successful result
-     * @return
-     */
+    /** @return success flag, for legacy JavaBeans callers */
     public boolean isSuccessful() {
         return successful;
     }
 
-    /**
-     * named data file
-     * @return
-     */
+    /** @return downloaded file, for legacy JavaBeans callers */
     public DataFile getFile() {
         return file;
     }
 
-    /**
-     * message from sender
-     * @return
-     */
+    /** @return result message, for legacy JavaBeans callers */
     public String getMessage() {
         return message;
     }

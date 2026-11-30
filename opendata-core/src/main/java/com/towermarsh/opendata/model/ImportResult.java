@@ -6,70 +6,34 @@
 package com.towermarsh.opendata.model;
 
 /**
- * Represents the outcome of an import operation.
+ * Immutable outcome of an import operation.
  *
+ * @param datasetId dataset identifier
+ * @param recordsProcessed number imported
+ * @param recordsFailed number rejected
+ * @param successful whether import completed
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.3.0
  */
-public final class ImportResult {
+public record ImportResult(String datasetId, long recordsProcessed,
+        long recordsFailed, boolean successful) {
 
-    private final String datasetId;
-    private final long recordsProcessed;
-    private final long recordsFailed;
-    private final boolean successful;
-
-    /**
-     * Creates an import result.
-     *
-     * @param datasetId dataset identifier
-     * @param recordsProcessed number imported
-     * @param recordsFailed number rejected
-     * @param successful whether import completed successfully
-     */
-    public ImportResult(
-            String datasetId,
-            long recordsProcessed,
-            long recordsFailed,
-            boolean successful) {
-
-        this.datasetId = datasetId;
-        this.recordsProcessed = recordsProcessed;
-        this.recordsFailed = recordsFailed;
-        this.successful = successful;
-    }
-
-    /**
-     * Returns the dataset identifier.
-     *
-     * @return dataset identifier
-     */
+    /** @return dataset identifier, for legacy JavaBeans callers */
     public String getDatasetId() {
         return datasetId;
     }
 
-    /**
-     * Returns the number of processed records.
-     *
-     * @return processed record count
-     */
+    /** @return processed count, for legacy JavaBeans callers */
     public long getRecordsProcessed() {
         return recordsProcessed;
     }
 
-    /**
-     * Returns the number of failed records.
-     *
-     * @return failed record count
-     */
+    /** @return failed count, for legacy JavaBeans callers */
     public long getRecordsFailed() {
         return recordsFailed;
     }
 
-    /**
-     * Indicates whether the import succeeded.
-     *
-     * @return {@code true} when the import succeeded
-     */
+    /** @return success flag, for legacy JavaBeans callers */
     public boolean isSuccessful() {
         return successful;
     }

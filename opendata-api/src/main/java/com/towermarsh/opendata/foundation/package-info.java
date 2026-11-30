@@ -17,12 +17,14 @@
  * &mdash; formats elapsed execution durations.</li>
  * <li>{@link com.towermarsh.opendata.foundation.ExceptionMessages}
  * &mdash; obtains stable exception cause messages.</li>
+ * <li>{@link com.towermarsh.opendata.foundation.SqlNames}
+ * &mdash; validates and quotes SQL Server identifiers.</li>
  * <li>{@link com.towermarsh.opendata.foundation.ValidationRules}
  * &mdash; validates text, numeric ranges and dates.</li>
  * </ul>
  *
  * @author Terry Curran
  * @since 4.1.0
- * @version 4.1.0
+ * @version 4.3.0
  */
 package com.towermarsh.opendata.foundation;
