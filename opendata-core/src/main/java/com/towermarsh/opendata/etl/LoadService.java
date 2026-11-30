@@ -8,30 +8,27 @@ package com.towermarsh.opendata.etl;
 import com.towermarsh.opendata.core.database.DatabaseRepository;
 import com.towermarsh.opendata.exception.ImportException;
 import com.towermarsh.opendata.model.ImportResult;
-
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
 /**
- * Loads transformed data into persistent storage.
+ * Loads records through a type-safe repository without redundant adapters.
  *
+ * @param <T> persisted record type
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.3.0
  */
-public final class LoadService {
+public final class LoadService<T> {
 
-    private final Loader loader;
+    private final DatabaseRepository<T> repository;
 
     /**
      * Creates a load service.
      *
-     * @param repository database repository
+     * @param repository typed database repository
      */
-    public LoadService(
-            DatabaseRepository repository) {
-
-        this.loader = Objects.requireNonNull(repository, "repository")::insert;
+    public LoadService(DatabaseRepository<T> repository) {
+        this.repository = Objects.requireNonNull(repository, "repository");
     }
 
     /**
@@ -40,34 +37,13 @@ public final class LoadService {
      * @param datasetId dataset identifier
      * @param tableName destination table
      * @param records records to load
-     *
      * @return import result
-     *
      * @throws ImportException if loading fails
      */
-    public ImportResult load(
-            String datasetId,
-            String tableName,
-            List<Map<String, String>> records)
+    public ImportResult load(String datasetId, String tableName, List<? extends T> records)
             throws ImportException {
-
-        long inserted
-                = loader.insert(
-                        tableName,
-                        records);
-
-        return new ImportResult(
-                datasetId,
-                inserted,
-                records.size() - inserted,
-                true);
-    }
-
-    @FunctionalInterface
-    private interface Loader {
-        long insert(
-                String tableName,
-                List<Map<String, String>> records)
-                throws ImportException;
+        Objects.requireNonNull(records, "records");
+        var inserted = repository.insert(tableName, records);
+        return new ImportResult(datasetId, inserted, records.size() - inserted, true);
     }
 }

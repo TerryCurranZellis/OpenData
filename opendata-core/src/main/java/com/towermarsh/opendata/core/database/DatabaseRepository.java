@@ -8,15 +8,15 @@ package com.towermarsh.opendata.core.database;
 import com.towermarsh.opendata.exception.ImportException;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * Defines database persistence operations.
  *
+ * @param <T> record type handled by the repository
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.3.0
  */
-public interface DatabaseRepository {
+public interface DatabaseRepository<T> {
 
     /**
      * Inserts records into a database table.
@@ -29,7 +29,7 @@ public interface DatabaseRepository {
      */
     long insert(
             String tableName,
-            List<Map<String, String>> records)
+            List<? extends T> records)
             throws ImportException;
 
     /**

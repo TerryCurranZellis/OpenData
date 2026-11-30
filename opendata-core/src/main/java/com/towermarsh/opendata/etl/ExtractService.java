@@ -13,7 +13,7 @@ import com.towermarsh.opendata.parser.DataParser;
 import java.net.URI;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
+import java.util.Objects;
 
 /**
  * Extracts data from external OpenData sources.
@@ -23,13 +23,14 @@ import java.util.Map;
  * structure.</p>
  *
  *
+ * @param <T> extracted record type
  * @author Terry Curran
- * @version 4.2.0
+ * @version 4.3.0
  */
-public class ExtractService {
+public class ExtractService<T> {
 
     private final DataDownloader downloader;
-    private final DataParser<Map<String, String>> parser;
+    private final DataParser<T> parser;
 
     /**
      * Creates an extract service.
@@ -39,10 +40,10 @@ public class ExtractService {
      */
     public ExtractService(
             DataDownloader downloader,
-            DataParser<Map<String, String>> parser) {
+            DataParser<T> parser) {
 
-        this.downloader = downloader;
-        this.parser = parser;
+        this.downloader = Objects.requireNonNull(downloader, "downloader");
+        this.parser = Objects.requireNonNull(parser, "parser");
     }
 
     /**
@@ -55,7 +56,7 @@ public class ExtractService {
      * @throws DownloadException download failure
      * @throws ImportException parsing failure
      */
-    public List<Map<String, String>> extract(
+    public List<T> extract(
             URI source,
             Path destination)
             throws DownloadException, ImportException {

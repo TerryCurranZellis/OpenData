@@ -7,6 +7,11 @@ package com.towermarsh.opendata.core.database;
 
 import com.towermarsh.opendata.exception.ImportException;
 import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.Set;
+import java.util.Objects;
+import com.towermarsh.opendata.foundation.SqlNames;
 import java.util.List;
 import java.util.Map;
 
@@ -14,10 +19,10 @@ import java.util.Map;
  * SQL Server implementation of the database repository.
  *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.3.0
  */
 public class SqlServerRepository
-        implements DatabaseRepository {
+        implements DatabaseRepository<Map<String, String>> {
 
     private final DatabaseConnectionManager connectionManager;
 
@@ -39,28 +44,41 @@ public class SqlServerRepository
      * @throws ImportException
      */
     @Override
-    public long insert(String tableName, List<Map<String, String>> records) throws ImportException {
+    public long insert(String tableName, List<? extends Map<String, String>> records) throws ImportException {
+        Objects.requireNonNull(records, "records");
         if (records.isEmpty()) {
             return 0;
         }
-        var sql = buildInsertStatement(tableName, records.get(0));
-        var inserted = 0L;
-        try (var connection = connectionManager.getConnection(); var statement
-                = connection.prepareStatement(sql)) {
+        var first = Objects.requireNonNull(records.getFirst(), "first record");
+        var columns = new ArrayList<>(first.keySet());
+        if (columns.isEmpty()) {
+            throw new ImportException("Cannot insert a record without columns");
+        }
+        var expectedColumns = Set.copyOf(columns);
+        var sql = buildInsertStatement(tableName, columns);
+        try (var connection = connectionManager.getConnection();
+                var statement = connection.prepareStatement(sql)) {
             for (var record : records) {
+                Objects.requireNonNull(record, "record");
+                if (!record.keySet().equals(expectedColumns)) {
+                    throw new ImportException("Records do not have the same set of columns");
+                }
                 var index = 1;
-                for (var entry : record.entrySet()) {
-                    statement.setString(index++, entry.getValue());
+                for (var column : columns) {
+                    statement.setString(index++, record.get(column));
                 }
                 statement.addBatch();
             }
-            var results = statement.executeBatch();
-            for (var result : results) {
-                inserted += result;
+            long inserted = 0;
+            for (var result : statement.executeBatch()) {
+                if (result == Statement.EXECUTE_FAILED || result < Statement.SUCCESS_NO_INFO) {
+                    throw new SQLException("A JDBC batch entry failed: " + result);
+                }
+                inserted = Math.addExact(inserted, result == Statement.SUCCESS_NO_INFO ? 1L : result);
             }
             return inserted;
-        } catch (SQLException ex) {
-            throw new ImportException("Database insert failed", ex);
+        } catch (SQLException | ArithmeticException exception) {
+            throw new ImportException("Database insert failed", exception);
         }
     }
 
@@ -97,18 +115,14 @@ public class SqlServerRepository
      * @param record list of records
      * @return
      */
-    private String buildInsertStatement(String tableName, Map<String, String> record) {
-        var columns = String.join(",", record.keySet());
-        var values = String.join(",", record.keySet()
-                .stream()
-                .map(c -> "?")
-                .toList());
-        return "INSERT INTO "
-                + tableName
-                + " ("
-                + columns
-                + ") VALUES ("
-                + values
-                + ")";
+    private String buildInsertStatement(String tableName, List<String> columns) {
+        var qualifiedTable = SqlNames.quoteQualifiedTable(tableName);
+        var quotedColumns = columns.stream()
+                .map(column -> SqlNames.quote(column, "column"))
+                .toList();
+        var placeholders = columns.stream().map(column -> "?").toList();
+        return "INSERT INTO " + qualifiedTable
+                + " (" + String.join(",", quotedColumns) + ") VALUES ("
+                + String.join(",", placeholders) + ")";
     }
 }
