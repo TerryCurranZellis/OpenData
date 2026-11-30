@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.config;
 
+import com.towermarsh.opendata.exception.ConfigurationException;
 import java.time.Duration;
 
 /**

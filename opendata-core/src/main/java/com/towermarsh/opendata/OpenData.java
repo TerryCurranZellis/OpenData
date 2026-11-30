@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata;
 
+import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.app.ExecutionStatus;
 import com.towermarsh.opendata.app.OpenDataApplication;
 import com.towermarsh.opendata.cli.CommandLineArguments;

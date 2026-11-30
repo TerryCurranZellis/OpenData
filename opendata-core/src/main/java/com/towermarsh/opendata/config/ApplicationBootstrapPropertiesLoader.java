@@ -4,6 +4,7 @@
  */
 package com.towermarsh.opendata.config;
 
+import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.app.ApplicationInfo;
 import java.io.IOException;
 import java.io.InputStream;
