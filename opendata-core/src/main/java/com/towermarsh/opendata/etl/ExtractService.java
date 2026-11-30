@@ -27,7 +27,7 @@ import java.util.Objects;
  * @author Terry Curran
  * @version 4.3.0
  */
-public class ExtractService<T> {
+public final class ExtractService<T> {
 
     private final DataDownloader downloader;
     private final DataParser<T> parser;
