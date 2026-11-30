@@ -26,6 +26,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermission;
 import java.security.SecureRandom;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
@@ -226,7 +227,7 @@ public final class InitialisationService {
                     // On Windows, the administrator must restrict the NTFS ACL.
                 }
             } finally {
-                java.util.Arrays.fill(bytes, (byte) 0);
+                Arrays.fill(bytes, (byte) 0);
             }
         } catch (IOException | IllegalArgumentException exception) {
             throw new ConfigurationException("Unable to prepare AES key file: " + keyFile, exception);

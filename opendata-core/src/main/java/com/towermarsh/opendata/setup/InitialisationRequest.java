@@ -36,9 +36,13 @@ public record InitialisationRequest(
         Path aesKeyFile,
         boolean trustServerCertificate) {
 
-    /** Accepted SQL identifiers for database and application login names. */
+    /**
+     * Accepted SQL identifiers for database and application login names.
+     */
     private static final Pattern SQL_IDENTIFIER = Pattern.compile("[A-Za-z][A-Za-z0-9_]{0,127}");
-    /** Restricts the JDBC URL host component to avoid property injection. */
+    /**
+     * Restricts the JDBC URL host component to avoid property injection.
+     */
     private static final Pattern SERVER_NAME = Pattern.compile("[A-Za-z0-9._-]+|[0-9a-fA-F:]+");
 
     /**
@@ -67,8 +71,8 @@ public record InitialisationRequest(
      * @param databaseName target database
      * @return SQL Server JDBC URL
      */
-    public String jdbcUrl(final String databaseName) {
-        final var host = server.contains(":") ? "[" + server + "]" : server;
+    public String jdbcUrl(String databaseName) {
+        var host = server.contains(":") ? "[" + server + "]" : server;
         return "jdbc:sqlserver://" + host + ":" + port
                 + ";databaseName=" + validateIdentifier(databaseName, "Database name")
                 + ";encrypt=true;trustServerCertificate=" + trustServerCertificate
@@ -82,8 +86,8 @@ public record InitialisationRequest(
      * @param label field name for validation diagnostics
      * @return trimmed identifier
      */
-    private static String validateIdentifier(final String value, final String label) {
-        final var text = requireText(value, label);
+    private static String validateIdentifier(String value, String label) {
+        var text = requireText(value, label);
         if (!SQL_IDENTIFIER.matcher(text).matches()) {
             throw new IllegalArgumentException(label + " must start with a letter and contain only letters, digits and underscores.");
         }
@@ -97,7 +101,7 @@ public record InitialisationRequest(
      * @param label field name
      * @return trimmed non-empty text
      */
-    private static String requireText(final String value, final String label) {
+    private static String requireText(String value, String label) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(label + " is required.");
         }
@@ -107,14 +111,15 @@ public record InitialisationRequest(
     /**
      * Validates a secret without modifying leading or trailing whitespace.
      *
-     * <p>SQL Server passwords may legitimately contain whitespace at either
-     * end, so trimming would change the credentials entered in the wizard.</p>
+     * <p>
+     * SQL Server passwords may legitimately contain whitespace at either end,
+     * so trimming would change the credentials entered in the wizard.</p>
      *
      * @param value password supplied by the user
      * @param label field name
      * @return unchanged non-blank password
      */
-    private static String requirePassword(final String value, final String label) {
+    private static String requirePassword(String value, String label) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(label + " is required.");
         }

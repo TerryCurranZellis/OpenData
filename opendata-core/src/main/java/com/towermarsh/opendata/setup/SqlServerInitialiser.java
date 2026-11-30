@@ -52,7 +52,7 @@ public final class SqlServerInitialiser {
      * @param request validated first-run settings
      * @param progress status callback, never sent credentials
      */
-    public void initialise(final InitialisationRequest request, final Consumer<String> progress) {
+    public void initialise(InitialisationRequest request, Consumer<String> progress) {
         Objects.requireNonNull(request, "request");
         Objects.requireNonNull(progress, "progress");
         try {
@@ -88,13 +88,13 @@ public final class SqlServerInitialiser {
      * @param plugins validated plugins to initialise
      * @param progress status callback
      */
-    public void installPluginSchemas(final InitialisationRequest request,
-            final List<PluginRegistration> plugins, final Consumer<String> progress) {
+    public void installPluginSchemas(InitialisationRequest request,
+            List<PluginRegistration> plugins, Consumer<String> progress) {
         Objects.requireNonNull(request, "request");
         Objects.requireNonNull(plugins, "plugins");
         Objects.requireNonNull(progress, "progress");
         try (var adminDatabase = new AdministratorDatabase(request)) {
-            final var locator = new PluginRegistrarLocator();
+            var locator = new PluginRegistrarLocator();
             for (var registration : plugins) {
                 progress.accept("Installing database tables for " + registration.descriptor().id() + "...");
                 locator.install(registration.descriptor(), adminDatabase);
@@ -115,7 +115,7 @@ public final class SqlServerInitialiser {
          *
          * @param request first-run settings
          */
-        private AdministratorDatabase(final InitialisationRequest request) {
+        private AdministratorDatabase(InitialisationRequest request) {
             this.request = request;
         }
 
@@ -145,9 +145,9 @@ public final class SqlServerInitialiser {
      * @param request install request
      * @throws SQLException when SQL Server rejects the statement
      */
-    private static void createDatabase(final Connection master, final InitialisationRequest request)
+    private static void createDatabase(Connection master, InitialisationRequest request)
             throws SQLException {
-        final var db = request.database();
+       var db = request.database();
         try (var check = master.prepareStatement("SELECT DB_ID(?)")) {
             check.setString(1, db);
             try (var result = check.executeQuery()) {
@@ -173,7 +173,7 @@ public final class SqlServerInitialiser {
             "CREATE LOGIN does not accept JDBC parameters for identifiers or its DDL password; "
             + "InitialisationRequest restricts login identifiers to letters, digits and underscores "
             + "and the password SQL literal has apostrophes escaped.")
-    private static void createSqlLogin(final Connection master, final InitialisationRequest request)
+    private static void createSqlLogin(Connection master, InitialisationRequest request)
             throws SQLException {
         try (var check = master.prepareStatement(
                 "SELECT COUNT(*) FROM sys.server_principals WHERE name = ?")) {
@@ -187,7 +187,7 @@ public final class SqlServerInitialiser {
         }
         // SQL Server CREATE LOGIN forbids bind placeholders in the PASSWORD DDL.
         // Escape the SQL literal and restrict the login to a validated identifier.
-        final var command = "CREATE LOGIN " + identifier(request.applicationUser())
+        var command = "CREATE LOGIN " + identifier(request.applicationUser())
                 + " WITH PASSWORD = N'" + request.applicationPassword().replace("'", "''")
                 + "', CHECK_POLICY = ON, CHECK_EXPIRATION = OFF";
         try (var sql = master.createStatement()) {
@@ -204,8 +204,8 @@ public final class SqlServerInitialiser {
      * @throws SQLException if permissions cannot be granted
      */
     private static void createApplicationUser(
-            final Connection connection, final InitialisationRequest request) throws SQLException {
-        final var login = identifier(request.applicationUser());
+            Connection connection, InitialisationRequest request) throws SQLException {
+        var login = identifier(request.applicationUser());
         try (var statement = connection.createStatement()) {
             statement.execute("IF DATABASE_PRINCIPAL_ID(N'" + request.applicationUser()
                     + "') IS NULL CREATE USER " + login + " FOR LOGIN " + login);
@@ -231,8 +231,8 @@ public final class SqlServerInitialiser {
      * @throws SQLException if an SQL batch fails
      */
     private static void runResource(
-            final Connection connection, final String resource, final String dbName) throws SQLException {
-        final String script;
+            Connection connection,String resource, String dbName) throws SQLException {
+        String script;
         try (var source = SqlServerInitialiser.class.getClassLoader().getResourceAsStream(resource)) {
             if (source == null) {
                 throw new ConfigurationException("Missing core SQL setup resource: " + resource);
@@ -260,7 +260,7 @@ public final class SqlServerInitialiser {
      * @param value database or login identifier
      * @return bracket-delimited identifier
      */
-    private static String identifier(final String value) {
+    private static String identifier(String value) {
         return "[" + value + "]";
     }
 }
