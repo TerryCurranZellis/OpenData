@@ -8,12 +8,12 @@
  *
  * <h2>Classes</h2>
  * <ul>
- * <li>{@link DownloadResult} &mdash; Represents the result of a download operation.</li>
  * <li>{@link HttpDataDownloader} &mdash; Streaming HTTP implementation of {@link DataDownloader}.</li>
  * </ul>
  *
  * <h2>Records</h2>
  * <ul>
+ * <li>{@link DownloadResult} &mdash; Immutable download outcome.</li>
  * <li>{@link HttpDownloadOptions} &mdash; Immutable HTTP download settings.</li>
  * </ul>
  *
@@ -23,6 +23,6 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 3.0.0
+ * @version 4.3.0
  */
 package com.towermarsh.opendata.download;

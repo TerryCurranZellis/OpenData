@@ -9,6 +9,7 @@ import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.exception.ImportException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -74,6 +75,24 @@ class SqlServerRepositoryTest {
         var repository = new SqlServerRepository(new DatabaseConnectionManager(database));
         assertThrows(IllegalArgumentException.class, () -> repository.insert(
                 "dbo.readings;DROP TABLE users", List.of(Map.of("id", "1"))));
+    }
+
+    @Test
+    void supportsSchemaQualifiedTableExistenceChecks() throws Exception {
+        var database = mock(DatabaseResourceManager.class);
+        var connection = mock(Connection.class);
+        var statement = mock(PreparedStatement.class);
+        var results = mock(ResultSet.class);
+        when(database.getConnection()).thenReturn(connection);
+        when(connection.prepareStatement(anyString())).thenReturn(statement);
+        when(statement.executeQuery()).thenReturn(results);
+        when(results.next()).thenReturn(true);
+        when(results.getInt(1)).thenReturn(1);
+
+        var repository = new SqlServerRepository(new DatabaseConnectionManager(database));
+        assertEquals(true, repository.tableExists("dbo.readings"));
+        verify(statement).setString(1, "readings");
+        verify(statement).setString(2, "dbo");
     }
 
     @Test

@@ -41,7 +41,7 @@ public class SqlServerRepository
      * @param tableName database table name
      * @param records list of records to insert
      * @return number of records inserted
-     * @throws ImportException
+     * @throws ImportException if persistence fails
      */
     @Override
     public long insert(String tableName, List<? extends Map<String, String>> records) throws ImportException {
@@ -91,20 +91,33 @@ public class SqlServerRepository
      */
     @Override
     public boolean tableExists(String tableName) throws ImportException {
-        var sql = """
-            SELECT COUNT(*)
-            FROM INFORMATION_SCHEMA.TABLES
-            WHERE TABLE_NAME = ?
-            """;
-        try (var connection
-                = connectionManager.getConnection(); var statement
-                = connection.prepareStatement(sql)) {
-            statement.setString(1, tableName);
-            var result = statement.executeQuery();
-            result.next();
-            return result.getInt(1) > 0;
-        } catch (SQLException ex) {
-            throw new ImportException("Unable to check table", ex);
+        // Use the same identifier rules as insert: optionally schema-qualified.
+        SqlNames.quoteQualifiedTable(tableName);
+        var parts = tableName.split("\\.", -1);
+        var table = parts[parts.length - 1];
+        var schema = parts.length == 2 ? parts[0] : null;
+        var sql = schema == null
+                ? """
+                  SELECT COUNT(*)
+                  FROM INFORMATION_SCHEMA.TABLES
+                  WHERE TABLE_NAME = ?
+                  """
+                : """
+                  SELECT COUNT(*)
+                  FROM INFORMATION_SCHEMA.TABLES
+                  WHERE TABLE_NAME = ? AND TABLE_SCHEMA = ?
+                  """;
+        try (var connection = connectionManager.getConnection();
+                var statement = connection.prepareStatement(sql)) {
+            statement.setString(1, table);
+            if (schema != null) {
+                statement.setString(2, schema);
+            }
+            try (var result = statement.executeQuery()) {
+                return result.next() && result.getInt(1) > 0;
+            }
+        } catch (SQLException exception) {
+            throw new ImportException("Unable to check table", exception);
         }
     }
 
@@ -112,8 +125,8 @@ public class SqlServerRepository
      * Build the insert statement
      *
      * @param tableName name of table
-     * @param record list of records
-     * @return
+     * @param columns ordered column identifiers
+     * @return validated SQL INSERT statement
      */
     private String buildInsertStatement(String tableName, List<String> columns) {
         var qualifiedTable = SqlNames.quoteQualifiedTable(tableName);
