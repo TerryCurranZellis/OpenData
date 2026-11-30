@@ -8,11 +8,11 @@ package com.towermarsh.opendata.config;
 import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.foundation.ValidationRules;
 import java.time.Duration;
-import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Function;
 
 /**
  * Typed, case-insensitive access to application configuration properties.
@@ -23,23 +23,23 @@ import java.util.Objects;
  */
 public final class ApplicationPropertyValues {
 
-    private final Map<String, String> values;
+    private Map<String, String> values;
 
     /**
      * Creates a property reader from raw application values.
      *
      * @param values raw properties
      */
-    public ApplicationPropertyValues(final Map<String, String> values) {
+    public ApplicationPropertyValues(Map<String, String> values) {
         Objects.requireNonNull(values, "values");
-        final Map<String, String> normalised = new LinkedHashMap<>();
+        var normalised = new LinkedHashMap<String, String>();
         values.forEach((key, value) -> normalised.put(normalise(key), value));
         this.values = Map.copyOf(normalised);
     }
 
     /** Returns a required, trimmed text value. */
-    public String requiredText(final String name) {
-        final var value = values.get(normalise(name));
+    public String requiredText(String name) {
+        var value = values.get(normalise(name));
         try {
             return ValidationRules.requireText(value, name);
         } catch (IllegalArgumentException exception) {
@@ -50,8 +50,8 @@ public final class ApplicationPropertyValues {
     }
 
     /** Returns trimmed text or the supplied default when absent or blank. */
-    public String text(final String name, final String defaultValue) {
-        final var value = values.get(normalise(name));
+    public String text(String name, String defaultValue) {
+        var value = values.get(normalise(name));
         if (value == null || value.isBlank()) {
             return Objects.requireNonNull(defaultValue, "defaultValue").trim();
         }
@@ -59,48 +59,60 @@ public final class ApplicationPropertyValues {
     }
 
     /** Returns an integer or the supplied default when absent or blank. */
-    public int integer(final String name, final int defaultValue) {
-        final var value = values.get(normalise(name));
-        if (value == null || value.isBlank()) {
-            return defaultValue;
-        }
-        try {
-            return Integer.parseInt(value.trim());
-        } catch (NumberFormatException exception) {
-            throw new ConfigurationException("Application property must be an integer: " + name, exception);
-        }
+    public int integer(String name, int defaultValue) {
+        return parse(name, defaultValue, Integer::parseInt, "an integer");
     }
 
     /** Returns a Boolean or the supplied default when absent or blank. */
-    public boolean bool(final String name, final boolean defaultValue) {
-        final var value = values.get(normalise(name));
-        if (value == null || value.isBlank()) {
-            return defaultValue;
-        }
-        return switch (value.trim().toLowerCase(Locale.ROOT)) {
-            case "true", "yes", "1", "on" -> true;
-            case "false", "no", "0", "off" -> false;
-            default -> throw new ConfigurationException(
-                    "Application property must be a boolean: " + name);
-        };
+    public boolean bool(String name, boolean defaultValue) {
+        return parse(name, defaultValue, ApplicationPropertyValues::parseBoolean, "a boolean");
     }
 
     /** Returns an ISO-8601 duration or the supplied default when absent. */
-    public Duration duration(final String name, final Duration defaultValue) {
-        final var value = values.get(normalise(name));
+    public Duration duration(String name, Duration defaultValue) {
+        return parse(name, Objects.requireNonNull(defaultValue, "defaultValue"),
+                Duration::parse, "an ISO-8601 duration");
+    }
+
+    /**
+     * Parses an application property with a typed mapper and default.
+     * Invalid values are deliberately excluded from exception messages.
+     *
+     * @param <T> result type
+     * @param name property name
+     * @param defaultValue value when missing
+     * @param parser type-specific parser
+     * @param expectedDescription expected format
+     * @return typed value or default
+     */
+    public <T> T parse(String name, T defaultValue,
+            Function<? super String, ? extends T> parser, String expectedDescription) {
+        Objects.requireNonNull(parser, "parser");
+        ValidationRules.requireText(expectedDescription, "expectedDescription");
+        var value = values.get(normalise(name));
         if (value == null || value.isBlank()) {
-            return Objects.requireNonNull(defaultValue, "defaultValue");
+            return defaultValue;
         }
         try {
-            return Duration.parse(value.trim());
-        } catch (DateTimeParseException exception) {
-            throw new ConfigurationException("Application property must be an ISO-8601 duration: " + name, exception);
+            return parser.apply(value.trim());
+        } catch (RuntimeException exception) {
+            throw new ConfigurationException(
+                    "Application property must be " + expectedDescription + ": " + name, exception);
         }
     }
 
+    /** @return strictly parsed boolean property value */
+    private static boolean parseBoolean(String value) {
+        return switch (value.toLowerCase(Locale.ROOT)) {
+            case "true", "yes", "1", "on" -> true;
+            case "false", "no", "0", "off" -> false;
+            default -> throw new IllegalArgumentException("Unsupported boolean value");
+        };
+    }
+
     /** Returns whether a non-blank property is present. */
-    public boolean contains(final String name) {
-        final var value = values.get(normalise(name));
+    public boolean contains(String name) {
+        var value = values.get(normalise(name));
         return value != null && !value.isBlank();
     }
 
@@ -110,7 +122,7 @@ public final class ApplicationPropertyValues {
      * @param value value of value
      * @return result of normalise
      */
-    private static String normalise(final String value) {
+    private static String normalise(String value) {
         return Objects.requireNonNull(value, "property name").trim().toLowerCase(Locale.ROOT);
     }
 }

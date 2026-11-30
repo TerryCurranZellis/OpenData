@@ -14,7 +14,7 @@ import java.lang.reflect.InvocationTargetException;
  *
  * @author Terry Curran
  * @since 3.3.0
- * @version 4.1.0
+ * @version 4.3.0
  */
 public class ReflectionPluginFactory implements PluginFactory {
 
@@ -30,12 +30,10 @@ public class ReflectionPluginFactory implements PluginFactory {
         try {
             var implementation = Class.forName(
                     className, true, Thread.currentThread().getContextClassLoader());
-            var instance = instantiate(implementation, plugin.definition());
-            if (!(instance instanceof OpenDataPlugin executable)) {
-                throw new PluginRegistryException(
-                        "Plugin class does not implement OpenDataPlugin: " + className);
-            }
-            return executable;
+            return instantiate(implementation.asSubclass(OpenDataPlugin.class), plugin.definition());
+        } catch (ClassCastException exception) {
+            throw new PluginRegistryException(
+                    "Plugin class does not implement OpenDataPlugin: " + className, exception);
         } catch (ClassNotFoundException exception) {
             throw new PluginRegistryException("Plugin implementation class was not found: " + className, exception);
         } catch (ReflectiveOperationException exception) {
@@ -54,8 +52,8 @@ public class ReflectionPluginFactory implements PluginFactory {
      * @return newly created plugin instance
      * @throws ReflectiveOperationException if instantiate fails
      */
-    private static Object instantiate(
-            Class<?> implementation,
+    private static OpenDataPlugin instantiate(
+            Class<? extends OpenDataPlugin> implementation,
             PluginDefinition definition) throws ReflectiveOperationException {
         try {
             return implementation.getConstructor(PluginDefinition.class).newInstance(definition);

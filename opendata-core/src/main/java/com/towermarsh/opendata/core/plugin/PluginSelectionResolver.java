@@ -16,7 +16,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.1.0
+ * @version 4.3.0
  */
 public class PluginSelectionResolver {
 
@@ -33,7 +33,7 @@ public class PluginSelectionResolver {
             PluginRegistry registry) {
         Objects.requireNonNull(pluginIds, "pluginIds");
         Objects.requireNonNull(registry, "registry");
-        final List<String> requested = pluginIds.stream()
+        var requested = pluginIds.stream()
                 .map(PluginSelectionResolver::canonicalId)
                 .toList();
         if (requested.isEmpty()) {
@@ -51,7 +51,7 @@ public class PluginSelectionResolver {
      * @param pluginId requested plugin id
      * @return result of canonical id
      */
-    private static String canonicalId(final String pluginId) {
+    private static String canonicalId(String pluginId) {
         if (pluginId == null || pluginId.isBlank()) {
             throw new PluginRegistryException("Selected plugin id must not be blank.");
         }

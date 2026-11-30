@@ -32,6 +32,21 @@ class ApplicationPropertyValuesTest {
     }
 
     @Test
+    void parsesCustomTypedValueWithGenericMapper() {
+        var values = new ApplicationPropertyValues(Map.of("workers", " 8 "));
+        assertEquals(8L, values.parse("workers", 1L, Long::parseLong, "a long integer"));
+        assertEquals(3L, values.parse("missing", 3L, Long::parseLong, "a long integer"));
+    }
+
+    @Test
+    void excludesRawPropertyValuesFromErrorMessages() {
+        var values = new ApplicationPropertyValues(Map.of("secret", "supersecret-value"));
+        var error = assertThrows(ConfigurationException.class,
+                () -> values.parse("secret", 1, Integer::parseInt, "an integer"));
+        assertFalse(error.getMessage().contains("supersecret-value"));
+    }
+
+    @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsInvalidTypedValues() {
         var values = new ApplicationPropertyValues(Map.of("count", "twelve"));

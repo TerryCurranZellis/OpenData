@@ -18,13 +18,13 @@ import java.util.logging.Logger;
  *
  * @author Terry Curran
  * @since 3.1.0
- * @version 4.1.0
+ * @version 4.3.0
  */
 public final class PluginRegistrarLocator {
 
     private static final Logger LOGGER = Logger.getLogger(PluginRegistrarLocator.class.getName());
 
-    private ClassLoader classLoader;
+    private final ClassLoader classLoader;
 
     /** Creates a locator using the thread context class loader. */
     public PluginRegistrarLocator() {
@@ -51,21 +51,20 @@ public final class PluginRegistrarLocator {
         var dot = implementation.lastIndexOf('.');
         var registrarName = (dot < 0 ? "" : implementation.substring(0, dot + 1))
                 + PluginRegistrar.CONVENTIONAL_CLASS_NAME;
-        Class<?> type;
+        Class<? extends PluginRegistrar> type;
         try {
-            type = Class.forName(registrarName, true, classLoader);
+            type = Class.forName(registrarName, true, classLoader).asSubclass(PluginRegistrar.class);
         } catch (ClassNotFoundException exception) {
             return Optional.empty();
+        } catch (ClassCastException exception) {
+            throw new PluginRegistryException(
+                    "Plugin registration class does not implement PluginRegistrar: " + registrarName, exception);
         } catch (LinkageError exception) {
             throw new PluginRegistryException(
                     "Plugin registration class could not be loaded: " + registrarName, exception);
         }
-        if (!PluginRegistrar.class.isAssignableFrom(type)) {
-            throw new PluginRegistryException(
-                    "Plugin registration class does not implement PluginRegistrar: " + registrarName);
-        }
         try {
-            return Optional.of((PluginRegistrar) type.getDeclaredConstructor().newInstance());
+            return Optional.of(type.getDeclaredConstructor().newInstance());
         } catch (ReflectiveOperationException exception) {
             throw new PluginRegistryException(
                     "Plugin registration class could not be created: " + registrarName, exception);
