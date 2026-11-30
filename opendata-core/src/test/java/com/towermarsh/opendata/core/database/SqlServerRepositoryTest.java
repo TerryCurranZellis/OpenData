@@ -1,0 +1,92 @@
+/*
+ * Copyright © 2026 Terry Curran
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+package com.towermarsh.opendata.core.database;
+
+import com.towermarsh.opendata.database.DatabaseResourceManager;
+import com.towermarsh.opendata.exception.ImportException;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.Statement;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+/**
+ * Verifies safe SQL construction and stable column binding without a live database.
+ *
+ * @author Terry Curran
+ * @since 4.3.0
+ * @version 4.3.0
+ */
+class SqlServerRepositoryTest {
+
+    @Test
+    void quotesIdentifiersAndBindsFieldsInFirstRecordOrder() throws Exception {
+        var database = mock(DatabaseResourceManager.class);
+        var connection = mock(Connection.class);
+        var statement = mock(PreparedStatement.class);
+        when(database.getConnection()).thenReturn(connection);
+        when(connection.prepareStatement(anyString())).thenReturn(statement);
+        when(statement.executeBatch()).thenReturn(new int[]{1, Statement.SUCCESS_NO_INFO});
+
+        var first = new LinkedHashMap<String, String>();
+        first.put("id", "1");
+        first.put("name", "Alpha");
+        var second = new LinkedHashMap<String, String>();
+        second.put("name", "Beta");
+        second.put("id", "2");
+
+        var repository = new SqlServerRepository(new DatabaseConnectionManager(database));
+        assertEquals(2L, repository.insert("dbo.readings", List.of(first, second)));
+
+        verify(connection).prepareStatement(
+                "INSERT INTO [dbo].[readings] ([id],[name]) VALUES (?,?)");
+        verify(statement).setString(1, "2");
+        verify(statement).setString(2, "Beta");
+    }
+
+    @Test
+    void rejectsRecordsWithInconsistentColumns() throws Exception {
+        var database = mock(DatabaseResourceManager.class);
+        var connection = mock(Connection.class);
+        var statement = mock(PreparedStatement.class);
+        when(database.getConnection()).thenReturn(connection);
+        when(connection.prepareStatement(anyString())).thenReturn(statement);
+
+        var repository = new SqlServerRepository(new DatabaseConnectionManager(database));
+        assertThrows(ImportException.class, () -> repository.insert("dbo.readings",
+                List.of(Map.of("id", "1"), Map.of("name", "Beta"))));
+    }
+
+    @Test
+    void rejectsUnvalidatedSqlTableNames() {
+        var database = mock(DatabaseResourceManager.class);
+        var repository = new SqlServerRepository(new DatabaseConnectionManager(database));
+        assertThrows(IllegalArgumentException.class, () -> repository.insert(
+                "dbo.readings;DROP TABLE users", List.of(Map.of("id", "1"))));
+    }
+
+    @Test
+    void rejectsFailedBatchEntry() throws Exception {
+        var database = mock(DatabaseResourceManager.class);
+        var connection = mock(Connection.class);
+        var statement = mock(PreparedStatement.class);
+        when(database.getConnection()).thenReturn(connection);
+        when(connection.prepareStatement(anyString())).thenReturn(statement);
+        when(statement.executeBatch()).thenReturn(new int[]{Statement.EXECUTE_FAILED});
+
+        var repository = new SqlServerRepository(new DatabaseConnectionManager(database));
+        assertThrows(ImportException.class, () -> repository.insert(
+                "readings", List.of(Map.of("id", "1"))));
+    }
+}
