@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.config;
 
+import com.towermarsh.opendata.exception.ConfigurationException;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -17,7 +18,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** Tests external plugin definition registration sources.
  * @author Terry Curran
- * @version 4.1.0
+ * @version 4.3.0
  */
 class ConfigurationServiceTest {
 
@@ -63,7 +64,7 @@ class ConfigurationServiceTest {
                 """);
 
         var source = new PropertiesFileConfigurationPropertiesSource(pluginFile);
-        assertThrows(PluginDefinitionException.class,
+        assertThrows(ConfigurationException.class,
                 () -> new PropertiesPluginDefinitionLoader(source)
                         .load("different", Map.of()));
     }
@@ -73,7 +74,7 @@ class ConfigurationServiceTest {
     void missingExternalPluginFileIsRejected() {
         var source = new PropertiesFileConfigurationPropertiesSource(
                 temporaryDirectory.resolve("missing.properties"));
-        assertThrows(PluginDefinitionException.class,
+        assertThrows(ConfigurationException.class,
                 () -> source.loadPluginProperties("missing"));
     }
 }

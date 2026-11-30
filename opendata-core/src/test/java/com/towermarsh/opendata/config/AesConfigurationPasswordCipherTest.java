@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.config;
 
+import com.towermarsh.opendata.exception.ConfigurationException;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -21,7 +22,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** Tests for short, authenticated AES-256-GCM password values.
  * @author Terry Curran
- * @version 4.1.0
+ * @version 4.3.0
  */
 class AesConfigurationPasswordCipherTest {
 
@@ -56,7 +57,7 @@ class AesConfigurationPasswordCipherTest {
         var first = newCipher("key-a.txt");
         var second = newCipher("key-b.txt");
         final String encrypted = first.encrypt("secret");
-        assertThrows(OpenDataConfigurationException.class,
+        assertThrows(ConfigurationException.class,
                 () -> second.decrypt(encrypted));
         // Change a nonce byte (rather than unused low bits of the final Base64 char).
         final int position = AesConfigurationPasswordCipher.ENCRYPTED_PREFIX.length() + 2;
@@ -64,7 +65,7 @@ class AesConfigurationPasswordCipherTest {
         final String modified = encrypted.substring(0, position)
                 + (oldCharacter == 'A' ? 'B' : 'A')
                 + encrypted.substring(position + 1);
-        assertThrows(OpenDataConfigurationException.class,
+        assertThrows(ConfigurationException.class,
                 () -> first.decrypt(modified));
     }
 
@@ -73,9 +74,9 @@ class AesConfigurationPasswordCipherTest {
         var cipher = newCipher("key-a.txt");
         assertEquals("plain", cipher.decrypt("plain"));
         assertFalse(cipher.isEncrypted("plain"));
-        assertThrows(OpenDataConfigurationException.class,
+        assertThrows(ConfigurationException.class,
                 () -> cipher.decrypt("{enc}legacy"));
-        assertThrows(OpenDataConfigurationException.class,
+        assertThrows(ConfigurationException.class,
                 () -> cipher.encrypt("{enc}legacy"));
     }
 
@@ -83,7 +84,7 @@ class AesConfigurationPasswordCipherTest {
     void failsWhenKeyFileIsMissing() {
         var cipher = new AesConfigurationPasswordCipher(
                 temporaryDirectory.resolve("missing.key"));
-        assertThrows(OpenDataConfigurationException.class,
+        assertThrows(ConfigurationException.class,
                 () -> cipher.encrypt("secret"));
     }
 }

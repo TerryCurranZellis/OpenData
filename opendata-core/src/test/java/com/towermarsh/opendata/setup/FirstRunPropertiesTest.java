@@ -4,10 +4,10 @@
  */
 package com.towermarsh.opendata.setup;
 
+import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.config.AesConfigurationPasswordCipher;
 import com.towermarsh.opendata.config.ApplicationBootstrapProperties;
 import com.towermarsh.opendata.config.ApplicationBootstrapPropertiesLoader;
-import com.towermarsh.opendata.config.OpenDataConfigurationException;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -22,7 +22,7 @@ import org.junit.jupiter.api.io.TempDir;
  * Verifies first-run flag handling and encrypted write-on-success behaviour.
  *
  * @author Terry Curran
- * @version 4.0.0
+ * @version 4.3.0
  */
 class FirstRunPropertiesTest {
 
@@ -38,7 +38,7 @@ class FirstRunPropertiesTest {
         final var loader = new ApplicationBootstrapPropertiesLoader(file,
                 getClass().getClassLoader(), new AesConfigurationPasswordCipher(directory.resolve("key")));
         assertTrue(loader.initialisationRequested());
-        assertThrows(OpenDataConfigurationException.class, () -> loader.load(Map.of()));
+        assertThrows(ConfigurationException.class, () -> loader.load(Map.of()));
     }
 
     /** A failed setup must never change init to false or create a main-GUI-ready file. */

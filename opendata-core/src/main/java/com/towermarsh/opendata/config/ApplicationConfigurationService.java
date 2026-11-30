@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.config;
 
+import com.towermarsh.opendata.exception.ConfigurationException;
 import java.util.Map;
 import java.util.Objects;
 
@@ -16,7 +17,7 @@ import com.towermarsh.opendata.core.config.model.BootstrapConfig;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.1.0
+ * @version 4.3.0
  */
 public final class ApplicationConfigurationService {
 
@@ -53,7 +54,7 @@ public final class ApplicationConfigurationService {
             Map<String, String> runtimeOverrides) {
 
         var pluginId = arguments.pluginIds().stream().findFirst()
-                .orElseThrow(() -> new PluginDefinitionException(
+                .orElseThrow(() -> new ConfigurationException(
                         "A named plugin is required for an execution request."));
 
         var plugin = pluginDefinitionLoader.load(

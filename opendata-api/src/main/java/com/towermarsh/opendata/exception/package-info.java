@@ -14,11 +14,10 @@
  * <li>{@link ImportException} &mdash; Indicates a data import failure.</li>
  * <li>{@link OpenDataException} &mdash; Checked base exception for OpenData application errors.</li>
  * <li>{@link PluginException} &mdash; Indicates a plugin stage failure after boundary translation.</li>
- * <li>{@link ValidationException} &mdash; Indicates that imported data failed validation.</li>
  * </ul>
  *
  * @author Terry Curran
  * @since 3.1.0
- * @version 4.1.0
+ * @version 4.3.0
  */
 package com.towermarsh.opendata.exception;

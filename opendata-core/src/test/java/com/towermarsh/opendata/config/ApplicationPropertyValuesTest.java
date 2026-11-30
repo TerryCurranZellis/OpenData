@@ -4,6 +4,7 @@
  */
 package com.towermarsh.opendata.config;
 
+import com.towermarsh.opendata.exception.ConfigurationException;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -13,7 +14,7 @@ import java.time.Duration;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** Tests typed application-property access. @version 4.1.0
+/** Tests typed application-property access. @version 4.3.0
  * @author Terry Curran
  */
 class ApplicationPropertyValuesTest {
@@ -34,7 +35,7 @@ class ApplicationPropertyValuesTest {
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsInvalidTypedValues() {
         var values = new ApplicationPropertyValues(Map.of("count", "twelve"));
-        assertThrows(OpenDataConfigurationException.class, () -> values.integer("count", 1));
+        assertThrows(ConfigurationException.class, () -> values.integer("count", 1));
     }
 
     @Test
@@ -42,6 +43,6 @@ class ApplicationPropertyValuesTest {
     void allowsBlankOptionalDefaultsButRequiresNamedValues() {
         var values = new ApplicationPropertyValues(Map.of());
         assertEquals("", values.text("database.password", ""));
-        assertThrows(OpenDataConfigurationException.class, () -> values.requiredText("database.url"));
+        assertThrows(ConfigurationException.class, () -> values.requiredText("database.url"));
     }
 }

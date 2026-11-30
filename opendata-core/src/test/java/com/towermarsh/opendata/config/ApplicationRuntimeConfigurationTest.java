@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.config;
 
+import com.towermarsh.opendata.exception.ConfigurationException;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -63,7 +64,7 @@ class ApplicationRuntimeConfigurationTest {
             }
         };
 
-        assertThrows(OpenDataConfigurationException.class,
+        assertThrows(ConfigurationException.class,
                 () -> ApplicationRuntimeConfiguration.load(source, Map.of()));
     }
 }

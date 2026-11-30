@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.config;
 
+import com.towermarsh.opendata.exception.ConfigurationException;
 import java.net.URI;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -43,7 +44,7 @@ import com.towermarsh.opendata.config.model.PluginPropertyType;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.1.0
+ * @version 4.3.0
  */
 public final class PropertiesPluginDefinitionLoader
         implements PluginDefinitionLoader {
@@ -86,7 +87,7 @@ public final class PropertiesPluginDefinitionLoader
 
         var definition = parse(values);
         if (!definition.id().equals(normalisedPluginId)) {
-            throw new PluginDefinitionException(
+            throw new ConfigurationException(
                     "Selected plugin '%s' does not match plugin.id '%s'."
                             .formatted(normalisedPluginId, definition.id()));
         }
@@ -325,7 +326,7 @@ public final class PropertiesPluginDefinitionLoader
         return Optional.ofNullable(values.get(normalise(key)))
                 .map(String::trim)
                 .filter(value -> !value.isEmpty())
-                .orElseThrow(() -> new PluginDefinitionException(
+                .orElseThrow(() -> new ConfigurationException(
                 "Required plugin property is missing: " + key));
     }
 
@@ -369,7 +370,7 @@ public final class PropertiesPluginDefinitionLoader
             case "false", "no", "0", "off" ->
                 false;
             default ->
-                throw new PluginDefinitionException(
+                throw new ConfigurationException(
                         "Invalid boolean value for " + key + ": " + value);
         };
     }
@@ -395,7 +396,7 @@ public final class PropertiesPluginDefinitionLoader
         try {
             return Integer.parseInt(value.trim());
         } catch (NumberFormatException exception) {
-            throw new PluginDefinitionException(
+            throw new ConfigurationException(
                     "Invalid integer value for " + key + ": " + value,
                     exception);
         }
@@ -438,7 +439,7 @@ public final class PropertiesPluginDefinitionLoader
             if (defaultValue != null) {
                 return defaultValue;
             }
-            throw new PluginDefinitionException(
+            throw new ConfigurationException(
                     "Required plugin property is missing: " + key);
         }
 
@@ -449,7 +450,7 @@ public final class PropertiesPluginDefinitionLoader
                             .replace('-', '_')
                             .toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException exception) {
-            throw new PluginDefinitionException(
+            throw new ConfigurationException(
                     "Invalid value for %s: %s".formatted(key, value),
                     exception);
         }
@@ -481,11 +482,11 @@ public final class PropertiesPluginDefinitionLoader
                 case DURATION -> Duration.parse(propertyValue);
                 case PATH -> Path.of(propertyValue);
                 case URI -> URI.create(propertyValue);
-                default -> throw new PluginDefinitionException(
+                default -> throw new ConfigurationException(
                         "Unsupported property type for " + propertyName + ": " + propertyType);
             }
         } catch (RuntimeException exception) {
-            throw new PluginDefinitionException(
+            throw new ConfigurationException(
                     "Property '%s' does not match declared type %s."
                             .formatted(propertyName, propertyType),
                     exception);

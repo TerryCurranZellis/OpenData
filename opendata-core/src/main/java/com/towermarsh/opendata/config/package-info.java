@@ -7,6 +7,7 @@
  * Immutable application, execution, logging, database-pool, and override configuration.
  *
  * <h2>Classes</h2>
+ * <p>Configuration failures use {@link com.towermarsh.opendata.exception.ConfigurationException} from API.</p>
  * <ul>
  * <li>{@link ApplicationBootstrapPropertiesLoader} &mdash; Loads and stores the minimal bootstrap application properties file.</li>
  * <li>{@link ApplicationConfigurationService} &mdash; Creates the Phase 1 {@link ApplicationConfig}.</li>
@@ -16,9 +17,7 @@
  * <li>{@link ConfigurationRegistrationService} &mdash; Registers application configuration and validated plugin definitions in SQL Server, then updates the bootstrap file for database-backed operation.</li>
  * <li>{@link ConfigurationService} &mdash; Coordinates configuration loading and validation.</li>
  * <li>{@link JdbcConfigurationPropertiesSource} &mdash; Loads and stores configuration properties in SQL Server.</li>
- * <li>{@link OpenDataConfigurationException} &mdash; Raised when application, database, execution, or override configuration is invalid.</li>
  * <li>{@link PluginConfigurationDirectoryScanner} &mdash; Locates plugin definition property files in OpenData configuration folders.</li>
- * <li>{@link PluginDefinitionException} &mdash; Thrown when a plugin properties file cannot be converted into a valid structured plugin definition.</li>
  * <li>{@link PluginDefinitionValidator} &mdash; Validates structural and cross-reference rules for plugin definitions.</li>
  * <li>{@link PluginRegistrationResolver} &mdash; Resolves validated plugin registrations from packaged or external properties.</li>
  * <li>{@link PropertiesFileConfigurationPropertiesSource} &mdash; Reads one plugin definition from an external UTF-8 properties file.</li>
@@ -53,7 +52,7 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 4.2.0
+ * @version 4.3.0
 
  * <p><b>Version 4 bootstrap:</b> {@link ApplicationBootstrapPropertiesLoader} reads the
  * init switch; {@link AesConfigurationPasswordCipher} uses security.aes-key-file.</p>

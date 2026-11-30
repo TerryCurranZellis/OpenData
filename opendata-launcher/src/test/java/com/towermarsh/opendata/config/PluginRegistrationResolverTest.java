@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.config;
 
+import com.towermarsh.opendata.exception.ConfigurationException;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -22,7 +23,7 @@ import org.junit.jupiter.api.io.TempDir;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.1.0
+ * @version 4.3.0
  */
 class PluginRegistrationResolverTest {
 
@@ -69,7 +70,7 @@ class PluginRegistrationResolverTest {
         var resolver = new PluginRegistrationResolver();
 
         assertThrows(
-                PluginDefinitionException.class,
+                ConfigurationException.class,
                 () -> resolver.resolveFile("openmeteo", file));
     }
 
