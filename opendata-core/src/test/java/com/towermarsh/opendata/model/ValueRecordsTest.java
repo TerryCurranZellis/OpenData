@@ -41,6 +41,21 @@ class ValueRecordsTest {
     }
 
     @Test
+    void definesSourceAndDatasetAsImmutableRecords() {
+        var source = new DataSourceDefinition("NESO", "electricity supply", "https://example.com");
+        var dataset = new DatasetDefinition("supply", "Electricity supply", source);
+        assertEquals("NESO", source.name());
+        assertEquals(source.name(), source.getName());
+        assertEquals(source.description(), source.getDescription());
+        assertEquals(source.url(), source.getUrl());
+        assertEquals("supply", dataset.datasetId());
+        assertEquals(dataset.datasetId(), dataset.getDatasetId());
+        assertEquals(dataset.name(), dataset.getName());
+        assertEquals(source, dataset.getSource());
+        assertEquals(dataset, new DatasetDefinition("supply", "Electricity supply", source));
+    }
+
+    @Test
     void rejectsMissingDownloadPath() {
         assertThrows(NullPointerException.class,
                 () -> new DataFile(null, 1, LocalDateTime.now()));

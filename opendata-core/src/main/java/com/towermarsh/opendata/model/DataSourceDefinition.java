@@ -8,68 +8,34 @@ package com.towermarsh.opendata.model;
 import java.util.Objects;
 
 /**
- * Defines an OpenData source.
+ * Immutable definition of an OpenData source.
  *
+ * @param name source name
+ * @param description human-readable source description
+ * @param url source URL
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.3.0
  */
-public final class DataSourceDefinition {
+public record DataSourceDefinition(String name, String description, String url) {
 
-    private final String name;
-    private final String description;
-    private final String url;
-
-    /**
-     * Creates a data source definition.
-     *
-     * @param name source name
-     * @param description source description
-     * @param url source URL
-     */
-    public DataSourceDefinition(
-            String name,
-            String description,
-            String url) {
-
-        this.name
-                = Objects.requireNonNull(
-                        name,
-                        "name");
-
-        this.description
-                = Objects.requireNonNull(
-                        description,
-                        "description");
-
-        this.url
-                = Objects.requireNonNull(
-                        url,
-                        "url");
+    /** Validates source metadata. */
+    public DataSourceDefinition {
+        Objects.requireNonNull(name, "name");
+        Objects.requireNonNull(description, "description");
+        Objects.requireNonNull(url, "url");
     }
 
-    /**
-     * Returns the source name.
-     *
-     * @return source name
-     */
+    /** @return source name; legacy JavaBeans accessor */
     public String getName() {
         return name;
     }
 
-    /**
-     * Returns the source description.
-     *
-     * @return source description
-     */
+    /** @return source description; legacy JavaBeans accessor */
     public String getDescription() {
         return description;
     }
 
-    /**
-     * Returns the source URL.
-     *
-     * @return source URL
-     */
+    /** @return source URL; legacy JavaBeans accessor */
     public String getUrl() {
         return url;
     }

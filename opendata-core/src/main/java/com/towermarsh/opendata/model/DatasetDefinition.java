@@ -8,69 +8,34 @@ package com.towermarsh.opendata.model;
 import java.util.Objects;
 
 /**
- * Defines an OpenData dataset.
+ * Immutable dataset definition owned by one source.
  *
- *
+ * @param datasetId unique identifier
+ * @param name dataset name
+ * @param source owning data source
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.3.0
  */
-public final class DatasetDefinition {
+public record DatasetDefinition(String datasetId, String name, DataSourceDefinition source) {
 
-    private final String datasetId;
-    private final String name;
-    private final DataSourceDefinition source;
-
-    /**
-     * Creates a dataset definition.
-     *
-     * @param datasetId unique identifier
-     * @param name dataset name
-     * @param source owning data source
-     */
-    public DatasetDefinition(
-            String datasetId,
-            String name,
-            DataSourceDefinition source) {
-
-        this.datasetId
-                = Objects.requireNonNull(
-                        datasetId,
-                        "datasetId");
-
-        this.name
-                = Objects.requireNonNull(
-                        name,
-                        "name");
-
-        this.source
-                = Objects.requireNonNull(
-                        source,
-                        "source");
+    /** Validates required dataset metadata. */
+    public DatasetDefinition {
+        Objects.requireNonNull(datasetId, "datasetId");
+        Objects.requireNonNull(name, "name");
+        Objects.requireNonNull(source, "source");
     }
 
-    /**
-     * Returns the dataset identifier.
-     *
-     * @return dataset identifier
-     */
+    /** @return dataset identifier; legacy JavaBeans accessor */
     public String getDatasetId() {
         return datasetId;
     }
 
-    /**
-     * Returns the dataset name.
-     *
-     * @return dataset name
-     */
+    /** @return dataset name; legacy JavaBeans accessor */
     public String getName() {
         return name;
     }
 
-    /**
-     * Returns the owning data source definition.
-     *
-     * @return owning data source definition
-     */
+    /** @return source definition; legacy JavaBeans accessor */
     public DataSourceDefinition getSource() {
         return source;
     }

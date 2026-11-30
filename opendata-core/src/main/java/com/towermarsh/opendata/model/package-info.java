@@ -8,12 +8,12 @@
  *
  * <h2>Classes</h2>
  * <ul>
- * <li>{@link DatasetDefinition} &mdash; Defines an OpenData dataset.</li>
- * <li>{@link DataSourceDefinition} &mdash; Defines an OpenData source.</li>
  * </ul>
  * <h2>Records</h2>
  * <ul>
  * <li>{@link DataFile} &mdash; Immutable downloaded-file metadata.</li>
+ * <li>{@link DatasetDefinition} &mdash; Immutable dataset definition.</li>
+ * <li>{@link DataSourceDefinition} &mdash; Immutable source definition.</li>
  * <li>{@link ImportResult} &mdash; Immutable import outcome.</li>
  * </ul>
  *
