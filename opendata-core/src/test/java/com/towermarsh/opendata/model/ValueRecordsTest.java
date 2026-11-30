@@ -13,7 +13,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Verifies immutable value objects and legacy JavaBeans accessors. */
+/** Verifies immutable value objects and legacy JavaBeans accessors. 
+ *
+ * @author Terry Curran
+ * @since 4.3.0
+ * @version 4.3.0
+ */
 class ValueRecordsTest {
 
     @Test

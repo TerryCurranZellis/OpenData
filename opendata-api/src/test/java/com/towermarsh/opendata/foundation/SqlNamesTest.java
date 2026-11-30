@@ -9,7 +9,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 
-/** Validates shared SQL Server identifier quoting. */
+/** Validates shared SQL Server identifier quoting. 
+ *
+ * @author Terry Curran
+ * @since 4.3.0
+ * @version 4.3.0
+ */
 class SqlNamesTest {
 
     @Test

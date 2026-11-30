@@ -17,7 +17,12 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Exercises typed extraction and loading without a database. */
+/** Exercises typed extraction and loading without a database. 
+ *
+ * @author Terry Curran
+ * @since 4.3.0
+ * @version 4.3.0
+ */
 class GenericEtlServicesTest {
 
     @Test
