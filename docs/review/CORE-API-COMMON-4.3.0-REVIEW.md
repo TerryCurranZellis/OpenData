@@ -23,7 +23,7 @@ The intended dependency graph remains:
 | SQL Server import | Quoted/validated identifiers, stable field order, uniform-column check, and correct JDBC batch status handling | Invalid table and column identifiers now fail fast; tests added |
 | Application configuration | Generic `ApplicationPropertyValues.parse<T>` eliminates repeated parsing and maps errors consistently | Existing `integer`, `bool`, `duration` methods are retained |
 | Reflection | `Class.asSubclass` and bounded `Class<? extends ...>` replace raw reflective return/casts | Plugin constructors and registration conventions are unchanged |
-| Value models | `DataFile`, `ImportResult`, and `DownloadResult` are records | Existing JavaBeans-style getter methods remain available |
+| Value models | `DataFile`, `DataSourceDefinition`, `DatasetDefinition`, `ImportResult`, and `DownloadResult` are records | Existing JavaBeans-style getter methods remain available |
 | Exceptions | Removed Core `OpenDataConfigurationException`, Core `PluginDefinitionException` and unused API `ValidationException`; configuration failures use API `ConfigurationException` | Core tests and the one affected Launcher test updated; other checked errors retain their distinct semantics |
 | Version | Maven reactor POMs and application metadata updated from 4.2.0 to 4.3.0 | Plugin Java source files untouched |
 
