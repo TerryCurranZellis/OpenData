@@ -5,11 +5,11 @@
  */
 package com.towermarsh.opendata.gui;
 
+import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.config.ApplicationBootstrapPropertiesLoader;
 import com.towermarsh.opendata.config.ApplicationRuntimeConfiguration;
 import com.towermarsh.opendata.config.ClasspathConfigurationPropertiesSource;
 import com.towermarsh.opendata.config.JdbcConfigurationPropertiesSource;
-import com.towermarsh.opendata.config.OpenDataConfigurationException;
 import com.towermarsh.opendata.config.PropertiesPluginDefinitionLoader;
 import com.towermarsh.opendata.config.AesConfigurationPasswordCipher;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
@@ -50,7 +50,7 @@ import java.util.logging.Logger;
  *
  * @author Terry Curran
  * @since 3.3.0
- * @version 4.2.0
+ * @version 4.3.0
  */
 public final class PluginExecutionGateway {
 
@@ -91,7 +91,7 @@ public final class PluginExecutionGateway {
             runtime = ApplicationRuntimeConfiguration.load(propertiesSource, Map.of());
             LoggingManager.configure(runtime.logging(), false);
             if (!dryRun && runtime.database().password().isBlank()) {
-                throw new OpenDataConfigurationException(
+                throw new ConfigurationException(
                         "application.database.password must be supplied for a database-writing run.");
             }
 

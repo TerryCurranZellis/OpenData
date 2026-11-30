@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.config;
 
+import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.core.plugin.ClasspathPluginRegistry;
 import com.towermarsh.opendata.plugin.OpenDataPlugin;
@@ -26,7 +27,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.1.0
+ * @version 4.3.0
  */
 public final class PluginRegistrationResolver {
 
@@ -122,7 +123,7 @@ public final class PluginRegistrationResolver {
         var properties = source.loadPluginProperties("external");
         var pluginId = Objects.toString(properties.get("plugin.id"), "").trim();
         if (pluginId.isEmpty()) {
-            throw new PluginDefinitionException(
+            throw new ConfigurationException(
                     "Required plugin property is missing: plugin.id");
         }
         var definition = new PropertiesPluginDefinitionLoader(source)

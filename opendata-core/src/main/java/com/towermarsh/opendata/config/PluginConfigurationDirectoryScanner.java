@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.config;
 
+import com.towermarsh.opendata.exception.ConfigurationException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -29,7 +30,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.1.0
+ * @version 4.3.0
  */
 public final class PluginConfigurationDirectoryScanner {
 
@@ -90,7 +91,7 @@ public final class PluginConfigurationDirectoryScanner {
                         .map(path -> path.toAbsolutePath().normalize())
                         .forEach(result::add);
             } catch (IOException exception) {
-                throw new OpenDataConfigurationException(
+                throw new ConfigurationException(
                         "Unable to scan plugin configuration directory: " + directory,
                         exception);
             }
@@ -156,7 +157,7 @@ public final class PluginConfigurationDirectoryScanner {
                     .map(PluginConfigurationDirectoryScanner::sourceDirectory)
                     .forEach(directories::add);
         } catch (IOException exception) {
-            throw new OpenDataConfigurationException(
+            throw new ConfigurationException(
                     "Unable to scan plugin projects directory: " + pluginsRoot,
                     exception);
         }

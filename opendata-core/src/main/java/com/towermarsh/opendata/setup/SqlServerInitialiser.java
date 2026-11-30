@@ -4,11 +4,11 @@
  */
 package com.towermarsh.opendata.setup;
 
+import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.database.SqlBatchParser;
 import com.towermarsh.opendata.config.PluginRegistration;
 import com.towermarsh.opendata.core.plugin.PluginRegistrarLocator;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
-import com.towermarsh.opendata.config.OpenDataConfigurationException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
@@ -26,7 +26,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
  *
  * @author Terry Curran
  * @since 4.0.0
- * @version 4.1.0
+ * @version 4.3.0
  */
 public final class SqlServerInitialiser {
 
@@ -73,7 +73,7 @@ public final class SqlServerInitialiser {
                 createApplicationUser(database, request);
             }
         } catch (SQLException | ClassNotFoundException exception) {
-            throw new OpenDataConfigurationException(
+            throw new ConfigurationException(
                     "SQL Server initialisation failed. Verify login permissions, TLS and network settings. "
                     + exception.getMessage(), exception);
         }
@@ -235,12 +235,12 @@ public final class SqlServerInitialiser {
         final String script;
         try (var source = SqlServerInitialiser.class.getClassLoader().getResourceAsStream(resource)) {
             if (source == null) {
-                throw new OpenDataConfigurationException("Missing core SQL setup resource: " + resource);
+                throw new ConfigurationException("Missing core SQL setup resource: " + resource);
             }
             script = new String(source.readAllBytes(), StandardCharsets.UTF_8)
                     .replace("USE [OpenData];", "USE " + identifier(dbName) + ";");
         } catch (IOException exception) {
-            throw new OpenDataConfigurationException("Unable to read core SQL setup resource " + resource, exception);
+            throw new ConfigurationException("Unable to read core SQL setup resource " + resource, exception);
         }
         var batchNumber = 0;
         for (var batch : SqlBatchParser.batches(script)) {

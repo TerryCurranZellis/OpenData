@@ -6,6 +6,7 @@
  */
 package com.towermarsh.opendata.app;
 
+import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.cli.CommandLineArguments;
 import com.towermarsh.opendata.cli.CommandLineArgumentsProcessor;
 import com.towermarsh.opendata.config.ApplicationBootstrapProperties;
@@ -15,7 +16,6 @@ import com.towermarsh.opendata.config.ClasspathConfigurationPropertiesSource;
 import com.towermarsh.opendata.config.ConfigurationPasswordCipher;
 import com.towermarsh.opendata.config.ConfigurationRegistrationService;
 import com.towermarsh.opendata.config.JdbcConfigurationPropertiesSource;
-import com.towermarsh.opendata.config.OpenDataConfigurationException;
 import com.towermarsh.opendata.config.PluginRegistration;
 import com.towermarsh.opendata.config.PluginRegistrationResolver;
 import com.towermarsh.opendata.config.PropertiesPluginDefinitionLoader;
@@ -50,7 +50,7 @@ import java.util.logging.Logger;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.2.0
+ * @version 4.3.0
  */
 public class OpenDataApplication {
 
@@ -182,7 +182,7 @@ public class OpenDataApplication {
                 : new ClasspathConfigurationPropertiesSource();
         var runtime = ApplicationRuntimeConfiguration.load(propertiesSource, Map.of());
         if (!arguments.dryRun() && runtime.database().password().isBlank()) {
-            throw new OpenDataConfigurationException(
+            throw new ConfigurationException(
                     "application.database.password must be supplied for a database-writing run.");
         }
         LoggingManager.configure(runtime.logging(), arguments.verbose());
@@ -360,7 +360,7 @@ public class OpenDataApplication {
             var purpose = arguments.registerRequested()
                     ? "--register"
                     : "plugin registry access";
-            throw new OpenDataConfigurationException(
+            throw new ConfigurationException(
                     "application.database.password must be supplied for " + purpose + ".");
         }
     }

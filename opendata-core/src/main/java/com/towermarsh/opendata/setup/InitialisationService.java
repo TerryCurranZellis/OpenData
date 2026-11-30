@@ -4,6 +4,7 @@
  */
 package com.towermarsh.opendata.setup;
 
+import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.app.ApplicationInfo;
 import com.towermarsh.opendata.config.AesConfigurationPasswordCipher;
 import com.towermarsh.opendata.config.ApplicationBootstrapProperties;
@@ -12,7 +13,6 @@ import com.towermarsh.opendata.config.ApplicationRuntimeConfiguration;
 import com.towermarsh.opendata.config.ClasspathConfigurationPropertiesSource;
 import com.towermarsh.opendata.config.ConfigurationPasswordCipher;
 import com.towermarsh.opendata.config.JdbcConfigurationPropertiesSource;
-import com.towermarsh.opendata.config.OpenDataConfigurationException;
 import com.towermarsh.opendata.config.PluginConfigurationDirectoryScanner;
 import com.towermarsh.opendata.config.PluginRegistration;
 import com.towermarsh.opendata.config.PluginRegistrationResolver;
@@ -40,7 +40,7 @@ import java.util.function.Consumer;
  * The init flag is only cleared after every database operation succeeds.
  *
  * @author Terry Curran
- * @version 4.2.0
+ * @version 4.3.0
  */
 public final class InitialisationService {
 
@@ -91,7 +91,7 @@ public final class InitialisationService {
         Objects.requireNonNull(request, "request");
         Objects.requireNonNull(progress, "progress");
         if (!loader.initialisationRequested()) {
-            throw new OpenDataConfigurationException(
+            throw new ConfigurationException(
                     "Initialisation has already completed; set init=true intentionally before rerunning setup.");
         }
         progress.accept("Discovering and validating plugin configuration files...");
@@ -161,7 +161,7 @@ public final class InitialisationService {
             var registration = resolver.resolveFile(file);
             var previous = paths.putIfAbsent(registration.descriptor().id(), file);
             if (previous != null && !previous.equals(file)) {
-                throw new OpenDataConfigurationException("Duplicate plugin.id in " + previous + " and " + file);
+                throw new ConfigurationException("Duplicate plugin.id in " + previous + " and " + file);
             }
             registrations.put(registration.descriptor().id(), registration);
         }
@@ -201,7 +201,7 @@ public final class InitialisationService {
                 var decoded = Base64.getDecoder().decode(
                         Files.readString(keyFile, StandardCharsets.US_ASCII).trim());
                 if (decoded.length != 32) {
-                    throw new OpenDataConfigurationException("Existing AES key must be 32 Base64-encoded bytes.");
+                    throw new ConfigurationException("Existing AES key must be 32 Base64-encoded bytes.");
                 }
                 java.util.Arrays.fill(decoded, (byte) 0);
                 return;
@@ -216,7 +216,7 @@ public final class InitialisationService {
                     Files.writeString(keyFile, content, StandardCharsets.US_ASCII,
                             java.nio.file.StandardOpenOption.CREATE_NEW);
                 } catch (java.nio.file.FileAlreadyExistsException exception) {
-                    throw new OpenDataConfigurationException(
+                    throw new ConfigurationException(
                             "AES key file appeared during setup; retry without overwriting it.", exception);
                 }
                 try {
@@ -229,7 +229,7 @@ public final class InitialisationService {
                 java.util.Arrays.fill(bytes, (byte) 0);
             }
         } catch (IOException | IllegalArgumentException exception) {
-            throw new OpenDataConfigurationException("Unable to prepare AES key file: " + keyFile, exception);
+            throw new ConfigurationException("Unable to prepare AES key file: " + keyFile, exception);
         }
     }
 }

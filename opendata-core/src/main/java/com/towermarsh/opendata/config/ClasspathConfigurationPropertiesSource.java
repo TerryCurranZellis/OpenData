@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.config;
 
+import com.towermarsh.opendata.exception.ConfigurationException;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -20,7 +21,7 @@ import java.util.stream.Collectors;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.1.0
+ * @version 4.3.0
  */
 public final class ClasspathConfigurationPropertiesSource
         implements ConfigurationPropertiesSource {
@@ -82,7 +83,7 @@ public final class ClasspathConfigurationPropertiesSource
                 if (allowMissing) {
                     return Map.of();
                 }
-                throw new PluginDefinitionException(
+                throw new ConfigurationException(
                         "Plugin properties resource was not found: " + resourceName);
             }
             var properties = new Properties();
@@ -96,7 +97,7 @@ public final class ClasspathConfigurationPropertiesSource
                             (first, second) -> second,
                             LinkedHashMap::new));
         } catch (IOException exception) {
-            throw new OpenDataConfigurationException(
+            throw new ConfigurationException(
                     "Unable to read configuration resource: " + resourceName,
                     exception);
         }

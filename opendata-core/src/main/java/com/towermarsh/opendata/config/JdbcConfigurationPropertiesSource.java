@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.config;
 
+import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.database.DatabaseAccessException;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
 import java.sql.Connection;
@@ -20,7 +21,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.1.0
+ * @version 4.3.0
  */
 public final class JdbcConfigurationPropertiesSource
         implements ConfigurationPropertiesSource {
@@ -96,7 +97,7 @@ public final class JdbcConfigurationPropertiesSource
     public Map<String, String> loadPluginProperties(final String pluginId) {
         final var properties = readPluginProperties(pluginId);
         if (properties.isEmpty()) {
-            throw new PluginDefinitionException("No database configuration exists for plugin: " + pluginId);
+            throw new ConfigurationException("No database configuration exists for plugin: " + pluginId);
         }
         return properties;
     }
@@ -182,7 +183,7 @@ public final class JdbcConfigurationPropertiesSource
                 if (encrypted && value != null
                         && !value.startsWith(AesConfigurationPasswordCipher.ENCRYPTED_PREFIX)
                         && !value.startsWith("{enc}")) {
-                    throw new OpenDataConfigurationException(
+                    throw new ConfigurationException(
                             "Encrypted database property has no supported cipher prefix: " + key
                             + ". Re-register application configuration.");
                 }
