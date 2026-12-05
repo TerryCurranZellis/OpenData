@@ -13,7 +13,6 @@
     <packaging>pom</packaging>
     <name>OpenData Plugins</name>
     <description>Aggregator for independently buildable OpenData provider plugins.</description>
-
     <modules>
         <module>opendata-plugin-electricity-common</module>
         <module>opendata-plugin-octopus-common</module>
@@ -24,7 +23,6 @@
         <module>opendata-plugin-ofgem</module>
         <module>opendata-plugin-openmeteo</module>
     </modules>
-
     <build>
         <plugins>
             <plugin>

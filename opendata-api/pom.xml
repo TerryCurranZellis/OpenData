@@ -7,12 +7,10 @@
         <version>4.3.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
-
     <artifactId>opendata-api</artifactId>
     <packaging>jar</packaging>
     <name>OpenData API</name>
     <description>Shared OpenData contracts, plugin records, and configuration model types.</description>
-
     <dependencies>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
@@ -25,7 +23,6 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
-
     <build>
         <plugins>
             <plugin>
