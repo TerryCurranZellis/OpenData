@@ -23,8 +23,9 @@ import java.util.logging.LogRecord;
  */
 public class ContextualLogFormatter extends Formatter {
 
-    private static final DateTimeFormatter TIMESTAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
-            .withZone(ZoneId.systemDefault());
+    private static final DateTimeFormatter TIMESTAMP
+            = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+                    .withZone(ZoneId.systemDefault());
 
     /**
      * Formats a log record and any attached exception stack trace.
@@ -33,7 +34,7 @@ public class ContextualLogFormatter extends Formatter {
      * @return formatted log entry including a platform line separator
      */
     @Override
-    public String format(final LogRecord record) {
+    public String format(LogRecord record) {
 
         var builder = new StringBuilder()
                 .append("[").append(TIMESTAMP.format(Instant.ofEpochMilli(record.getMillis())))

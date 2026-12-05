@@ -30,7 +30,7 @@ public final class SqlIdentifiers {
      * @param name field name used in error messages
      * @return validated identifier
      */
-    public static String requireSafe(final String value, final String name) {
+    public static String requireSafe(String value, String name) {
         return SqlNames.requireSafe(value, name);
     }
 
@@ -41,7 +41,7 @@ public final class SqlIdentifiers {
      * @param name field name used in error messages
      * @return bracket-quoted identifier
      */
-    public static String quote(final String value, final String name) {
+    public static String quote(String value, String name) {
         return SqlNames.quote(value, name);
     }
 
@@ -52,7 +52,7 @@ public final class SqlIdentifiers {
      * @param table table name
      * @return qualified table name
      */
-    public static String qualify(final String schema, final String table) {
+    public static String qualify(String schema, String table) {
         return SqlNames.qualify(schema, table);
     }
 }

@@ -38,7 +38,7 @@ public class PathDigestSupport {
      * @param path source path
      * @return filename text
      */
-    public static String fileName(final Path path) {
+    public static String fileName(Path path) {
         var fileName = Objects.requireNonNull(path, "path").getFileName();
         if (fileName == null) {
             throw new IllegalArgumentException("Path must include a file name: " + path);
@@ -53,7 +53,7 @@ public class PathDigestSupport {
      * @return lower-case hexadecimal digest
      * @throws IOException if the file cannot be read
      */
-    public static String sha256(final Path path) throws IOException {
+    public static String sha256(Path path) throws IOException {
         try {
             var digest = MessageDigest.getInstance("SHA-256");
             try (var input = Files.newInputStream(path)) {
@@ -81,21 +81,24 @@ public class PathDigestSupport {
      * @throws IOException if the directory cannot be read
      * @since 4.4.0
      */
-    public static List<Path> listFiles(final Path directory, final Predicate<? super Path> filter,
-            final Comparator<? super Path> order) throws IOException {
+    public static List<Path> listFiles(
+            Path directory,
+            Predicate<? super Path> filter,
+            Comparator<? super Path> order) throws IOException {
         try (var files = Files.list(directory)) {
             return files.filter(Files::isRegularFile).filter(filter).sorted(order).toList();
         }
     }
 
     /**
-     * Counts regular files for diagnostic logging, returning -1 on an I/O error.
+     * Counts regular files for diagnostic logging, returning -1 on an I/O
+     * error.
      *
      * @param directory source directory
      * @return regular file count, or -1 if unavailable
      * @since 4.4.0
      */
-    public static long countFiles(final Path directory) {
+    public static long countFiles(Path directory) {
         try (var files = Files.list(directory)) {
             return files.filter(Files::isRegularFile).count();
         } catch (IOException exception) {

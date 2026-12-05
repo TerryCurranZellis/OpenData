@@ -24,7 +24,7 @@ public interface IngestionAuditRepository {
      * @return the start run result
      * @throws SQLException if the operation fails
      */
-    long startRun(final String datasetCode, final URI sourcePageUri, final String applicationVersion)
+    long startRun(String datasetCode, URI sourcePageUri, String applicationVersion)
             throws SQLException;
 
     /**
@@ -34,7 +34,7 @@ public interface IngestionAuditRepository {
      * @return the register source file result
      * @throws SQLException if the operation fails
      */
-    long registerSourceFile(final long ingestionRunId, final SourceFileMetadata metadata)
+    long registerSourceFile(long ingestionRunId, SourceFileMetadata metadata)
             throws SQLException;
 
     /**
@@ -43,7 +43,7 @@ public interface IngestionAuditRepository {
      * @param completion completion
      * @throws SQLException if the operation fails
      */
-    void completeRun(final long ingestionRunId, final IngestionRunCompletion completion)
+    void completeRun(long ingestionRunId, IngestionRunCompletion completion)
             throws SQLException;
 
     /**
@@ -58,11 +58,11 @@ public interface IngestionAuditRepository {
      * @throws SQLException if the operation fails
      */
     void recordError(
-            final long ingestionRunId,
-            final Long sourceFileId,
-            final Long sourceRowNumber,
-            final String stage,
-            final String errorCode,
-            final String message,
-            final String rawPayload) throws SQLException;
+            long ingestionRunId,
+            Long sourceFileId,
+            Long sourceRowNumber,
+            String stage,
+            String errorCode,
+            String message,
+            String rawPayload) throws SQLException;
 }

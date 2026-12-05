@@ -56,7 +56,7 @@ public final class OpenData {
      *
      * @param args command-line arguments
      */
-    public static void main(final String[] args) {
+    public static void main(String[] args) {
         var startedAt = Instant.now();
         var processor = new CommandLineArgumentsProcessor();
         var status = ExecutionStatus.NOT_STARTED;
@@ -119,7 +119,7 @@ public final class OpenData {
      * @param information product information
      * @param arguments command line arguments
      */
-    private static void logStartup(final ApplicationInfo information, final CommandLineArguments arguments) {
+    private static void logStartup(ApplicationInfo information, CommandLineArguments arguments) {
         logger.log(Level.INFO, "{0} {1} starting", new Object[]{information.productName(), information.version()});
         logger.log(Level.INFO, "Runtime: Java {0}", information.runtime());
         logger.log(Level.INFO, "OS: {0} {1}", new Object[]{

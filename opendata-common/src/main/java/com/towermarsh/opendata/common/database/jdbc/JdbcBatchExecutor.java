@@ -31,7 +31,8 @@ public class JdbcBatchExecutor {
      *
      * @param connection open connection
      * @param sql parameterised SQL statement
-     * @param records records to write (may contain subtypes of the binder record type)
+     * @param records records to write (may contain subtypes of the binder
+     * record type)
      * @param batchSize maximum records per execution
      * @param binder handler for the record type or one of its supertypes
      * @param <T> record type
@@ -39,11 +40,11 @@ public class JdbcBatchExecutor {
      * @throws SQLException when statement execution fails
      */
     public static <T> int execute(
-            final Connection connection,
-            final String sql,
-            final Iterable<? extends T> records,
-            final int batchSize,
-            final JdbcStatementBinder<? super T> binder) throws SQLException {
+            Connection connection,
+            String sql,
+            Iterable<? extends T> records,
+            int batchSize,
+            JdbcStatementBinder<? super T> binder) throws SQLException {
         Objects.requireNonNull(connection, "connection");
         if (sql == null || sql.isBlank()) {
             throw new IllegalArgumentException("sql must not be blank");
@@ -81,7 +82,7 @@ public class JdbcBatchExecutor {
      * @return estimated affected-row count
      * @throws SQLException when JDBC reports an unsuccessful batch entry
      */
-    private static int count(final int[] results) throws SQLException {
+    private static int count(int[] results) throws SQLException {
         var affected = 0;
         for (var result : results) {
             if (result == Statement.EXECUTE_FAILED) {
@@ -106,7 +107,7 @@ public class JdbcBatchExecutor {
      * @return total affected rows
      * @throws SQLException if the count exceeds the supported int range
      */
-    private static int addCounts(final int current, final int increment) throws SQLException {
+    private static int addCounts(int current, int increment) throws SQLException {
         try {
             return Math.addExact(current, increment);
         } catch (ArithmeticException exception) {

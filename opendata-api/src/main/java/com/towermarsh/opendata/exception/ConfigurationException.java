@@ -23,7 +23,7 @@ public class ConfigurationException extends RuntimeException {
      * @param message the detail message
      *
      */
-    public ConfigurationException(final String message) {
+    public ConfigurationException(String message) {
         super(message);
     }
 
@@ -34,7 +34,7 @@ public class ConfigurationException extends RuntimeException {
      * @param cause the cause of this exception
      *
      */
-    public ConfigurationException(final String message, final Throwable cause) {
+    public ConfigurationException(String message, Throwable cause) {
         super(message, cause);
     }
 }

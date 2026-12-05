@@ -28,8 +28,8 @@ public interface DatabaseRepository<T> {
      * @throws ImportException if insertion fails
      */
     long insert(
-            final String tableName,
-            final List<? extends T> records)
+            String tableName,
+            List<? extends T> records)
             throws ImportException;
 
     /**
@@ -41,6 +41,6 @@ public interface DatabaseRepository<T> {
      * @throws ImportException if query fails
      */
     boolean tableExists(
-            final String tableName)
+            String tableName)
             throws ImportException;
 }

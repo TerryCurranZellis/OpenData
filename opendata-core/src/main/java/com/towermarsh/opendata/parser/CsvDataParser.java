@@ -43,7 +43,7 @@ public final class CsvDataParser implements DataParser<Map<String, String>> {
      *
      * @param options CSV parser options
      */
-    public CsvDataParser(final CsvParserOptions options) {
+    public CsvDataParser(CsvParserOptions options) {
         this.options = Objects.requireNonNull(options, "options");
     }
 
@@ -55,7 +55,7 @@ public final class CsvDataParser implements DataParser<Map<String, String>> {
      * @throws ImportException if parse fails
      */
     @Override
-    public List<Map<String, String>> parse(final Path file) throws ImportException {
+    public List<Map<String, String>> parse(Path file) throws ImportException {
         Objects.requireNonNull(file, "file");
         var format = CSVFormat.DEFAULT.builder()
                 .setDelimiter(options.delimiter())
@@ -65,7 +65,9 @@ public final class CsvDataParser implements DataParser<Map<String, String>> {
                 .setIgnoreEmptyLines(options.ignoreEmptyLines())
                 .get();
 
-        try (var reader = Files.newBufferedReader(file, options.charset()); var parser = format.parse(reader)) {
+        try (var reader
+                = Files.newBufferedReader(file, options.charset()); var parser
+                = format.parse(reader)) {
             var records = new ArrayList<Map<String, String>>();
             for (var csvRecord : parser) {
                 var record = new LinkedHashMap<String, String>();

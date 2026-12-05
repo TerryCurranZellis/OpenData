@@ -38,7 +38,7 @@ public final class DatabaseHealthCheck {
      * @param connectionManager connection manager used to query SQL Server
      *
      */
-    public DatabaseHealthCheck(final DatabaseConnectionManager connectionManager) {
+    public DatabaseHealthCheck(DatabaseConnectionManager connectionManager) {
         this.connectionManager = Objects.requireNonNull(
                 connectionManager, "connectionManager");
     }

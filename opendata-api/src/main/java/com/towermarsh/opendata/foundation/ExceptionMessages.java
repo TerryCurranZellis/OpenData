@@ -32,7 +32,7 @@ public final class ExceptionMessages {
      * @param exception exception to inspect
      * @return user-facing root-cause message
      */
-    public static String rootCauseMessage(final Throwable exception) {
+    public static String rootCauseMessage(Throwable exception) {
         var current = Objects.requireNonNull(exception, "exception");
         var visited = Collections.newSetFromMap(new IdentityHashMap<>());
         visited.add(current);

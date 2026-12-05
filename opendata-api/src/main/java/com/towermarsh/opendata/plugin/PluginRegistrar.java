@@ -10,7 +10,8 @@ import com.towermarsh.opendata.database.DatabaseResourceManager;
 /**
  * Registration hook owned by each plugin.
  *
- * <p>By convention every plugin provides a public class named
+ * <p>
+ * By convention every plugin provides a public class named
  * {@code RegisterPlugin} with a public no-argument constructor in the same
  * package as its {@link OpenDataPlugin} implementation. The application calls
  * {@link #register(DatabaseResourceManager)} whenever the plugin is registered
@@ -23,7 +24,9 @@ import com.towermarsh.opendata.database.DatabaseResourceManager;
  */
 public interface PluginRegistrar {
 
-    /** Conventional simple class name of a plugin registration class. */
+    /**
+     * Conventional simple class name of a plugin registration class.
+     */
     String CONVENTIONAL_CLASS_NAME = "RegisterPlugin";
 
     /**
@@ -34,9 +37,10 @@ public interface PluginRegistrar {
     String pluginId();
 
     /**
-     * Creates or upgrades the plugin's database objects. Safe to call repeatedly.
+     * Creates or upgrades the plugin's database objects. Safe to call
+     * repeatedly.
      *
      * @param database database resource manager
      */
-    void register(final DatabaseResourceManager database);
+    void register(DatabaseResourceManager database);
 }

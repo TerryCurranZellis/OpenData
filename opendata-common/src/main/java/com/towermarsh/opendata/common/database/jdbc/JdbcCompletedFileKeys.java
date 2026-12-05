@@ -42,10 +42,10 @@ public final class JdbcCompletedFileKeys {
      * @return immutable set of normalised source keys
      */
     public static Set<String> read(
-            final DatabaseResourceManager database,
-            final String schema,
-            final String table,
-            final String errorMessage) {
+            DatabaseResourceManager database,
+            String schema,
+            String table,
+            String errorMessage) {
         Objects.requireNonNull(database, "database");
         Objects.requireNonNull(errorMessage, "errorMessage");
         var sql = "SELECT [file_name], [sha256] FROM "
@@ -71,7 +71,7 @@ public final class JdbcCompletedFileKeys {
      * @param sha256 source content digest
      * @return lower-case file and digest joined by a vertical bar
      */
-    public static String key(final String fileName, final String sha256) {
+    public static String key(String fileName, String sha256) {
         return Objects.requireNonNull(fileName, "fileName").toLowerCase(Locale.ROOT)
                 + "|" + Objects.requireNonNull(sha256, "sha256").toLowerCase(Locale.ROOT);
     }

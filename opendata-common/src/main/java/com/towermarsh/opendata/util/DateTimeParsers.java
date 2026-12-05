@@ -68,7 +68,7 @@ public class DateTimeParsers {
      * @return parsed date
      * @throws DateTimeParseException when no supported format matches
      */
-    public static LocalDate parseDate(final String text) {
+    public static LocalDate parseDate(String text) {
         return parseDate(text, DEFAULT_DATE_FORMATTERS);
     }
 
@@ -83,8 +83,8 @@ public class DateTimeParsers {
      * @throws IllegalArgumentException when the formatter list is empty
      */
     public static LocalDate parseDate(
-            final String text, final List<DateTimeFormatter> formatters) {
-        String value = Objects.requireNonNull(text, "text").trim();
+            String text, List<DateTimeFormatter> formatters) {
+        var value = Objects.requireNonNull(text, "text").trim();
         Objects.requireNonNull(formatters, "formatters");
         if (formatters.isEmpty()) {
             throw new IllegalArgumentException("formatters must not be empty");
@@ -110,7 +110,7 @@ public class DateTimeParsers {
      * @return UTC instant
      * @throws DateTimeParseException when the value is not supported
      */
-    public static Instant parseInstant(final String text) {
+    public static Instant parseInstant(String text) {
         var value = Objects.requireNonNull(text, "text").trim();
         try {
             return Instant.parse(value);
@@ -138,7 +138,7 @@ public class DateTimeParsers {
      * @param date date to format
      * @return ISO date text
      */
-    public static String formatDate(final LocalDate date) {
+    public static String formatDate(LocalDate date) {
         return DateTimeFormatter.ISO_LOCAL_DATE.format(
                 Objects.requireNonNull(date, "date"));
     }
@@ -151,7 +151,7 @@ public class DateTimeParsers {
      * @return formatted date
      */
     public static String formatDate(
-            final LocalDate date, final DateTimeFormatter formatter) {
+            LocalDate date, DateTimeFormatter formatter) {
         return Objects.requireNonNull(formatter, "formatter")
                 .format(Objects.requireNonNull(date, "date"));
     }

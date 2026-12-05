@@ -29,7 +29,5 @@ public interface DataParser<T> {
      * @return list of parsed records of type T
      * @throws ImportException if parsing fails
      */
-    List<T> parse(
-            final Path file)
-            throws ImportException;
+    List<T> parse(Path file) throws ImportException;
 }

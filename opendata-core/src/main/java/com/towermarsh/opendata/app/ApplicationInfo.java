@@ -70,7 +70,7 @@ public record ApplicationInfo(
      * @param classLoader load Java class
      * @return Java properties
      */
-    private static Properties loadMetadata(final ClassLoader classLoader) {
+    private static Properties loadMetadata(ClassLoader classLoader) {
         var properties = new Properties();
         try (var input = classLoader.getResourceAsStream("application-metadata.properties")) {
             if (input != null) {

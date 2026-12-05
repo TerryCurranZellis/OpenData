@@ -52,7 +52,9 @@ public final class InitialisationService {
     private final PluginConfigurationDirectoryScanner scanner;
     private final SqlServerInitialiser sqlInitialiser;
 
-    /** Creates the production wizard backend. */
+    /**
+     * Creates the production wizard backend.
+     */
     public InitialisationService() {
         this(new ApplicationBootstrapPropertiesLoader(new AesConfigurationPasswordCipher()),
                 new PluginRegistrationResolver(), new PluginConfigurationDirectoryScanner(),
@@ -68,10 +70,10 @@ public final class InitialisationService {
      * @param sqlInitialiser database schema installer
      */
     public InitialisationService(
-            final ApplicationBootstrapPropertiesLoader loader,
-            final PluginRegistrationResolver resolver,
-            final PluginConfigurationDirectoryScanner scanner,
-            final SqlServerInitialiser sqlInitialiser) {
+            ApplicationBootstrapPropertiesLoader loader,
+            PluginRegistrationResolver resolver,
+            PluginConfigurationDirectoryScanner scanner,
+            SqlServerInitialiser sqlInitialiser) {
         this.loader = Objects.requireNonNull(loader, "loader");
         this.resolver = Objects.requireNonNull(resolver, "resolver");
         this.scanner = Objects.requireNonNull(scanner, "scanner");
@@ -88,7 +90,8 @@ public final class InitialisationService {
      * @return identifiers of registered disabled plugins
      */
     public List<String> initialise(
-            final InitialisationRequest request,final Consumer<String> progress) {
+            InitialisationRequest request,
+            Consumer<String> progress) {
         Objects.requireNonNull(request, "request");
         Objects.requireNonNull(progress, "progress");
         if (!loader.initialisationRequested()) {
@@ -101,15 +104,21 @@ public final class InitialisationService {
         prepareKey(request.aesKeyFile());
         ConfigurationPasswordCipher cipher = new AesConfigurationPasswordCipher(request.aesKeyFile());
         var bootstrap = new ApplicationBootstrapProperties(
-                ApplicationInfo.current().version(), request.jdbcUrl(request.database()),
-                request.applicationUser(), request.applicationPassword(), true);
+                ApplicationInfo.current().version(),
+                request.jdbcUrl(request.database()),
+                request.applicationUser(),
+                request.applicationPassword(),
+                true);
         sqlInitialiser.initialise(request, progress);
         sqlInitialiser.installPluginSchemas(request, registrations, progress);
         progress.accept("Connecting using the newly configured application login...");
-        try (var database = SQLServerResource.initialise(bootstrap.toDatabasePoolConfiguration())) {
-            var registry = new JdbcPluginRegistry(database);
+        try (var database
+                = SQLServerResource.initialise(bootstrap.toDatabasePoolConfiguration())) {
+            var registry
+                    = new JdbcPluginRegistry(database);
             progress.accept("Recording OpenData application settings...");
-            var values = new LinkedHashMap<>(ApplicationRuntimeConfiguration.defaultPropertyValues());
+            var values
+                    = new LinkedHashMap<>(ApplicationRuntimeConfiguration.defaultPropertyValues());
             values.putAll(new ClasspathConfigurationPropertiesSource().loadApplicationProperties());
             values.put("application.version", ApplicationInfo.current().version());
             values.put("application.use-database-properties", "true");
@@ -130,7 +139,8 @@ public final class InitialisationService {
         progress.accept("Saving encrypted bootstrap settings and clearing init flag...");
         // The loader provided by the caller need not use the same cipher as the
         // request. Persist with the same AES key that was just created.
-        new ApplicationBootstrapPropertiesLoader(loader.filePath(),
+        new ApplicationBootstrapPropertiesLoader(
+                loader.filePath(),
                 Thread.currentThread().getContextClassLoader(), cipher)
                 .completeInitialisation(bootstrap, request.aesKeyFile());
         progress.accept("Initialisation completed. All plugins are disabled.");
@@ -177,11 +187,15 @@ public final class InitialisationService {
      * @param source validated registration
      * @return disabled registration
      */
-    public static PluginRegistration asDisabled(final PluginRegistration source) {
+    public static PluginRegistration asDisabled(PluginRegistration source) {
         Objects.requireNonNull(source, "source");
         var descriptor = source.descriptor();
-        var disabled = new PluginDescriptor(descriptor.id(), descriptor.displayName(),
-                descriptor.description(), descriptor.implementationClass(), false,
+        var disabled = new PluginDescriptor(
+                descriptor.id(), 
+                descriptor.displayName(),
+                descriptor.description(), 
+                descriptor.implementationClass(), 
+                false,
                 descriptor.configurationVersion());
         var properties = new LinkedHashMap<>(source.properties());
         properties.put("plugin.enabled", "false");
@@ -195,7 +209,7 @@ public final class InitialisationService {
      *
      * @param keyFile destination outside source control
      */
-    public static void prepareKey(final Path keyFile) {
+    public static void prepareKey(Path keyFile) {
         Objects.requireNonNull(keyFile, "keyFile");
         try {
             if (Files.exists(keyFile)) {
@@ -204,7 +218,7 @@ public final class InitialisationService {
                 if (decoded.length != 32) {
                     throw new ConfigurationException("Existing AES key must be 32 Base64-encoded bytes.");
                 }
-                java.util.Arrays.fill(decoded, (byte) 0);
+                Arrays.fill(decoded, (byte) 0);
                 return;
             }
             var parent = Objects.requireNonNull(keyFile.toAbsolutePath().getParent(), "key directory");

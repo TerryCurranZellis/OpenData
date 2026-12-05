@@ -18,25 +18,36 @@ import java.util.Objects;
  * @author Terry Curran
  * @version 4.4.0
  */
-public record DataFile(Path filePath, long size, LocalDateTime downloadedAt) {
+public record DataFile(
+        Path filePath,
+        long size,
+        LocalDateTime downloadedAt) {
 
-    /** Validates required components. */
+    /**
+     * Validates required components.
+     */
     public DataFile {
         Objects.requireNonNull(filePath, "filePath");
         Objects.requireNonNull(downloadedAt, "downloadedAt");
     }
 
-    /** @return local file path, for legacy JavaBeans callers */
+    /**
+     * @return local file path, for legacy JavaBeans callers
+     */
     public Path getFilePath() {
         return filePath;
     }
 
-    /** @return file size, for legacy JavaBeans callers */
+    /**
+     * @return file size, for legacy JavaBeans callers
+     */
     public long getSize() {
         return size;
     }
 
-    /** @return timestamp, for legacy JavaBeans callers */
+    /**
+     * @return timestamp, for legacy JavaBeans callers
+     */
     public LocalDateTime getDownloadedAt() {
         return downloadedAt;
     }

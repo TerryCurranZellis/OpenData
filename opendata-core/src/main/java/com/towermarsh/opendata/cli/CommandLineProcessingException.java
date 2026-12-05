@@ -20,7 +20,7 @@ public class CommandLineProcessingException extends RuntimeException {
      *
      * @param message the detail message
      */
-    public CommandLineProcessingException(final String message) {
+    public CommandLineProcessingException(String message) {
         super(message);
     }
 
@@ -30,7 +30,7 @@ public class CommandLineProcessingException extends RuntimeException {
      * @param message the detail message
      * @param cause the cause of this exception
      */
-    public CommandLineProcessingException(final String message, final Throwable cause) {
+    public CommandLineProcessingException(String message, Throwable cause) {
         super(message, cause);
     }
 }

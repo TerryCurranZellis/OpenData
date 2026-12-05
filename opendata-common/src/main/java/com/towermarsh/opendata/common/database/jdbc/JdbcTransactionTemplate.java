@@ -31,7 +31,7 @@ public final class JdbcTransactionTemplate {
      *
      * @param database database resource manager
      */
-    public JdbcTransactionTemplate(final DatabaseResourceManager database) {
+    public JdbcTransactionTemplate(DatabaseResourceManager database) {
         this.database = Objects.requireNonNull(database, "database");
     }
 
@@ -44,8 +44,8 @@ public final class JdbcTransactionTemplate {
      * @return transaction result
      */
     public <T> T execute(
-            final String failureMessage,
-            final JdbcTransaction<T> transaction) {
+            String failureMessage,
+            JdbcTransaction<T> transaction) {
         return execute(failureMessage, transaction, NO_CLEANUP);
     }
 
@@ -60,9 +60,9 @@ public final class JdbcTransactionTemplate {
      * @return transaction result
      */
     public <T> T execute(
-            final String failureMessage,
-            final JdbcTransaction<T> transaction,
-            final JdbcConnectionCleanup cleanup) {
+            String failureMessage,
+            JdbcTransaction<T> transaction,
+            JdbcConnectionCleanup cleanup) {
         Validation.requireArguments(failureMessage, transaction, cleanup);
         try (var connection = database.getConnection()) {
             return execute(connection, transaction, cleanup);
@@ -85,9 +85,9 @@ public final class JdbcTransactionTemplate {
      */
     @SuppressWarnings("ThrowFromFinallyBlock")
     private static <T> T execute(
-            final Connection connection,
-            final JdbcTransaction<T> transaction,
-            final JdbcConnectionCleanup cleanup) throws Exception {
+            Connection connection,
+            JdbcTransaction<T> transaction,
+            JdbcConnectionCleanup cleanup) throws Exception {
         var originalAutoCommit = connection.getAutoCommit();
         connection.setAutoCommit(false);
         Throwable primaryFailure = null;
@@ -117,8 +117,8 @@ public final class JdbcTransactionTemplate {
      * @param originalFailure original transaction failure
      */
     private static void rollback(
-            final Connection connection,
-            final Throwable originalFailure) {
+            Connection connection,
+            Throwable originalFailure) {
         try {
             connection.rollback();
         } catch (SQLException rollbackFailure) {
@@ -135,9 +135,9 @@ public final class JdbcTransactionTemplate {
      * @return checked or unchecked cleanup failure, or null
      */
     private static Exception cleanup(
-            final Connection connection,
-            final JdbcConnectionCleanup cleanup,
-            final boolean originalAutoCommit) {
+            Connection connection,
+            JdbcConnectionCleanup cleanup,
+            boolean originalAutoCommit) {
         Exception failure = null;
         try {
             cleanup.cleanup(connection);
@@ -172,9 +172,9 @@ public final class JdbcTransactionTemplate {
          * @param cleanup input cleanup
          */
         private static void requireArguments(
-                final String failureMessage,
-                final JdbcTransaction<?> transaction,
-                final JdbcConnectionCleanup cleanup) {
+                String failureMessage,
+                JdbcTransaction<?> transaction,
+                JdbcConnectionCleanup cleanup) {
             if (failureMessage == null || failureMessage.isBlank()) {
                 throw new IllegalArgumentException("failureMessage must not be blank");
             }

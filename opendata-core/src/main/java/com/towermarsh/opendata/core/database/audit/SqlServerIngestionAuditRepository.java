@@ -30,7 +30,8 @@ public final class SqlServerIngestionAuditRepository
     /**
      * insert data set details
      */
-    private static final String START_RUN_SQL = """
+    private static final String START_RUN_SQL
+            = """
             INSERT INTO core.ingestion_run
                 (dataset_id, status, started_at, source_page_url,
                  host_name, application_version)
@@ -42,7 +43,8 @@ public final class SqlServerIngestionAuditRepository
     /**
      * insert source file detail
      */
-    private static final String SOURCE_FILE_SQL = """
+    private static final String SOURCE_FILE_SQL
+            = """
             INSERT INTO core.source_file
                 (ingestion_run_id, source_uri, original_file_name, content_type,
                  size_bytes, sha256, downloaded_at)
@@ -52,7 +54,8 @@ public final class SqlServerIngestionAuditRepository
     /**
      * insert completion status
      */
-    private static final String COMPLETE_RUN_SQL = """
+    private static final String COMPLETE_RUN_SQL
+            = """
             UPDATE core.ingestion_run
             SET status = ?,
                 finished_at = ?,
@@ -67,7 +70,8 @@ public final class SqlServerIngestionAuditRepository
     /**
      * insert error state
      */
-    private static final String ERROR_SQL = """
+    private static final String ERROR_SQL
+            = """
             INSERT INTO core.ingestion_error
                 (ingestion_run_id, source_file_id, source_row_number,
                  processing_stage, error_code, error_message, raw_payload)
@@ -82,7 +86,7 @@ public final class SqlServerIngestionAuditRepository
      * @param connectionManager connection
      */
     public SqlServerIngestionAuditRepository(
-            final DatabaseConnectionManager connectionManager) {
+            DatabaseConnectionManager connectionManager) {
         this.connectionManager = Objects.requireNonNull(
                 connectionManager, "connectionManager");
     }
@@ -98,11 +102,12 @@ public final class SqlServerIngestionAuditRepository
      */
     @Override
     public long startRun(
-            final String datasetCode,
-            final URI sourcePageUri,
-            final String applicationVersion) throws DatabaseException {
+            String datasetCode,
+            URI sourcePageUri,
+            String applicationVersion) throws DatabaseException {
         Objects.requireNonNull(datasetCode, "datasetCode");
-        try (var connection = connectionManager.getConnection(); var statement
+        try (var connection
+                = connectionManager.getConnection(); var statement
                 = connection.prepareStatement(START_RUN_SQL, Statement.RETURN_GENERATED_KEYS)) {
             statement.setString(1, sourcePageUri == null ? null : sourcePageUri.toString());
             statement.setString(2, hostName());
@@ -127,10 +132,11 @@ public final class SqlServerIngestionAuditRepository
      */
     @Override
     public long registerSourceFile(
-            final long ingestionRunId,
-            final SourceFileMetadata metadata) throws DatabaseException {
+            long ingestionRunId,
+            SourceFileMetadata metadata) throws DatabaseException {
         Objects.requireNonNull(metadata, "metadata");
-        try (var connection = connectionManager.getConnection(); var statement
+        try (var connection
+                = connectionManager.getConnection(); var statement
                 = connection.prepareStatement(SOURCE_FILE_SQL, Statement.RETURN_GENERATED_KEYS)) {
             statement.setLong(1, ingestionRunId);
             statement.setString(2, metadata.sourceUri().toString());
@@ -155,10 +161,11 @@ public final class SqlServerIngestionAuditRepository
      */
     @Override
     public void completeRun(
-            final long ingestionRunId,
-            final IngestionRunCompletion completion) throws DatabaseException {
+            long ingestionRunId,
+            IngestionRunCompletion completion) throws DatabaseException {
         Objects.requireNonNull(completion, "completion");
-        try (var connection = connectionManager.getConnection(); var statement
+        try (var connection
+                = connectionManager.getConnection(); var statement
                 = connection.prepareStatement(COMPLETE_RUN_SQL)) {
             statement.setString(1, completion.status().name());
             statement.setTimestamp(2, Timestamp.from(completion.finishedAt()));
@@ -191,14 +198,15 @@ public final class SqlServerIngestionAuditRepository
      */
     @Override
     public void recordError(
-            final long ingestionRunId,
-            final Long sourceFileId,
-            final Long sourceRowNumber,
-            final String stage,
-            final String errorCode,
-            final String message,
-            final String rawPayload) throws DatabaseException {
-        try (Connection connection = connectionManager.getConnection(); var statement
+            long ingestionRunId,
+            Long sourceFileId,
+            Long sourceRowNumber,
+            String stage,
+            String errorCode,
+            String message,
+            String rawPayload) throws DatabaseException {
+        try (var connection
+                = connectionManager.getConnection(); var statement
                 = connection.prepareStatement(ERROR_SQL)) {
             statement.setLong(1, ingestionRunId);
             setNullableLong(statement, 2, sourceFileId);
@@ -221,7 +229,9 @@ public final class SqlServerIngestionAuditRepository
      * @return the generated key result
      * @throws DatabaseException if the operation fails
      */
-    private static long generatedKey(final PreparedStatement statement, final String description) throws DatabaseException {
+    private static long generatedKey(
+            PreparedStatement statement, 
+            String description) throws DatabaseException {
         try (var keys = statement.getGeneratedKeys()) {
             if (!keys.next()) {
                 throw new SQLException("No generated key returned for " + description);
@@ -241,9 +251,9 @@ public final class SqlServerIngestionAuditRepository
      * @throws DatabaseException if the operation fails
      */
     private static void setNullableLong(
-            final PreparedStatement statement,
-            final int index,
-            final Long value) throws DatabaseException {
+            PreparedStatement statement,
+            int index,
+            Long value) throws DatabaseException {
         try {
             if (value == null) {
                 statement.setNull(index, java.sql.Types.BIGINT);

@@ -62,7 +62,7 @@ public record SourceFileMetadata(
      * @param name field name for error reporting
      * @return trimmed text value
      */
-    private static String requireText(final String value, final String name) {
+    private static String requireText(String value, String name) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(name + " cannot be blank");
         }

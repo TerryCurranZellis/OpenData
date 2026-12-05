@@ -22,5 +22,5 @@ public interface OpenDataPlugin {
      * @return row-count metrics describing the execution result
      * @throws Exception if plugin execution fails
      */
-    PluginMetrics execute(final PluginExecutionContext context) throws Exception;
+    PluginMetrics execute(PluginExecutionContext context) throws Exception;
 }

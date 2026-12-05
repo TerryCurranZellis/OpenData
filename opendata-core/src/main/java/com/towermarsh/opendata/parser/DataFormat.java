@@ -11,26 +11,28 @@ import java.util.Objects;
 
 /**
  * Tabular and structured file formats understood by the parser factory.
-  *
+ *
  * @author Terry Curran
  * @version 4.4.0
  */
 public enum DataFormat {
 
     /**
-     *
+     * .csv
      */
     CSV,
-
     /**
-     *
+     * .xls, or .xlsx
      */
     EXCEL,
-
     /**
-     *
+     * .json file
      */
-    JSON;
+    JSON,
+    /*
+    .pdf
+     */
+    PDF;
 
     /**
      * Determines a format from a filename extension.
@@ -38,22 +40,25 @@ public enum DataFormat {
      * @param file source file
      * @return detected format
      */
-    public static DataFormat fromPath(final Path file) {
+    public static DataFormat fromPath(Path file) {
         Objects.requireNonNull(file, "file");
         var fileName = file.getFileName();
         if (fileName == null) {
             throw new IllegalArgumentException("Path must include a file name: " + file);
         }
-        String name = fileName.toString().toLowerCase(Locale.ROOT);
-        if (name.endsWith(".csv")) {
-            return CSV;
-        }
-        if (name.endsWith(".xls") || name.endsWith(".xlsx")) {
-            return EXCEL;
-        }
-        if (name.endsWith(".json")) {
-            return JSON;
-        }
-        throw new IllegalArgumentException("Unsupported data file format: " + file);
+        var name = fileName.toString().toLowerCase(Locale.ROOT);
+        var index = name.lastIndexOf('.');
+        var extension = index >= 0 ? name.substring(index) : "";
+        return switch (extension) {
+            case ".csv" ->
+                CSV;
+            case ".xls", ".xlsx" ->
+                EXCEL;
+            case ".json" ->
+                JSON;
+            default ->
+                throw new IllegalArgumentException(
+                        "Unsupported data file format: " + file);
+        };
     }
 }

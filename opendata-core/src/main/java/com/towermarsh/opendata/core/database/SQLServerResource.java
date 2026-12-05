@@ -61,7 +61,7 @@ public final class SQLServerResource implements DatabaseResourceManager {
      *
      * @param configuration database pool configuration
      */
-    private SQLServerResource(final DatabasePoolConfiguration configuration) {
+    private SQLServerResource(DatabasePoolConfiguration configuration) {
         Objects.requireNonNull(configuration, "configuration");
         poolName = configuration.poolName();
         poolUrl = POOL_URL_PREFIX + poolName;
@@ -105,7 +105,7 @@ public final class SQLServerResource implements DatabaseResourceManager {
      * @param configuration database pool configuration
      * @return initialised singleton resource
      */
-    public static SQLServerResource initialise(final DatabasePoolConfiguration configuration) {
+    public static SQLServerResource initialise(DatabasePoolConfiguration configuration) {
         synchronized (LOCK) {
             if (instance != null && !instance.closed.get()) {
                 return instance;
@@ -154,7 +154,7 @@ public final class SQLServerResource implements DatabaseResourceManager {
      * @param connection connection to close
      */
     @Override
-    public void close(final Connection connection) {
+    public void close(Connection connection) {
         closeAndLog(connection, "connection");
     }
 
@@ -164,7 +164,7 @@ public final class SQLServerResource implements DatabaseResourceManager {
      * @param statement statement to close
      */
     @Override
-    public void close(final PreparedStatement statement) {
+    public void close(PreparedStatement statement) {
         closeAndLog(statement, "prepared statement");
     }
 
@@ -174,7 +174,7 @@ public final class SQLServerResource implements DatabaseResourceManager {
      * @param resultSet result set to close
      */
     @Override
-    public void close(final ResultSet resultSet) {
+    public void close(ResultSet resultSet) {
         closeAndLog(resultSet, "result set");
     }
 
@@ -243,7 +243,7 @@ public final class SQLServerResource implements DatabaseResourceManager {
      * @param resource resource to close
      * @param description resource description for error reporting
      */
-    private static void closeAndLog(final AutoCloseable resource, final String description) {
+    private static void closeAndLog(AutoCloseable resource, String description) {
         if (resource == null) {
             return;
         }

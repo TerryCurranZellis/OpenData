@@ -25,18 +25,17 @@ public class TransformService {
      * @param records input records
      * @return transformed records
      */
-    public List<Map<String, String>> transform(
-            final List<Map<String, String>> records) {
-
+    public List<Map<String, String>> transform(List<Map<String, String>> records) {
         return mapRecords(records, this::cleanRecord);
     }
 
     /**
      * Applies a reusable, type-safe transformation to source records.
      *
-     * <p>The mapping supports different input and output types, including
-     * subtype collections and mappings accepting supertypes. As with the
-     * original tabular transform, the returned list remains mutable.</p>
+     * <p>
+     * The mapping supports different input and output types, including subtype
+     * collections and mappings accepting supertypes. As with the original
+     * tabular transform, the returned list remains mutable.</p>
      *
      * @param <S> input record type
      * @param <T> output record type
@@ -45,8 +44,8 @@ public class TransformService {
      * @return transformed records in input order
      */
     public <S, T> List<T> mapRecords(
-            final List<? extends S> records,
-            final Function<? super S, ? extends T> mapping) {
+            List<? extends S> records,
+            Function<? super S, ? extends T> mapping) {
         Objects.requireNonNull(records, "records");
         Objects.requireNonNull(mapping, "mapping");
         return records.stream().map(mapping).collect(Collectors.toList());
@@ -59,7 +58,7 @@ public class TransformService {
      * @return result of clean record
      */
     private Map<String, String> cleanRecord(
-            final Map<String, String> record) {
+            Map<String, String> record) {
 
         record.replaceAll(
                 (key, value)

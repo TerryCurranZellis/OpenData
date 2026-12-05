@@ -22,7 +22,7 @@ public class ImportException extends OpenDataException {
      *
      * @param message the detail message
      */
-    public ImportException(final String message) {
+    public ImportException(String message) {
         super(message);
     }
 
@@ -32,10 +32,7 @@ public class ImportException extends OpenDataException {
      * @param message the detail message
      * @param cause the cause of this exception
      */
-    public ImportException(
-            final String message,
-            final Throwable cause) {
-
+    public ImportException(String message, Throwable cause) {
         super(message, cause);
     }
 }

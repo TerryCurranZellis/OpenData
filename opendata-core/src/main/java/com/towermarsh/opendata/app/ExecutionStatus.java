@@ -76,7 +76,7 @@ public enum ExecutionStatus {
      * @param statusCode status code
      * @param displayName display name
      */
-    ExecutionStatus(final int statusCode, final String displayName) {
+    ExecutionStatus(int statusCode, String displayName) {
         this.statusCode = statusCode;
         this.displayName = displayName;
     }

@@ -69,8 +69,8 @@ public class OpenDataApplication {
      * @throws InterruptedException when concurrent execution is interrupted
      */
     public ExecutionStatus start(
-            final CommandLineArguments arguments,
-            final CommandLineArgumentsProcessor processor)
+            CommandLineArguments arguments,
+            CommandLineArgumentsProcessor processor)
             throws IOException, InterruptedException {
         if (arguments.helpRequested()) {
             processor.printHelp(new PrintWriter(System.out, true, StandardCharsets.UTF_8));
@@ -135,9 +135,9 @@ public class OpenDataApplication {
      * @param registry registered plugin registry
      */
     private static void printPluginConfiguration(
-            final CommandLineArguments arguments,
-            final DatabaseResourceManager database,
-            final JdbcPluginRegistry registry) {
+            CommandLineArguments arguments,
+            DatabaseResourceManager database,
+            JdbcPluginRegistry registry) {
         var pluginId = arguments.pluginIds().get(0);
         var plugin = registry.find(pluginId)
                 .orElseThrow(() -> new PluginRegistryException(
@@ -173,10 +173,10 @@ public class OpenDataApplication {
      * @throws InterruptedException when concurrent execution is interrupted
      */
     private static ExecutionStatus runPlugins(
-            final CommandLineArguments arguments,
-            final ApplicationBootstrapProperties bootstrap,
-            final DatabaseResourceManager configurationDatabase,
-            final JdbcPluginRegistry registry) throws IOException, InterruptedException {
+            CommandLineArguments arguments,
+            ApplicationBootstrapProperties bootstrap,
+            DatabaseResourceManager configurationDatabase,
+            JdbcPluginRegistry registry) throws IOException, InterruptedException {
         var propertiesSource = bootstrap.useDatabaseProperties()
                 ? new JdbcConfigurationPropertiesSource(configurationDatabase)
                 : new ClasspathConfigurationPropertiesSource();
@@ -249,12 +249,12 @@ public class OpenDataApplication {
      * @param registeredPlugins list of registered plugins
      */
     private static void registerPlugins(
-            final CommandLineArguments arguments,
-            final ApplicationBootstrapProperties bootstrap,
-            final ApplicationBootstrapPropertiesLoader bootstrapLoader,
-            final ConfigurationPasswordCipher passwordCipher,
-            final DatabaseResourceManager database,
-            final JdbcPluginRegistry registeredPlugins) {
+            CommandLineArguments arguments,
+            ApplicationBootstrapProperties bootstrap,
+            ApplicationBootstrapPropertiesLoader bootstrapLoader,
+            ConfigurationPasswordCipher passwordCipher,
+            DatabaseResourceManager database,
+            JdbcPluginRegistry registeredPlugins) {
         var classpathSource = new ClasspathConfigurationPropertiesSource();
         var resolver = new PluginRegistrationResolver();
         List<PluginRegistration> registrations;
@@ -299,9 +299,9 @@ public class OpenDataApplication {
      * disabling
      */
     private static void administerSelected(
-            final CommandLineArguments arguments,
-            final JdbcPluginRegistry registry,
-            final AdministrationAction action) {
+            CommandLineArguments arguments,
+            JdbcPluginRegistry registry,
+            AdministrationAction action) {
         List<String> pluginIds = arguments.allPluginsRequested()
                 ? registry.list().stream().map(PluginDescriptor::id).toList()
                 : arguments.pluginIds();
@@ -330,7 +330,7 @@ public class OpenDataApplication {
      *
      * @param registry database connection to registry
      */
-    private static void printRegisteredPlugins(final JdbcPluginRegistry registry) {
+    private static void printRegisteredPlugins(JdbcPluginRegistry registry) {
         var plugins = registry.list();
         if (plugins.isEmpty()) {
             LOGGER.info("No plugins are registered.");
@@ -354,8 +354,8 @@ public class OpenDataApplication {
      * @param arguments arguments
      */
     private static void requireDatabasePassword(
-            final ApplicationBootstrapProperties bootstrap,
-            final CommandLineArguments arguments) {
+            ApplicationBootstrapProperties bootstrap,
+            CommandLineArguments arguments) {
         if (bootstrap.databasePassword().isBlank()) {
             var purpose = arguments.registerRequested()
                     ? "--register"
@@ -370,7 +370,7 @@ public class OpenDataApplication {
      *
      * @param arguments check if parallel is set
      */
-    private static void noteIgnoredParallelism(final CommandLineArguments arguments) {
+    private static void noteIgnoredParallelism(CommandLineArguments arguments) {
         if (arguments.parallelism().isPresent()) {
             LOGGER.log(Level.INFO,
                     "--parallelism is ignored for plugin administration operations.");
@@ -393,7 +393,7 @@ public class OpenDataApplication {
          *
          * @param displayText display text
          */
-        AdministrationAction(final String displayText) {
+        AdministrationAction(String displayText) {
             this.displayText = displayText;
         }
     }

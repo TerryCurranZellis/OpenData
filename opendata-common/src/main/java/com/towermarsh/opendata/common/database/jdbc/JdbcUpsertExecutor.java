@@ -44,10 +44,10 @@ public class JdbcUpsertExecutor {
      * @throws SQLException when persistence fails
      */
     public static <T, C> JdbcUpsertResult execute(
-            final Connection connection,
-            final Iterable<? extends T> records,
-            final C context,
-            final JdbcUpsertAdapter<? super T, C> adapter) throws SQLException {
+            Connection connection,
+            Iterable<? extends T> records,
+            C context,
+            JdbcUpsertAdapter<? super T, C> adapter) throws SQLException {
         Objects.requireNonNull(connection, "connection");
         Objects.requireNonNull(records, "records");
         Objects.requireNonNull(context, "context");
@@ -69,8 +69,8 @@ public class JdbcUpsertExecutor {
     }
 
     /**
-     * Updates each record, inserting it when the update affects no rows.
-     * A dry run never borrows a connection. The entire input is one transaction.
+     * Updates each record, inserting it when the update affects no rows. A dry
+     * run never borrows a connection. The entire input is one transaction.
      *
      * @param <T> record type
      * @param records records to persist
@@ -85,11 +85,15 @@ public class JdbcUpsertExecutor {
      * @throws SQLException when persistence fails
      * @since 4.4.0
      */
-    public static <T> PluginMetrics executePrepared(final List<T> records,
-            final PluginExecutionContext context, final String updateSql, final String insertSql,
-            final JdbcStatementBinder<? super T> updateBinder,
-            final JdbcStatementBinder<? super T> insertBinder, final Logger logger,
-            final String pluginId) throws SQLException {
+    public static <T> PluginMetrics executePrepared(
+            List<T> records,
+            PluginExecutionContext context,
+            String updateSql,
+            String insertSql,
+            JdbcStatementBinder<? super T> updateBinder,
+            JdbcStatementBinder<? super T> insertBinder,
+            Logger logger,
+            String pluginId) throws SQLException {
         Objects.requireNonNull(records, "records");
         Objects.requireNonNull(context, "context");
         if (context.dryRun()) {
@@ -105,8 +109,9 @@ public class JdbcUpsertExecutor {
             try {
                 // Close both statements before committing so that a close failure
                 // cannot report a failed load after its data has been committed.
-                try (var update = connection.prepareStatement(updateSql);
-                        var insert = connection.prepareStatement(insertSql)) {
+                try (var update
+                        = connection.prepareStatement(updateSql); var insert
+                        = connection.prepareStatement(insertSql)) {
                     for (var record : records) {
                         updateBinder.bind(update, record);
                         if (update.executeUpdate() > 0) {
@@ -156,8 +161,10 @@ public class JdbcUpsertExecutor {
      * @throws SQLException when binding fails
      * @since 4.4.0
      */
-    public static void bindNullableDecimals(final PreparedStatement statement, final int first,
-            final List<? extends Number> values) throws SQLException {
+    public static void bindNullableDecimals(
+            PreparedStatement statement,
+            int first,
+            List<? extends Number> values) throws SQLException {
         for (var i = 0; i < values.size(); i++) {
             var value = values.get(i);
             if (value == null) {

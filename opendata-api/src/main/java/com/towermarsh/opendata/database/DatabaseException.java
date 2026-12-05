@@ -21,7 +21,7 @@ public class DatabaseException extends RuntimeException {
      *
      * @param message explanation of the failure
      */
-    public DatabaseException(final String message) {
+    public DatabaseException(String message) {
         super(message);
     }
 
@@ -31,7 +31,7 @@ public class DatabaseException extends RuntimeException {
      * @param message explanation of the failure
      * @param cause underlying failure
      */
-    public DatabaseException(final String message, final Throwable cause) {
+    public DatabaseException(String message, Throwable cause) {
         super(message, cause);
     }
 }

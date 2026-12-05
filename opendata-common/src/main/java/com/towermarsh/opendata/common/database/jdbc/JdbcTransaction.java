@@ -26,5 +26,5 @@ public interface JdbcTransaction<T> {
      * @return transaction result
      * @throws Exception when processing fails
      */
-    T execute(final Connection connection) throws Exception;
+    T execute(Connection connection) throws Exception;
 }

@@ -47,7 +47,7 @@ public enum PluginCommand {
      *
      * @param displayName display name
      */
-    PluginCommand(final String displayName) {
+    PluginCommand(String displayName) {
         this.displayName = displayName;
     }
 

@@ -22,7 +22,7 @@ public class OpenDataException extends Exception {
      *
      * @param message the detail message
      */
-    public OpenDataException(final String message) {
+    public OpenDataException(String message) {
         super(message);
     }
 
@@ -32,10 +32,7 @@ public class OpenDataException extends Exception {
      * @param message the detail message
      * @param cause the cause of this exception
      */
-    public OpenDataException(
-            final String message,
-            final Throwable cause) {
-
+    public OpenDataException(String message, Throwable cause) {
         super(message, cause);
     }
 }

@@ -16,7 +16,7 @@ import java.util.Objects;
  * @param firstDataRowIndex zero-based first data row
  * @param evaluateFormulas whether formula results should be evaluated
  * @param skipCompletelyBlankRows whether fully blank rows are omitted
-  *
+ *
  * @author Terry Curran
  * @version 4.4.0
  */
@@ -28,7 +28,9 @@ public record ExcelParserOptions(
         boolean evaluateFormulas,
         boolean skipCompletelyBlankRows) {
 
-    /** Validates and normalises record components. */
+    /**
+     * Validates and normalises record components.
+     */
     public ExcelParserOptions {
         sheetName = Objects.requireNonNullElse(sheetName, "").trim();
         if (sheetIndex < 0 || headerRowIndex < 0 || firstDataRowIndex < 0) {

@@ -16,26 +16,37 @@ import java.util.Objects;
  * @author Terry Curran
  * @version 4.4.0
  */
-public record DataSourceDefinition(String name, String description, String url) {
+public record DataSourceDefinition(
+        String name,
+        String description,
+        String url) {
 
-    /** Validates source metadata. */
+    /**
+     * Validates source metadata.
+     */
     public DataSourceDefinition {
         Objects.requireNonNull(name, "name");
         Objects.requireNonNull(description, "description");
         Objects.requireNonNull(url, "url");
     }
 
-    /** @return source name; legacy JavaBeans accessor */
+    /**
+     * @return source name; legacy JavaBeans accessor
+     */
     public String getName() {
         return name;
     }
 
-    /** @return source description; legacy JavaBeans accessor */
+    /**
+     * @return source description; legacy JavaBeans accessor
+     */
     public String getDescription() {
         return description;
     }
 
-    /** @return source URL; legacy JavaBeans accessor */
+    /**
+     * @return source URL; legacy JavaBeans accessor
+     */
     public String getUrl() {
         return url;
     }

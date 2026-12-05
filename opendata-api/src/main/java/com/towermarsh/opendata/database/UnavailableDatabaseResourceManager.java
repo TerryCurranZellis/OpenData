@@ -10,7 +10,8 @@ import java.sql.Connection;
 /**
  * Fail-closed database resource used by plugins during non-writing dry runs.
  *
- * <p>This implementation is shared by Core and plugin tests without introducing
+ * <p>
+ * This implementation is shared by Core and plugin tests without introducing
  * any dependency on the Core application from provider plugins.</p>
  *
  * @author Terry Curran

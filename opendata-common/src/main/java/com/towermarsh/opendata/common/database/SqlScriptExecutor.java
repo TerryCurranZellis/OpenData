@@ -39,9 +39,9 @@ public class SqlScriptExecutor {
      * @param resource absolute classpath resource name, without leading slash
      */
     public static void executeResource(
-            final DatabaseResourceManager database,
-            final ClassLoader loader,
-            final String resource) {
+            DatabaseResourceManager database,
+            ClassLoader loader,
+            String resource) {
         Objects.requireNonNull(database, "database");
         Objects.requireNonNull(loader, "loader");
         Objects.requireNonNull(resource, "resource");
@@ -71,9 +71,9 @@ public class SqlScriptExecutor {
      * @throws SQLException if execute fails
      */
     private static void execute(
-            final Connection connection,
-            final String script,
-            final String name) throws SQLException {
+            Connection connection,
+            String script,
+            String name) throws SQLException {
         var number = 0;
         for (var batch : SqlBatchParser.batches(script)) {
             number++;

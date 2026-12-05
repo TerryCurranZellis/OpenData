@@ -64,7 +64,7 @@ public enum DatasetFormat {
      * @param value configured value
      * @return matching format
      */
-    public static DatasetFormat parse(final String value) {
+    public static DatasetFormat parse(String value) {
         return Enum.valueOf(
                 DatasetFormat.class,
                 value.trim().replace('-', '_').toUpperCase(java.util.Locale.ROOT));

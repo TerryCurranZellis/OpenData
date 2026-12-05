@@ -31,12 +31,13 @@ public abstract class SqlResourcePluginRegistrar implements PluginRegistrar {
      * Creates the registrar.
      *
      * @param pluginId plugin identifier
-     * @param scriptResource classpath resource of the schema script, e.g. {@code sql/plugins/x.sql}
+     * @param scriptResource classpath resource of the schema script, e.g.
+     * {@code sql/plugins/x.sql}
      */
-    @SuppressFBWarnings(value = "CT_CONSTRUCTOR_THROW", justification =
-            "This intentionally extensible base validates only supplied identifiers; "
+    @SuppressFBWarnings(value = "CT_CONSTRUCTOR_THROW", justification
+            = "This intentionally extensible base validates only supplied identifiers; "
             + "it never leaks a reference to the partially constructed registrar.")
-    protected SqlResourcePluginRegistrar(final String pluginId, final String scriptResource) {
+    protected SqlResourcePluginRegistrar(String pluginId, String scriptResource) {
         this.pluginId = Objects.requireNonNull(pluginId, "pluginId");
         this.scriptResource = Objects.requireNonNull(scriptResource, "scriptResource");
     }
@@ -53,7 +54,7 @@ public abstract class SqlResourcePluginRegistrar implements PluginRegistrar {
      * {@inheritDoc}
      */
     @Override
-    public void register(final DatabaseResourceManager database) {
+    public void register(DatabaseResourceManager database) {
         LOGGER.info(() -> "Creating database objects for plugin %s from %s".formatted(pluginId, scriptResource));
         try {
             SqlScriptExecutor.executeResource(database, getClass().getClassLoader(), scriptResource);

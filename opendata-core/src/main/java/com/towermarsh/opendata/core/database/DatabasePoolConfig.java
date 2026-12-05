@@ -120,7 +120,7 @@ public record DatabasePoolConfig(
      * @param properties properties to read
      * @return parsed pool settings
      */
-    public static DatabasePoolConfig from(final Properties properties) {
+    public static DatabasePoolConfig from(Properties properties) {
         Objects.requireNonNull(properties, "properties");
         DatabasePoolConfig defaults = defaults();
         return new DatabasePoolConfig(
@@ -151,7 +151,7 @@ public record DatabasePoolConfig(
      * @param defaultValue fallback value
      * @return parsed integer value
      */
-    private static int integer(final Properties properties, final String name, final int defaultValue) {
+    private static int integer(Properties properties, String name, int defaultValue) {
         return Integer.parseInt(properties.getProperty(PREFIX + name, String.valueOf(defaultValue)).trim());
     }
 
@@ -163,7 +163,7 @@ public record DatabasePoolConfig(
      * @param defaultValue fallback value
      * @return parsed long value
      */
-    private static long longValue(final Properties properties, final String name, final long defaultValue) {
+    private static long longValue(Properties properties, String name, long defaultValue) {
         return Long.parseLong(properties.getProperty(PREFIX + name, String.valueOf(defaultValue)).trim());
     }
 
@@ -176,9 +176,9 @@ public record DatabasePoolConfig(
      * @return parsed boolean value
      */
     private static boolean booleanValue(
-            final Properties properties,
-            final String name,
-            final boolean defaultValue) {
+            Properties properties,
+            String name,
+            boolean defaultValue) {
         return Boolean.parseBoolean(
                 properties.getProperty(PREFIX + name, String.valueOf(defaultValue)).trim());
     }

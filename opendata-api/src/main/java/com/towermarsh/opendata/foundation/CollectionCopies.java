@@ -26,15 +26,17 @@ public final class CollectionCopies {
     /**
      * Copies a nullable collection to a non-null immutable list snapshot.
      *
-     * <p>A null input produces an empty list. Null elements are rejected,
-     * preserving the behaviour of {@link List#copyOf(java.util.Collection)}.</p>
+     * <p>
+     * A null input produces an empty list. Null elements are rejected,
+     * preserving the behaviour of
+     * {@link List#copyOf(java.util.Collection)}.</p>
      *
      * @param <T> type of elements in the returned list
      * @param values source values, or null
      * @return an immutable snapshot, or an empty list if values is null
      * @throws NullPointerException if a source element is null
      */
-    public static <T> List<T> immutableOrEmpty(final Collection<? extends T> values) {
+    public static <T> List<T> immutableOrEmpty(Collection<? extends T> values) {
         return values == null ? List.of() : List.copyOf(values);
     }
 }

@@ -13,7 +13,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.logging.ConsoleHandler;
 import java.util.logging.FileHandler;
-import java.util.logging.Handler;
 import java.util.logging.Level;
 import java.util.Optional;
 import java.util.logging.Logger;
@@ -52,7 +51,7 @@ public class LoggingManager {
      * @param logDirectory log output directory
      * @throws IOException if logging cannot be initialised
      */
-    public static void initialise(final Path logDirectory) throws IOException {
+    public static void initialise(Path logDirectory) throws IOException {
         configure(new LoggingConfiguration(logDirectory, 10_485_760, 10, true), false);
     }
 
@@ -64,7 +63,9 @@ public class LoggingManager {
      * @param verbose whether `FINE` logging should be enabled
      * @throws IOException if a file handler cannot be created
      */
-    public static void configure(final LoggingConfiguration configuration, final boolean verbose) throws IOException {
+    public static void configure(
+            LoggingConfiguration configuration, 
+            boolean verbose) throws IOException {
         synchronized (LOCK) {
             Files.createDirectories(configuration.directory());
             activeLogDirectory = configuration.directory().toAbsolutePath().normalize();
@@ -105,7 +106,7 @@ public class LoggingManager {
      *
      * @param verbose whether FINE logging should be enabled
      */
-    public static void setVerbose(final boolean verbose) {
+    public static void setVerbose(boolean verbose) {
         synchronized (LOCK) {
             var level = verbose ? Level.FINE : Level.INFO;
             ROOT.setLevel(level);

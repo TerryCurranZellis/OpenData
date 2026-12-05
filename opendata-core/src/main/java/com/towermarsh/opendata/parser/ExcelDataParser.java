@@ -26,7 +26,7 @@ import org.apache.poi.ss.usermodel.WorkbookFactory;
 
 /**
  * Parser for Excel `.xls` and `.xlsx` workbooks.
-  *
+ *
  * @author Terry Curran
  * @version 4.4.0
  */
@@ -46,7 +46,7 @@ public final class ExcelDataParser implements DataParser<Map<String, String>> {
      *
      * @param options Excel parser options
      */
-    public ExcelDataParser(final ExcelParserOptions options) {
+    public ExcelDataParser(ExcelParserOptions options) {
         this.options = Objects.requireNonNull(options, "options");
     }
 
@@ -58,10 +58,11 @@ public final class ExcelDataParser implements DataParser<Map<String, String>> {
      * @throws ImportException if parse fails
      */
     @Override
-    public List<Map<String, String>> parse(final Path file) throws ImportException {
+    public List<Map<String, String>> parse(Path file) throws ImportException {
         Objects.requireNonNull(file, "file");
-        try (var input = Files.newInputStream(file);
-                var workbook = WorkbookFactory.create(input)) {
+        try (var input
+                = Files.newInputStream(file); var workbook
+                = WorkbookFactory.create(input)) {
             var sheet = selectSheet(workbook);
             var headerRow = sheet.getRow(options.headerRowIndex());
             if (headerRow == null) {
@@ -71,13 +72,13 @@ public final class ExcelDataParser implements DataParser<Map<String, String>> {
             }
 
             var formatter = new DataFormatter(Locale.UK);
-            FormulaEvaluator evaluator = options.evaluateFormulas()
+            var evaluator = options.evaluateFormulas()
                     ? workbook.getCreationHelper().createFormulaEvaluator()
                     : null;
             var headers = readHeaders(headerRow, formatter, evaluator);
             var records = new ArrayList<Map<String, String>>();
 
-            for (int rowIndex = options.firstDataRowIndex();
+            for (var rowIndex = options.firstDataRowIndex();
                     rowIndex <= sheet.getLastRowNum();
                     rowIndex++) {
                 var row = sheet.getRow(rowIndex);
@@ -102,9 +103,9 @@ public final class ExcelDataParser implements DataParser<Map<String, String>> {
      * @return selected sheet
      * @throws ImportException if the configured sheet cannot be resolved
      */
-    private Sheet selectSheet(final Workbook workbook) throws ImportException {
+    private Sheet selectSheet(Workbook workbook) throws ImportException {
         if (!options.sheetName().isBlank()) {
-            Sheet sheet = workbook.getSheet(options.sheetName());
+            var sheet = workbook.getSheet(options.sheetName());
             if (sheet == null) {
                 throw new ImportException(
                         "Workbook does not contain sheet: " + options.sheetName());
@@ -129,9 +130,9 @@ public final class ExcelDataParser implements DataParser<Map<String, String>> {
      * @throws ImportException if the header row contains no cells
      */
     private static List<String> readHeaders(
-            final Row headerRow,
-            final DataFormatter formatter,
-            final FormulaEvaluator evaluator) throws ImportException {
+            Row headerRow,
+            DataFormatter formatter,
+            FormulaEvaluator evaluator) throws ImportException {
         var columnCount = Math.max(0, headerRow.getLastCellNum());
         if (columnCount == 0) {
             throw new ImportException("Excel header row contains no cells");
@@ -139,7 +140,7 @@ public final class ExcelDataParser implements DataParser<Map<String, String>> {
 
         var headers = new ArrayList<String>(columnCount);
         var occurrences = new HashMap<String, Integer>();
-        for (int columnIndex = 0; columnIndex < columnCount; columnIndex++) {
+        for (var columnIndex = 0; columnIndex < columnCount; columnIndex++) {
             var raw = format(headerRow.getCell(columnIndex), formatter, evaluator).trim();
             var base = raw.isEmpty() ? "COLUMN_" + (columnIndex + 1) : raw;
             var occurrence = occurrences.merge(base, 1, Integer::sum);
@@ -158,12 +159,12 @@ public final class ExcelDataParser implements DataParser<Map<String, String>> {
      * @return row values keyed by header
      */
     private static Map<String, String> readRow(
-            final Row row,
-            final List<String> headers,
-            final DataFormatter formatter,
-            final FormulaEvaluator evaluator) {
+            Row row,
+            List<String> headers,
+            DataFormatter formatter,
+            FormulaEvaluator evaluator) {
         var record = new LinkedHashMap<String, String>();
-        for (int columnIndex = 0; columnIndex < headers.size(); columnIndex++) {
+        for (var columnIndex = 0; columnIndex < headers.size(); columnIndex++) {
             var cell = row == null ? null : row.getCell(columnIndex);
             record.put(headers.get(columnIndex), format(cell, formatter, evaluator));
         }
@@ -179,9 +180,9 @@ public final class ExcelDataParser implements DataParser<Map<String, String>> {
      * @return formatted cell value
      */
     private static String format(
-            final Cell cell,
-            final DataFormatter formatter,
-            final FormulaEvaluator evaluator) {
+            Cell cell,
+            DataFormatter formatter,
+            FormulaEvaluator evaluator) {
         if (cell == null) {
             return "";
         }

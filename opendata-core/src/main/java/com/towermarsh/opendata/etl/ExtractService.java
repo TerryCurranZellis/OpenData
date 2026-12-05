@@ -38,10 +38,7 @@ public final class ExtractService<T> {
      * @param downloader file downloader
      * @param parser data parser
      */
-    public ExtractService(
-            final DataDownloader downloader,
-            final DataParser<T> parser) {
-
+    public ExtractService(DataDownloader downloader, DataParser<T> parser) {
         this.downloader = Objects.requireNonNull(downloader, "downloader");
         this.parser = Objects.requireNonNull(parser, "parser");
     }
@@ -56,17 +53,9 @@ public final class ExtractService<T> {
      * @throws DownloadException download failure
      * @throws ImportException parsing failure
      */
-    public List<T> extract(
-            final URI source,
-            final Path destination)
+    public List<T> extract(URI source, Path destination)
             throws DownloadException, ImportException {
-
-        var file
-                = downloader.download(
-                        source,
-                        destination);
-
-        return parser.parse(
-                file.getFilePath());
+        var file = downloader.download(source, destination);
+        return parser.parse(file.getFilePath());
     }
 }

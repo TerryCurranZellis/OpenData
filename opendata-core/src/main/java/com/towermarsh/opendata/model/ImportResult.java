@@ -15,25 +15,36 @@ package com.towermarsh.opendata.model;
  * @author Terry Curran
  * @version 4.4.0
  */
-public record ImportResult(String datasetId, long recordsProcessed,
-        long recordsFailed, boolean successful) {
+public record ImportResult(
+        String datasetId,
+        long recordsProcessed,
+        long recordsFailed,
+        boolean successful) {
 
-    /** @return dataset identifier, for legacy JavaBeans callers */
+    /**
+     * @return dataset identifier, for legacy JavaBeans callers
+     */
     public String getDatasetId() {
         return datasetId;
     }
 
-    /** @return processed count, for legacy JavaBeans callers */
+    /**
+     * @return processed count, for legacy JavaBeans callers
+     */
     public long getRecordsProcessed() {
         return recordsProcessed;
     }
 
-    /** @return failed count, for legacy JavaBeans callers */
+    /**
+     * @return failed count, for legacy JavaBeans callers
+     */
     public long getRecordsFailed() {
         return recordsFailed;
     }
 
-    /** @return success flag, for legacy JavaBeans callers */
+    /**
+     * @return success flag, for legacy JavaBeans callers
+     */
     public boolean isSuccessful() {
         return successful;
     }

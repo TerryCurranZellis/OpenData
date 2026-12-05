@@ -21,8 +21,8 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 
 /**
  * Creates an SQL Server database, SQL login, core schema, and permissions.
- * Administrator credentials remain in memory and are not persisted.
- * SQL resources are idempotent and run using administrator connections.
+ * Administrator credentials remain in memory and are not persisted. SQL
+ * resources are idempotent and run using administrator connections.
  *
  * @author Terry Curran
  * @since 4.0.0
@@ -30,12 +30,15 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
  */
 public final class SqlServerInitialiser {
 
-    /** Ordered core DDL resources, excluding CLI-only login creation scripts. */
-    private static final List<String> CORE_SCRIPTS = List.of(
-            "sql/setup/002-create-core-schema.sql",
-            "sql/setup/003-create-configuration-store.sql",
-            "sql/setup/003a-create-plugin-registry.sql",
-            "sql/setup/006-create-plugin-run-audit.sql");
+    /**
+     * Ordered core DDL resources, excluding CLI-only login creation scripts.
+     */
+    private static final List<String> CORE_SCRIPTS
+            = List.of(
+                    "sql/setup/002-create-core-schema.sql",
+                    "sql/setup/003-create-configuration-store.sql",
+                    "sql/setup/003a-create-plugin-registry.sql",
+                    "sql/setup/006-create-plugin-run-audit.sql");
 
     /**
      * Creates an SQL Server initialiser.
@@ -45,14 +48,14 @@ public final class SqlServerInitialiser {
     }
 
     /**
-     * Creates the database and application SQL login when absent, then runs
-     * the established core DDL scripts and grants the access needed for plugin
+     * Creates the database and application SQL login when absent, then runs the
+     * established core DDL scripts and grants the access needed for plugin
      * schema installation. On a retry, existing objects are retained.
      *
      * @param request validated first-run settings
      * @param progress status callback, never sent credentials
      */
-    public void initialise(final InitialisationRequest request, final Consumer<String> progress) {
+    public void initialise(InitialisationRequest request, Consumer<String> progress) {
         Objects.requireNonNull(request, "request");
         Objects.requireNonNull(progress, "progress");
         try {
@@ -88,8 +91,10 @@ public final class SqlServerInitialiser {
      * @param plugins validated plugins to initialise
      * @param progress status callback
      */
-    public void installPluginSchemas(final InitialisationRequest request,
-            final List<PluginRegistration> plugins, final Consumer<String> progress) {
+    public void installPluginSchemas(
+            InitialisationRequest request,
+            List<PluginRegistration> plugins, 
+            Consumer<String> progress) {
         Objects.requireNonNull(request, "request");
         Objects.requireNonNull(plugins, "plugins");
         Objects.requireNonNull(progress, "progress");
@@ -103,8 +108,8 @@ public final class SqlServerInitialiser {
     }
 
     /**
-     * Minimal connection-owning adapter for administrative plugin DDL.
-     * Every plugin registration hook borrows a fresh SQL Server connection.
+     * Minimal connection-owning adapter for administrative plugin DDL. Every
+     * plugin registration hook borrows a fresh SQL Server connection.
      */
     private static final class AdministratorDatabase implements DatabaseResourceManager {
 
@@ -115,7 +120,7 @@ public final class SqlServerInitialiser {
          *
          * @param request first-run settings
          */
-        private AdministratorDatabase(final InitialisationRequest request) {
+        private AdministratorDatabase(InitialisationRequest request) {
             this.request = request;
         }
 
@@ -131,7 +136,9 @@ public final class SqlServerInitialiser {
                     request.administrator(), request.administratorPassword());
         }
 
-        /** Closes this connection factory; connections are scoped per call. */
+        /**
+         * Closes this connection factory; connections are scoped per call.
+         */
         @Override
         public void close() {
             // No pooled connections or state to close.
@@ -145,9 +152,9 @@ public final class SqlServerInitialiser {
      * @param request install request
      * @throws SQLException when SQL Server rejects the statement
      */
-    private static void createDatabase(final Connection master, final InitialisationRequest request)
+    private static void createDatabase(Connection master, final InitialisationRequest request)
             throws SQLException {
-       var db = request.database();
+        var db = request.database();
         try (var check = master.prepareStatement("SELECT DB_ID(?)")) {
             check.setString(1, db);
             try (var result = check.executeQuery()) {
@@ -169,11 +176,11 @@ public final class SqlServerInitialiser {
      * @param request install request
      * @throws SQLException when login creation fails
      */
-    @SuppressFBWarnings(value = "SQL_NONCONSTANT_STRING_PASSED_TO_EXECUTE", justification =
-            "CREATE LOGIN does not accept JDBC parameters for identifiers or its DDL password; "
+    @SuppressFBWarnings(value = "SQL_NONCONSTANT_STRING_PASSED_TO_EXECUTE", justification
+            = "CREATE LOGIN does not accept JDBC parameters for identifiers or its DDL password; "
             + "InitialisationRequest restricts login identifiers to letters, digits and underscores "
             + "and the password SQL literal has apostrophes escaped.")
-    private static void createSqlLogin(final Connection master, final InitialisationRequest request)
+    private static void createSqlLogin(Connection master, InitialisationRequest request)
             throws SQLException {
         try (var check = master.prepareStatement(
                 "SELECT COUNT(*) FROM sys.server_principals WHERE name = ?")) {
@@ -196,15 +203,15 @@ public final class SqlServerInitialiser {
     }
 
     /**
-     * Creates the application database principal and grants registry, core,
-     * and schema-DDL rights required by the existing plugin registration API.
+     * Creates the application database principal and grants registry, core, and
+     * schema-DDL rights required by the existing plugin registration API.
      *
      * @param connection administrator connection to target database
      * @param request install request
      * @throws SQLException if permissions cannot be granted
      */
     private static void createApplicationUser(
-            final Connection connection, final InitialisationRequest request) throws SQLException {
+            Connection connection, InitialisationRequest request) throws SQLException {
         var login = identifier(request.applicationUser());
         try (var statement = connection.createStatement()) {
             statement.execute("IF DATABASE_PRINCIPAL_ID(N'" + request.applicationUser()
@@ -231,7 +238,7 @@ public final class SqlServerInitialiser {
      * @throws SQLException if an SQL batch fails
      */
     private static void runResource(
-            final Connection connection,final String resource, final String dbName) throws SQLException {
+            Connection connection, String resource, String dbName) throws SQLException {
         String script;
         try (var source = SqlServerInitialiser.class.getClassLoader().getResourceAsStream(resource)) {
             if (source == null) {
@@ -260,7 +267,7 @@ public final class SqlServerInitialiser {
      * @param value database or login identifier
      * @return bracket-delimited identifier
      */
-    private static String identifier(final String value) {
+    private static String identifier(String value) {
         return "[" + value + "]";
     }
 }

@@ -61,8 +61,8 @@ public record PluginDescriptor(
      * @return trimmed text value
      */
     private static String requireText(
-            final String value,
-            final String fieldName) {
+            String value,
+            String fieldName) {
 
         Objects.requireNonNull(value, fieldName);
         var result = value.trim();

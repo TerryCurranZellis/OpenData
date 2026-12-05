@@ -23,5 +23,5 @@ public interface ValueParser<T> {
      * @return parsed value
      * @throws Exception when the value cannot be parsed
      */
-    T parse(final String value) throws Exception;
+    T parse(String value) throws Exception;
 }

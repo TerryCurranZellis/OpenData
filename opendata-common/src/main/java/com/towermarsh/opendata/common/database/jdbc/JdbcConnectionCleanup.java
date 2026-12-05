@@ -24,5 +24,5 @@ public interface JdbcConnectionCleanup {
      * @param connection open connection
      * @throws SQLException when cleanup fails
      */
-    void cleanup(final Connection connection) throws SQLException;
+    void cleanup(Connection connection) throws SQLException;
 }

@@ -38,7 +38,7 @@ public final class HtmlLinkDiscoveryStrategy {
      * @param connectTimeout HTTP connection timeout
      */
     public HtmlLinkDiscoveryStrategy(
-            final Duration connectTimeout) {
+            Duration connectTimeout) {
 
         Objects.requireNonNull(connectTimeout, "connectTimeout");
         this.httpClient = HttpClient.newBuilder()
@@ -62,11 +62,11 @@ public final class HtmlLinkDiscoveryStrategy {
      * @throws DownloadException if discovery or downloading fails
      */
     public ResolvedDownload download(
-            final URI landingPageUri,
-            final Path destination,
-            final Map<String, String> headers,
-            final Duration requestTimeout,
-            final LinkDiscoveryDefinition discovery) throws DownloadException {
+            URI landingPageUri,
+            Path destination,
+            Map<String, String> headers,
+            Duration requestTimeout,
+            LinkDiscoveryDefinition discovery) throws DownloadException {
 
         var html = fetchHtml(
                 landingPageUri,
@@ -94,9 +94,9 @@ public final class HtmlLinkDiscoveryStrategy {
      * @throws DownloadException if HTTP retrieval is interrupted or fails
      */
     private String fetchHtml(
-            final URI uri,
-            final Map<String, String> headers,
-            final Duration timeout) throws DownloadException {
+            URI uri,
+            Map<String, String> headers,
+            Duration timeout) throws DownloadException {
 
         var builder
                 = HttpRequest.newBuilder(uri)

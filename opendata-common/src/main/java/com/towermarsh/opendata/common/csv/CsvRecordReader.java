@@ -8,6 +8,7 @@ package com.towermarsh.opendata.common.csv;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import static java.nio.file.Files.newBufferedReader;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
@@ -33,7 +34,8 @@ public final class CsvRecordReader {
     }
 
     /**
-     * Reads UTF-8 records in source order and closes the parser before returning.
+     * Reads UTF-8 records in source order and closes the parser before
+     * returning.
      *
      * @param <T> mapped record type
      * @param file input CSV file
@@ -43,15 +45,16 @@ public final class CsvRecordReader {
      * @return unmodifiable list of matching records
      * @throws IOException if reading or parsing fails
      */
-    public static <T> List<T> read(final Path file, final CSVFormat format,
-            final Function<? super CSVRecord, ? extends T> mapper,
-            final Predicate<? super T> filter) throws IOException {
+    public static <T> List<T> read(Path file, CSVFormat format,
+            Function<? super CSVRecord, ? extends T> mapper,
+            Predicate<? super T> filter) throws IOException {
         Objects.requireNonNull(file, "file");
         Objects.requireNonNull(format, "format");
         Objects.requireNonNull(mapper, "mapper");
         Objects.requireNonNull(filter, "filter");
-        try (var reader = Files.newBufferedReader(file, StandardCharsets.UTF_8);
-                var csv = format.parse(reader)) {
+        try (var reader
+                = newBufferedReader(file, StandardCharsets.UTF_8); var csv
+                = format.parse(reader)) {
             return csv.stream().<T>map(mapper).filter(filter).toList();
         } catch (RuntimeException exception) {
             throw new IOException("Unable to parse CSV file " + file + ": "

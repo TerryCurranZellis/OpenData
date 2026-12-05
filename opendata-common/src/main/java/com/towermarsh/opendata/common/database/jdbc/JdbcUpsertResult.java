@@ -15,7 +15,9 @@ package com.towermarsh.opendata.common.database.jdbc;
  * @since 2.0.0
  * @version 4.4.0
  */
-public record JdbcUpsertResult(long inserted, long updated) {
+public record JdbcUpsertResult(
+        long inserted,
+        long updated) {
 
     /**
      * Rejects negative inserted and updated counts.
@@ -45,7 +47,7 @@ public record JdbcUpsertResult(long inserted, long updated) {
      * @param other result to combine
      * @return combined result, rejecting arithmetic overflow
      */
-    public JdbcUpsertResult plus(final JdbcUpsertResult other) {
+    public JdbcUpsertResult plus(JdbcUpsertResult other) {
         return new JdbcUpsertResult(
                 Math.addExact(inserted, other.inserted),
                 Math.addExact(updated, other.updated));

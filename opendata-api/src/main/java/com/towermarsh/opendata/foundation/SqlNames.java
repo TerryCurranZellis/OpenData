@@ -34,7 +34,7 @@ public final class SqlNames {
      * @param name field name for diagnostics
      * @return validated identifier
      */
-    public static String requireSafe(final String value, final String name) {
+    public static String requireSafe(String value, String name) {
         var result = ValidationRules.requireText(value, name, 128);
         if (!SAFE_IDENTIFIER.matcher(result).matches()) {
             throw new IllegalArgumentException(name + " is not a safe SQL identifier: " + result);
@@ -49,7 +49,7 @@ public final class SqlNames {
      * @param name field name
      * @return bracket-quoted identifier
      */
-    public static String quote(final String value, final String name) {
+    public static String quote(String value, String name) {
         return "[" + requireSafe(value, name) + "]";
     }
 
@@ -60,7 +60,7 @@ public final class SqlNames {
      * @param table table name
      * @return bracket-quoted qualified name
      */
-    public static String qualify(final String schema, final String table) {
+    public static String qualify(String schema, String table) {
         return quote(schema, "schema") + "." + quote(table, "table");
     }
 
@@ -70,7 +70,7 @@ public final class SqlNames {
      * @param tableName table name, optionally prefixed with a schema
      * @return safe SQL expression for the table name
      */
-    public static String quoteQualifiedTable(final String tableName) {
+    public static String quoteQualifiedTable(String tableName) {
         var parts = ValidationRules.requireText(tableName, "tableName").split("\\.", -1);
         return switch (parts.length) {
             case 1 -> quote(parts[0], "table");

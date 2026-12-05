@@ -8,6 +8,8 @@ package com.towermarsh.opendata.foundation;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.Objects;
+import java.util.Set;
+import java.util.function.Function;
 
 /**
  * Reusable validation rules for configuration and transformed records.
@@ -32,7 +34,7 @@ public final class ValidationRules {
      * @param name field name used in error messages
      * @return trimmed value
      */
-    public static String requireText(final String value, final String name) {
+    public static String requireText(String value, String name) {
         return requireText(value, name, Integer.MAX_VALUE);
     }
 
@@ -44,10 +46,7 @@ public final class ValidationRules {
      * @param maximumLength maximum permitted length
      * @return trimmed value
      */
-    public static String requireText(
-            final String value,
-            final String name,
-            final int maximumLength) {
+    public static String requireText(String value, String name, int maximumLength) {
         Objects.requireNonNull(name, "name");
         if (maximumLength < 1) {
             throw new IllegalArgumentException("maximumLength must be positive");
@@ -70,7 +69,7 @@ public final class ValidationRules {
      * @param name field name used in error messages
      * @return validated duration
      */
-    public static Duration requirePositive(final Duration value, final String name) {
+    public static Duration requirePositive(Duration value, String name) {
         Objects.requireNonNull(value, name);
         if (value.isZero() || value.isNegative()) {
             throw new IllegalArgumentException(name + " must be positive");
@@ -85,7 +84,7 @@ public final class ValidationRules {
      * @param name field name used in error messages
      * @return validated value
      */
-    public static int requireNonNegative(final int value, final String name) {
+    public static int requireNonNegative(int value, String name) {
         if (value < 0) {
             throw new IllegalArgumentException(name + " must not be negative");
         }
@@ -102,10 +101,10 @@ public final class ValidationRules {
      * @return validated value
      */
     public static int requireRange(
-            final int value,
-            final int minimum,
-            final int maximum,
-            final String name) {
+            int value,
+            int minimum,
+            int maximum,
+            String name) {
         if (minimum > maximum) {
             throw new IllegalArgumentException("minimum must not exceed maximum");
         }
@@ -126,10 +125,10 @@ public final class ValidationRules {
      * @return validated value
      */
     public static double requireRange(
-            final double value,
-            final double minimum,
-            final double maximum,
-            final String name) {
+            double value,
+            double minimum,
+            double maximum,
+            String name) {
         if (!Double.isFinite(value)) {
             throw new IllegalArgumentException(name + " must be a finite number");
         }
@@ -151,9 +150,9 @@ public final class ValidationRules {
      * @param name range name used in error messages
      */
     public static void requireDateOrder(
-            final LocalDate startDate,
-            final LocalDate endDate,
-            final String name) {
+            LocalDate startDate,
+            LocalDate endDate,
+            String name) {
         Objects.requireNonNull(startDate, "startDate");
         Objects.requireNonNull(endDate, "endDate");
         if (startDate.isAfter(endDate)) {
@@ -162,7 +161,8 @@ public final class ValidationRules {
     }
 
     /**
-     * Requires a non-null value, reporting a validation error with its field name.
+     * Requires a non-null value, reporting a validation error with its field
+     * name.
      *
      * @param <T> value type
      * @param value candidate value
@@ -171,7 +171,7 @@ public final class ValidationRules {
      * @throws IllegalArgumentException when the value is null
      * @since 4.4.0
      */
-    public static <T> T requireValue(final T value, final String description) {
+    public static <T> T requireValue(T value, String description) {
         if (value == null) {
             throw new IllegalArgumentException(description + " must not be null");
         }
@@ -179,7 +179,8 @@ public final class ValidationRules {
     }
 
     /**
-     * Adds a key to the set of seen keys, raising the caller's checked validation error on duplicates.
+     * Adds a key to the set of seen keys, raising the caller's checked
+     * validation error on duplicates.
      *
      * @param <K> key type
      * @param <E> validation exception type
@@ -189,8 +190,8 @@ public final class ValidationRules {
      * @throws E if the key was already observed
      * @since 4.4.0
      */
-    public static <K, E extends Exception> void requireUnique(final java.util.Set<K> seen,
-            final K key, final java.util.function.Function<? super K, ? extends E> duplicateError) throws E {
+    public static <K, E extends Exception> void requireUnique(Set<K> seen,
+            K key, Function<? super K, ? extends E> duplicateError) throws E {
         if (!seen.add(key)) {
             throw duplicateError.apply(key);
         }

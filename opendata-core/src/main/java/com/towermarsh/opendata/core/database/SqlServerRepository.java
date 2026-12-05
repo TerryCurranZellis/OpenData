@@ -31,7 +31,7 @@ public class SqlServerRepository
      *
      * @param connectionManager database connection manager
      */
-    public SqlServerRepository(final DatabaseConnectionManager connectionManager) {
+    public SqlServerRepository(DatabaseConnectionManager connectionManager) {
         this.connectionManager = connectionManager;
     }
 
@@ -44,7 +44,9 @@ public class SqlServerRepository
      * @throws ImportException if persistence fails
      */
     @Override
-    public long insert(final String tableName, final List<? extends Map<String, String>> records) throws ImportException {
+    public long insert(
+            String tableName,
+            List<? extends Map<String, String>> records) throws ImportException {
         Objects.requireNonNull(records, "records");
         if (records.isEmpty()) {
             return 0;
@@ -56,8 +58,7 @@ public class SqlServerRepository
         }
         var expectedColumns = Set.copyOf(columns);
         var sql = buildInsertStatement(tableName, columns);
-        try (var connection = connectionManager.getConnection();
-                var statement = connection.prepareStatement(sql)) {
+        try (var connection = connectionManager.getConnection(); var statement = connection.prepareStatement(sql)) {
             for (var record : records) {
                 Objects.requireNonNull(record, "record");
                 if (!record.keySet().equals(expectedColumns)) {
@@ -90,7 +91,7 @@ public class SqlServerRepository
      * @throws ImportException if the operation fails
      */
     @Override
-    public boolean tableExists(final String tableName) throws ImportException {
+    public boolean tableExists(String tableName) throws ImportException {
         // Use the same identifier rules as insert: optionally schema-qualified.
         SqlNames.quoteQualifiedTable(tableName);
         var parts = tableName.split("\\.", -1);
@@ -107,8 +108,9 @@ public class SqlServerRepository
                   FROM INFORMATION_SCHEMA.TABLES
                   WHERE TABLE_NAME = ? AND TABLE_SCHEMA = ?
                   """;
-        try (var connection = connectionManager.getConnection();
-                var statement = connection.prepareStatement(sql)) {
+        try (var connection
+                = connectionManager.getConnection(); var statement
+                = connection.prepareStatement(sql)) {
             statement.setString(1, table);
             if (schema != null) {
                 statement.setString(2, schema);
@@ -128,7 +130,7 @@ public class SqlServerRepository
      * @param columns ordered column identifiers
      * @return validated SQL INSERT statement
      */
-    private String buildInsertStatement(final String tableName, final List<String> columns) {
+    private String buildInsertStatement(String tableName, List<String> columns) {
         var qualifiedTable = SqlNames.quoteQualifiedTable(tableName);
         var quotedColumns = columns.stream()
                 .map(column -> SqlNames.quote(column, "column"))

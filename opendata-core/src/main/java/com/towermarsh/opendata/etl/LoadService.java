@@ -27,7 +27,7 @@ public final class LoadService<T> {
      *
      * @param repository typed database repository
      */
-    public LoadService(final DatabaseRepository<T> repository) {
+    public LoadService(DatabaseRepository<T> repository) {
         this.repository = Objects.requireNonNull(repository, "repository");
     }
 
@@ -40,7 +40,7 @@ public final class LoadService<T> {
      * @return import result
      * @throws ImportException if loading fails
      */
-    public ImportResult load(final String datasetId, final String tableName, final List<? extends T> records)
+    public ImportResult load(String datasetId, String tableName, List<? extends T> records)
             throws ImportException {
         Objects.requireNonNull(records, "records");
         var inserted = repository.insert(tableName, records);

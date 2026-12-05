@@ -21,7 +21,7 @@ public class DownloadException extends OpenDataException {
      *
      * @param message the detail message
      */
-    public DownloadException(final String message) {
+    public DownloadException(String message) {
         super(message);
     }
 
@@ -31,10 +31,7 @@ public class DownloadException extends OpenDataException {
      * @param message the detail message
      * @param cause the cause of this exception
      */
-    public DownloadException(
-            final String message,
-            final Throwable cause) {
-
+    public DownloadException(String message, Throwable cause) {
         super(message, cause);
     }
 }

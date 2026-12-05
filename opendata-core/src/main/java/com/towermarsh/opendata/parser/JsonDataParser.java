@@ -29,9 +29,7 @@ public class JsonDataParser
      * Creates a JSON parser backed by a default Jackson object mapper.
      */
     public JsonDataParser() {
-
-        mapper
-                = new ObjectMapper();
+        mapper = new ObjectMapper();
     }
 
     /**
@@ -42,9 +40,7 @@ public class JsonDataParser
      * @throws ImportException if parse fails
      */
     @Override
-    public List<Map<String, String>> parse(
-            final Path file)
-            throws ImportException {
+    public List<Map<String, String>> parse(Path file) throws ImportException {
 
         try {
 
@@ -55,7 +51,6 @@ public class JsonDataParser
             });
 
         } catch (IOException ex) {
-
             throw new ImportException(
                     "Unable to parse JSON file",
                     ex);

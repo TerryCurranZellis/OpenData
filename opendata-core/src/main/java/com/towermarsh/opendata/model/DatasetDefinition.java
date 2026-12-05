@@ -16,26 +16,37 @@ import java.util.Objects;
  * @author Terry Curran
  * @version 4.4.0
  */
-public record DatasetDefinition(String datasetId, String name, DataSourceDefinition source) {
+public record DatasetDefinition(
+        String datasetId,
+        String name,
+        DataSourceDefinition source) {
 
-    /** Validates required dataset metadata. */
+    /**
+     * Validates required dataset metadata.
+     */
     public DatasetDefinition {
         Objects.requireNonNull(datasetId, "datasetId");
         Objects.requireNonNull(name, "name");
         Objects.requireNonNull(source, "source");
     }
 
-    /** @return dataset identifier; legacy JavaBeans accessor */
+    /**
+     * @return dataset identifier; legacy JavaBeans accessor
+     */
     public String getDatasetId() {
         return datasetId;
     }
 
-    /** @return dataset name; legacy JavaBeans accessor */
+    /**
+     * @return dataset name; legacy JavaBeans accessor
+     */
     public String getName() {
         return name;
     }
 
-    /** @return source definition; legacy JavaBeans accessor */
+    /**
+     * @return source definition; legacy JavaBeans accessor
+     */
     public DataSourceDefinition getSource() {
         return source;
     }

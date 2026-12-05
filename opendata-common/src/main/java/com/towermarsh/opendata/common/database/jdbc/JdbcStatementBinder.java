@@ -27,5 +27,5 @@ public interface JdbcStatementBinder<T> {
      * @param record record to bind
      * @throws SQLException when binding fails
      */
-    void bind(final PreparedStatement statement, final T record) throws SQLException;
+    void bind(PreparedStatement statement, T record) throws SQLException;
 }

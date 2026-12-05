@@ -29,7 +29,7 @@ public final class DatabaseConnectionManager implements AutoCloseable {
      *
      * @param configuration SQL Server and connection-pool configuration
      */
-    public DatabaseConnectionManager(final DatabasePoolConfiguration configuration) {
+    public DatabaseConnectionManager(DatabasePoolConfiguration configuration) {
         this(SQLServerResource.initialise(configuration));
     }
 
@@ -38,7 +38,7 @@ public final class DatabaseConnectionManager implements AutoCloseable {
      *
      * @param resourceManager resource manager
      */
-    public DatabaseConnectionManager(final DatabaseResourceManager resourceManager) {
+    public DatabaseConnectionManager(DatabaseResourceManager resourceManager) {
         this.resourceManager = Objects.requireNonNull(resourceManager, "resourceManager");
     }
 

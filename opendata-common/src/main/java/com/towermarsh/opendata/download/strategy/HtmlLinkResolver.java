@@ -38,9 +38,9 @@ public class HtmlLinkResolver {
      * @throws com.towermarsh.opendata.exception.DownloadException if the operation fails
      */
     public URI resolve(
-            final URI landingPageUri,
-            final String html,
-            final LinkDiscoveryDefinition definition) throws DownloadException {
+            URI landingPageUri,
+            String html,
+            LinkDiscoveryDefinition definition) throws DownloadException {
 
         Objects.requireNonNull(landingPageUri, "landingPageUri");
         Objects.requireNonNull(html, "html");

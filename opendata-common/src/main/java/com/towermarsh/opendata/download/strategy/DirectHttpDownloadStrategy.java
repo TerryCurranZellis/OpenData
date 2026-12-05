@@ -43,7 +43,7 @@ public final class DirectHttpDownloadStrategy {
      * @param connectTimeout connection timeout
      */
     public DirectHttpDownloadStrategy(
-            final Duration connectTimeout) {
+            Duration connectTimeout) {
 
         Objects.requireNonNull(connectTimeout, "connectTimeout");
         this.httpClient = HttpClient.newBuilder()
@@ -63,10 +63,10 @@ public final class DirectHttpDownloadStrategy {
      * @throws DownloadException if the request or file operation fails
      */
     public ResolvedDownload download(
-            final URI requestedUri,
-            final Path destination,
-            final Map<String, String> headers,
-            final Duration requestTimeout) throws DownloadException {
+            URI requestedUri,
+            Path destination,
+            Map<String, String> headers,
+            Duration requestTimeout) throws DownloadException {
 
         Objects.requireNonNull(requestedUri, "requestedUri");
         Objects.requireNonNull(destination, "destination");
@@ -136,8 +136,8 @@ public final class DirectHttpDownloadStrategy {
      * @throws IOException if moving the completed file fails
      */
     private static void moveCompletedFile(
-            final Path partFile,
-            final Path destination) throws IOException {
+            Path partFile,
+            Path destination) throws IOException {
 
         try {
             Files.move(
@@ -158,7 +158,7 @@ public final class DirectHttpDownloadStrategy {
      *
      * @param file temporary file
      */
-    private static void deleteQuietly(final Path file) {
+    private static void deleteQuietly(Path file) {
         try {
             Files.deleteIfExists(file);
         } catch (IOException ignored) {

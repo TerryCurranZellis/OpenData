@@ -12,9 +12,10 @@ import java.util.Objects;
 /**
  * Splits SQL Server setup scripts at standalone GO batch separators.
  *
- * <p>The scanner tracks SQL quoted text, bracketed identifiers, and comments
- * so that GO inside a string or block comment is not treated as a separator.
- * Only standalone GO lines are recognised (not GO repetition counts).</p>
+ * <p>
+ * The scanner tracks SQL quoted text, bracketed identifiers, and comments so
+ * that GO inside a string or block comment is not treated as a separator. Only
+ * standalone GO lines are recognised (not GO repetition counts).</p>
  *
  * @author Terry Curran
  * @since 4.1.0
@@ -34,7 +35,7 @@ public final class SqlBatchParser {
      * @param script SQL Server script text
      * @return immutable list of executable batches
      */
-    public static List<String> batches(final String script) {
+    public static List<String> batches(String script) {
         Objects.requireNonNull(script, "script");
         var result = new ArrayList<String>();
         var batch = new StringBuilder();
@@ -81,7 +82,7 @@ public final class SqlBatchParser {
      * @param batch batch
      * @param executable executable
      */
-    private static void addBatch(final List<String> result, final StringBuilder batch, final boolean executable) {
+    private static void addBatch(List<String> result, StringBuilder batch, boolean executable) {
         if (executable) {
             result.add(batch.toString().strip());
         }
@@ -93,7 +94,7 @@ public final class SqlBatchParser {
      * @param line line
      * @param state state
      */
-    private static void scan(final String line, final ScanState state) {
+    private static void scan(String line, ScanState state) {
         for (var i = 0; i < line.length(); i++) {
             var current = line.charAt(i);
             var next = i + 1 < line.length() ? line.charAt(i + 1) : '\0';

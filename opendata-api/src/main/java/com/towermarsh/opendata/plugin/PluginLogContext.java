@@ -35,7 +35,7 @@ public final class PluginLogContext {
      * @param runId plugin run identifier
      * @return scope that restores the previous thread context when closed
      */
-    public static Scope open(final String pluginId, final UUID runId) {
+    public static Scope open(String pluginId, UUID runId) {
         var previous = CURRENT.get();
         CURRENT.set(new Entry(pluginId, runId));
         return () -> {

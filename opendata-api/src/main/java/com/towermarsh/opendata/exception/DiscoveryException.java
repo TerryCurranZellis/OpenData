@@ -21,7 +21,7 @@ public class DiscoveryException extends OpenDataException {
      *
      * @param message the detail message
      */
-    public DiscoveryException(final String message) {
+    public DiscoveryException(String message) {
         super(message);
     }
 
@@ -32,7 +32,7 @@ public class DiscoveryException extends OpenDataException {
      * @param cause the cause of this exception
      *
      */
-    public DiscoveryException(final String message, final Throwable cause) {
+    public DiscoveryException(String message, Throwable cause) {
         super(message, cause);
     }
 }
