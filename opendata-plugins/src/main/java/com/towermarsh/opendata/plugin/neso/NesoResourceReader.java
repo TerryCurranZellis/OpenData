@@ -51,6 +51,8 @@ public final class NesoResourceReader {
             throws IOException {
         Objects.requireNonNull(extraction, "extraction");
         Objects.requireNonNull(settings, "settings");
+        Objects.requireNonNull(mapper, "mapper");
+        Objects.requireNonNull(dateOf, "dateOf");
         List<T> records = new ArrayList<>();
         for (var resource : extraction.resources()) {
             records.addAll(CsvRecordReader.read(resource.file(), FORMAT, mapper, record -> {

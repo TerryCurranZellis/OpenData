@@ -46,6 +46,8 @@ public final class CsvRecordReader {
     public static <T> List<T> read(final Path file, final CSVFormat format,
             final Function<? super CSVRecord, ? extends T> mapper,
             final Predicate<? super T> filter) throws IOException {
+        Objects.requireNonNull(file, "file");
+        Objects.requireNonNull(format, "format");
         Objects.requireNonNull(mapper, "mapper");
         Objects.requireNonNull(filter, "filter");
         try (var reader = Files.newBufferedReader(file, StandardCharsets.UTF_8);

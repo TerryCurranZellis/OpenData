@@ -22,7 +22,10 @@ import java.util.logging.Logger;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -70,9 +73,12 @@ class JdbcPreparedUpsertTest {
         assertEquals(new PluginMetrics(2, 1, 1, 0), run(database, false));
         verify(insert).setInt(1, 2);
         verify(insert).executeUpdate();
-        verify(connection).commit();
-        verify(connection).setAutoCommit(true);
-        verify(connection).close();
+        var order = inOrder(insert, update, connection);
+        order.verify(insert).close();
+        order.verify(update).close();
+        order.verify(connection).commit();
+        order.verify(connection).setAutoCommit(true);
+        order.verify(connection).close();
     }
 
     /**
@@ -92,6 +98,31 @@ class JdbcPreparedUpsertTest {
         when(connection.prepareStatement("insert")).thenReturn(insert);
         when(update.executeUpdate()).thenThrow(new SQLException("test failure"));
         assertThrows(SQLException.class, () -> run(database, false));
+        verify(connection).rollback();
+        verify(connection).setAutoCommit(true);
+        verify(connection).close();
+    }
+
+    /**
+     * A failure closing a prepared statement must occur before commit.
+     *
+     * @throws SQLException if test stubbing fails
+     */
+    @Test
+    void rollsBackWhenStatementCloseFails() throws SQLException {
+        var database = mock(DatabaseResourceManager.class);
+        var connection = mock(Connection.class);
+        var update = mock(PreparedStatement.class);
+        var insert = mock(PreparedStatement.class);
+        when(database.getConnection()).thenReturn(connection);
+        when(connection.getAutoCommit()).thenReturn(true);
+        when(connection.prepareStatement("update")).thenReturn(update);
+        when(connection.prepareStatement("insert")).thenReturn(insert);
+        when(update.executeUpdate()).thenReturn(1);
+        doThrow(new SQLException("statement close failed")).when(insert).close();
+        var failure = assertThrows(SQLException.class, () -> run(database, false));
+        assertEquals("statement close failed", failure.getMessage());
+        verify(connection, never()).commit();
         verify(connection).rollback();
         verify(connection).setAutoCommit(true);
         verify(connection).close();

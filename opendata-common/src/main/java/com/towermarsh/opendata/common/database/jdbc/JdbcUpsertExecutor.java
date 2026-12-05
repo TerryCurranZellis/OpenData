@@ -101,33 +101,46 @@ public class JdbcUpsertExecutor {
         try (var connection = context.database().getConnection()) {
             var original = connection.getAutoCommit();
             connection.setAutoCommit(false);
-            try (var update = connection.prepareStatement(updateSql);
-                    var insert = connection.prepareStatement(insertSql)) {
-                for (var record : records) {
-                    updateBinder.bind(update, record);
-                    if (update.executeUpdate() > 0) {
-                        updated++;
-                    } else {
-                        insertBinder.bind(insert, record);
-                        insert.executeUpdate();
-                        inserted++;
+            Throwable failure = null;
+            try {
+                // Close both statements before committing so that a close failure
+                // cannot report a failed load after its data has been committed.
+                try (var update = connection.prepareStatement(updateSql);
+                        var insert = connection.prepareStatement(insertSql)) {
+                    for (var record : records) {
+                        updateBinder.bind(update, record);
+                        if (update.executeUpdate() > 0) {
+                            updated++;
+                        } else {
+                            insertBinder.bind(insert, record);
+                            insert.executeUpdate();
+                            inserted++;
+                        }
                     }
                 }
                 connection.commit();
             } catch (SQLException | RuntimeException | Error exception) {
+                failure = exception;
                 try {
                     connection.rollback();
-                } catch (SQLException rollbackFailure) {
-                    exception.addSuppressed(rollbackFailure);
-                }
-                try {
-                    connection.setAutoCommit(original);
-                } catch (SQLException restoreFailure) {
-                    exception.addSuppressed(restoreFailure);
+                } catch (SQLException | RuntimeException | Error rollbackFailure) {
+                    if (rollbackFailure != exception) {
+                        exception.addSuppressed(rollbackFailure);
+                    }
                 }
                 throw exception;
+            } finally {
+                try {
+                    connection.setAutoCommit(original);
+                } catch (SQLException | RuntimeException | Error restoreFailure) {
+                    if (failure == null) {
+                        throw restoreFailure;
+                    }
+                    if (restoreFailure != failure) {
+                        failure.addSuppressed(restoreFailure);
+                    }
+                }
             }
-            connection.setAutoCommit(original);
         }
         logger.info("%s load: read=%d, inserted=%d, updated=%d"
                 .formatted(pluginId, records.size(), inserted, updated));
