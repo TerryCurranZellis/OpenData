@@ -39,7 +39,7 @@ import java.util.Objects;
  * @version 4.4.0
  * @since 2.0.0
  */
-public class OfgemPersistenceRepository {
+public final class OfgemPersistenceRepository {
 
     private static final int LEVEL_BATCH_SIZE = 500;
 

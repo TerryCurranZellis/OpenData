@@ -18,7 +18,7 @@ import java.util.Objects;
  * @author Terry Curran
  * @version 4.4.0
  */
-public class OfgemInitialise {
+public final class OfgemInitialise {
     private final OfgemConfiguration configuration;
     private final OfgemWorkbookDownloader extract;
     private final OfgemPriceCapWorkbookExtractor transform;

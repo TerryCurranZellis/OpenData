@@ -17,7 +17,7 @@ import java.util.Set;
  * @version 4.4.0
  * @since 3.1.0
  */
-public class OctopusAdjustmentProcessedFileRepository {
+public final class OctopusAdjustmentProcessedFileRepository {
 
     private final DatabaseResourceManager database;
 
@@ -40,7 +40,9 @@ public class OctopusAdjustmentProcessedFileRepository {
      */
     public Set<String> findProcessedFileKeys() {
         return JdbcCompletedFileKeys.read(
-                database, "octopus", "adjustment_file", "Unable to read processed Octopus adjustment files. Re-register the octopus-adjustment plugin to create its tables.");
+                database, "octopus", "adjustment_file",
+                "Unable to read processed Octopus adjustment files. "
+                        + "Re-register the octopus-adjustment plugin to create its tables.");
     }
 
     /**

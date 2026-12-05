@@ -15,7 +15,7 @@ import java.util.Set;
  * @author Terry Curran
  * @version 4.4.0
  */
-public class OctopusProcessedFileRepository {
+public final class OctopusProcessedFileRepository {
 
     /**
      * database connection
@@ -37,7 +37,9 @@ public class OctopusProcessedFileRepository {
      */
     public Set<String> findProcessedFileKeys() {
         return JdbcCompletedFileKeys.read(
-                database, "octopus", "statement_file", "Unable to read processed Octopus statement files. Re-register the octopus plugin to create its tables.");
+                database, "octopus", "statement_file",
+                "Unable to read processed Octopus statement files. "
+                        + "Re-register the octopus plugin to create its tables.");
     }
 
     /**

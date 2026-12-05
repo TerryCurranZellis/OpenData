@@ -32,7 +32,10 @@ public class OctopusLoad {
      * @param context current context
      * @return metrics for the load
      */
-    public PluginMetrics load(final OctopusParseResult result, final OctopusConfiguration configuration, final PluginExecutionContext context) {
+    public PluginMetrics load(
+            final OctopusParseResult result,
+            final OctopusConfiguration configuration,
+            final PluginExecutionContext context) {
         Objects.requireNonNull(result);
         Objects.requireNonNull(configuration);
         Objects.requireNonNull(context);

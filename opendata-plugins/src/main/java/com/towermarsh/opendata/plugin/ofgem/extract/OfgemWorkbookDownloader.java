@@ -24,7 +24,7 @@ import java.util.logging.Logger;
  * @author Terry Curran
  * @version 4.4.0
  */
-public class OfgemWorkbookDownloader {
+public final class OfgemWorkbookDownloader {
 
     private static final Logger LOGGER
             = Logger.getLogger(OfgemWorkbookDownloader.class.getName());

@@ -15,7 +15,7 @@ import java.util.Objects;
  * @author Terry Curran
  * @version 4.4.0
  */
-public class OpenMeteoTransform {
+public final class OpenMeteoTransform {
 
     private final OpenMeteoConfiguration configuration;
     private final OpenMeteoResponseExtractor extractor = new OpenMeteoResponseExtractor();

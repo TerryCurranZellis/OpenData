@@ -23,7 +23,7 @@ import java.util.logging.Logger;
  * @author Terry Curran
  * @version 4.4.0
  */
-public class ElectricSupplyInitialise {
+public final class ElectricSupplyInitialise {
 
     private static final Logger LOG = Logger.getLogger(ElectricSupplyInitialise.class.getName());
 
