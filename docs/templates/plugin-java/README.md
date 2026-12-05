@@ -1,8 +1,8 @@
 # Java Plugin Template
 
 **Document ID:** TEMPLATE-PLUGIN-JAVA-001
-**Version:** 3.0.0  
-**Status:** Version 3.0.0 shared-processing template
+**Version:** 4.0.0  
+**Status:** Current version 4 documentation
 **Baseline date:** 15 August 2026  
 
 ---

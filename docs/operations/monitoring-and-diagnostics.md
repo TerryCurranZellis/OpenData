@@ -1,7 +1,7 @@
 # Monitoring and Diagnostics
 
 **Document ID:** OPS-MONITOR-001  
-**Version:** 4.2.0 (current Maven source)  
+**Version:** 4.0.0  
 **Status:** Current six-provider monitoring guidance  
 **Baseline date:** 15 August 2026  
 

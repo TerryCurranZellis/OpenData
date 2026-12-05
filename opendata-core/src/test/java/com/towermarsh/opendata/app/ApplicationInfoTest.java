@@ -9,16 +9,19 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import org.junit.jupiter.api.Test;
 
-/** Tests packaged application identity metadata. @version 4.3.0
+/** Tests packaged application identity metadata. @version 4.4.0
  * @author Terry Curran
  */
 class ApplicationInfoTest {
 
+    /**
+     * Verifies that the implementation supplies product name and version outside packaged jar.
+     */
     @Test
     void suppliesProductNameAndVersionOutsidePackagedJar() {
         var information = ApplicationInfo.current();
         assertEquals("OpenData", information.productName());
         assertFalse(information.version().isBlank());
-        assertEquals("4.3.0", information.version());
+        assertEquals("4.4.0", information.version());
     }
 }

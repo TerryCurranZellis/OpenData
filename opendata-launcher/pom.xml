@@ -6,11 +6,11 @@
     <parent>
         <groupId>com.towermarsh</groupId>
         <artifactId>opendata-parent</artifactId>
-        <version>4.3.0</version>
+        <version>4.4.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
     <artifactId>opendata-launcher</artifactId>
-    <packaging>jar</packaging>
+    <packaging>pom</packaging>
     <name>OpenData Executable Launcher</name>
     <description>Distribution and integration assembly for Core, Common and provider plugins.</description>
     <dependencies>
@@ -26,32 +26,7 @@
         </dependency>
         <dependency>
             <groupId>com.towermarsh</groupId>
-            <artifactId>opendata-plugin-electric-demand</artifactId>
-            <scope>runtime</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.towermarsh</groupId>
-            <artifactId>opendata-plugin-electric-supply</artifactId>
-            <scope>runtime</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.towermarsh</groupId>
-            <artifactId>opendata-plugin-octopus</artifactId>
-            <scope>runtime</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.towermarsh</groupId>
-            <artifactId>opendata-plugin-octopus-adjustment</artifactId>
-            <scope>runtime</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.towermarsh</groupId>
-            <artifactId>opendata-plugin-ofgem</artifactId>
-            <scope>runtime</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.towermarsh</groupId>
-            <artifactId>opendata-plugin-openmeteo</artifactId>
+            <artifactId>opendata-plugins</artifactId>
             <scope>runtime</scope>
         </dependency>
         <dependency>
@@ -69,10 +44,24 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>integration-test-compile</id>
+                        <phase>test-compile</phase>
+                        <goals><goal>testCompile</goal></goals>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>integration-tests</id>
+                        <phase>test</phase>
+                        <goals><goal>test</goal></goals>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

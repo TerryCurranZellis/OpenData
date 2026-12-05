@@ -16,20 +16,23 @@ import org.junit.jupiter.api.Test;
  * Tests conversion from backend table data to JavaFX display values.
  *
  * @author Terry Curran
- * @version 3.3.0
+ * @version 4.4.0
  */
 class PluginRowTest {
 
+    /**
+     * Verifies that the implementation maps persistent state to display values.
+     */
     @Test
     void mapsPersistentStateToDisplayValues() {
-        final var entry = new PluginTableEntry(
+        var entry = new PluginTableEntry(
                 "ofgem",
                 "Ofgem Energy Price Cap",
                 true,
                 Optional.of(PluginRunStatus.SUCCESS),
                 Optional.of(LocalDateTime.of(2026, 8, 13, 18, 45)));
 
-        final var row = PluginRow.from(entry);
+        var row = PluginRow.from(entry);
 
         assertEquals("ofgem", row.pluginIdProperty().get());
         assertEquals("Ofgem Energy Price Cap", row.descriptionProperty().get());
@@ -37,25 +40,31 @@ class PluginRowTest {
         assertEquals("Success", row.lastRunStatusProperty().get());
     }
 
+    /**
+     * Verifies that the implementation keeps run columns blank for plugin that has never run.
+     */
     @Test
     void keepsRunColumnsBlankForPluginThatHasNeverRun() {
-        final var entry = new PluginTableEntry(
+        var entry = new PluginTableEntry(
                 "octopus",
                 "Octopus Energy Statements",
                 false,
                 Optional.empty(),
                 Optional.empty());
 
-        final var row = PluginRow.from(entry);
+        var row = PluginRow.from(entry);
 
         assertEquals("Disabled", row.enabledStateProperty().get());
         assertEquals("", row.lastRunStatusProperty().get());
         assertEquals("", row.lastRunDateProperty().get());
     }
 
+    /**
+     * Verifies that the implementation updates selection state.
+     */
     @Test
     void updatesSelectionState() {
-        final var row = new PluginRow(false, "ofgem", "Ofgem", "Enabled", "", "");
+        var row = new PluginRow(false, "ofgem", "Ofgem", "Enabled", "", "");
 
         row.setSelected(true);
 

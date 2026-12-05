@@ -1,7 +1,7 @@
 # Octopus Adjustment Plugin Reference
 
 **Document ID:** REF-OCTOPUS-ADJUSTMENT-PLUGIN-001  
-**Version:** 3.1.0  
+**Version:** 4.0.0  
 **Baseline date:** 15 August 2026  
 
 ---
@@ -52,8 +52,8 @@ ElectricityRecord
 GasRecord
 ```
 
-Since OpenData 4.2.0 the reusable statement classes are held in the separate
-`opendata-plugin-octopus-common` Maven project under these packages:
+The reusable statement classes are held in the consolidated
+`opendata-plugins` Maven project under these packages:
 
 - `com.towermarsh.opendata.plugin.octopus.common.extract`;
 - `com.towermarsh.opendata.plugin.octopus.common.transform`;

@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
  *
  * @author Terry Curran
  * @since 3.3.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public record LinkDiscoveryRequest(
         URI pageUri,
@@ -90,7 +90,7 @@ public record LinkDiscoveryRequest(
      * @param pageUri source page
      * @return default request
      */
-    public static LinkDiscoveryRequest tabularFiles(URI pageUri) {
+    public static LinkDiscoveryRequest tabularFiles(final URI pageUri) {
         return new LinkDiscoveryRequest(
                 pageUri,
                 Set.of("csv", "xls", "xlsx"),
@@ -106,7 +106,7 @@ public record LinkDiscoveryRequest(
      * @param link candidate link
      * @return {@code true} when the link is accepted
      */
-    public boolean matches(DiscoveredLink link) {
+    public boolean matches(final DiscoveredLink link) {
         Objects.requireNonNull(link, "link");
         var searchable = link.searchableText();
 

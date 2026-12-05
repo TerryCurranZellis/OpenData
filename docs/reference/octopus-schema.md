@@ -1,7 +1,7 @@
 # Octopus Schema and Persistence Reference
 
 **Document ID:** REF-OCTOPUS-SCHEMA-001
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Baseline date:** 15 August 2026  
 
 ## Tables

@@ -7,7 +7,7 @@ package com.towermarsh.opendata.core.plugin;
 
 /** Database and process status for one plugin task.  *
 * @author Terry Curran
-* @version 1.0.0
+* @version 4.4.0
 */
 public enum PluginRunStatus {
 
@@ -41,6 +41,11 @@ public enum PluginRunStatus {
      */
     private final String displayName;
 
+    /**
+     * Creates a plugin run status instance.
+     *
+     * @param displayName display name
+     */
     PluginRunStatus(final String displayName) {
         this.displayName = displayName;
     }

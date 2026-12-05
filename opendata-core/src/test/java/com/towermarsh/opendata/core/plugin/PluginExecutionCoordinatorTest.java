@@ -43,15 +43,20 @@ import org.junit.jupiter.api.Test;
  *
  * @author Terry Curran
  * @since 2.1.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 class PluginExecutionCoordinatorTest {
+    /**
+     * Verifies that the implementation runs two plugins concurrently and preserves result order.
+     *
+     * @throws Exception if runs two plugins concurrently and preserves result order fails
+     */
     @Test
     void runsTwoPluginsConcurrentlyAndPreservesResultOrder() throws Exception {
-        final var active = new AtomicInteger();
-        final var maximum = new AtomicInteger();
-        final PluginFactory factory = ignored -> context -> {
-            final int now = active.incrementAndGet();
+        var active = new AtomicInteger();
+        var maximum = new AtomicInteger();
+        PluginFactory factory = ignored -> context -> {
+            int now = active.incrementAndGet();
             maximum.accumulateAndGet(now, Math::max);
             try {
                 Thread.sleep(150);
@@ -60,11 +65,11 @@ class PluginExecutionCoordinatorTest {
                 active.decrementAndGet();
             }
         };
-        final DatabaseResourceManager database = new DatabaseResourceManager() {
+        DatabaseResourceManager database = new DatabaseResourceManager() {
             @Override
             /**
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 public Connection getConnection() throws SQLException {
                 throw new SQLException("not used");
@@ -74,14 +79,14 @@ public Connection getConnection() throws SQLException {
             public void close() {
             }
         };
-        final var coordinator = new PluginExecutionCoordinator(
+        var coordinator = new PluginExecutionCoordinator(
                 factory,
                 new NoOpPluginRunAudit(),
                 database,
                 Clock.systemUTC(),
                 Duration.ofSeconds(2));
 
-        final var summary = coordinator.execute(
+        var summary = coordinator.execute(
                 List.of(plugin("first"), plugin("second")), 2, true);
 
         assertEquals(2, maximum.get());
@@ -90,15 +95,20 @@ public Connection getConnection() throws SQLException {
         assertTrue(summary.allSuccessful());
     }
 
+    /**
+     * Verifies that the implementation isolates failure and allows other plugin to complete.
+     *
+     * @throws Exception if isolates failure and allows other plugin to complete fails
+     */
     @Test
     void isolatesFailureAndAllowsOtherPluginToComplete() throws Exception {
-        final PluginFactory factory = resolved -> context -> {
+        PluginFactory factory = resolved -> context -> {
             if ("broken".equals(resolved.descriptor().id())) {
                 throw new IllegalStateException("expected failure");
             }
             return new PluginMetrics(1, 1, 0, 0);
         };
-        final DatabaseResourceManager database = new DatabaseResourceManager() {
+        DatabaseResourceManager database = new DatabaseResourceManager() {
             @Override
             public Connection getConnection() throws SQLException {
                 throw new SQLException("not used");
@@ -108,14 +118,14 @@ public Connection getConnection() throws SQLException {
             public void close() {
             }
         };
-        final var coordinator = new PluginExecutionCoordinator(
+        var coordinator = new PluginExecutionCoordinator(
                 factory,
                 new NoOpPluginRunAudit(),
                 database,
                 Clock.systemUTC(),
                 Duration.ofSeconds(2));
 
-        final var summary = coordinator.execute(
+        var summary = coordinator.execute(
                 List.of(plugin("broken"), plugin("working")), 2, true);
 
         assertEquals(PluginRunStatus.FAILED, summary.results().get(0).status());
@@ -131,12 +141,12 @@ public Connection getConnection() throws SQLException {
      */
     @Test
     void interruptsActivePluginAndPropagatesCallerCancellation() throws Exception {
-        final var entered = new CountDownLatch(1);
-        final var cancelled = new CountDownLatch(1);
-        final var release = new CountDownLatch(1);
-        final var failure = new AtomicReference<Throwable>();
-        final var interruptedFlag = new AtomicBoolean();
-        final PluginFactory factory = ignored -> context -> {
+        var entered = new CountDownLatch(1);
+        var cancelled = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        var failure = new AtomicReference<Throwable>();
+        var interruptedFlag = new AtomicBoolean();
+        PluginFactory factory = ignored -> context -> {
             entered.countDown();
             try {
                 release.await(5, TimeUnit.SECONDS);
@@ -146,12 +156,12 @@ public Connection getConnection() throws SQLException {
                 throw exception;
             }
         };
-        final DatabaseResourceManager database =
+        DatabaseResourceManager database =
                 org.mockito.Mockito.mock(DatabaseResourceManager.class);
-        final var coordinator = new PluginExecutionCoordinator(
+        var coordinator = new PluginExecutionCoordinator(
                 factory, new NoOpPluginRunAudit(), database,
                 Clock.systemUTC(), Duration.ofSeconds(2));
-        final var caller = new Thread(() -> {
+        var caller = new Thread(() -> {
             try {
                 coordinator.execute(List.of(plugin("slow")), 1, true);
             } catch (Throwable exception) {
@@ -179,9 +189,9 @@ public Connection getConnection() throws SQLException {
     /** Rejects a shutdown timeout that cannot be used for a meaningful wait. */
     @Test
     void rejectsNonPositiveShutdownTimeout() {
-        final DatabaseResourceManager database =
+        DatabaseResourceManager database =
                 org.mockito.Mockito.mock(DatabaseResourceManager.class);
-        final PluginFactory factory = ignored -> context -> PluginMetrics.ZERO;
+        PluginFactory factory = ignored -> context -> PluginMetrics.ZERO;
         assertThrows(IllegalArgumentException.class, () ->
                 new PluginExecutionCoordinator(factory, new NoOpPluginRunAudit(),
                         database, Clock.systemUTC(), Duration.ZERO));
@@ -194,13 +204,13 @@ public Connection getConnection() throws SQLException {
     /** A normal execution records start and successful completion once. */
     @Test
     void liveRunCreatesAndCompletesAudit() throws Exception {
-        final PluginRunAudit audit = mock(PluginRunAudit.class);
-        final DatabaseResourceManager database = mock(DatabaseResourceManager.class);
-        final PluginFactory factory = ignored -> context -> new PluginMetrics(4, 3, 1, 0);
-        final var coordinator = new PluginExecutionCoordinator(
+        PluginRunAudit audit = mock(PluginRunAudit.class);
+        DatabaseResourceManager database = mock(DatabaseResourceManager.class);
+        PluginFactory factory = ignored -> context -> new PluginMetrics(4, 3, 1, 0);
+        var coordinator = new PluginExecutionCoordinator(
                 factory, audit, database, Clock.systemUTC(), Duration.ofSeconds(2));
 
-        final var summary = coordinator.execute(List.of(plugin("ofgem")), 1, false);
+        var summary = coordinator.execute(List.of(plugin("ofgem")), 1, false);
 
         assertEquals(PluginRunStatus.SUCCESS, summary.results().get(0).status());
         verify(audit).started(any(UUID.class), eq("ofgem"), anyString(), any());
@@ -212,13 +222,13 @@ public Connection getConnection() throws SQLException {
     /** Dry runs never create audit rows even when they complete successfully. */
     @Test
     void dryRunDoesNotRecordAudit() throws Exception {
-        final PluginRunAudit audit = mock(PluginRunAudit.class);
-        final DatabaseResourceManager database = mock(DatabaseResourceManager.class);
-        final PluginFactory factory = ignored -> context -> PluginMetrics.ZERO;
-        final var coordinator = new PluginExecutionCoordinator(
+        PluginRunAudit audit = mock(PluginRunAudit.class);
+        DatabaseResourceManager database = mock(DatabaseResourceManager.class);
+        PluginFactory factory = ignored -> context -> PluginMetrics.ZERO;
+        var coordinator = new PluginExecutionCoordinator(
                 factory, audit, database, Clock.systemUTC(), Duration.ofSeconds(2));
 
-        final var summary = coordinator.execute(List.of(plugin("ofgem")), 1, true);
+        var summary = coordinator.execute(List.of(plugin("ofgem")), 1, true);
 
         assertEquals(PluginRunStatus.DRY_RUN, summary.results().get(0).status());
         verify(audit, never()).started(any(), anyString(), anyString(), any());
@@ -228,15 +238,15 @@ public Connection getConnection() throws SQLException {
     /** An audit completion failure must not be reported as plugin success. */
     @Test
     void reportsFailedAuditCompletionAsFailedRun() throws Exception {
-        final PluginRunAudit audit = mock(PluginRunAudit.class);
+        PluginRunAudit audit = mock(PluginRunAudit.class);
         doThrow(new IllegalStateException("Audit update failed"))
                 .when(audit).completed(any());
-        final DatabaseResourceManager database = mock(DatabaseResourceManager.class);
-        final PluginFactory factory = ignored -> context -> PluginMetrics.ZERO;
-        final var coordinator = new PluginExecutionCoordinator(
+        DatabaseResourceManager database = mock(DatabaseResourceManager.class);
+        PluginFactory factory = ignored -> context -> PluginMetrics.ZERO;
+        var coordinator = new PluginExecutionCoordinator(
                 factory, audit, database, Clock.systemUTC(), Duration.ofSeconds(2));
 
-        final var summary = coordinator.execute(List.of(plugin("ofgem")), 1, false);
+        var summary = coordinator.execute(List.of(plugin("ofgem")), 1, false);
 
         assertEquals(PluginRunStatus.FAILED, summary.results().get(0).status());
         assertNotNull(summary.results().get(0).errorMessage().orElse(null));
@@ -246,9 +256,15 @@ public Connection getConnection() throws SQLException {
         verify(audit).completed(any());
     }
 
+    /**
+     * Plugin.
+     *
+     * @param id id
+     * @return result of plugin
+     */
     private static ResolvedPlugin plugin(final String id) {
-        final var descriptor = new PluginDescriptor(id, id, "", "example." + id, true, 1);
-        final var definition = new PluginDefinition(
+        var descriptor = new PluginDescriptor(id, id, "", "example." + id, true, 1);
+        var definition = new PluginDefinition(
                 id, id, "", "example." + id, true, 1, id, List.of(), Map.of(), Map.of());
         return new ResolvedPlugin(descriptor, definition);
     }

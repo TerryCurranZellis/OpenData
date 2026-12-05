@@ -1,6 +1,6 @@
 # OpenData 3.0.0 Release Record
 
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Status:** Release candidate  
 **Documentation baseline:** 15 August 2026
 

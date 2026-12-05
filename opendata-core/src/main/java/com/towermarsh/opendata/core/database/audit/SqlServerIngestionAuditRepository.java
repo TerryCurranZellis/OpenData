@@ -22,7 +22,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class SqlServerIngestionAuditRepository
         implements IngestionAuditRepository {
@@ -82,7 +82,7 @@ public final class SqlServerIngestionAuditRepository
      * @param connectionManager connection
      */
     public SqlServerIngestionAuditRepository(
-            DatabaseConnectionManager connectionManager) {
+            final DatabaseConnectionManager connectionManager) {
         this.connectionManager = Objects.requireNonNull(
                 connectionManager, "connectionManager");
     }
@@ -90,17 +90,17 @@ public final class SqlServerIngestionAuditRepository
     /**
      * start run details
      *
-     * @param datasetCode
-     * @param sourcePageUri
-     * @param applicationVersion
-     * @return
-     * @throws DatabaseException
+     * @param datasetCode datasetCode
+     * @param sourcePageUri sourcePageUri
+     * @param applicationVersion applicationVersion
+     * @return the start run result
+     * @throws DatabaseException if the operation fails
      */
     @Override
     public long startRun(
-            String datasetCode,
-            URI sourcePageUri,
-            String applicationVersion) throws DatabaseException {
+            final String datasetCode,
+            final URI sourcePageUri,
+            final String applicationVersion) throws DatabaseException {
         Objects.requireNonNull(datasetCode, "datasetCode");
         try (var connection = connectionManager.getConnection(); var statement
                 = connection.prepareStatement(START_RUN_SQL, Statement.RETURN_GENERATED_KEYS)) {
@@ -120,15 +120,15 @@ public final class SqlServerIngestionAuditRepository
     /**
      * register file details
      *
-     * @param ingestionRunId
-     * @param metadata
-     * @return
-     * @throws DatabaseException
+     * @param ingestionRunId ingestionRunId
+     * @param metadata metadata
+     * @return the register source file result
+     * @throws DatabaseException if the operation fails
      */
     @Override
     public long registerSourceFile(
-            long ingestionRunId,
-            SourceFileMetadata metadata) throws DatabaseException {
+            final long ingestionRunId,
+            final SourceFileMetadata metadata) throws DatabaseException {
         Objects.requireNonNull(metadata, "metadata");
         try (var connection = connectionManager.getConnection(); var statement
                 = connection.prepareStatement(SOURCE_FILE_SQL, Statement.RETURN_GENERATED_KEYS)) {
@@ -149,14 +149,14 @@ public final class SqlServerIngestionAuditRepository
     /**
      * final status
      *
-     * @param ingestionRunId
-     * @param completion
-     * @throws DatabaseException
+     * @param ingestionRunId ingestionRunId
+     * @param completion completion
+     * @throws DatabaseException if the operation fails
      */
     @Override
     public void completeRun(
-            long ingestionRunId,
-            IngestionRunCompletion completion) throws DatabaseException {
+            final long ingestionRunId,
+            final IngestionRunCompletion completion) throws DatabaseException {
         Objects.requireNonNull(completion, "completion");
         try (var connection = connectionManager.getConnection(); var statement
                 = connection.prepareStatement(COMPLETE_RUN_SQL)) {
@@ -180,24 +180,24 @@ public final class SqlServerIngestionAuditRepository
     /**
      * record errors
      *
-     * @param ingestionRunId
-     * @param sourceFileId
-     * @param sourceRowNumber
-     * @param stage
-     * @param errorCode
-     * @param message
-     * @param rawPayload
-     * @throws DatabaseException
+     * @param ingestionRunId ingestionRunId
+     * @param sourceFileId sourceFileId
+     * @param sourceRowNumber sourceRowNumber
+     * @param stage stage
+     * @param errorCode errorCode
+     * @param message message
+     * @param rawPayload rawPayload
+     * @throws DatabaseException if the operation fails
      */
     @Override
     public void recordError(
-            long ingestionRunId,
-            Long sourceFileId,
-            Long sourceRowNumber,
-            String stage,
-            String errorCode,
-            String message,
-            String rawPayload) throws DatabaseException {
+            final long ingestionRunId,
+            final Long sourceFileId,
+            final Long sourceRowNumber,
+            final String stage,
+            final String errorCode,
+            final String message,
+            final String rawPayload) throws DatabaseException {
         try (Connection connection = connectionManager.getConnection(); var statement
                 = connection.prepareStatement(ERROR_SQL)) {
             statement.setLong(1, ingestionRunId);
@@ -216,12 +216,12 @@ public final class SqlServerIngestionAuditRepository
     /**
      * generate table keys
      *
-     * @param statement
-     * @param description
-     * @return
-     * @throws DatabaseException
+     * @param statement statement
+     * @param description description
+     * @return the generated key result
+     * @throws DatabaseException if the operation fails
      */
-    private static long generatedKey(PreparedStatement statement, String description) throws DatabaseException {
+    private static long generatedKey(final PreparedStatement statement, final String description) throws DatabaseException {
         try (var keys = statement.getGeneratedKeys()) {
             if (!keys.next()) {
                 throw new SQLException("No generated key returned for " + description);
@@ -235,15 +235,15 @@ public final class SqlServerIngestionAuditRepository
     /**
      * fix null values
      *
-     * @param statement
-     * @param index
-     * @param value
-     * @throws DatabaseException
+     * @param statement statement
+     * @param index index
+     * @param value value
+     * @throws DatabaseException if the operation fails
      */
     private static void setNullableLong(
-            PreparedStatement statement,
-            int index,
-            Long value) throws DatabaseException {
+            final PreparedStatement statement,
+            final int index,
+            final Long value) throws DatabaseException {
         try {
             if (value == null) {
                 statement.setNull(index, java.sql.Types.BIGINT);
@@ -258,7 +258,7 @@ public final class SqlServerIngestionAuditRepository
     /**
      * get name from url
      *
-     * @return
+     * @return the host name result
      */
     private static String hostName() {
         try {

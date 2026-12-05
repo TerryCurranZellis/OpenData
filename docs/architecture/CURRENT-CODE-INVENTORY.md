@@ -1,15 +1,13 @@
 # Current Code Inventory
 
 **Document ID:** ARCH-INVENTORY-001  
-**Checked-in Maven baseline:** OpenData 4.2.0  
+**Documentation version:** 4.0.0  
 **Architecture history:** 4.1.0 module-boundary review  
 **Updated:** 10 November 2026  
 **Build JDK:** 26+ (Maven Enforcer); **bytecode target:** Java 24
 
-This inventory reflects the Java/Maven reactor with six provider plugins,
-the JavaFX first-run wizard and the 4.1.0 module-boundary refactor.
-The parent and module Maven POMs now declare version 4.2.0; the earlier
-4.0.0 and 4.1.0 descriptions provide historical context.
+This inventory reflects the current version 4 reactor, including the six
+providers, the JavaFX first-run wizard and consolidated plugin packaging.
 
 ## Maven module inventory
 
@@ -18,12 +16,12 @@ The parent and module Maven POMs now declare version 4.2.0; the earlier
 | `opendata-api` | Plugin contracts, immutable configuration records, database interfaces, shared exception hierarchy and dependency-free formatting/validation utilities | No other OpenData module |
 | `opendata-common` | Reusable JDBC transaction/batch/upsert helpers, provider-oriented parsing/conversion, compatibility adapters and download strategies | API only |
 | `opendata-core` | OpenData entry point, CLI, JavaFX GUI, initialisation wizard, configuration, SQL Server access, plugin registry/execution, downloads, parsers and audits | API only |
-| `opendata-plugins` | Maven aggregator for six providers and two provider-specific support projects | Provider modules depend on API, Common and their own support modules as appropriate; never Core |
-| `opendata-launcher` | Application composition/packaged classpath provider discovery and integration tests | Core, Common and provider JARs; no reverse dependencies |
+| `opendata-plugins` | One JAR for six providers and their shared family-specific packages | API and Common; never Core |
+| `opendata-launcher` | POM-only application composition/packaged classpath provider discovery and integration tests | Core, Common and provider JARs; no reverse dependencies |
 
 **Six independent providers:** Ofgem, OpenMeteo, Octopus, Octopus Adjustment,
 Electric Demand and Electric Supply. Provider-specific NESO electricity and
-Octopus support code remains in separately named Maven submodules.
+Octopus support code remains in shared Java packages within Plugins.
 
 ## Functional inventory
 

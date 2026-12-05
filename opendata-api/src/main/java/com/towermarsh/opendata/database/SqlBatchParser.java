@@ -18,10 +18,13 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 4.1.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class SqlBatchParser {
 
+    /**
+     * Creates a sql batch parser instance.
+     */
     private SqlBatchParser() {
     }
 
@@ -31,7 +34,7 @@ public final class SqlBatchParser {
      * @param script SQL Server script text
      * @return immutable list of executable batches
      */
-    public static List<String> batches(String script) {
+    public static List<String> batches(final String script) {
         Objects.requireNonNull(script, "script");
         var result = new ArrayList<String>();
         var batch = new StringBuilder();
@@ -71,13 +74,26 @@ public final class SqlBatchParser {
         return List.copyOf(result);
     }
 
-    private static void addBatch(List<String> result, StringBuilder batch, boolean executable) {
+    /**
+     * Add batch.
+     *
+     * @param result result
+     * @param batch batch
+     * @param executable executable
+     */
+    private static void addBatch(final List<String> result, final StringBuilder batch, final boolean executable) {
         if (executable) {
             result.add(batch.toString().strip());
         }
     }
 
-    private static void scan(String line, ScanState state) {
+    /**
+     * Scan.
+     *
+     * @param line line
+     * @param state state
+     */
+    private static void scan(final String line, final ScanState state) {
         for (var i = 0; i < line.length(); i++) {
             var current = line.charAt(i);
             var next = i + 1 < line.length() ? line.charAt(i + 1) : '\0';

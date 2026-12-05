@@ -26,7 +26,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
  *
  * @author Terry Curran
  * @since 4.0.0
- * @version 4.3.0
+ * @version 4.4.0
  */
 public final class SqlServerInitialiser {
 
@@ -52,7 +52,7 @@ public final class SqlServerInitialiser {
      * @param request validated first-run settings
      * @param progress status callback, never sent credentials
      */
-    public void initialise(InitialisationRequest request, Consumer<String> progress) {
+    public void initialise(final InitialisationRequest request, final Consumer<String> progress) {
         Objects.requireNonNull(request, "request");
         Objects.requireNonNull(progress, "progress");
         try {
@@ -88,8 +88,8 @@ public final class SqlServerInitialiser {
      * @param plugins validated plugins to initialise
      * @param progress status callback
      */
-    public void installPluginSchemas(InitialisationRequest request,
-            List<PluginRegistration> plugins, Consumer<String> progress) {
+    public void installPluginSchemas(final InitialisationRequest request,
+            final List<PluginRegistration> plugins, final Consumer<String> progress) {
         Objects.requireNonNull(request, "request");
         Objects.requireNonNull(plugins, "plugins");
         Objects.requireNonNull(progress, "progress");
@@ -115,7 +115,7 @@ public final class SqlServerInitialiser {
          *
          * @param request first-run settings
          */
-        private AdministratorDatabase(InitialisationRequest request) {
+        private AdministratorDatabase(final InitialisationRequest request) {
             this.request = request;
         }
 
@@ -145,7 +145,7 @@ public final class SqlServerInitialiser {
      * @param request install request
      * @throws SQLException when SQL Server rejects the statement
      */
-    private static void createDatabase(Connection master, InitialisationRequest request)
+    private static void createDatabase(final Connection master, final InitialisationRequest request)
             throws SQLException {
        var db = request.database();
         try (var check = master.prepareStatement("SELECT DB_ID(?)")) {
@@ -173,7 +173,7 @@ public final class SqlServerInitialiser {
             "CREATE LOGIN does not accept JDBC parameters for identifiers or its DDL password; "
             + "InitialisationRequest restricts login identifiers to letters, digits and underscores "
             + "and the password SQL literal has apostrophes escaped.")
-    private static void createSqlLogin(Connection master, InitialisationRequest request)
+    private static void createSqlLogin(final Connection master, final InitialisationRequest request)
             throws SQLException {
         try (var check = master.prepareStatement(
                 "SELECT COUNT(*) FROM sys.server_principals WHERE name = ?")) {
@@ -204,7 +204,7 @@ public final class SqlServerInitialiser {
      * @throws SQLException if permissions cannot be granted
      */
     private static void createApplicationUser(
-            Connection connection, InitialisationRequest request) throws SQLException {
+            final Connection connection, final InitialisationRequest request) throws SQLException {
         var login = identifier(request.applicationUser());
         try (var statement = connection.createStatement()) {
             statement.execute("IF DATABASE_PRINCIPAL_ID(N'" + request.applicationUser()
@@ -231,7 +231,7 @@ public final class SqlServerInitialiser {
      * @throws SQLException if an SQL batch fails
      */
     private static void runResource(
-            Connection connection,String resource, String dbName) throws SQLException {
+            final Connection connection,final String resource, final String dbName) throws SQLException {
         String script;
         try (var source = SqlServerInitialiser.class.getClassLoader().getResourceAsStream(resource)) {
             if (source == null) {
@@ -260,7 +260,7 @@ public final class SqlServerInitialiser {
      * @param value database or login identifier
      * @return bracket-delimited identifier
      */
-    private static String identifier(String value) {
+    private static String identifier(final String value) {
         return "[" + value + "]";
     }
 }

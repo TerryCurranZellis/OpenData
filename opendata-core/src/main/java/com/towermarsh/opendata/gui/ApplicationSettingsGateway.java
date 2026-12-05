@@ -26,7 +26,7 @@ import java.util.Map;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class ApplicationSettingsGateway {
 

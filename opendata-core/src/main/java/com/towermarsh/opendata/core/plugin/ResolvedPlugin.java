@@ -16,7 +16,7 @@ import java.util.Objects;
  * @param definition resolved plugin definition for the current execution
   *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 public record ResolvedPlugin(PluginDescriptor descriptor, PluginDefinition definition) {
     /** Validates and normalises record components. */

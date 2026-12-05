@@ -24,7 +24,7 @@ import com.towermarsh.opendata.exception.DownloadException;
  * can be tested deterministically.</p>
  *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 public class HtmlLinkResolver {
 
@@ -35,12 +35,12 @@ public class HtmlLinkResolver {
      * @param html HTML document
      * @param definition configured discovery rules
      * @return absolute downloadable URI
-     * @throws com.towermarsh.opendata.exception.DownloadException
+     * @throws com.towermarsh.opendata.exception.DownloadException if the operation fails
      */
     public URI resolve(
-            URI landingPageUri,
-            String html,
-            LinkDiscoveryDefinition definition) throws DownloadException {
+            final URI landingPageUri,
+            final String html,
+            final LinkDiscoveryDefinition definition) throws DownloadException {
 
         Objects.requireNonNull(landingPageUri, "landingPageUri");
         Objects.requireNonNull(html, "html");

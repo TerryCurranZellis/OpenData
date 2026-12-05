@@ -1,7 +1,7 @@
 # Release and Versioning
 
 **Document ID:** DEV-RELEASE-001
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Status:** Current release process
 **Baseline date:** 15 August 2026  
 

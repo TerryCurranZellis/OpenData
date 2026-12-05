@@ -10,7 +10,7 @@ package com.towermarsh.opendata.database;
  *
  * @author Terry Curran
  * @since 4.1.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public class DatabaseException extends RuntimeException {
 
@@ -21,7 +21,7 @@ public class DatabaseException extends RuntimeException {
      *
      * @param message explanation of the failure
      */
-    public DatabaseException(String message) {
+    public DatabaseException(final String message) {
         super(message);
     }
 
@@ -31,7 +31,7 @@ public class DatabaseException extends RuntimeException {
      * @param message explanation of the failure
      * @param cause underlying failure
      */
-    public DatabaseException(String message, Throwable cause) {
+    public DatabaseException(final String message, final Throwable cause) {
         super(message, cause);
     }
 }

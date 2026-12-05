@@ -6,7 +6,7 @@
   "metadata": {
     "documentType": "Technical user guide",
     "audience": "Operators and technical users",
-    "revisionSummary": "OpenData 4.0.0 first-run GUI, six providers and current module layout; 4.1.0 refactor under review"
+    "revisionSummary": "Version 4.0.0 documentation: consolidated plugin module, shared processing and current architecture"
   },
   "sections": [
     "shared/introduction.md",

@@ -19,12 +19,15 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 final class ConfigurationDisplayMasker {
 
     static final String MASKED_VALUE = "********";
 
+    /**
+     * Creates a configuration display masker instance.
+     */
     private ConfigurationDisplayMasker() {
     }
 
@@ -34,7 +37,7 @@ final class ConfigurationDisplayMasker {
      * @param values value of values
      * @return result of entries
      */
-    static List<ConfigurationDisplayEntry> entries(Map<String, String> values) {
+    static List<ConfigurationDisplayEntry> entries(final Map<String, String> values) {
         var source = Map.copyOf(Objects.requireNonNull(values, "values"));
         return source.entrySet().stream()
                 .sorted(Map.Entry.comparingByKey(String.CASE_INSENSITIVE_ORDER))
@@ -53,7 +56,7 @@ final class ConfigurationDisplayMasker {
      * @param values value of values
      * @return result of should mask
      */
-    static boolean shouldMask(String key, Map<String, String> values) {
+    static boolean shouldMask(final String key, final Map<String, String> values) {
         var normalised = Objects.requireNonNull(key, "key")
                 .trim().toLowerCase(Locale.ROOT);
 

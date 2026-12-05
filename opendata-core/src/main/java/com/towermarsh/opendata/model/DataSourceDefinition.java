@@ -14,7 +14,7 @@ import java.util.Objects;
  * @param description human-readable source description
  * @param url source URL
  * @author Terry Curran
- * @version 4.3.0
+ * @version 4.4.0
  */
 public record DataSourceDefinition(String name, String description, String url) {
 

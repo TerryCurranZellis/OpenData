@@ -14,10 +14,15 @@ import org.junit.jupiter.api.Test;
 
 /**
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 class JsoupHtmlLinkDiscovererTest {
 
+    /**
+     * Verifies that the implementation discovers relative links and applies terms and extensions.
+     *
+     * @throws Exception if discovers relative links and applies terms and extensions fails
+     */
     @Test
     void discoversRelativeLinksAndAppliesTermsAndExtensions() throws Exception {
         URI page = URI.create("https://example.test/data/index.html");
@@ -45,6 +50,11 @@ class JsoupHtmlLinkDiscovererTest {
                 links.get(0).targetUri());
     }
 
+    /**
+     * Verifies that the implementation removes duplicate targets.
+     *
+     * @throws Exception if removes duplicate targets fails
+     */
     @Test
     void removesDuplicateTargets() throws Exception {
         URI page = URI.create("https://example.test/");

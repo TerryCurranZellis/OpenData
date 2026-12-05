@@ -1,5 +1,13 @@
 ## [4.0.0] - 2026-11-07
 
+## 4.4.0 — provider consolidation
+
+- Consolidated all six executable plugins into one JAR, preserving IDs and resources.
+- Extracted shared generic CSV/JDBC/file processing and validation helpers.
+- Aligned Java parameter/local-variable conventions and updated documentation (version 4.0.0).
+- Retained the POM-only launcher and integration tests; full build and live acceptance pending.
+
+
 ### Added
 
 - `init=true` deployment property invokes the first-run JavaFX database and plugin wizard.

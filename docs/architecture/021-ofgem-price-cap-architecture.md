@@ -1,7 +1,7 @@
 # Ofgem Price-Cap Architecture
 
 **Document ID:** ARCH-021
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Status:** Runtime and shared persistence integration implemented; live write acceptance pending
 **Baseline date:** 15 August 2026  
 

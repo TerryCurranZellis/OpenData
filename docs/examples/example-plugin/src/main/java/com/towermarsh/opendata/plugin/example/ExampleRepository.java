@@ -14,12 +14,17 @@ import java.util.UUID;
  * Safe placeholder for provider-owned transactional persistence.
  *
  * @author Terry Curran
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class ExampleRepository {
 
     private final DatabaseResourceManager database;
 
+    /**
+     * Creates a example repository instance.
+     *
+     * @param database database
+     */
     public ExampleRepository(
             final DatabaseResourceManager database) {
         this.database = Objects.requireNonNull(

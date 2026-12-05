@@ -14,7 +14,7 @@ package com.towermarsh.opendata.plugin;
  * @param skipped number of rows skipped
  *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 public record PluginMetrics(
         long read,

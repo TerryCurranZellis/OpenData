@@ -20,11 +20,11 @@
  * <li>{@link com.towermarsh.opendata.foundation.SqlNames}
  * &mdash; validates and quotes SQL Server identifiers.</li>
  * <li>{@link com.towermarsh.opendata.foundation.ValidationRules}
- * &mdash; validates text, numeric ranges and dates.</li>
+ * &mdash; validates text, numeric ranges, dates, typed values and unique keys.</li>
  * </ul>
  *
  * @author Terry Curran
  * @since 4.1.0
- * @version 4.3.0
+ * @version 4.4.0
  */
 package com.towermarsh.opendata.foundation;

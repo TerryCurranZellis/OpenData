@@ -1,8 +1,8 @@
 # 9. Multiple Plugins and Parallelism
 
 **Document ID:** USER-008  
-**Version:** 3.0.0  
-**Status:** Version 3.0.0 operational baseline  
+**Version:** 4.0.0  
+**Status:** Current version 4 documentation
 **Baseline date:** 15 August 2026  
 
 ---

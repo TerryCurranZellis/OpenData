@@ -29,7 +29,7 @@ import java.util.OptionalInt;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public record CommandLineArguments(
         List<String> pluginIds,

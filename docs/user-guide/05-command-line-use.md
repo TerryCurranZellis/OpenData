@@ -1,7 +1,7 @@
 # Command-Line Use
 
 **Document ID:** USER-CLI-005  
-**Version:** 4.2.0 (current source baseline)  
+**Version:** 4.0.0  
 **Status:** Current CLI user guidance; commands originated in earlier releases  
 **Baseline date:** 15 August 2026  
 

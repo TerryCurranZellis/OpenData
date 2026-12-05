@@ -20,12 +20,15 @@ import javafx.stage.Window;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 final class OpenDataDialogs {
 
     private static final String APPLICATION_TITLE = "OpenData";
 
+    /**
+     * Creates a open data dialogs instance.
+     */
     private OpenDataDialogs() {
     }
 

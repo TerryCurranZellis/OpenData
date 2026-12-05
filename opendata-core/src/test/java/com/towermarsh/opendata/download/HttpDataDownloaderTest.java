@@ -25,7 +25,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 class HttpDataDownloaderTest {
 
@@ -34,6 +34,9 @@ class HttpDataDownloaderTest {
 
     private HttpServer server;
 
+    /**
+     * Stop server.
+     */
     @AfterEach
     void stopServer() {
         if (server != null) {
@@ -41,6 +44,11 @@ class HttpDataDownloaderTest {
         }
     }
 
+    /**
+     * Verifies that the implementation downloads to final path.
+     *
+     * @throws Exception if downloads to final path fails
+     */
     @Test
     void downloadsToFinalPath() throws Exception {
         byte[] body = "sample-data".getBytes(StandardCharsets.UTF_8);
@@ -54,6 +62,11 @@ class HttpDataDownloaderTest {
         assertFalse(Files.exists(destination.resolveSibling("data.csv.part")));
     }
 
+    /**
+     * Verifies that the implementation enforces maximum size.
+     *
+     * @throws Exception if enforces maximum size fails
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void enforcesMaximumSize() throws Exception {
@@ -68,7 +81,14 @@ class HttpDataDownloaderTest {
         assertFalse(Files.exists(destination));
     }
 
-    private URI serve(byte[] body) throws Exception {
+    /**
+     * Serve.
+     *
+     * @param body body
+     * @return result of serve
+     * @throws Exception if serve fails
+     */
+    private URI serve(final byte[] body) throws Exception {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/data", (HttpExchange exchange) -> {
             try (exchange) {

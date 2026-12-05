@@ -9,7 +9,7 @@ package com.towermarsh.opendata.plugin;
  * Contract implemented by every executable OpenData plugin.
  *
  * @author Terry Curran
- * @version 3.3.0
+ * @version 4.4.0
  */
 @FunctionalInterface
 public interface OpenDataPlugin {
@@ -22,5 +22,5 @@ public interface OpenDataPlugin {
      * @return row-count metrics describing the execution result
      * @throws Exception if plugin execution fails
      */
-    PluginMetrics execute(PluginExecutionContext context) throws Exception;
+    PluginMetrics execute(final PluginExecutionContext context) throws Exception;
 }

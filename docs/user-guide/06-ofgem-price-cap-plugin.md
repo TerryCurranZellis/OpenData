@@ -1,7 +1,7 @@
 # 6. Ofgem Price-Cap Plugin
 
 **Document ID:** USER-006  
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Status:** Runtime implemented; acceptance required  
 **Baseline date:** 15 August 2026  
 

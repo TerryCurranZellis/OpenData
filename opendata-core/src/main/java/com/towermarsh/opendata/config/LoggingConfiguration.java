@@ -19,7 +19,7 @@ import java.util.Objects;
   *
  * @author Terry Curran
  * @since 2.1.0
- * @version 4.3.0
+ * @version 4.4.0
  */
 public record LoggingConfiguration(Path directory, int fileLimitBytes, int fileCount, boolean append) {
     /** 

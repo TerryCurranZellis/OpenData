@@ -1,8 +1,8 @@
 # Plugin Documentation
 
 **Document ID:** PLUGIN-INDEX-001  
-**Version:** 3.0.0  
-**Status:** Version 3.0.0 implementation baseline  
+**Version:** 4.0.0  
+**Status:** Current version 4 documentation
 **Baseline date:** 15 August 2026  
 
 ---
@@ -15,9 +15,8 @@
 | [Octopus Adjustment](octopus-adjustment/README.md) | Local PDF adjustment bills | Separate adjustment tables plus processed-file ledger | Implemented; live SQL acceptance pending |
 | [Electricity](../electricity-plugins.md) (`electric-demand`, `electric-supply`) | NESO CKAN CSV | Idempotent business-key upsert | Implemented; live SQL acceptance pending |
 
-Each provider project owns its definition and a
-`config/plugins/index.properties` catalogue entry. The projects are under
-`opendata-plugins`; their definitions are available for registration but are not
+Each plugin owns its definition and a catalogue entry in the shared
+`config/plugins/index.properties` in `opendata-plugins`; definitions are available for registration but are not
 automatically installed. The SQL Server table
 `core.plugin_registry` is authoritative for list, status and execution.
 

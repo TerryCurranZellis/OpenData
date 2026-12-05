@@ -18,7 +18,7 @@ import java.util.Objects;
  * @param ignoreEmptyLines whether empty lines are ignored
   *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 public record CsvParserOptions(
         Charset charset,

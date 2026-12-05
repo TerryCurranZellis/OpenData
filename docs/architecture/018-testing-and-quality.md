@@ -11,7 +11,7 @@
 ## Automated Maven verification
 
 The Maven reactor compiles with `release=24` and verifies API, Common,
-provider-support projects, six provider plugins, Core and the launcher.
+the consolidated Plugins module, Core and the POM-only launcher.
 
 Unit and local integration tests reside with their owner module. Tests requiring
 the **combined packaged provider classpath** live in `opendata-launcher`,

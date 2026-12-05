@@ -7,7 +7,7 @@
 
 
 **Document ID:** REF-CLI-001  
-**Version:** 4.2.0 (checked-in source baseline)  
+**Version:** 4.0.0  
 **Status:** Current CLI reference; first-run wizard introduced in 4.0.0  
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24
@@ -174,7 +174,7 @@ opendata --plugin example --register --file C:\OpenData\example.properties
 ```
 
 The external file uses the same unprefixed format as
-`opendata-plugins/opendata-plugin-<id>/src/main/resources/config/plugins/<id>.properties`. Its
+`opendata-plugins/src/main/resources/config/plugins/<id>.properties`. Its
 `plugin.id` must match the command-line id, the implementation class must be
 present on the runtime classpath, and the class must implement
 `OpenDataPlugin`.

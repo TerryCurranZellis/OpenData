@@ -21,7 +21,7 @@ import java.util.UUID;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class JdbcPluginRunAudit implements PluginRunAudit {
     private static final String INSERT_SQL = """

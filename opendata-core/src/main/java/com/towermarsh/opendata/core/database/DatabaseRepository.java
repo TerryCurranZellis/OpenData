@@ -14,7 +14,7 @@ import java.util.List;
  *
  * @param <T> record type handled by the repository
  * @author Terry Curran
- * @version 4.3.0
+ * @version 4.4.0
  */
 public interface DatabaseRepository<T> {
 
@@ -28,8 +28,8 @@ public interface DatabaseRepository<T> {
      * @throws ImportException if insertion fails
      */
     long insert(
-            String tableName,
-            List<? extends T> records)
+            final String tableName,
+            final List<? extends T> records)
             throws ImportException;
 
     /**
@@ -41,6 +41,6 @@ public interface DatabaseRepository<T> {
      * @throws ImportException if query fails
      */
     boolean tableExists(
-            String tableName)
+            final String tableName)
             throws ImportException;
 }

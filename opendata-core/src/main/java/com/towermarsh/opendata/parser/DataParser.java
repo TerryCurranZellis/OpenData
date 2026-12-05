@@ -16,7 +16,7 @@ import java.util.List;
  * @param <T> record type returned by this parser
  *
  * @author Terry Curran
- * @version 4.2.0
+ * @version 4.4.0
  *
  *
  */
@@ -30,6 +30,6 @@ public interface DataParser<T> {
      * @throws ImportException if parsing fails
      */
     List<T> parse(
-            Path file)
+            final Path file)
             throws ImportException;
 }

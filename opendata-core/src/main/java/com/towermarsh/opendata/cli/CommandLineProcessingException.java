@@ -9,7 +9,7 @@ package com.towermarsh.opendata.cli;
  * Raised when command-line arguments are invalid.
  *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 public class CommandLineProcessingException extends RuntimeException {
 
@@ -20,7 +20,7 @@ public class CommandLineProcessingException extends RuntimeException {
      *
      * @param message the detail message
      */
-    public CommandLineProcessingException(String message) {
+    public CommandLineProcessingException(final String message) {
         super(message);
     }
 
@@ -30,7 +30,7 @@ public class CommandLineProcessingException extends RuntimeException {
      * @param message the detail message
      * @param cause the cause of this exception
      */
-    public CommandLineProcessingException(String message, Throwable cause) {
+    public CommandLineProcessingException(final String message, final Throwable cause) {
         super(message, cause);
     }
 }

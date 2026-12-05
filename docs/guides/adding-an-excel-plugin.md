@@ -1,8 +1,8 @@
 # Adding an Excel Plugin
 
 **Document ID:** GUIDE-EXCEL-001  
-**Version:** 3.0.0  
-**Status:** Version 3.0.0 developer procedure  
+**Version:** 4.0.0  
+**Status:** Current version 4 documentation
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24
 

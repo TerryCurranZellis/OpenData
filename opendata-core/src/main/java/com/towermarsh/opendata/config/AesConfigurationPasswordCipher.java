@@ -34,7 +34,7 @@ import javax.crypto.spec.SecretKeySpec;
  *
  * @author Terry Curran
  * @since 4.0.0
- * @version 4.3.0
+ * @version 4.4.0
  */
 public class AesConfigurationPasswordCipher implements ConfigurationPasswordCipher {
 
@@ -60,7 +60,7 @@ public class AesConfigurationPasswordCipher implements ConfigurationPasswordCiph
      *
      * @param keyFile absolute or relative path to the Base64 AES key file
      */
-    public AesConfigurationPasswordCipher(Path keyFile) {
+    public AesConfigurationPasswordCipher(final Path keyFile) {
         this.keyFile = keyFile;
     }
 
@@ -70,7 +70,7 @@ public class AesConfigurationPasswordCipher implements ConfigurationPasswordCiph
      * @return encrypted password
      */
     @Override
-    public String encrypt(String plainText) {
+    public String encrypt(final String plainText) {
         Objects.requireNonNull(plainText, "plainText");
         rejectLegacyRsaValue(plainText);
         if (plainText.isBlank() || isEncrypted(plainText)) {
@@ -99,7 +99,7 @@ public class AesConfigurationPasswordCipher implements ConfigurationPasswordCiph
      * @return decrypted plain-text password
      */
     @Override
-    public String decrypt(String storedValue) {
+    public String decrypt(final String storedValue) {
         Objects.requireNonNull(storedValue, "storedValue");
         rejectLegacyRsaValue(storedValue);
         if (!isEncrypted(storedValue)) {
@@ -131,7 +131,7 @@ public class AesConfigurationPasswordCipher implements ConfigurationPasswordCiph
      * @return decrypted plain-text password
      */
     @Override
-    public boolean isEncrypted(String storedValue) {
+    public boolean isEncrypted(final String storedValue) {
         return storedValue != null && storedValue.startsWith(ENCRYPTED_PREFIX);
     }
 
@@ -183,7 +183,7 @@ public class AesConfigurationPasswordCipher implements ConfigurationPasswordCiph
      * @param file properties file
      * @return key path or null
      */
-    private static Path keyFileFromProperties(Path file) {
+    private static Path keyFileFromProperties(final Path file) {
         if (!Files.isRegularFile(file)) {
             return null;
         }
@@ -225,7 +225,7 @@ public class AesConfigurationPasswordCipher implements ConfigurationPasswordCiph
      *
      * @param value stored secret
      */
-    private static void rejectLegacyRsaValue(String value) {
+    private static void rejectLegacyRsaValue(final String value) {
         if (value.startsWith("{enc}")) {
             throw new ConfigurationException(
                     "Legacy RSA password found. Restore the cleartext SQL password "

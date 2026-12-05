@@ -37,7 +37,7 @@ import javafx.stage.Window;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 final class OpenDataInformationDialogs {
 
@@ -46,6 +46,9 @@ final class OpenDataInformationDialogs {
     private static final ButtonType CLOSE = new ButtonType(
             "Close", ButtonBar.ButtonData.OK_DONE);
 
+    /**
+     * Creates a open data information dialogs instance.
+     */
     private OpenDataInformationDialogs() {
     }
 
@@ -58,10 +61,10 @@ final class OpenDataInformationDialogs {
      * @param entries input entries
      */
     static void showProperties(
-            Window owner,
-            String title,
-            String header,
-            List<ConfigurationDisplayEntry> entries) {
+            final Window owner,
+            final String title,
+            final String header,
+            final List<ConfigurationDisplayEntry> entries) {
         Objects.requireNonNull(entries, "entries");
         var dialog = createDialog(owner, title, ButtonType.OK);
         dialog.setHeaderText(header);
@@ -98,7 +101,7 @@ final class OpenDataInformationDialogs {
      * @param owner input owner
      * @param snapshot input snapshot
      */
-    static void showLog(Window owner, LogSnapshot snapshot) {
+    static void showLog(final Window owner, final LogSnapshot snapshot) {
         Objects.requireNonNull(snapshot, "snapshot");
         showText(
                 owner,
@@ -114,7 +117,7 @@ final class OpenDataInformationDialogs {
      *
      * @param owner input owner
      */
-    static void showHelp(Window owner) {
+    static void showHelp(final Window owner) {
         showText(
                 owner,
                 "OpenData Help",
@@ -130,7 +133,7 @@ final class OpenDataInformationDialogs {
      * @param owner input owner
      * @param information input information
      */
-    static void showAbout(Window owner, ApplicationInfo information) {
+    static void showAbout(final Window owner, final ApplicationInfo information) {
         Objects.requireNonNull(information, "information");
         var dialog = createDialog(owner, "About OpenData", ButtonType.OK);
         dialog.setHeaderText(null);
@@ -186,12 +189,12 @@ final class OpenDataInformationDialogs {
      * @param logStyle input log style
      */
     private static void showText(
-            Window owner,
-            String title,
-            String header,
-            String content,
-            boolean wrapText,
-            boolean logStyle) {
+            final Window owner,
+            final String title,
+            final String header,
+            final String content,
+            final boolean wrapText,
+            final boolean logStyle) {
         var dialog = createDialog(owner, title, CLOSE);
         dialog.setHeaderText(header);
 
@@ -219,9 +222,9 @@ final class OpenDataInformationDialogs {
      * @return result of create dialog
      */
     private static Dialog<ButtonType> createDialog(
-            Window owner,
-            String title,
-            ButtonType buttonType) {
+            final Window owner,
+            final String title,
+            final ButtonType buttonType) {
         var dialog = new Dialog<ButtonType>();
         dialog.setTitle(title);
         if (owner != null) {
@@ -246,7 +249,7 @@ final class OpenDataInformationDialogs {
      * @return result of wrapping cell
      */
     private static TableCell<ConfigurationDisplayEntry, String> wrappingCell(
-            TableColumn<ConfigurationDisplayEntry, String> column) {
+            final TableColumn<ConfigurationDisplayEntry, String> column) {
         return new TableCell<>() {
             private final Text text = new Text();
 
@@ -262,7 +265,7 @@ final class OpenDataInformationDialogs {
              * @param empty input empty
              */
             @Override
-            protected void updateItem(String item, boolean empty) {
+            protected void updateItem(final String item, final boolean empty) {
                 super.updateItem(item, empty);
                 setGraphic(empty || item == null ? null : text);
                 setText(null);

@@ -1,8 +1,8 @@
 # Adding a Plugin
 
 **Document ID:** GUIDE-PLUGIN-001
-**Version:** 3.0.0  
-**Status:** Version 3.0.0 developer procedure
+**Version:** 4.0.0  
+**Status:** Current version 4 documentation
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24
 
@@ -28,11 +28,10 @@ choice.
 
 ## 2. Copy the maintained template
 
-Create a dedicated project under `opendata-plugins` named
-`opendata-plugin-<id>`, then copy `docs/templates/plugin-java/.../example` to:
+Create a dedicated Java package inside `opendata-plugins`, then copy `docs/templates/plugin-java/.../example` to:
 
 ```text
-opendata-plugins/opendata-plugin-<id>/src/main/java/com/towermarsh/opendata/plugin/<id>
+opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/<id>
 ```
 
 Rename the package and every `Example` symbol. The stable plugin ID uses
@@ -63,8 +62,8 @@ Construct `PluginPropertyValues` inside the typed configuration factory. Do not
 copy parsing helpers from another plugin.
 
 ```java
-final var properties = new PluginPropertyValues(definition);
-final Duration timeout = ValidationRules.requirePositive(
+var properties = new PluginPropertyValues(definition);
+var timeout = ValidationRules.requirePositive(
         properties.duration("download.request-timeout", Duration.ofSeconds(60)),
         "download.request-timeout");
 ```
@@ -85,15 +84,14 @@ validation after conversion.
 Create:
 
 ```text
-opendata-plugins/opendata-plugin-<id>/src/main/resources/config/plugins/<id>.properties
+opendata-plugins/src/main/resources/config/plugins/<id>.properties
 ```
 
-The project-local index lists only the new plugin id. Add the provider project
-to the `opendata-plugins` aggregator and add it as a runtime dependency of
-`opendata-core` when it should ship with the application.
+Append the new plugin ID to the consolidated comma-separated `plugins` entry.
+No new Maven module or Core dependency is needed.
 
 ```text
-opendata-plugins/opendata-plugin-<id>/src/main/resources/config/plugins/index.properties
+opendata-plugins/src/main/resources/config/plugins/index.properties
 ```
 
 The descriptor includes `plugin.*`, `dataset.id`, one or more
@@ -114,7 +112,7 @@ Do not add provider selection code to the application main class.
 Create `plugin.<id>.RegisterPlugin` in the same package as the plugin
 implementation class, extending `SqlResourcePluginRegistrar` with the plugin id
 and the name of an idempotent SQL script at
-`opendata-plugins/opendata-plugin-<id>/src/main/resources/sql/plugins/<id>.sql`.
+`opendata-plugins/src/main/resources/sql/plugins/<id>.sql`.
 Do not write
 `USE [OpenData]`, `SET` options or `schema_version` inserts in the script.
 Separate batches with `GO` lines and guard every object with
@@ -165,13 +163,12 @@ identifiers before composing schema or table names.
 Every new or materially changed public API for this release uses:
 
 ```java
-@since 2.0.0
+@since 4.4.0
 ```
 
 When an obsolete public procedure must remain temporarily, add both Java
-`@Deprecated` and Javadoc `@deprecated`, and name the replacement. Remove private
-obsolete helpers when they have no external callers instead of preserving dead
-wrappers.
+`@Deprecated` and Javadoc `@deprecated`, and name the replacement. For this refactor, retain superseded methods as delegating wrappers marked
+`@Deprecated(since = "4.3.0", forRemoval = true)`.
 
 ## 9. Test
 

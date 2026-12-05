@@ -25,7 +25,7 @@ import java.util.Optional;
  * property value so that sensitive configuration is not accidentally logged.
  *
  * @author Terry Curran
- * @version 2.0.0
+ * @version 4.4.0
  */
 public final class PluginPropertyValues {
 
@@ -36,7 +36,7 @@ public final class PluginPropertyValues {
      *
      * @param definition resolved plugin definition
      */
-    public PluginPropertyValues(PluginDefinition definition) {
+    public PluginPropertyValues(final PluginDefinition definition) {
         this.definition = Objects.requireNonNull(definition, "definition");
     }
 
@@ -46,7 +46,7 @@ public final class PluginPropertyValues {
      * @param name property name
      * @return trimmed text
      */
-    public String requiredText(String name) {
+    public String requiredText(final String name) {
         return raw(name).orElseThrow(() -> missing(name));
     }
 
@@ -57,7 +57,7 @@ public final class PluginPropertyValues {
      * @param defaultValue fallback value
      * @return trimmed text
      */
-    public String text(String name, String defaultValue) {
+    public String text(final String name, final String defaultValue) {
         return raw(name).orElseGet(
                 () -> ValidationRules.requireText(defaultValue, name + " default"));
     }
@@ -69,7 +69,7 @@ public final class PluginPropertyValues {
      * @param defaultValue fallback value
      * @return parsed integer
      */
-    public int integer(String name, int defaultValue) {
+    public int integer(final String name, final int defaultValue) {
         return parse(name, Integer.toString(defaultValue), Integer::parseInt, "an integer");
     }
 
@@ -80,7 +80,7 @@ public final class PluginPropertyValues {
      * @param defaultValue fallback value
      * @return parsed long
      */
-    public long longValue(String name, long defaultValue) {
+    public long longValue(final String name, final long defaultValue) {
         return parse(name, Long.toString(defaultValue), Long::parseLong, "a long integer");
     }
 
@@ -91,7 +91,7 @@ public final class PluginPropertyValues {
      * @param defaultValue fallback value
      * @return parsed double
      */
-    public double doubleValue(String name, double defaultValue) {
+    public double doubleValue(final String name, final double defaultValue) {
         return parse(name, Double.toString(defaultValue), Double::parseDouble, "a decimal number");
     }
 
@@ -101,7 +101,7 @@ public final class PluginPropertyValues {
      * @param name property name
      * @return parsed double
      */
-    public double requiredDouble(String name) {
+    public double requiredDouble(final String name) {
         return parseRequired(name, Double::parseDouble, "a decimal number");
     }
 
@@ -112,7 +112,7 @@ public final class PluginPropertyValues {
      * @param defaultValue fallback value
      * @return parsed decimal
      */
-    public BigDecimal decimal(String name, BigDecimal defaultValue) {
+    public BigDecimal decimal(final String name, final BigDecimal defaultValue) {
         Objects.requireNonNull(defaultValue, "defaultValue");
         return parse(name, defaultValue.toPlainString(), BigDecimal::new, "a decimal number");
     }
@@ -124,7 +124,7 @@ public final class PluginPropertyValues {
      * @param defaultValue fallback value
      * @return parsed boolean
      */
-    public boolean booleanValue(String name, boolean defaultValue) {
+    public boolean booleanValue(final String name, final boolean defaultValue) {
         return parse(
                 name,
                 Boolean.toString(defaultValue),
@@ -139,7 +139,7 @@ public final class PluginPropertyValues {
      * @param defaultValue fallback value
      * @return parsed duration
      */
-    public Duration duration(String name, Duration defaultValue) {
+    public Duration duration(final String name, final Duration defaultValue) {
         Objects.requireNonNull(defaultValue, "defaultValue");
         return parse(name, defaultValue.toString(), Duration::parse, "an ISO-8601 duration");
     }
@@ -150,7 +150,7 @@ public final class PluginPropertyValues {
      * @param name property name
      * @return parsed date
      */
-    public LocalDate requiredDate(String name) {
+    public LocalDate requiredDate(final String name) {
         return parseRequired(name, LocalDate::parse, "an ISO date in yyyy-MM-dd form");
     }
 
@@ -160,7 +160,7 @@ public final class PluginPropertyValues {
      * @param name property name
      * @return optional parsed date
      */
-    public Optional<LocalDate> optionalDate(String name) {
+    public Optional<LocalDate> optionalDate(final String name) {
         return raw(name).map(value -> parseValue(
                 name,
                 value,
@@ -174,7 +174,7 @@ public final class PluginPropertyValues {
      * @param name property name
      * @return parsed path
      */
-    public Path requiredPath(String name) {
+    public Path requiredPath(final String name) {
         return parseRequired(name, Path::of, "a file-system path");
     }
 
@@ -185,7 +185,7 @@ public final class PluginPropertyValues {
      * @param defaultValue fallback value
      * @return parsed URI
      */
-    public URI uri(String name, URI defaultValue) {
+    public URI uri(final String name, final URI defaultValue) {
         Objects.requireNonNull(defaultValue, "defaultValue");
         return parse(name, defaultValue.toString(), URI::create, "a URI");
     }
@@ -200,9 +200,9 @@ public final class PluginPropertyValues {
      * @return parsed value
      */
     public <T> T parseRequired(
-            String name,
-            ValueParser<T> parser,
-            String expectedDescription) {
+            final String name,
+            final ValueParser<T> parser,
+            final String expectedDescription) {
         return parseValue(name, requiredText(name), parser, expectedDescription);
     }
 
@@ -217,10 +217,10 @@ public final class PluginPropertyValues {
      * @return parsed value
      */
     public <T> T parse(
-            String name,
-            String defaultValue,
-            ValueParser<T> parser,
-            String expectedDescription) {
+            final String name,
+            final String defaultValue,
+            final ValueParser<T> parser,
+            final String expectedDescription) {
         var value = raw(name).orElseGet(
                 () -> ValidationRules.requireText(defaultValue, name + " default"));
         return parseValue(name, value, parser, expectedDescription);
@@ -232,7 +232,7 @@ public final class PluginPropertyValues {
      * @param name requested name
      * @return result of raw
      */
-    private Optional<String> raw(String name) {
+    private Optional<String> raw(final String name) {
         ValidationRules.requireText(name, "property name");
         return definition.findProperty(name)
                 .map(PluginPropertyDefinition::value)
@@ -250,10 +250,10 @@ public final class PluginPropertyValues {
      * @return result of parse value
      */
     private <T> T parseValue(
-            String name,
-            String value,
-            ValueParser<T> parser,
-            String expectedDescription) {
+            final String name,
+            final String value,
+            final ValueParser<T> parser,
+            final String expectedDescription) {
         Objects.requireNonNull(parser, "parser");
         ValidationRules.requireText(expectedDescription, "expectedDescription");
         try {
@@ -271,7 +271,7 @@ public final class PluginPropertyValues {
      * @param name requested name
      * @return result of missing
      */
-    private IllegalArgumentException missing(String name) {
+    private IllegalArgumentException missing(final String name) {
         return new IllegalArgumentException(
                 "Plugin '" + definition.id() + "' requires property '" + name + "'.");
     }
@@ -285,9 +285,9 @@ public final class PluginPropertyValues {
      * @return result of invalid
      */
     private IllegalArgumentException invalid(
-            String name,
-            String expectedDescription,
-            Exception cause) {
+            final String name,
+            final String expectedDescription,
+            final Exception cause) {
         return new IllegalArgumentException(
                 "Plugin '" + definition.id() + "' property '" + name
                         + "' must be " + expectedDescription + '.',
@@ -300,7 +300,7 @@ public final class PluginPropertyValues {
      * @param value value of value
      * @return result of parse boolean
      */
-    private static boolean parseBoolean(String value) {
+    private static boolean parseBoolean(final String value) {
         return switch (value.toLowerCase(Locale.ROOT)) {
             case "true", "yes", "1", "on" -> true;
             case "false", "no", "0", "off" -> false;

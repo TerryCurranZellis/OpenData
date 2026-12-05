@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Terry Curran
  * @since 4.1.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 class ModuleBoundariesTest {
 
@@ -44,14 +44,8 @@ class ModuleBoundariesTest {
         checkPom(root.resolve("opendata-core/pom.xml"),
                 Set.of("opendata-common", "opendata-launcher"), true);
 
-        try (var plugins = Files.newDirectoryStream(root.resolve("opendata-plugins"), "opendata-plugin-*")) {
-            for (var plugin : plugins) {
-                var pom = plugin.resolve("pom.xml");
-                if (Files.isRegularFile(pom)) {
-                    checkPom(pom, Set.of("opendata-core", "opendata-launcher"), false);
-                }
-            }
-        }
+        checkPom(root.resolve("opendata-plugins/pom.xml"),
+                Set.of("opendata-core", "opendata-launcher"), false);
     }
 
     /**
@@ -99,18 +93,10 @@ class ModuleBoundariesTest {
         for (var module : List.of("opendata-api", "opendata-common", "opendata-core")) {
             checkMatchingImports(root.resolve(module + "/src/main/java"), providerClass);
         }
-        var plugins = root.resolve("opendata-plugins");
-        try (var directories = Files.newDirectoryStream(plugins, "opendata-plugin-*")) {
-            for (var plugin : directories) {
-                var sourceRoot = plugin.resolve("src/main/java");
-                if (Files.isDirectory(sourceRoot)) {
-                    checkImports(sourceRoot,
-                            "import com.towermarsh.opendata.core.",
-                            "import com.towermarsh.opendata.gui.",
-                            "import com.towermarsh.opendata.app.");
-                }
-            }
-        }
+        checkImports(root.resolve("opendata-plugins/src/main/java"),
+                "import com.towermarsh.opendata.core.",
+                "import com.towermarsh.opendata.gui.",
+                "import com.towermarsh.opendata.app.");
     }
 
     /**
@@ -120,7 +106,7 @@ class ModuleBoundariesTest {
      * @param forbiddenPattern forbidden Java import
      * @throws IOException when a source cannot be read
      */
-    private static void checkMatchingImports(Path sourceRoot, Pattern forbiddenPattern) throws IOException {
+    private static void checkMatchingImports(final Path sourceRoot, final Pattern forbiddenPattern) throws IOException {
         try (var sources = Files.walk(sourceRoot)) {
             for (var source : sources.filter(file -> file.toString().endsWith(".java")).toList()) {
                 for (var line : Files.readAllLines(source)) {
@@ -139,12 +125,12 @@ class ModuleBoundariesTest {
      * @param forbidProviders whether provider implementation dependencies are forbidden
      * @throws IOException when the POM cannot be read
      */
-    private static void checkPom(Path pom, Set<String> forbidden, boolean forbidProviders) throws IOException {
+    private static void checkPom(final Path pom, final Set<String> forbidden, final boolean forbidProviders) throws IOException {
         var matcher = DEPENDENCY.matcher(Files.readString(pom));
         while (matcher.find()) {
             var dependency = matcher.group(1);
             assertFalse(forbidden.contains(dependency)
-                    || (forbidProviders && dependency.startsWith("opendata-plugin-")),
+                    || (forbidProviders && (dependency.equals("opendata-plugins") || dependency.startsWith("opendata-plugin-"))),
                     pom + " declares forbidden dependency " + dependency);
         }
     }
@@ -156,7 +142,7 @@ class ModuleBoundariesTest {
      * @param forbiddenPrefixes forbidden import prefixes
      * @throws IOException when source files cannot be read
      */
-    private static void checkImports(Path sourceRoot, String... forbiddenPrefixes) throws IOException {
+    private static void checkImports(final Path sourceRoot, final String... forbiddenPrefixes) throws IOException {
         try (var files = Files.walk(sourceRoot)) {
             for (var path : files.filter(file -> file.toString().endsWith(".java")).toList()) {
                 for (var line : Files.readAllLines(path)) {

@@ -1,7 +1,7 @@
 # Ofgem Price-Cap Data Dictionary
 
 **Document ID:** REF-OFGEM-DATA-001  
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Status:** Baseline  
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24

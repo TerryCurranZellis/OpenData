@@ -29,7 +29,7 @@ import org.apache.commons.cli.ParseException;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public class CommandLineArgumentsProcessor {
 
@@ -55,7 +55,7 @@ public class CommandLineArgumentsProcessor {
      * @return parsed arguments
      * @throws CommandLineProcessingException if the command line is invalid
      */
-    public CommandLineArguments parse(String[] arguments) {
+    public CommandLineArguments parse(final String[] arguments) {
         Objects.requireNonNull(arguments, "arguments");
         try {
             var normalisedArguments = normaliseArguments(arguments);
@@ -78,7 +78,7 @@ public class CommandLineArgumentsProcessor {
      * @param arguments array of command line arguments
      * @return normalised argument array
      */
-    static String[] normaliseArguments(String[] arguments) {
+    static String[] normaliseArguments(final String[] arguments) {
         if (arguments.length == 0) {
             return arguments;
         }
@@ -124,7 +124,7 @@ public class CommandLineArgumentsProcessor {
      * @param arguments normalised arguments
      * @return {@code true} when no effective command-line arguments remain
      */
-    private static boolean launchGuiByDefault(String[] arguments) {
+    private static boolean launchGuiByDefault(final String[] arguments) {
         return arguments.length == 0;
     }
 
@@ -134,7 +134,7 @@ public class CommandLineArgumentsProcessor {
      * @param value string to check
      * @return {@code true} if the string contains whitespace
      */
-    private static boolean containsWhitespace(String value) {
+    private static boolean containsWhitespace(final String value) {
         return value.chars().anyMatch(Character::isWhitespace);
     }
 
@@ -144,7 +144,7 @@ public class CommandLineArgumentsProcessor {
      * @param tokens token list
      * @param token token to add
      */
-    private static void addToken(List<String> tokens, StringBuilder token) {
+    private static void addToken(final List<String> tokens, final StringBuilder token) {
         if (!token.isEmpty()) {
             tokens.add(token.toString());
             token.setLength(0);
@@ -156,7 +156,7 @@ public class CommandLineArgumentsProcessor {
      *
      * @param writer output destination
      */
-    public void printHelp(PrintWriter writer) {
+    public void printHelp(final PrintWriter writer) {
         Objects.requireNonNull(writer, "writer");
         var helpOutput = new TextHelpAppendable(writer);
         helpOutput.setMaxWidth(124);
@@ -306,7 +306,7 @@ public class CommandLineArgumentsProcessor {
      * @param commandLine parsed Commons CLI command line
      * @return validated OpenData arguments
      */
-    private static CommandLineArguments toArguments(CommandLine commandLine) {
+    private static CommandLineArguments toArguments(final CommandLine commandLine) {
         var help = commandLine.hasOption("help");
         var about = commandLine.hasOption("about");
         var list = commandLine.hasOption("list-plugins");
@@ -430,7 +430,7 @@ public class CommandLineArgumentsProcessor {
      * @param commandLine the command line
      * @return plugin ids
      */
-    private static List<String> parsePluginIds(CommandLine commandLine) {
+    private static List<String> parsePluginIds(final CommandLine commandLine) {
         List<String> rawIds = new ArrayList<>();
         var optionValues = commandLine.getOptionValues("plugin");
         if (optionValues == null) {
@@ -452,7 +452,7 @@ public class CommandLineArgumentsProcessor {
      * @param values information arguments
      * @return number of true arguments
      */
-    private static int booleanCount(boolean... values) {
+    private static int booleanCount(final boolean... values) {
     return (int) java.util.stream.IntStream.range(0, values.length)
             .mapToObj(i -> values[i])
             .filter(Boolean::booleanValue)

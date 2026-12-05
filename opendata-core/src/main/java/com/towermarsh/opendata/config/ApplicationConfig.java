@@ -25,7 +25,7 @@ import com.towermarsh.opendata.config.model.PluginDefinition;
  * @param verbose whether verbose logging is requested
  *
  * @author Terry Curran
- * @version 2.0.0
+ * @version 4.4.0
  */
 public record ApplicationConfig(
         BootstrapConfig bootstrap,

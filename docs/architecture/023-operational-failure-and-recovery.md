@@ -1,7 +1,7 @@
 # Operational Failure and Recovery
 
 **Document ID:** ARCH-023  
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Status:** Implemented foundation  
 **Baseline date:** 15 August 2026  
 

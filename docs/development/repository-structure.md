@@ -2,7 +2,7 @@
 
 **Document ID:** DEV-REPOSITORY-001  
 **Version:** 4.0.0  
-**Status:** Version 4.0.0 baseline with 4.1.0 dependency refactor  
+**Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026
 
 ---
@@ -16,8 +16,8 @@
 | `opendata-api` | Plugin contracts, common exceptions, validation/formatting primitives, immutable configuration records and database resource interfaces |
 | `opendata-common` | JDBC helpers and provider-oriented reusable support; legacy utility adapters remain for compatibility |
 | `opendata-core` | GUI/CLI, first-run setup, orchestration and SQL Server infrastructure; depends on API, not Common or providers |
-| `opendata-plugins` | Parent aggregator for six provider projects and shared NESO/Octopus support projects; each provider owns its code, tests, definition, and SQL scripts |
-| `opendata-launcher` | Executable classpath assembly and provider-resource integration tests |
+| `opendata-plugins` | One JAR for six providers and shared NESO/Octopus packages; each plugin retains code, tests, definition and SQL scripts |
+| `opendata-launcher` | POM-only classpath assembly and provider-resource integration tests |
 | `sql` | Ordered SQL Server installation, schemas, permissions and verification |
 | `docs` | Authoritative Markdown, PlantUML, manifests, examples and templates |
 | `config` | Documentation and code-quality configuration |
@@ -38,8 +38,7 @@ src/test/java
 Tests must live with the module that owns the production code they verify.
 `opendata-common` owns the shared JDBC, validation, exception, and reusable
 support tests; `opendata-core` owns application and plugin-registry unit tests;
-`opendata-launcher` owns tests requiring the packaged plugin catalogue; each
-provider project owns its implementation tests.
+`opendata-launcher` owns tests requiring the packaged plugin catalogue; Plugins owns all six provider implementation tests.
 
 ## Java ownership
 
@@ -49,8 +48,8 @@ The split source tree keeps one logical package namespace below
 - `opendata-api`: `config.model`, `database`, `exception`, `foundation`, `plugin`
 - `opendata-common`: `common.database`, `common.database.jdbc`, `common.logging`, `download.strategy`, `util`, `validation` (legacy or provider-oriented)
 - `opendata-core`: root/app entry points, runtime `config`, `database.audit`, `discovery`, `download`, `etl`, `gui`, `logging`, `model`, `parser`, and provider-neutral plugin-registry/orchestration classes
-- `opendata-plugins/opendata-plugin-<id>`: provider packages below `plugin.<plugin-id>`, each with `initialise`, `extract`, `transform`, `load`, `finalise` sub-packages and a `RegisterPlugin` class
-- shared NESO/electricity and Octopus implementation helpers live in dedicated support projects under `opendata-plugins`
+- `opendata-plugins`: provider packages below `plugin.<plugin-id>`, each with `initialise`, `extract`, `transform`, `load`, `finalise` sub-packages and a `RegisterPlugin` class
+- shared NESO/electricity and Octopus implementation helpers live in shared Java packages `plugin.neso` and `plugin.octopus.common` in `opendata-plugins`
 
 Provider-specific code remains below:
 

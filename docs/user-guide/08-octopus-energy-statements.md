@@ -1,7 +1,7 @@
 # 8. Octopus Energy Statements
 
 **Document ID:** USER-008-OCTOPUS  
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Status:** Runtime and dry-run implemented; live acceptance required  
 **Baseline date:** 15 August 2026  
 

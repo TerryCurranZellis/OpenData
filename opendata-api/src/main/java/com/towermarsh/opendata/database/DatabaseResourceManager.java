@@ -14,7 +14,7 @@ import java.sql.SQLException;
  * Provides pooled JDBC resources to repositories.
  *
  * @author Terry Curran
- * @version 3.3.0
+ * @version 4.4.0
  */
 public interface DatabaseResourceManager extends AutoCloseable {
 
@@ -40,7 +40,7 @@ public interface DatabaseResourceManager extends AutoCloseable {
      *
      * @param connection connection to close
      */
-    default void close(Connection connection) {
+    default void close(final Connection connection) {
         closeQuietly(connection);
     }
 
@@ -49,7 +49,7 @@ public interface DatabaseResourceManager extends AutoCloseable {
      *
      * @param statement statement to close
      */
-    default void close(PreparedStatement statement) {
+    default void close(final PreparedStatement statement) {
         closeQuietly(statement);
     }
 
@@ -58,7 +58,7 @@ public interface DatabaseResourceManager extends AutoCloseable {
      *
      * @param resultSet result set to close
      */
-    default void close(ResultSet resultSet) {
+    default void close(final ResultSet resultSet) {
         closeQuietly(resultSet);
     }
 
@@ -67,7 +67,7 @@ public interface DatabaseResourceManager extends AutoCloseable {
      *
      * @param resource resource to close
      */
-    private static void closeQuietly(AutoCloseable resource) {
+    private static void closeQuietly(final AutoCloseable resource) {
         if (resource == null) {
             return;
         }

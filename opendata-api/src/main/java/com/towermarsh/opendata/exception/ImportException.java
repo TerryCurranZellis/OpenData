@@ -11,7 +11,7 @@ package com.towermarsh.opendata.exception;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public class ImportException extends OpenDataException {
 
@@ -22,7 +22,7 @@ public class ImportException extends OpenDataException {
      *
      * @param message the detail message
      */
-    public ImportException(String message) {
+    public ImportException(final String message) {
         super(message);
     }
 
@@ -33,8 +33,8 @@ public class ImportException extends OpenDataException {
      * @param cause the cause of this exception
      */
     public ImportException(
-            String message,
-            Throwable cause) {
+            final String message,
+            final Throwable cause) {
 
         super(message, cause);
     }

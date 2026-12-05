@@ -1,7 +1,7 @@
 # Run and Verify an Ofgem Price-Cap Import
 
 **Document ID:** GUIDE-OFGEM-RUN-001  
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Status:** Current operating procedure  
 **Baseline date:** 15 August 2026  
 

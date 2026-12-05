@@ -9,7 +9,7 @@ package com.towermarsh.opendata.config.model;
  * Declared type of a plugin-specific configuration property.
  *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 public enum PluginPropertyType {
 

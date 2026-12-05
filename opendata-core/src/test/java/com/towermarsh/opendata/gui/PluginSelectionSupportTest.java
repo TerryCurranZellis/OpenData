@@ -16,13 +16,16 @@ import org.junit.jupiter.api.Test;
  * Tests shared plugin-table selection helpers.
  *
  * @author Terry Curran
- * @version 3.3.0
+ * @version 4.4.0
  */
 class PluginSelectionSupportTest {
 
+    /**
+     * Verifies that the implementation selects and counts all rows.
+     */
     @Test
     void selectsAndCountsAllRows() {
-        final var rows = List.of(
+        var rows = List.of(
                 new PluginRow(false, "ofgem", "Ofgem", "Enabled", "", ""),
                 new PluginRow(true, "openmeteo", "Open-Meteo", "Enabled", "", ""));
 

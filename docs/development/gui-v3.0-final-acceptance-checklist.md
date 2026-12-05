@@ -1,7 +1,7 @@
 # OpenData GUI 3.0 Final Acceptance Checklist
 
 **Document ID:** DEV-GUI-ACCEPT-001  
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Status:** Release-candidate acceptance  
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24

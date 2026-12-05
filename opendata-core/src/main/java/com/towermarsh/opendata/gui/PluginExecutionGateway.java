@@ -50,7 +50,7 @@ import java.util.logging.Logger;
  *
  * @author Terry Curran
  * @since 3.3.0
- * @version 4.3.0
+ * @version 4.4.0
  */
 public final class PluginExecutionGateway {
 
@@ -67,8 +67,8 @@ public final class PluginExecutionGateway {
      * @throws InterruptedException when plugin execution is interrupted
      */
     public PluginExecutionSummary execute(
-            List<String> pluginIds,
-            boolean dryRun) throws IOException, InterruptedException {
+            final List<String> pluginIds,
+            final boolean dryRun) throws IOException, InterruptedException {
         var requested = List.copyOf(Objects.requireNonNull(pluginIds, "pluginIds"));
         if (requested.isEmpty()) {
             throw new IllegalArgumentException("At least one plugin must be selected.");

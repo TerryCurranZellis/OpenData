@@ -23,7 +23,7 @@ import java.util.regex.Pattern;
  * @param trustServerCertificate whether to skip certificate-chain validation
  * @author Terry Curran
  * @since 4.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public record InitialisationRequest(
         String server,
@@ -71,7 +71,7 @@ public record InitialisationRequest(
      * @param databaseName target database
      * @return SQL Server JDBC URL
      */
-    public String jdbcUrl(String databaseName) {
+    public String jdbcUrl(final String databaseName) {
         var host = server.contains(":") ? "[" + server + "]" : server;
         return "jdbc:sqlserver://" + host + ":" + port
                 + ";databaseName=" + validateIdentifier(databaseName, "Database name")
@@ -86,7 +86,7 @@ public record InitialisationRequest(
      * @param label field name for validation diagnostics
      * @return trimmed identifier
      */
-    private static String validateIdentifier(String value, String label) {
+    private static String validateIdentifier(final String value, final String label) {
         var text = requireText(value, label);
         if (!SQL_IDENTIFIER.matcher(text).matches()) {
             throw new IllegalArgumentException(label + " must start with a letter and contain only letters, digits and underscores.");
@@ -101,7 +101,7 @@ public record InitialisationRequest(
      * @param label field name
      * @return trimmed non-empty text
      */
-    private static String requireText(String value, String label) {
+    private static String requireText(final String value, final String label) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(label + " is required.");
         }
@@ -119,7 +119,7 @@ public record InitialisationRequest(
      * @param label field name
      * @return unchanged non-blank password
      */
-    private static String requirePassword(String value, String label) {
+    private static String requirePassword(final String value, final String label) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(label + " is required.");
         }

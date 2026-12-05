@@ -27,10 +27,15 @@ import static org.mockito.Mockito.when;
  *
  * @author Terry Curran
  * @since 4.3.0
- * @version 4.3.0
+ * @version 4.4.0
  */
 class SqlServerRepositoryTest {
 
+    /**
+     * Verifies that the implementation quotes identifiers and binds fields in first record order.
+     *
+     * @throws Exception if quotes identifiers and binds fields in first record order fails
+     */
     @Test
     void quotesIdentifiersAndBindsFieldsInFirstRecordOrder() throws Exception {
         var database = mock(DatabaseResourceManager.class);
@@ -56,6 +61,11 @@ class SqlServerRepositoryTest {
         verify(statement).setString(2, "Beta");
     }
 
+    /**
+     * Verifies that the implementation rejects records with inconsistent columns.
+     *
+     * @throws Exception if rejects records with inconsistent columns fails
+     */
     @Test
     void rejectsRecordsWithInconsistentColumns() throws Exception {
         var database = mock(DatabaseResourceManager.class);
@@ -69,6 +79,9 @@ class SqlServerRepositoryTest {
                 List.of(Map.of("id", "1"), Map.of("name", "Beta"))));
     }
 
+    /**
+     * Verifies that the implementation rejects unvalidated sql table names.
+     */
     @Test
     void rejectsUnvalidatedSqlTableNames() {
         var database = mock(DatabaseResourceManager.class);
@@ -77,6 +90,11 @@ class SqlServerRepositoryTest {
                 "dbo.readings;DROP TABLE users", List.of(Map.of("id", "1"))));
     }
 
+    /**
+     * Verifies that the implementation supports schema qualified table existence checks.
+     *
+     * @throws Exception if supports schema qualified table existence checks fails
+     */
     @Test
     void supportsSchemaQualifiedTableExistenceChecks() throws Exception {
         var database = mock(DatabaseResourceManager.class);
@@ -95,6 +113,11 @@ class SqlServerRepositoryTest {
         verify(statement).setString(2, "dbo");
     }
 
+    /**
+     * Verifies that the implementation rejects failed batch entry.
+     *
+     * @throws Exception if rejects failed batch entry fails
+     */
     @Test
     void rejectsFailedBatchEntry() throws Exception {
         var database = mock(DatabaseResourceManager.class);

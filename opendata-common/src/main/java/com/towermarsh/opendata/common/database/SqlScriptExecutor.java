@@ -21,10 +21,13 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 3.1.0
- * @version 4.2.0
+ * @version 4.4.0
  */
 public class SqlScriptExecutor {
 
+    /**
+     * Creates a sql script executor instance.
+     */
     private SqlScriptExecutor() {
     }
 
@@ -36,9 +39,9 @@ public class SqlScriptExecutor {
      * @param resource absolute classpath resource name, without leading slash
      */
     public static void executeResource(
-            DatabaseResourceManager database,
-            ClassLoader loader,
-            String resource) {
+            final DatabaseResourceManager database,
+            final ClassLoader loader,
+            final String resource) {
         Objects.requireNonNull(database, "database");
         Objects.requireNonNull(loader, "loader");
         Objects.requireNonNull(resource, "resource");
@@ -68,9 +71,9 @@ public class SqlScriptExecutor {
      * @throws SQLException if execute fails
      */
     private static void execute(
-            Connection connection,
-            String script,
-            String name) throws SQLException {
+            final Connection connection,
+            final String script,
+            final String name) throws SQLException {
         var number = 0;
         for (var batch : SqlBatchParser.batches(script)) {
             number++;

@@ -24,7 +24,7 @@ import java.util.Properties;
  * {@code config/plugins/<id>.properties} resources.</p>
  *
  * @author Terry Curran
- * @version 4.3.0
+ * @version 4.4.0
  */
 public final class PropertiesFileConfigurationPropertiesSource
         implements ConfigurationPropertiesSource {
@@ -61,7 +61,7 @@ public final class PropertiesFileConfigurationPropertiesSource
         if (!Files.isRegularFile(file)) {
             throw new ConfigurationException("Plugin definition file was not found: " + file);
         }
-        final Properties properties = new Properties();
+        Properties properties = new Properties();
         try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
             properties.load(reader);
         } catch (IOException exception) {
@@ -69,7 +69,7 @@ public final class PropertiesFileConfigurationPropertiesSource
                     "Unable to read plugin definition file: " + file,
                     exception);
         }
-        final Map<String, String> values = new LinkedHashMap<>();
+        Map<String, String> values = new LinkedHashMap<>();
         properties.stringPropertyNames().stream()
                 .sorted()
                 .forEach(name -> values.put(

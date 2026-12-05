@@ -28,7 +28,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /** Tests persistent plugin registry reads and status changes.
  * @author Terry Curran
- * @version 4.1.0
+ * @version 4.4.0
  */
 @ExtendWith(MockitoExtension.class)
 class JdbcPluginRegistryTest {
@@ -52,11 +52,21 @@ class JdbcPluginRegistryTest {
     @Mock
     private ResultSet resultSet;
 
+    /**
+     * Prepare connection.
+     *
+     * @throws SQLException if prepare connection fails
+     */
     @BeforeEach
     void prepareConnection() throws SQLException {
         when(database.getConnection()).thenReturn(connection);
     }
 
+    /**
+     * Verifies that the implementation lists registered plugins with status.
+     *
+     * @throws Exception if lists registered plugins with status fails
+     */
     @Test
     void listsRegisteredPluginsWithStatus() throws Exception {
         when(connection.prepareStatement(contains("FROM [core].[plugin_registry]")))
@@ -78,6 +88,11 @@ class JdbcPluginRegistryTest {
         assertEquals(2, plugins.get(0).configurationVersion());
     }
 
+    /**
+     * Verifies that the implementation registration preserves existing disabled status in stored properties.
+     *
+     * @throws Exception if registration preserves existing disabled status in stored properties fails
+     */
     @Test
     void registrationPreservesExistingDisabledStatusInStoredProperties() throws Exception {
         when(connection.prepareStatement(contains("MERGE [core].[plugin_registry]")))
@@ -109,6 +124,11 @@ class JdbcPluginRegistryTest {
         verify(connection).commit();
     }
 
+    /**
+     * Verifies that the implementation unregister removes properties and registry row.
+     *
+     * @throws Exception if unregister removes properties and registry row fails
+     */
     @Test
     void unregisterRemovesPropertiesAndRegistryRow() throws Exception {
         when(connection.prepareStatement(contains("DELETE FROM [core].[plugin_property]")))
@@ -124,6 +144,11 @@ class JdbcPluginRegistryTest {
         verify(connection).commit();
     }
 
+    /**
+     * Verifies that the implementation changes registered plugin status.
+     *
+     * @throws Exception if changes registered plugin status fails
+     */
     @Test
     void changesRegisteredPluginStatus() throws Exception {
         when(connection.prepareStatement(contains("UPDATE [core].[plugin_registry]")))
@@ -141,6 +166,11 @@ class JdbcPluginRegistryTest {
         verify(connection).commit();
     }
 
+    /**
+     * Verifies that the implementation rejects status change for unknown plugin.
+     *
+     * @throws Exception if rejects status change for unknown plugin fails
+     */
     @Test
     void rejectsStatusChangeForUnknownPlugin() throws Exception {
         when(connection.prepareStatement(contains("UPDATE [core].[plugin_registry]")))

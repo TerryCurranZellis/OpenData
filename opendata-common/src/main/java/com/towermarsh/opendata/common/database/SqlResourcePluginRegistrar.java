@@ -18,7 +18,7 @@ import java.util.logging.Logger;
  *
  * @author Terry Curran
  * @since 3.1.0
- * @version 4.2.0
+ * @version 4.4.0
  */
 public abstract class SqlResourcePluginRegistrar implements PluginRegistrar {
 
@@ -36,7 +36,7 @@ public abstract class SqlResourcePluginRegistrar implements PluginRegistrar {
     @SuppressFBWarnings(value = "CT_CONSTRUCTOR_THROW", justification =
             "This intentionally extensible base validates only supplied identifiers; "
             + "it never leaks a reference to the partially constructed registrar.")
-    protected SqlResourcePluginRegistrar(String pluginId, String scriptResource) {
+    protected SqlResourcePluginRegistrar(final String pluginId, final String scriptResource) {
         this.pluginId = Objects.requireNonNull(pluginId, "pluginId");
         this.scriptResource = Objects.requireNonNull(scriptResource, "scriptResource");
     }
@@ -53,7 +53,7 @@ public abstract class SqlResourcePluginRegistrar implements PluginRegistrar {
      * {@inheritDoc}
      */
     @Override
-    public void register(DatabaseResourceManager database) {
+    public void register(final DatabaseResourceManager database) {
         LOGGER.info(() -> "Creating database objects for plugin %s from %s".formatted(pluginId, scriptResource));
         try {
             SqlScriptExecutor.executeResource(database, getClass().getClassLoader(), scriptResource);

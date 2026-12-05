@@ -18,7 +18,7 @@ import java.util.Map;
  * Parser for JSON datasets.
  *
  * @author Terry Curran
- * @version 4.2.0
+ * @version 4.4.0
  */
 public class JsonDataParser
         implements DataParser<Map<String, String>> {
@@ -43,7 +43,7 @@ public class JsonDataParser
      */
     @Override
     public List<Map<String, String>> parse(
-            Path file)
+            final Path file)
             throws ImportException {
 
         try {

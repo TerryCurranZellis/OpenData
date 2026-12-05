@@ -1,7 +1,7 @@
 # Pipeline Engine
 
 **Document ID:** ARCH-008  
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Status:** Implemented coordinator and provider-owned pipelines  
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24

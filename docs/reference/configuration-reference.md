@@ -7,7 +7,7 @@
 
 
 **Document ID:** REF-CONFIG-001  
-**Version:** 4.2.0 (current source baseline)  
+**Version:** 4.0.0  
 **Status:** Updated bootstrap reference; original registration semantics retained  
 **Baseline date:** 15 August 2026  
 
@@ -45,8 +45,7 @@ database.password={aes}<encrypted-payload>
 security.aes-key-file=C:/ProgramData/OpenData/security/database.key
 ```
 
-The checked-in parent POM is version 4.2.0; the application version line above
-illustrates the original wizard's 4.0.0 deployment properties. The `{enc}`
+The application version line above illustrates the version 4 documentation baseline; the actual artifact version is supplied by Maven metadata. The `{enc}`
 RSA format is legacy and must not be used for a new installation.
 
 Help and About do not need SQL Server. Plugin listing, administration and
@@ -96,7 +95,7 @@ implement `OpenDataPlugin`.
 
 The JavaFX **Register** command scans `<working directory>/config/plugins` and
 then the development fallback
-`<working directory>/opendata-plugins/opendata-plugin-*/src/main/resources/config/plugins`
+`<working directory>/opendata-plugins/src/main/resources/config/plugins`
 (and the corresponding parent-directory path when running from a child module). It
 validates complete `*.properties` definitions, ignores `index.properties`, and
 offers only plugin ids not already present in `core.plugin_registry`.

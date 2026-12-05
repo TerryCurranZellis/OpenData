@@ -16,13 +16,18 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 class CsvDataParserTest {
 
     @TempDir
     Path tempDirectory;
 
+    /**
+     * Verifies that the implementation parses quoted comma and multiline field.
+     *
+     * @throws Exception if parses quoted comma and multiline field fails
+     */
     @Test
     void parsesQuotedCommaAndMultilineField() throws Exception {
         Path file = tempDirectory.resolve("sample.csv");

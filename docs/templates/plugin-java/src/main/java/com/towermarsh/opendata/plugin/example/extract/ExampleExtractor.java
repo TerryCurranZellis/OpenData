@@ -14,12 +14,17 @@ import java.util.Objects;
  * Obtains the example source representation.
  *
  * @author Terry Curran
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class ExampleExtractor {
 
     private final ExampleDownloader downloader;
 
+    /**
+     * Creates a example extractor instance.
+     *
+     * @param downloader downloader
+     */
     public ExampleExtractor(final ExampleDownloader downloader) {
         this.downloader = Objects.requireNonNull(
                 downloader, "downloader");

@@ -10,10 +10,13 @@ import org.junit.jupiter.api.Test;
 
 /**
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 class ExecutionStatusTest {
 
+    /**
+     * Verifies that the implementation exposes human readable descriptions.
+     */
     @Test
     void exposesHumanReadableDescriptions() {
         assertEquals("Successful", ExecutionStatus.SUCCESS.displayName());

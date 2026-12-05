@@ -11,10 +11,14 @@ import java.util.Objects;
  * One immutable provider record with source lineage.
  *
  * @author Terry Curran
- * @version 4.1.0
+ * @version 4.4.0
  */
 public record ExampleRecord(long sourceRow, String value) {
 
+    /**
+     * Creates a example record instance.
+     *
+     */
     public ExampleRecord {
         if (sourceRow < 1) {
             throw new IllegalArgumentException(

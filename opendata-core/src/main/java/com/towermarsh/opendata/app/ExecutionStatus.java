@@ -12,7 +12,7 @@ package com.towermarsh.opendata.app;
  * application to be interpreted by the OS.
  *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 public enum ExecutionStatus {
 
@@ -70,6 +70,12 @@ public enum ExecutionStatus {
      */
     private final String displayName;
 
+    /**
+     * Creates a execution status instance.
+     *
+     * @param statusCode status code
+     * @param displayName display name
+     */
     ExecutionStatus(final int statusCode, final String displayName) {
         this.statusCode = statusCode;
         this.displayName = displayName;

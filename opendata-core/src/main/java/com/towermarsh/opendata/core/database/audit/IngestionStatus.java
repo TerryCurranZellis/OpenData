@@ -9,7 +9,7 @@ package com.towermarsh.opendata.core.database.audit;
  * Persisted lifecycle status for one dataset ingestion run.
   *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 public enum IngestionStatus {
 

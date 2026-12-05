@@ -1,7 +1,7 @@
 # Parallel Plugin Runtime
 
 **Document ID:** ARCH-PARALLEL-RUNTIME-001  
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Status:** Implemented  
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24

@@ -24,10 +24,15 @@ import org.junit.jupiter.api.Test;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 class JdbcBatchExecutorTest {
 
+    /**
+     * Verifies that the implementation executes configured batch sizes and counts results.
+     *
+     * @throws Exception if executes configured batch sizes and counts results fails
+     */
     @Test
     void executesConfiguredBatchSizesAndCountsResults() throws Exception {
         var connection = mock(Connection.class);

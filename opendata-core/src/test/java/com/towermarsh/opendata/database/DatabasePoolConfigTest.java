@@ -14,10 +14,13 @@ import org.junit.jupiter.api.Test;
 
 /**
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 class DatabasePoolConfigTest {
 
+    /**
+     * Verifies that the implementation reads overrides from properties.
+     */
     @Test
     void readsOverridesFromProperties() {
         Properties properties = new Properties();
@@ -32,6 +35,9 @@ class DatabasePoolConfigTest {
         assertEquals(false, config.testOnBorrow());
     }
 
+    /**
+     * Verifies that the implementation rejects idle limit above total limit.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsIdleLimitAboveTotalLimit() {

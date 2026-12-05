@@ -16,10 +16,13 @@ import org.junit.jupiter.api.Test;
  *
  * @author Terry Curran
  * @since 4.2.0
- * @version 4.2.0
+ * @version 4.4.0
  */
 class TransformServiceTest {
 
+    /**
+     * Verifies that the implementation maps records between different types.
+     */
     @Test
     void mapsRecordsBetweenDifferentTypes() {
         var records = List.of(2, 4, 6);
@@ -28,6 +31,9 @@ class TransformServiceTest {
         assertEquals(List.of("row-2", "row-4", "row-6"), result);
     }
 
+    /**
+     * Verifies that the implementation trims string values and replaces nulls.
+     */
     @Test
     void trimsStringValuesAndReplacesNulls() {
         var record = new LinkedHashMap<String, String>();

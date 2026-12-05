@@ -21,7 +21,7 @@ import org.junit.jupiter.api.io.TempDir;
  * Verifies forced-disabled plugin registration and AES key-file lifecycle.
  *
  * @author Terry Curran
- * @version 4.0.0
+ * @version 4.4.0
  */
 class InitialisationServiceTest {
 
@@ -31,10 +31,10 @@ class InitialisationServiceTest {
     /** Ensures a plugin definition enabled in source registers as disabled. */
     @Test
     void forcesAllNewPluginsToDisabledWithoutMutatingOriginal() {
-        final var source = new PluginRegistration(
+        var source = new PluginRegistration(
                 new PluginDescriptor("ofgem", "Ofgem", "", "example.Ofgem", true, 1),
                 Map.of("plugin.id", "ofgem", "plugin.enabled", "true"));
-        final var result = InitialisationService.asDisabled(source);
+        var result = InitialisationService.asDisabled(source);
         assertFalse(result.descriptor().enabled());
         assertEquals("false", result.properties().get("plugin.enabled"));
         assertTrue(source.descriptor().enabled());
@@ -44,9 +44,9 @@ class InitialisationServiceTest {
     /** Ensures key creation is random, well formed, and never overwrites an existing key. */
     @Test
     void generatesAndPreservesAesKey() throws Exception {
-        final var key = directory.resolve("keys/setup.key");
+        var key = directory.resolve("keys/setup.key");
         InitialisationService.prepareKey(key);
-        final var first = Files.readString(key, StandardCharsets.US_ASCII);
+        var first = Files.readString(key, StandardCharsets.US_ASCII);
         assertEquals(32, Base64.getDecoder().decode(first.strip()).length);
         InitialisationService.prepareKey(key);
         assertEquals(first, Files.readString(key, StandardCharsets.US_ASCII));

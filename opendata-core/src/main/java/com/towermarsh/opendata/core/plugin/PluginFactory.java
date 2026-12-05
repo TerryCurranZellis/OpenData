@@ -12,7 +12,7 @@ import com.towermarsh.opendata.plugin.OpenDataPlugin;
  *
  *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 @FunctionalInterface
 public interface PluginFactory {
@@ -24,5 +24,5 @@ public interface PluginFactory {
      * @return plugin instance ready for execution
      *
      */
-    OpenDataPlugin create(ResolvedPlugin plugin);
+    OpenDataPlugin create(final ResolvedPlugin plugin);
 }

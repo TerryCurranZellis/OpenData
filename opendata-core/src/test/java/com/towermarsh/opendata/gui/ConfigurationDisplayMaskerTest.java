@@ -16,27 +16,33 @@ import org.junit.jupiter.api.Test;
  * Tests masking of sensitive values before they reach JavaFX dialogs.
  *
  * @author Terry Curran
- * @version 3.0.0
+ * @version 4.4.0
  */
 class ConfigurationDisplayMaskerTest {
 
+    /**
+     * Verifies that the implementation masks value when plugin definition marks property sensitive.
+     */
     @Test
     void masksValueWhenPluginDefinitionMarksPropertySensitive() {
-        final var values = Map.of(
+        var values = Map.of(
                 "property.api.value", "super-secret-value",
                 "property.api.sensitive", "true",
                 "property.api.description", "API credential");
 
-        final var entries = ConfigurationDisplayMasker.entries(values);
+        var entries = ConfigurationDisplayMasker.entries(values);
 
         assertEquals(ConfigurationDisplayMasker.MASKED_VALUE,
                 value(entries, "property.api.value"));
         assertEquals("true", value(entries, "property.api.sensitive"));
     }
 
+    /**
+     * Verifies that the implementation masks conventional secret property names but not ordinary key names.
+     */
     @Test
     void masksConventionalSecretPropertyNamesButNotOrdinaryKeyNames() {
-        final var values = Map.of(
+        var values = Map.of(
                 "service.token", "abc",
                 "property.location-key.value", "home",
                 "database.password", "password");
@@ -47,6 +53,13 @@ class ConfigurationDisplayMaskerTest {
                 "property.location-key.value", values));
     }
 
+    /**
+     * Value.
+     *
+     * @param entries entries
+     * @param property property
+     * @return result of value
+     */
     private static String value(
             final java.util.List<ConfigurationDisplayEntry> entries,
             final String property) {

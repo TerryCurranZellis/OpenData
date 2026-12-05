@@ -1,7 +1,7 @@
 # Compact Example Plugin
 
 **Document ID:** EXAMPLE-PLUGIN-001  
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Status:** Copyable API example; not compiled by Maven  
 **Baseline date:** 15 August 2026  
 
@@ -17,13 +17,10 @@ the required five-stage package architecture.
 
 ## Use
 
-1. Create a provider project under `opendata-plugins` and copy the Java package
-   below its `src/main/java`.
-2. Copy `example.properties` below that project's
-   `src/main/resources/config/plugins`.
-3. Add an `index.properties` to that project listing only `example`.
-4. Add the project to the `opendata-plugins` aggregator and to `opendata-core`
-   dependencies if it should ship with the application.
+1. Copy the Java package into `opendata-plugins/src/main/java`.
+2. Copy `example.properties` into `opendata-plugins/src/main/resources/config/plugins`.
+3. Append `example` to the existing consolidated `index.properties`.
+4. Keep the launcher as the runtime assembly; do not add a provider dependency to Core.
 5. replace the placeholder endpoint and transformation;
 6. implement a real transactional repository before write mode;
 7. add tests and SQL; and

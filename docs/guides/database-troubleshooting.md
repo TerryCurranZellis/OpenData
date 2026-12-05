@@ -1,7 +1,7 @@
 # Database Troubleshooting
 
 **Document ID:** GUIDE-DB-TROUBLE-001  
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Status:** Current  
 **Baseline date:** 15 August 2026  
 

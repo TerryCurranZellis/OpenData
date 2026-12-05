@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Builds a Windows jpackage image or installer for OpenData 3.0.0.
+Builds a Windows jpackage image or installer for OpenData.
 
 .DESCRIPTION
 Creates a normal GUI launcher named OpenData and an additional console launcher
@@ -18,7 +18,7 @@ param(
     [string] $Type = 'app-image',
 
     [Parameter()]
-    [string] $Version = '3.0.0',
+    [string] $Version = '',
 
     [Parameter()]
     [string] $RepositoryPath = (Get-Location).Path,
@@ -49,7 +49,7 @@ if ($null -eq $jpackage) {
     $jpackage = Get-Command 'jpackage' -ErrorAction SilentlyContinue
 }
 if ($null -eq $jpackage) {
-    throw 'jpackage was not found. Run this script with JDK 24 or later on PATH.'
+    throw 'jpackage was not found. Run this script with JDK 26 or later on PATH.'
 }
 
 Push-Location $RepositoryPath
@@ -59,20 +59,21 @@ try {
     $destination = Join-Path $target 'jpackage'
     Remove-Item -LiteralPath $input -Recurse -Force -ErrorAction SilentlyContinue
 
-    if ($SkipBuild) {
-        & $maven.Path -pl opendata-core dependency:copy-dependencies `
-            "-DincludeScope=runtime" `
-            "-DoutputDirectory=$input"
+    if ([string]::IsNullOrWhiteSpace($Version)) {
+        [xml] $project = Get-Content -LiteralPath $pom -Raw
+        $Version = [string] $project.project.version
+    }
+    if (-not $SkipBuild) {
+        & $maven.Path clean install
         if ($LASTEXITCODE -ne 0) {
-            throw "Maven dependency copy failed with exit code $LASTEXITCODE"
+            throw "Maven build failed with exit code $LASTEXITCODE"
         }
-    } else {
-        & $maven.Path -pl opendata-core -am clean package dependency:copy-dependencies `
-            "-DincludeScope=runtime" `
-            "-DoutputDirectory=$input"
-        if ($LASTEXITCODE -ne 0) {
-            throw "Maven package or dependency copy failed with exit code $LASTEXITCODE"
-        }
+    }
+    & $maven.Path -pl opendata-launcher dependency:copy-dependencies `
+        "-DincludeScope=runtime" `
+        "-DoutputDirectory=$input"
+    if ($LASTEXITCODE -ne 0) {
+        throw "Launcher runtime dependency copy failed with exit code $LASTEXITCODE"
     }
 
     New-Item -ItemType Directory -Path $input -Force | Out-Null
@@ -103,7 +104,7 @@ try {
         Write-Warning 'Compiled CHM help was not found. The packaged GUI will use its built-in JavaFX help fallback.'
     }
 
-    $icon = Join-Path $RepositoryPath 'src\main\resources\opendata-icon-multisize.ico'
+    $icon = Join-Path $RepositoryPath 'opendata-core\src\main\resources\opendata-icon-multisize.ico'
     $cliProperties = Join-Path $target 'OpenData-CLI.properties'
     @(
         "main-jar=$($applicationJar.Name)"

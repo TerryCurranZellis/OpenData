@@ -13,10 +13,13 @@ import org.junit.jupiter.api.Test;
  *
  * @author Terry Curran
  * @since 4.2.0
- * @version 4.2.0
+ * @version 4.4.0
  */
 class UnavailableDatabaseResourceManagerTest {
 
+    /**
+     * Verifies that the implementation rejects database access.
+     */
     @Test
     void rejectsDatabaseAccess() {
         var database = new UnavailableDatabaseResourceManager();

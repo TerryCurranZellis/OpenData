@@ -2,7 +2,7 @@
 
 **Document ID:** REF-SHARED-VALIDATION-JDBC-001
 **Version:** 4.0.0  
-**Status:** Current 4.0.0 reference; 4.1.0 generic enhancements
+**Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
 **Minimum Java version:** 24
 
@@ -185,3 +185,14 @@ existence query per record inappropriate.
 Public APIs introduced or materially changed for Version 2.0.0 use Javadoc
 `@since 2.0.0`. A retained obsolete public method uses both Java `@Deprecated`
 and Javadoc `@deprecated`, including the supported replacement.
+
+## Consolidated provider shared helpers
+
+`CsvRecordReader.read` maps UTF-8 CSV records using a caller-selected dialect,
+mapper and predicate. `PathDigestSupport.listFiles` filters and orders regular
+files, and `countFiles` supports diagnostics. `ValidationRules.requireValue`
+validates non-null typed values; `requireUnique` accepts a caller-provided key
+set and checked exception factory. `JdbcUpsertExecutor.executePrepared` preserves
+update-then-insert semantics, one transaction and dry-run isolation;
+`bindNullableDecimals` binds numeric measures without converting missing values
+to zero. Provider-specific SQL and date/business-key mappings remain local.

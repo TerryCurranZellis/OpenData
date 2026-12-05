@@ -16,7 +16,7 @@ import java.sql.SQLException;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public interface JdbcUpsertAdapter<T, C> {
 
@@ -29,7 +29,7 @@ public interface JdbcUpsertAdapter<T, C> {
      * @return true when an existing row is present
      * @throws SQLException when the query fails
      */
-    boolean exists(Connection connection, T record, C context) throws SQLException;
+    boolean exists(final Connection connection, final T record, final C context) throws SQLException;
 
     /**
      * Inserts one record.
@@ -39,7 +39,7 @@ public interface JdbcUpsertAdapter<T, C> {
      * @param context operation context
      * @throws SQLException when insertion fails
      */
-    void insert(Connection connection, T record, C context) throws SQLException;
+    void insert(final Connection connection, final T record, final C context) throws SQLException;
 
     /**
      * Updates one record.
@@ -49,5 +49,5 @@ public interface JdbcUpsertAdapter<T, C> {
      * @param context operation context
      * @throws SQLException when updating fails
      */
-    void update(Connection connection, T record, C context) throws SQLException;
+    void update(final Connection connection, final T record, final C context) throws SQLException;
 }

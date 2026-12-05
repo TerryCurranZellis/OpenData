@@ -15,7 +15,7 @@ import java.sql.SQLException;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 @FunctionalInterface
 public interface JdbcStatementBinder<T> {
@@ -27,5 +27,5 @@ public interface JdbcStatementBinder<T> {
      * @param record record to bind
      * @throws SQLException when binding fails
      */
-    void bind(PreparedStatement statement, T record) throws SQLException;
+    void bind(final PreparedStatement statement, final T record) throws SQLException;
 }

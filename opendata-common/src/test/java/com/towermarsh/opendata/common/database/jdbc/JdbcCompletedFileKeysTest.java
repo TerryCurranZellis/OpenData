@@ -26,16 +26,24 @@ import org.junit.jupiter.api.Test;
  *
  * @author Terry Curran
  * @since 4.2.0
- * @version 4.2.0
+ * @version 4.4.0
  */
 class JdbcCompletedFileKeysTest {
 
+    /**
+     * Verifies that the implementation normalises file identity.
+     */
     @Test
     void normalisesFileIdentity() {
         assertEquals("statement.pdf|abcd",
                 JdbcCompletedFileKeys.key("Statement.PDF", "ABCD"));
     }
 
+    /**
+     * Verifies that the implementation reads completed keys from qualified table.
+     *
+     * @throws SQLException if reads completed keys from qualified table fails
+     */
     @Test
     void readsCompletedKeysFromQualifiedTable() throws SQLException {
         var database = mock(DatabaseResourceManager.class);
@@ -57,6 +65,9 @@ class JdbcCompletedFileKeysTest {
         verify(connection).prepareStatement(contains("[octopus].[statement_file]"));
     }
 
+    /**
+     * Verifies that the implementation rejects unsafe identifiers.
+     */
     @Test
     void rejectsUnsafeIdentifiers() {
         var database = mock(DatabaseResourceManager.class);
@@ -65,6 +76,11 @@ class JdbcCompletedFileKeysTest {
                         database, "octopus", "file];DROP TABLE x", "Failed"));
     }
 
+    /**
+     * Verifies that the implementation wraps jdbc failure with provider message.
+     *
+     * @throws SQLException if wraps jdbc failure with provider message fails
+     */
     @Test
     void wrapsJdbcFailureWithProviderMessage() throws SQLException {
         var database = mock(DatabaseResourceManager.class);

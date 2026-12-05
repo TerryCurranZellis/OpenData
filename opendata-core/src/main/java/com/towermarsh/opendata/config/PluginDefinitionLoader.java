@@ -13,7 +13,7 @@ import com.towermarsh.opendata.config.model.PluginDefinition;
  * Loads a structured plugin definition from a storage-specific representation.
  *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 public interface PluginDefinitionLoader {
 
@@ -24,5 +24,5 @@ public interface PluginDefinitionLoader {
      * @param overrides optional merged override values
      * @return structured plugin definition
      */
-    PluginDefinition load(String pluginId, Map<String, String> overrides);
+    PluginDefinition load(final String pluginId, final Map<String, String> overrides);
 }

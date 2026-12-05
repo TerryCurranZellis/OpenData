@@ -13,6 +13,6 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 4.2.0
+ * @version 4.4.0
  */
 package com.towermarsh.opendata.util;

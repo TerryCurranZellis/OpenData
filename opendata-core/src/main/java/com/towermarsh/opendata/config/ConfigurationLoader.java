@@ -30,7 +30,7 @@ import java.io.InputStreamReader;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class ConfigurationLoader {
 
@@ -63,12 +63,12 @@ public final class ConfigurationLoader {
     /**
      * Creates the configuration settings and load
      *
-     * @param classLoader
-     * @param builtInDefaults
+     * @param classLoader classLoader
+     * @param builtInDefaults builtInDefaults
      */
     ConfigurationLoader(
-            ClassLoader classLoader,
-            Map<String, String> builtInDefaults) {
+            final ClassLoader classLoader,
+            final Map<String, String> builtInDefaults) {
 
         this.classLoader = Objects.requireNonNull(classLoader, "classLoader");
         this.builtInDefaults = Map.copyOf(Objects.requireNonNull(builtInDefaults, "builtInDefaults"));
@@ -181,8 +181,8 @@ public final class ConfigurationLoader {
      * @throws ConfigurationException if the properties cannot be parsed
      */
     private static Map<String, String> readProperties(
-            InputStream input,
-            String sourceDescription) throws ConfigurationException {
+            final InputStream input,
+            final String sourceDescription) throws ConfigurationException {
 
         var properties = new Properties();
         try {
@@ -216,9 +216,9 @@ public final class ConfigurationLoader {
      * @param sourceType source type recorded for each merged value
      */
     private static void merge(
-            Map<String, ResolvedConfigurationValue> target,
-            Map<String, String> source,
-            ConfigurationSource sourceType) {
+            final Map<String, ResolvedConfigurationValue> target,
+            final Map<String, String> source,
+            final ConfigurationSource sourceType) {
 
         source.forEach((key, value)
                 -> target.put(normaliseKey(key), new ResolvedConfigurationValue(value, sourceType)));

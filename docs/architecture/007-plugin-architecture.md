@@ -2,7 +2,7 @@
 
 **Document ID:** ARCH-007  
 **Version:** 4.0.0  
-**Status:** Current 4.0.0 baseline; 4.1.0 refactoring review  
+**Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
 **Minimum Java version:** 24
 
@@ -24,14 +24,12 @@ catalogue only for registration. `JdbcPluginRegistry` reads
 `core.plugin_registry` and is authoritative for installed metadata, enabled
 status and execution selection.
 
-Each provider implementation is in its own Maven project under
-`opendata-plugins` (`opendata-plugin-<id>`). That project owns the provider
-source, tests, SQL script, definition, and a `config/plugins/index.properties`
-that lists only its plugin. Shared provider code lives in separate support
-projects under the same aggregator. `opendata-launcher` depends on the six provider
-projects and Core, making provider JAR resources available to the classpath
-catalogue and reflective loader. Core itself depends on API only and neither
-imports nor declares runtime dependencies on provider implementations.
+All provider implementations live in `opendata-plugins/src/main/java`, with
+provider-specific Java packages and one shared JAR. Each plugin owns its own
+SQL script and definition; one `config/plugins/index.properties` lists all
+six plugin IDs. Octopus and electricity each retain shared family-specific
+packages. `opendata-launcher` is a POM-only assembly depending on Core,
+Common and Plugins. Core itself depends on API only.
 
 Every plugin follows the same five steps: **initialise** (configuration and
 orchestration), **extract**, **transform**, **load** and **finalise**
@@ -90,9 +88,8 @@ cancellation, audit lifecycle and audit-completion errors.
 - plugin instances are task-confined and must not share JDBC connections;
 - plugins are required to honour `context.dryRun()` and return `PluginMetrics`;
 - plugins do not implement their own CLI or read global bootstrap files;
-- provider-specific SQL and source parsing remain in the provider project;
-- provider implementations may share code only through support projects under
-  `opendata-plugins`, not through another provider project;
+- provider-specific SQL and source parsing remain in the provider package;
+- provider implementations may share code only through shared API/Common or family-specific packages, not through another provider implementation;
 - finalisation must distinguish dry run, successful completion and failure.
 
 Ofgem is the HTML-to-XLSX reference, OpenMeteo is the parameterised JSON API

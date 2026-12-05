@@ -12,7 +12,7 @@ import java.util.List;
  * Finds dataset links on HTML pages.
   *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 public interface HtmlLinkDiscoverer {
 
@@ -23,6 +23,6 @@ public interface HtmlLinkDiscoverer {
      * @return accepted links in document order
      * @throws DiscoveryException if the page cannot be obtained or parsed
      */
-    List<DiscoveredLink> discover(LinkDiscoveryRequest request)
+    List<DiscoveredLink> discover(final LinkDiscoveryRequest request)
             throws DiscoveryException;
 }

@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.3.0
+ * @version 4.4.0
  */
 public final class ClasspathConfigurationPropertiesSource
         implements ConfigurationPropertiesSource {
@@ -76,8 +76,8 @@ public final class ClasspathConfigurationPropertiesSource
      * @return normalised property values
      */
     private Map<String, String> loadRequiredResource(
-            String resourceName,
-            boolean allowMissing) {
+            final String resourceName,
+            final boolean allowMissing) {
         try (var input = classLoader.getResourceAsStream(resourceName)) {
             if (input == null) {
                 if (allowMissing) {

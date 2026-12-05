@@ -28,7 +28,7 @@ import java.util.Properties;
  * successful wizard run is the only operation that changes it to false.</p>
  *
  * @author Terry Curran
- * @version 4.3.0
+ * @version 4.4.0
  */
 public final class ApplicationBootstrapPropertiesLoader {
 
@@ -45,7 +45,7 @@ public final class ApplicationBootstrapPropertiesLoader {
      *
      * @param passwordCipher password encryption implementation
      */
-    public ApplicationBootstrapPropertiesLoader(ConfigurationPasswordCipher passwordCipher) {
+    public ApplicationBootstrapPropertiesLoader(final ConfigurationPasswordCipher passwordCipher) {
         this(DEFAULT_FILE, Thread.currentThread().getContextClassLoader(), passwordCipher);
     }
 
@@ -57,8 +57,8 @@ public final class ApplicationBootstrapPropertiesLoader {
      * @param passwordCipher password cipher
      */
     public ApplicationBootstrapPropertiesLoader(
-            Path filePath, ClassLoader classLoader,
-            ConfigurationPasswordCipher passwordCipher) {
+            final Path filePath, final ClassLoader classLoader,
+            final ConfigurationPasswordCipher passwordCipher) {
         this.filePath = Objects.requireNonNull(filePath, "filePath");
         this.classLoader = Objects.requireNonNull(classLoader, "classLoader");
         this.passwordCipher = Objects.requireNonNull(passwordCipher, "passwordCipher");
@@ -89,7 +89,7 @@ public final class ApplicationBootstrapPropertiesLoader {
      * @param overrides optional property overrides
      * @return validated bootstrap settings with decrypted password
      */
-    public ApplicationBootstrapProperties load(Map<String, String> overrides) {
+    public ApplicationBootstrapProperties load(final Map<String, String> overrides) {
         var values = new LinkedHashMap<>(readProperties());
         values.putAll(Objects.requireNonNull(overrides, "overrides"));
         if (Boolean.parseBoolean(values.getOrDefault("init", "false"))) {
@@ -112,7 +112,7 @@ public final class ApplicationBootstrapPropertiesLoader {
      *
      * @param bootstrapProperties plain-text bootstrap credentials
      */
-    public void store(ApplicationBootstrapProperties bootstrapProperties) {
+    public void store(final ApplicationBootstrapProperties bootstrapProperties) {
         storeInternal(bootstrapProperties, null);
     }
 
@@ -124,7 +124,7 @@ public final class ApplicationBootstrapPropertiesLoader {
      * @param keyFile absolute external AES key path
      */
     public void completeInitialisation(
-            ApplicationBootstrapProperties bootstrapProperties, Path keyFile) {
+            final ApplicationBootstrapProperties bootstrapProperties, final Path keyFile) {
         storeInternal(bootstrapProperties,
                 Objects.requireNonNull(keyFile, "keyFile").toAbsolutePath().normalize());
     }
@@ -136,7 +136,7 @@ public final class ApplicationBootstrapPropertiesLoader {
      * @param bootstrap plain-text credentials
      * @param keyFile key path for setup, or null to preserve existing setting
      */
-    private void storeInternal(ApplicationBootstrapProperties bootstrap, Path keyFile) {
+    private void storeInternal(final ApplicationBootstrapProperties bootstrap, final Path keyFile) {
         Objects.requireNonNull(bootstrap, "bootstrap");
         var values = new LinkedHashMap<>(readProperties());
         values.putAll(bootstrap.toFileValues(passwordCipher.encrypt(bootstrap.databasePassword())));
@@ -230,7 +230,7 @@ public final class ApplicationBootstrapPropertiesLoader {
      * @return lower-case-key map
      * @throws IOException if the stream cannot be read
      */
-    private static Map<String, String> load(InputStreamReader reader) throws IOException {
+    private static Map<String, String> load(final InputStreamReader reader) throws IOException {
         var properties = new Properties();
         properties.load(reader);
         Map<String, String> values = new LinkedHashMap<>();

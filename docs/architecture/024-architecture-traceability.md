@@ -1,7 +1,7 @@
 # Architecture Traceability
 
 **Document ID:** ARCH-024
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Status:** Current Version 3.0.0 traceability
 **Baseline date:** 15 August 2026  
 

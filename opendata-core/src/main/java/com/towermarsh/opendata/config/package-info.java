@@ -52,7 +52,7 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 4.3.0
+ * @version 4.4.0
 
  * <p><b>Version 4 bootstrap:</b> {@link ApplicationBootstrapPropertiesLoader} reads the
  * init switch; {@link AesConfigurationPasswordCipher} uses security.aes-key-file.</p>

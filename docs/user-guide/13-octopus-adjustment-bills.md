@@ -1,8 +1,8 @@
 # 13. Octopus Energy Adjustment Bills
 
 **Document ID:** USER-013-OCTOPUS-ADJUSTMENT  
-**Version:** 3.1.0  
-**Status:** Version 3.1.0 implementation specification  
+**Version:** 4.0.0  
+**Status:** Current version 4 documentation
 **Baseline date:** 15 August 2026  
 
 ---

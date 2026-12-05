@@ -18,18 +18,26 @@ import org.junit.jupiter.api.io.TempDir;
  * Tests reading the active JUL file without closing the application's handlers.
  *
  * @author Terry Curran
- * @version 3.0.0
+ * @version 4.4.0
  */
 class LogViewerServiceTest {
 
     @TempDir
     Path temporaryDirectory;
 
+    /**
+     * Shutdown logging.
+     */
     @AfterEach
     void shutdownLogging() {
         LoggingManager.shutdown();
     }
 
+    /**
+     * Verifies that the implementation reads current open data log after flushing handlers.
+     *
+     * @throws Exception if reads current open data log after flushing handlers fails
+     */
     @Test
     void readsCurrentOpenDataLogAfterFlushingHandlers() throws Exception {
         LoggingManager.configure(
@@ -37,7 +45,7 @@ class LogViewerServiceTest {
                 false);
         LoggingManager.getLogger().info("Batch 5 log viewer test message");
 
-        final var snapshot = new LogViewerService().load();
+        var snapshot = new LogViewerService().load();
 
         assertTrue(snapshot.file().getFileName().toString().startsWith("opendata-"));
         assertTrue(snapshot.content().contains("Batch 5 log viewer test message"));

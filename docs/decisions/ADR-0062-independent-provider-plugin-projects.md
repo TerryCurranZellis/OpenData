@@ -1,6 +1,6 @@
 # ADR-0062: Build each provider plugin as an independent Maven project
 
-**Status:** Accepted  
+**Status:** Superseded by [ADR-0064](ADR-0064-consolidated-plugin-module.md)  
 **Date:** 2 November 2026  
 **Decision owners:** OpenData maintainers  
 **Version:** 3.1.0

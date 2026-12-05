@@ -13,10 +13,13 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 4.1.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class DurationFormatter {
 
+    /**
+     * Creates a duration formatter instance.
+     */
     private DurationFormatter() {
         // Utility class.
     }
@@ -28,7 +31,7 @@ public final class DurationFormatter {
      * @return formatted duration
      * @throws IllegalArgumentException when the duration is negative
      */
-    public static String formatElapsed(Duration duration) {
+    public static String formatElapsed(final Duration duration) {
         var value = Objects.requireNonNull(duration, "duration");
         if (value.isNegative()) {
             throw new IllegalArgumentException("duration must not be negative");

@@ -25,7 +25,7 @@ import java.util.Objects;
  *
  * @param <T> extracted record type
  * @author Terry Curran
- * @version 4.3.0
+ * @version 4.4.0
  */
 public final class ExtractService<T> {
 
@@ -39,8 +39,8 @@ public final class ExtractService<T> {
      * @param parser data parser
      */
     public ExtractService(
-            DataDownloader downloader,
-            DataParser<T> parser) {
+            final DataDownloader downloader,
+            final DataParser<T> parser) {
 
         this.downloader = Objects.requireNonNull(downloader, "downloader");
         this.parser = Objects.requireNonNull(parser, "parser");
@@ -57,8 +57,8 @@ public final class ExtractService<T> {
      * @throws ImportException parsing failure
      */
     public List<T> extract(
-            URI source,
-            Path destination)
+            final URI source,
+            final Path destination)
             throws DownloadException, ImportException {
 
         var file

@@ -27,7 +27,7 @@ import java.util.Optional;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class JdbcPluginRegistry implements PluginRegistry {
 
@@ -120,7 +120,7 @@ public final class JdbcPluginRegistry implements PluginRegistry {
         try (var connection = database.getConnection();
                 var statement = connection.prepareStatement(SELECT_ALL_SQL);
                 var resultSet = statement.executeQuery()) {
-            final List<PluginDescriptor> plugins = new ArrayList<>();
+            List<PluginDescriptor> plugins = new ArrayList<>();
             while (resultSet.next()) {
                 plugins.add(readDescriptor(resultSet));
             }
@@ -138,7 +138,7 @@ public final class JdbcPluginRegistry implements PluginRegistry {
      */
     @Override
     public Optional<PluginDescriptor> find(final String pluginId) {
-        final var id = normaliseId(pluginId);
+        var id = normaliseId(pluginId);
         try (var connection = database.getConnection();
                 var statement = connection.prepareStatement(SELECT_ONE_SQL)) {
             statement.setString(1, id);
@@ -160,7 +160,7 @@ public final class JdbcPluginRegistry implements PluginRegistry {
      */
     @Override
     public PluginDescriptor requireEnabled(final String pluginId) {
-        final var descriptor = find(pluginId)
+        var descriptor = find(pluginId)
                 .orElseThrow(() -> new PluginRegistryException(
                         "Plugin is not registered: " + normaliseId(pluginId)));
         if (!descriptor.enabled()) {
@@ -184,8 +184,8 @@ public final class JdbcPluginRegistry implements PluginRegistry {
         try (var connection = database.getConnection()) {
             inTransaction(connection, () -> {
                 upsertDescriptor(connection, descriptor);
-                final var persistedEnabled = readEnabled(connection, descriptor.id());
-                final Map<String, String> persistedProperties = new LinkedHashMap<>(properties);
+                var persistedEnabled = readEnabled(connection, descriptor.id());
+                Map<String, String> persistedProperties = new LinkedHashMap<>(properties);
                 persistedProperties.put("plugin.enabled", Boolean.toString(persistedEnabled));
                 replaceProperties(connection, descriptor.id(), persistedProperties);
             });
@@ -211,7 +211,7 @@ public final class JdbcPluginRegistry implements PluginRegistry {
      * @param pluginId registered plugin id
      */
     public void unregister(final String pluginId) {
-        final var id = normaliseId(pluginId);
+        var id = normaliseId(pluginId);
         try (var connection = database.getConnection()) {
             inTransaction(connection, () -> {
                 try (var properties = connection.prepareStatement(DELETE_PROPERTIES_SQL)) {
@@ -237,10 +237,10 @@ public final class JdbcPluginRegistry implements PluginRegistry {
      * @param enabled new enabled status
      */
     public void setEnabled(final String pluginId, final boolean enabled) {
-        final var id = normaliseId(pluginId);
+        var id = normaliseId(pluginId);
         try (var connection = database.getConnection()) {
             inTransaction(connection, () -> {
-                final var updatedAt = LocalDateTime.now();
+                var updatedAt = LocalDateTime.now();
                 try (var statement = connection.prepareStatement(UPDATE_ENABLED_SQL)) {
                     statement.setBoolean(1, enabled);
                     statement.setObject(2, updatedAt);
@@ -332,7 +332,7 @@ public final class JdbcPluginRegistry implements PluginRegistry {
             final Connection connection,
             final PluginDescriptor descriptor) throws SQLException {
         try (var statement = connection.prepareStatement(UPSERT_REGISTRY_SQL)) {
-            final var updatedAt = LocalDateTime.now();
+            var updatedAt = LocalDateTime.now();
             statement.setString(1, descriptor.id());
             statement.setString(2, descriptor.displayName());
             statement.setString(3, descriptor.description());
@@ -361,7 +361,7 @@ public final class JdbcPluginRegistry implements PluginRegistry {
             delete.executeUpdate();
         }
         try (var insert = connection.prepareStatement(INSERT_PROPERTY_SQL)) {
-            final var updatedAt = LocalDateTime.now();
+            var updatedAt = LocalDateTime.now();
             for (var entry : properties.entrySet()) {
                 insert.setString(1, pluginId);
                 insert.setString(2, entry.getKey());
@@ -383,7 +383,7 @@ public final class JdbcPluginRegistry implements PluginRegistry {
     private static void inTransaction(
             final Connection connection,
             final SqlWork work) throws SQLException {
-        final var originalAutoCommit = connection.getAutoCommit();
+        var originalAutoCommit = connection.getAutoCommit();
         connection.setAutoCommit(false);
         try {
             work.run();
@@ -407,7 +407,7 @@ public final class JdbcPluginRegistry implements PluginRegistry {
      * @return result of normalise id
      */
     private static String normaliseId(final String pluginId) {
-        final var result = Objects.requireNonNull(pluginId, "pluginId")
+        var result = Objects.requireNonNull(pluginId, "pluginId")
                 .trim().toLowerCase(Locale.ROOT);
         if (result.isBlank()) {
             throw new IllegalArgumentException("pluginId must not be blank.");
@@ -417,6 +417,11 @@ public final class JdbcPluginRegistry implements PluginRegistry {
 
     @FunctionalInterface
     private interface SqlWork {
+        /**
+         * Run.
+         *
+         * @throws SQLException if run fails
+         */
         void run() throws SQLException;
     }
 }

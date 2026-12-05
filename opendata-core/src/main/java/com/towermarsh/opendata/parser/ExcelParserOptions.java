@@ -18,7 +18,7 @@ import java.util.Objects;
  * @param skipCompletelyBlankRows whether fully blank rows are omitted
   *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 public record ExcelParserOptions(
         String sheetName,

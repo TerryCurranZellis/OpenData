@@ -1,12 +1,12 @@
 @startuml
 !pragma layout smetana
-title OpenData 4.0.0 — Component Architecture (4.1.0 Launcher Separation)
+title OpenData 4.0.0 — Component Architecture
 skinparam componentStyle rectangle
 top to bottom direction
 
 package "Launcher / Distribution" {
-  [opendata-launcher] as Launcher
-  [Six provider implementation JARs] as Providers
+  [opendata-launcher (POM)] as Launcher
+  [opendata-plugins (six providers)] as Providers
 }
 package "opendata-core" {
   [OpenData entry point] as Main

@@ -1,7 +1,7 @@
 # Phase 2: Web File Ingestion
 
 **Document ID:** ARCH-PHASE-2-001  
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Status:** Historical phase design; discovery and parsing subsequently implemented  
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24
@@ -51,7 +51,7 @@ DataParserFactory
 ## Subsequent implementation
 
 The implemented Ofgem definition is
-`opendata-plugins/opendata-plugin-ofgem/src/main/resources/config/plugins/ofgem.properties`. It uses the stable Ofgem
+`opendata-plugins/src/main/resources/config/plugins/ofgem.properties`. It uses the stable Ofgem
 publication page, `html-link-discovery`, an XLSX href pattern and the link text
 for the final levelised cap rates model. Download timeouts, working/archive
 directories and formula evaluation are typed plugin properties.

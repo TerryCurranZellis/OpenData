@@ -25,7 +25,7 @@ import org.apache.commons.csv.CSVFormat;
  * lines.</p>
  *
  * @author Terry Curran
- * @version 4.2.0
+ * @version 4.4.0
  */
 public final class CsvDataParser implements DataParser<Map<String, String>> {
 
@@ -43,7 +43,7 @@ public final class CsvDataParser implements DataParser<Map<String, String>> {
      *
      * @param options CSV parser options
      */
-    public CsvDataParser(CsvParserOptions options) {
+    public CsvDataParser(final CsvParserOptions options) {
         this.options = Objects.requireNonNull(options, "options");
     }
 
@@ -55,7 +55,7 @@ public final class CsvDataParser implements DataParser<Map<String, String>> {
      * @throws ImportException if parse fails
      */
     @Override
-    public List<Map<String, String>> parse(Path file) throws ImportException {
+    public List<Map<String, String>> parse(final Path file) throws ImportException {
         Objects.requireNonNull(file, "file");
         var format = CSVFormat.DEFAULT.builder()
                 .setDelimiter(options.delimiter())

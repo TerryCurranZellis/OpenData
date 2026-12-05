@@ -19,7 +19,7 @@ import java.util.Map;
  * SQL Server implementation of the database repository.
  *
  * @author Terry Curran
- * @version 4.3.0
+ * @version 4.4.0
  */
 public class SqlServerRepository
         implements DatabaseRepository<Map<String, String>> {
@@ -31,7 +31,7 @@ public class SqlServerRepository
      *
      * @param connectionManager database connection manager
      */
-    public SqlServerRepository(DatabaseConnectionManager connectionManager) {
+    public SqlServerRepository(final DatabaseConnectionManager connectionManager) {
         this.connectionManager = connectionManager;
     }
 
@@ -44,7 +44,7 @@ public class SqlServerRepository
      * @throws ImportException if persistence fails
      */
     @Override
-    public long insert(String tableName, List<? extends Map<String, String>> records) throws ImportException {
+    public long insert(final String tableName, final List<? extends Map<String, String>> records) throws ImportException {
         Objects.requireNonNull(records, "records");
         if (records.isEmpty()) {
             return 0;
@@ -87,10 +87,10 @@ public class SqlServerRepository
      *
      * @param tableName name of table
      * @return true or false
-     * @throws ImportException
+     * @throws ImportException if the operation fails
      */
     @Override
-    public boolean tableExists(String tableName) throws ImportException {
+    public boolean tableExists(final String tableName) throws ImportException {
         // Use the same identifier rules as insert: optionally schema-qualified.
         SqlNames.quoteQualifiedTable(tableName);
         var parts = tableName.split("\\.", -1);
@@ -128,7 +128,7 @@ public class SqlServerRepository
      * @param columns ordered column identifiers
      * @return validated SQL INSERT statement
      */
-    private String buildInsertStatement(String tableName, List<String> columns) {
+    private String buildInsertStatement(final String tableName, final List<String> columns) {
         var qualifiedTable = SqlNames.quoteQualifiedTable(tableName);
         var quotedColumns = columns.stream()
                 .map(column -> SqlNames.quote(column, "column"))

@@ -13,7 +13,7 @@ package com.towermarsh.opendata.database;
  * @param closed whether the pool has been closed
   *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 public record DatabasePoolSnapshot(
         int activeConnections,

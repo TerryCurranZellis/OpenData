@@ -18,13 +18,16 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** Tests compiled Windows Help resolution without starting a JavaFX toolkit.
  * @author Terry Curran
- * @version 4.1.0
+ * @version 4.4.0
  */
 class OpenDataHelpLauncherTest {
 
     @TempDir
     Path temporaryDirectory;
 
+    /**
+     * Verifies that the implementation recognises windows names case insensitively.
+     */
     @Test
     void recognisesWindowsNamesCaseInsensitively() {
         assertTrue(OpenDataHelpLauncher.isWindows("Windows 11"));
@@ -32,6 +35,11 @@ class OpenDataHelpLauncherTest {
         assertFalse(OpenDataHelpLauncher.isWindows("Linux"));
     }
 
+    /**
+     * Verifies that the implementation resolves packaged help directory before generated documentation.
+     *
+     * @throws IOException if resolves packaged help directory before generated documentation fails
+     */
     @Test
     void resolvesPackagedHelpDirectoryBeforeGeneratedDocumentation() throws IOException {
         var packaged = temporaryDirectory
@@ -52,6 +60,11 @@ class OpenDataHelpLauncherTest {
                 OpenDataHelpLauncher.locateHelpFile(List.of(temporaryDirectory)).orElseThrow());
     }
 
+    /**
+     * Verifies that the implementation resolves generated help for source tree execution.
+     *
+     * @throws IOException if resolves generated help for source tree execution fails
+     */
     @Test
     void resolvesGeneratedHelpForSourceTreeExecution() throws IOException {
         var generated = temporaryDirectory
@@ -67,6 +80,9 @@ class OpenDataHelpLauncherTest {
                 OpenDataHelpLauncher.locateHelpFile(List.of(temporaryDirectory)).orElseThrow());
     }
 
+    /**
+     * Verifies that the implementation returns empty when compiled help is absent.
+     */
     @Test
     void returnsEmptyWhenCompiledHelpIsAbsent() {
         assertTrue(OpenDataHelpLauncher.locateHelpFile(List.of(temporaryDirectory)).isEmpty());

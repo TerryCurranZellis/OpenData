@@ -13,7 +13,7 @@ package com.towermarsh.opendata.model;
  * @param recordsFailed number rejected
  * @param successful whether import completed
  * @author Terry Curran
- * @version 4.3.0
+ * @version 4.4.0
  */
 public record ImportResult(String datasetId, long recordsProcessed,
         long recordsFailed, boolean successful) {

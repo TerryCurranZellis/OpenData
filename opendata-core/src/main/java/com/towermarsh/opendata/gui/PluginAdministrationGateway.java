@@ -43,7 +43,7 @@ import java.util.function.Function;
  * remains unchanged.</p>
  *
  * @author Terry Curran
- * @version 3.0.0
+ * @version 4.4.0
  */
 public final class PluginAdministrationGateway {
 
@@ -88,22 +88,22 @@ public final class PluginAdministrationGateway {
      * @return immutable list of new plugin definitions
      */
     public List<PluginRegistrationCandidate> discoverNewPlugins() {
-        final var files = configurationScanner.scan();
+        var files = configurationScanner.scan();
         if (files.isEmpty()) {
             return List.of();
         }
-        final var registeredIds = withContext(context -> new HashSet<>(
+        var registeredIds = withContext(context -> new HashSet<>(
                 context.registry().list().stream().map(PluginDescriptor::id).toList()));
-        final List<PluginRegistrationCandidate> result = new ArrayList<>();
-        final Map<String, Path> newIds = new HashMap<>();
+        List<PluginRegistrationCandidate> result = new ArrayList<>();
+        Map<String, Path> newIds = new HashMap<>();
 
         for (var file : files) {
-            final var registration = registrationResolver.resolveFile(file);
-            final var descriptor = registration.descriptor();
+            var registration = registrationResolver.resolveFile(file);
+            var descriptor = registration.descriptor();
             if (registeredIds.contains(descriptor.id())) {
                 continue;
             }
-            final var previous = newIds.putIfAbsent(descriptor.id(), file);
+            var previous = newIds.putIfAbsent(descriptor.id(), file);
             if (previous != null && !previous.equals(file)) {
                 throw new PluginRegistryException(
                         "More than one configuration file declares new plugin.id '%s': %s and %s"
@@ -128,14 +128,14 @@ public final class PluginAdministrationGateway {
      */
     public List<String> registerDiscovered(
             final List<PluginRegistrationCandidate> candidates) {
-        final var requested = List.copyOf(Objects.requireNonNull(candidates, "candidates"));
+        var requested = List.copyOf(Objects.requireNonNull(candidates, "candidates"));
         if (requested.isEmpty()) {
             throw new IllegalArgumentException("At least one plugin must be supplied for registration.");
         }
 
-        final List<PluginRegistration> registrations = new ArrayList<>();
+        List<PluginRegistration> registrations = new ArrayList<>();
         for (var candidate : requested) {
-            final var registration = registrationResolver.resolveFile(candidate.file());
+            var registration = registrationResolver.resolveFile(candidate.file());
             if (!candidate.pluginId().equals(registration.descriptor().id())) {
                 throw new PluginRegistryException(
                         "Plugin definition changed after discovery: expected '%s' but file now declares '%s'."
@@ -169,7 +169,7 @@ public final class PluginAdministrationGateway {
     public String registerFromFile(final Path file) {
         Objects.requireNonNull(file, "file");
         return withContext(context -> {
-            final var registration = registrationResolver.resolveFile(file);
+            var registration = registrationResolver.resolveFile(file);
             register(context, List.of(registration));
             return registration.descriptor().id();
         });
@@ -209,7 +209,7 @@ public final class PluginAdministrationGateway {
     private List<String> mutate(
             final List<String> pluginIds,
             final RegistryMutation mutation) {
-        final var requested = List.copyOf(Objects.requireNonNull(pluginIds, "pluginIds"));
+        var requested = List.copyOf(Objects.requireNonNull(pluginIds, "pluginIds"));
         if (requested.isEmpty()) {
             throw new IllegalArgumentException("At least one plugin must be selected.");
         }
@@ -247,12 +247,12 @@ public final class PluginAdministrationGateway {
      */
     private static <T> T withContext(
             final Function<AdministrationContext, T> operation) {
-        final ConfigurationPasswordCipher passwordCipher = new AesConfigurationPasswordCipher();
-        final var bootstrapLoader = new ApplicationBootstrapPropertiesLoader(passwordCipher);
-        final var bootstrap = bootstrapLoader.load(Map.of());
+        ConfigurationPasswordCipher passwordCipher = new AesConfigurationPasswordCipher();
+        var bootstrapLoader = new ApplicationBootstrapPropertiesLoader(passwordCipher);
+        var bootstrap = bootstrapLoader.load(Map.of());
         try (var database = SQLServerResource.initialise(
                 bootstrap.toDatabasePoolConfiguration())) {
-            final var context = new AdministrationContext(
+            var context = new AdministrationContext(
                     bootstrap,
                     bootstrapLoader,
                     passwordCipher,
@@ -282,6 +282,12 @@ public final class PluginAdministrationGateway {
 
     @FunctionalInterface
     private interface RegistryMutation {
-        void apply(JdbcPluginRegistry registry, String pluginId);
+        /**
+         * Apply.
+         *
+         * @param registry registry
+         * @param pluginId plugin id
+         */
+        void apply(final JdbcPluginRegistry registry, final String pluginId);
     }
 }

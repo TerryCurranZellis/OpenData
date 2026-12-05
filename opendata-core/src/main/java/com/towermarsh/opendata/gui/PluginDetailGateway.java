@@ -25,7 +25,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class PluginDetailGateway {
 
@@ -35,7 +35,7 @@ public final class PluginDetailGateway {
      * @param pluginId registered plugin identifier
      * @return immutable display rows
      */
-    public List<ConfigurationDisplayEntry> load(String pluginId) {
+    public List<ConfigurationDisplayEntry> load(final String pluginId) {
         var requestedId = Objects.requireNonNull(pluginId, "pluginId").trim();
         if (requestedId.isEmpty()) {
             throw new IllegalArgumentException("pluginId must not be blank.");

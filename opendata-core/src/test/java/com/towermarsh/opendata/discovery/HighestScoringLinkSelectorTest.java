@@ -15,10 +15,15 @@ import org.junit.jupiter.api.Test;
 
 /**
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 class HighestScoringLinkSelectorTest {
 
+    /**
+     * Verifies that the implementation favours preferred term in filename.
+     *
+     * @throws Exception if favours preferred term in filename fails
+     */
     @Test
     void favoursPreferredTermInFilename() throws Exception {
         DiscoveredLink general = link("general-data.xlsx", "Price cap table");
@@ -30,6 +35,9 @@ class HighestScoringLinkSelectorTest {
         assertEquals(annex, selected);
     }
 
+    /**
+     * Verifies that the implementation rejects equal best scores.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsEqualBestScores() {
@@ -41,7 +49,14 @@ class HighestScoringLinkSelectorTest {
                         .select(List.of(first, second), List.of("missing")));
     }
 
-    private static DiscoveredLink link(String filename, String text) {
+    /**
+     * Link.
+     *
+     * @param filename filename
+     * @param text text
+     * @return result of link
+     */
+    private static DiscoveredLink link(final String filename, final String text) {
         URI page = URI.create("https://example.test/");
         URI target = page.resolve(filename);
         return new DiscoveredLink(page, target, text, "", filename, "xlsx");

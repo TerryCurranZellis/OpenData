@@ -19,7 +19,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public record PluginDescriptor(
         String id,
@@ -61,8 +61,8 @@ public record PluginDescriptor(
      * @return trimmed text value
      */
     private static String requireText(
-            String value,
-            String fieldName) {
+            final String value,
+            final String fieldName) {
 
         Objects.requireNonNull(value, fieldName);
         var result = value.trim();

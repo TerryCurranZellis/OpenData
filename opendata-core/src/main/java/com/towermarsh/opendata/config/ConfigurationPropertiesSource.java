@@ -11,7 +11,7 @@ import java.util.Map;
  * Loads application and plugin property sets from one backing store.
  *
  * @author Terry Curran
- * @version 2.0.0
+ * @version 4.4.0
  */
 public interface ConfigurationPropertiesSource {
 
@@ -28,5 +28,5 @@ public interface ConfigurationPropertiesSource {
      * @param pluginId plugin identifier
      * @return normalised plugin property values
      */
-    Map<String, String> loadPluginProperties(String pluginId);
+    Map<String, String> loadPluginProperties(final String pluginId);
 }

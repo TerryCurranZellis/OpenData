@@ -9,7 +9,7 @@ package com.towermarsh.opendata.config;
  * Validates resolved application and plugin configuration.
   *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 @FunctionalInterface
 public interface ConfigurationValidator {
@@ -19,5 +19,5 @@ public interface ConfigurationValidator {
      *
      * @param configuration resolved configuration
      */
-    void validate(ApplicationConfig configuration);
+    void validate(final ApplicationConfig configuration);
 }

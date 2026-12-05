@@ -1,7 +1,7 @@
 # Octopus Energy Statement Plugin
 
 **Document ID:** PLUGIN-OCTOPUS-INDEX-001
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Status:** Runtime, dry-run and generic upsert integration implemented; live acceptance pending
 **Baseline date:** 15 August 2026  
 

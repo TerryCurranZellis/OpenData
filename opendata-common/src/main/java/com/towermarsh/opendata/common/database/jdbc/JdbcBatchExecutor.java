@@ -15,10 +15,13 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public class JdbcBatchExecutor {
 
+    /**
+     * Creates a jdbc batch executor instance.
+     */
     private JdbcBatchExecutor() {
         // Utility class.
     }
@@ -36,11 +39,11 @@ public class JdbcBatchExecutor {
      * @throws SQLException when statement execution fails
      */
     public static <T> int execute(
-            Connection connection,
-            String sql,
-            Iterable<? extends T> records,
-            int batchSize,
-            JdbcStatementBinder<? super T> binder) throws SQLException {
+            final Connection connection,
+            final String sql,
+            final Iterable<? extends T> records,
+            final int batchSize,
+            final JdbcStatementBinder<? super T> binder) throws SQLException {
         Objects.requireNonNull(connection, "connection");
         if (sql == null || sql.isBlank()) {
             throw new IllegalArgumentException("sql must not be blank");
@@ -78,7 +81,7 @@ public class JdbcBatchExecutor {
      * @return estimated affected-row count
      * @throws SQLException when JDBC reports an unsuccessful batch entry
      */
-    private static int count(int[] results) throws SQLException {
+    private static int count(final int[] results) throws SQLException {
         var affected = 0;
         for (var result : results) {
             if (result == Statement.EXECUTE_FAILED) {
@@ -103,7 +106,7 @@ public class JdbcBatchExecutor {
      * @return total affected rows
      * @throws SQLException if the count exceeds the supported int range
      */
-    private static int addCounts(int current, int increment) throws SQLException {
+    private static int addCounts(final int current, final int increment) throws SQLException {
         try {
             return Math.addExact(current, increment);
         } catch (ArithmeticException exception) {

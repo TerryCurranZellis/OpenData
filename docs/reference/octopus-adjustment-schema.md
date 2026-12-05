@@ -1,7 +1,7 @@
 # Octopus Adjustment Schema and Persistence Reference
 
 **Document ID:** REF-OCTOPUS-ADJUSTMENT-SCHEMA-001  
-**Version:** 3.1.0  
+**Version:** 4.0.0  
 **Baseline date:** 15 August 2026  
 
 ---

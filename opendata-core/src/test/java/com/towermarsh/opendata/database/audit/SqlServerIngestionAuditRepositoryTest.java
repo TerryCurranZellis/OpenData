@@ -30,7 +30,7 @@ import org.mockito.quality.Strictness;
 @ExtendWith(MockitoExtension./**
          * @author Terry Curran
          * @since 1.0.0
- * @version 4.1.0
+ * @version 4.4.0
          */
         class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -46,6 +46,11 @@ class SqlServerIngestionAuditRepositoryTest {
     ResultSet keys;
     SqlServerIngestionAuditRepository repo;
 
+    /**
+     * Setup.
+     *
+     * @throws Exception if setup fails
+     */
     @BeforeEach
     void setup() throws Exception {
         repo = new SqlServerIngestionAuditRepository(manager);
@@ -55,6 +60,11 @@ class SqlServerIngestionAuditRepositoryTest {
         when(statement.getGeneratedKeys()).thenReturn(keys);
     }
 
+    /**
+     * Verifies that the implementation starts run and returns generated key.
+     *
+     * @throws Exception if starts run and returns generated key fails
+     */
     @Test
     void startsRunAndReturnsGeneratedKey() throws Exception {
         when(statement.executeUpdate()).thenReturn(1);
@@ -64,6 +74,11 @@ class SqlServerIngestionAuditRepositoryTest {
         verify(statement).setString(4, "ofgem");
     }
 
+    /**
+     * Verifies that the implementation rejects unknown dataset.
+     *
+     * @throws Exception if rejects unknown dataset fails
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsUnknownDataset() throws Exception {
@@ -71,6 +86,11 @@ class SqlServerIngestionAuditRepositoryTest {
         assertThrows(DatabaseException.class, () -> repo.startRun("missing", null, "1.0"));
     }
 
+    /**
+     * Verifies that the implementation rejects missing generated key.
+     *
+     * @throws Exception if rejects missing generated key fails
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsMissingGeneratedKey() throws Exception {
@@ -79,6 +99,11 @@ class SqlServerIngestionAuditRepositoryTest {
         assertThrows(DatabaseException.class, () -> repo.startRun("ofgem", null, "1.0"));
     }
 
+    /**
+     * Verifies that the implementation completes run.
+     *
+     * @throws Exception if completes run fails
+     */
     @Test
     void completesRun() throws Exception {
         when(statement.executeUpdate()).thenReturn(1);
@@ -87,6 +112,11 @@ class SqlServerIngestionAuditRepositoryTest {
         verify(statement).setLong(7, 7);
     }
 
+    /**
+     * Verifies that the implementation complete rejects non started run.
+     *
+     * @throws Exception if complete rejects non started run fails
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void completeRejectsNonStartedRun() throws Exception {
@@ -95,6 +125,11 @@ class SqlServerIngestionAuditRepositoryTest {
         assertThrows(DatabaseException.class, () -> repo.completeRun(7, c));
     }
 
+    /**
+     * Verifies that the implementation record error uses sql nulls.
+     *
+     * @throws Exception if record error uses sql nulls fails
+     */
     @Test
     void recordErrorUsesSqlNulls() throws Exception {
         repo.recordError(1, null, null, "LOAD", "SQL", "bad", null);

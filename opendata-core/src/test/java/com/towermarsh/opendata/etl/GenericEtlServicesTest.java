@@ -21,10 +21,15 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *
  * @author Terry Curran
  * @since 4.3.0
- * @version 4.3.0
+ * @version 4.4.0
  */
 class GenericEtlServicesTest {
 
+    /**
+     * Verifies that the implementation extracts different record type.
+     *
+     * @throws Exception if extracts different record type fails
+     */
     @Test
     void extractsDifferentRecordType() throws Exception {
         DataDownloader downloader = (source, destination) ->
@@ -35,16 +40,21 @@ class GenericEtlServicesTest {
         assertEquals(List.of(12, 34), service.extract(URI.create("https://example.com/test"), Path.of("test")));
     }
 
+    /**
+     * Verifies that the implementation loads typed records.
+     *
+     * @throws Exception if loads typed records fails
+     */
     @Test
     void loadsTypedRecords() throws Exception {
         DatabaseRepository<Number> repository = new DatabaseRepository<>() {
             @Override
-            public long insert(String table, List<? extends Number> records) {
+            public long insert(final String table, final List<? extends Number> records) {
                 return records.size();
             }
 
             @Override
-            public boolean tableExists(String table) {
+            public boolean tableExists(final String table) {
                 return true;
             }
         };
@@ -53,6 +63,9 @@ class GenericEtlServicesTest {
         assertEquals(0L, result.getRecordsFailed());
     }
 
+    /**
+     * Verifies that the implementation refuses missing collaborators.
+     */
     @Test
     void refusesMissingCollaborators() {
         assertThrows(NullPointerException.class,

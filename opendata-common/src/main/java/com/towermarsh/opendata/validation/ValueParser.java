@@ -11,7 +11,7 @@ package com.towermarsh.opendata.validation;
  * @param <T> parsed value type
  *
  * @author Terry Curran
- * @version 2.0.0
+ * @version 4.4.0
  */
 @FunctionalInterface
 public interface ValueParser<T> {
@@ -23,5 +23,5 @@ public interface ValueParser<T> {
      * @return parsed value
      * @throws Exception when the value cannot be parsed
      */
-    T parse(String value) throws Exception;
+    T parse(final String value) throws Exception;
 }

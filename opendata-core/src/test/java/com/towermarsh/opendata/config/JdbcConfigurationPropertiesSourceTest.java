@@ -31,7 +31,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 @ExtendWith(MockitoExtension.class)
 class JdbcConfigurationPropertiesSourceTest {
@@ -54,6 +54,11 @@ class JdbcConfigurationPropertiesSourceTest {
     @Mock
     private PreparedStatement upsertStatement;
 
+    /**
+     * Verifies that the implementation load application properties preserves aes prefix from database.
+     *
+     * @throws Exception if load application properties preserves aes prefix from database fails
+     */
     @Test
     void loadApplicationPropertiesPreservesAesPrefixFromDatabase() throws Exception {
         when(database.getConnection()).thenReturn(connection);
@@ -64,8 +69,8 @@ class JdbcConfigurationPropertiesSourceTest {
         when(resultSet.getString(2)).thenReturn("{aes}ciphertext", "OpenData");
         when(resultSet.getBoolean(3)).thenReturn(true, false);
 
-        final var source = new JdbcConfigurationPropertiesSource(database);
-        final Map<String, String> properties = source.loadApplicationProperties();
+        var source = new JdbcConfigurationPropertiesSource(database);
+        Map<String, String> properties = source.loadApplicationProperties();
 
         assertEquals("{aes}ciphertext", properties.get("database.password"));
         assertEquals("OpenData", properties.get("database.user"));

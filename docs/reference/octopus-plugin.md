@@ -1,7 +1,7 @@
 # Octopus Plugin Reference
 
 **Document ID:** REF-OCTOPUS-PLUGIN-001
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Baseline date:** 15 August 2026  
 
 ## Public processing types

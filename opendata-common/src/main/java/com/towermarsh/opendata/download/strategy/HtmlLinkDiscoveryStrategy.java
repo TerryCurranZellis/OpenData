@@ -24,7 +24,7 @@ import com.towermarsh.opendata.exception.DownloadException;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class HtmlLinkDiscoveryStrategy {
 
@@ -38,7 +38,7 @@ public final class HtmlLinkDiscoveryStrategy {
      * @param connectTimeout HTTP connection timeout
      */
     public HtmlLinkDiscoveryStrategy(
-            Duration connectTimeout) {
+            final Duration connectTimeout) {
 
         Objects.requireNonNull(connectTimeout, "connectTimeout");
         this.httpClient = HttpClient.newBuilder()
@@ -62,11 +62,11 @@ public final class HtmlLinkDiscoveryStrategy {
      * @throws DownloadException if discovery or downloading fails
      */
     public ResolvedDownload download(
-            URI landingPageUri,
-            Path destination,
-            Map<String, String> headers,
-            Duration requestTimeout,
-            LinkDiscoveryDefinition discovery) throws DownloadException {
+            final URI landingPageUri,
+            final Path destination,
+            final Map<String, String> headers,
+            final Duration requestTimeout,
+            final LinkDiscoveryDefinition discovery) throws DownloadException {
 
         var html = fetchHtml(
                 landingPageUri,
@@ -94,9 +94,9 @@ public final class HtmlLinkDiscoveryStrategy {
      * @throws DownloadException if HTTP retrieval is interrupted or fails
      */
     private String fetchHtml(
-            URI uri,
-            Map<String, String> headers,
-            Duration timeout) throws DownloadException {
+            final URI uri,
+            final Map<String, String> headers,
+            final Duration timeout) throws DownloadException {
 
         var builder
                 = HttpRequest.newBuilder(uri)

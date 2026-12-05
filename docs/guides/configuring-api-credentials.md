@@ -1,7 +1,7 @@
 # Configuring API Credentials
 
 **Document ID:** GUIDE-CREDENTIAL-001  
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Status:** Credential-reference model implemented; runtime secret provider absent  
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24

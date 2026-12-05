@@ -48,4 +48,4 @@ From the OpenData repository root:
 mvn -pl opendata-core -am clean install
 ```
 
-If using a packaged application, replace/rebuild all runtime JARs together so `opendata-common` and `opendata-plugin-electricity-common` are from the same build. Run the unit tests and a demand-plugin dry run after deploying.
+If using a packaged application, replace/rebuild all runtime JARs together so `opendata-common` and `opendata-plugins` are from the same build. Run the unit tests and a demand-plugin dry run after deploying.

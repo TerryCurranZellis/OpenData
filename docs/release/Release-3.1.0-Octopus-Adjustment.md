@@ -1,7 +1,7 @@
 # OpenData 3.1.0 — Octopus Adjustment Plugin
 
 **Document ID:** RELEASE-3.1.0-OCTOPUS-ADJUSTMENT  
-**Version:** 3.1.0  
+**Version:** 4.0.0  
 **Status:** Feature implementation specification  
 **Baseline date:** 15 August 2026  
 

@@ -9,7 +9,7 @@ package com.towermarsh.opendata.cli;
  * Operation requested for the selected plugins.
  *
  * @author Terry Curran
- * @version 2.0.0
+ * @version 4.4.0
  */
 public enum PluginCommand {
     /**
@@ -42,6 +42,11 @@ public enum PluginCommand {
      */
     private final String displayName;
 
+    /**
+     * Creates a plugin command instance.
+     *
+     * @param displayName display name
+     */
     PluginCommand(final String displayName) {
         this.displayName = displayName;
     }

@@ -1,7 +1,7 @@
 # JavaFX GUI Architecture
 
 **Document ID:** DEV-GUI-001  
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Status:** Implemented Version 3.0.0 baseline  
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24
@@ -17,7 +17,7 @@ reimplement SQL, plugin selection or ETL business logic in controllers.
 ## Runtime baseline
 
 This document retains the original Version 3.0.0 GUI architecture for
-historical context. The **checked-in 4.2.0 Maven reactor** requires JDK 26+
+historical context. The **current Maven reactor** requires JDK 26+
 under Maven Enforcer, selects JavaFX 27 in Core, and compiles with `release=24`.
 Compiling bytecode for Java 24 does not establish that the selected JavaFX
 runtime supports JDK 24. The development environment uses JDK 26 and Apache
@@ -131,8 +131,7 @@ Register from File, Enable, Disable and Unregister.
 
 The normal Register action uses `PluginConfigurationDirectoryScanner` to inspect
 `config/plugins` and the source-tree fallback
-the provider projects' `src/main/resources/config/plugins` directories under
-`opendata-plugins`. Candidate definitions are
+the consolidated `opendata-plugins/src/main/resources/config/plugins` directory. Candidate definitions are
 validated before being shown to the user. Already registered ids are filtered
 from the discovery result.
 

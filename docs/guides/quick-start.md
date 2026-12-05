@@ -1,7 +1,7 @@
 # OpenData Quick Start (current Maven reactor)
 
 **Document ID:** GUIDE-QUICKSTART-001  
-**Source version:** 4.2.0 Maven project  
+**Documentation version:** 4.0.0  
 **Historical feature baseline:** 4.0.0 JavaFX first-run wizard  
 **Build requirements:** Maven 3.9+ and JDK 26+ (compiler target 24)
 
@@ -15,7 +15,7 @@ mvn clean install
 mvn -pl opendata-launcher exec:java
 ```
 
-The launcher assembles Core, Common and the six provider JARs; do not run Core alone when you need packaged provider discovery. The first-run wizard requires a Windows graphical desktop with JavaFX.
+The launcher assembles Core, Common and the consolidated Plugins JAR; do not run Core alone when you need packaged provider discovery. The first-run wizard requires a Windows graphical desktop with JavaFX.
 
 ## 2. Configure the database on a new installation
 

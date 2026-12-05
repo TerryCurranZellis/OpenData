@@ -22,7 +22,7 @@ import java.util.Optional;
  * @param completedAtUtc completion timestamp
   *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 public record ResolvedDownload(
         URI requestedUri,

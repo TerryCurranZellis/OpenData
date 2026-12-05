@@ -12,7 +12,7 @@ import java.util.List;
  * Selects one download link from a set of discovered candidates.
   *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 public interface DiscoveredLinkSelector {
 
@@ -25,6 +25,6 @@ public interface DiscoveredLinkSelector {
      * @throws DiscoveryException if selection is unsafe or impossible
      */
     DiscoveredLink select(
-            List<DiscoveredLink> candidates,
-            List<String> preferredTerms) throws DiscoveryException;
+            final List<DiscoveredLink> candidates,
+            final List<String> preferredTerms) throws DiscoveryException;
 }

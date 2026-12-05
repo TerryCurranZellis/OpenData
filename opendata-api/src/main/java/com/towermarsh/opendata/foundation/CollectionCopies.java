@@ -13,10 +13,13 @@ import java.util.List;
  *
  * @author Terry Curran
  * @since 4.1.0
- * @version 4.2.0
+ * @version 4.4.0
  */
 public final class CollectionCopies {
 
+    /**
+     * Creates a collection copies instance.
+     */
     private CollectionCopies() {
     }
 
@@ -31,7 +34,7 @@ public final class CollectionCopies {
      * @return an immutable snapshot, or an empty list if values is null
      * @throws NullPointerException if a source element is null
      */
-    public static <T> List<T> immutableOrEmpty(Collection<? extends T> values) {
+    public static <T> List<T> immutableOrEmpty(final Collection<? extends T> values) {
         return values == null ? List.of() : List.copyOf(values);
     }
 }

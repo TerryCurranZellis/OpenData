@@ -9,10 +9,13 @@ import com.towermarsh.opendata.database.SqlBatchParser;
  * Regression tests for SqlScriptExecutor behaviour.
  *
  * @author Terry Curran
- * @version 4.2.0
+ * @version 4.4.0
  */
 class SqlScriptExecutorTest {
 
+    /**
+     * Verifies that the implementation splits on go and drops comment only batches.
+     */
     @Test
     void splitsOnGoAndDropsCommentOnlyBatches() {
         var batches = SqlBatchParser.batches("/* header */\nGO\nCREATE TABLE a (x int);\nGO\n-- note\nGO\nSELECT 1\nGO\n");

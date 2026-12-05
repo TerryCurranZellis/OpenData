@@ -19,7 +19,7 @@ import java.util.function.Function;
  *
  * @author Terry Curran
  * @since 2.1.0
- * @version 4.3.0
+ * @version 4.4.0
  */
 public final class ApplicationPropertyValues {
 
@@ -30,7 +30,7 @@ public final class ApplicationPropertyValues {
      *
      * @param values raw properties
      */
-    public ApplicationPropertyValues(Map<String, String> values) {
+    public ApplicationPropertyValues(final Map<String, String> values) {
         Objects.requireNonNull(values, "values");
         var normalised = new LinkedHashMap<String, String>();
         values.forEach((key, value) -> normalised.put(normalise(key), value));
@@ -38,7 +38,7 @@ public final class ApplicationPropertyValues {
     }
 
     /** Returns a required, trimmed text value. */
-    public String requiredText(String name) {
+    public String requiredText(final String name) {
         var value = values.get(normalise(name));
         try {
             return ValidationRules.requireText(value, name);
@@ -50,7 +50,7 @@ public final class ApplicationPropertyValues {
     }
 
     /** Returns trimmed text or the supplied default when absent or blank. */
-    public String text(String name, String defaultValue) {
+    public String text(final String name, final String defaultValue) {
         var value = values.get(normalise(name));
         if (value == null || value.isBlank()) {
             return Objects.requireNonNull(defaultValue, "defaultValue").trim();
@@ -59,17 +59,17 @@ public final class ApplicationPropertyValues {
     }
 
     /** Returns an integer or the supplied default when absent or blank. */
-    public int integer(String name, int defaultValue) {
+    public int integer(final String name, final int defaultValue) {
         return parse(name, defaultValue, Integer::parseInt, "an integer");
     }
 
     /** Returns a Boolean or the supplied default when absent or blank. */
-    public boolean bool(String name, boolean defaultValue) {
+    public boolean bool(final String name, final boolean defaultValue) {
         return parse(name, defaultValue, ApplicationPropertyValues::parseBoolean, "a boolean");
     }
 
     /** Returns an ISO-8601 duration or the supplied default when absent. */
-    public Duration duration(String name, Duration defaultValue) {
+    public Duration duration(final String name, final Duration defaultValue) {
         return parse(name, Objects.requireNonNull(defaultValue, "defaultValue"),
                 Duration::parse, "an ISO-8601 duration");
     }
@@ -85,8 +85,8 @@ public final class ApplicationPropertyValues {
      * @param expectedDescription expected format
      * @return typed value or default
      */
-    public <T> T parse(String name, T defaultValue,
-            Function<? super String, ? extends T> parser, String expectedDescription) {
+    public <T> T parse(final String name, final T defaultValue,
+            final Function<? super String, ? extends T> parser, final String expectedDescription) {
         Objects.requireNonNull(parser, "parser");
         ValidationRules.requireText(expectedDescription, "expectedDescription");
         var value = values.get(normalise(name));
@@ -102,7 +102,7 @@ public final class ApplicationPropertyValues {
     }
 
     /** @return strictly parsed boolean property value */
-    private static boolean parseBoolean(String value) {
+    private static boolean parseBoolean(final String value) {
         return switch (value.toLowerCase(Locale.ROOT)) {
             case "true", "yes", "1", "on" -> true;
             case "false", "no", "0", "off" -> false;
@@ -111,7 +111,7 @@ public final class ApplicationPropertyValues {
     }
 
     /** Returns whether a non-blank property is present. */
-    public boolean contains(String name) {
+    public boolean contains(final String name) {
         var value = values.get(normalise(name));
         return value != null && !value.isBlank();
     }
@@ -122,7 +122,7 @@ public final class ApplicationPropertyValues {
      * @param value value of value
      * @return result of normalise
      */
-    private static String normalise(String value) {
+    private static String normalise(final String value) {
         return Objects.requireNonNull(value, "property name").trim().toLowerCase(Locale.ROOT);
     }
 }

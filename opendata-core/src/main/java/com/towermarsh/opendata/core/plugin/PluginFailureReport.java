@@ -23,7 +23,7 @@ import java.util.Set;
  *
  * @author Terry Curran
  * @since 3.1.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class PluginFailureReport {
 
@@ -36,6 +36,9 @@ public final class PluginFailureReport {
     private static final int MAX_FRAMES = 6;
     private static final int MAX_CAUSES = 8;
 
+    /**
+     * Creates a plugin failure report instance.
+     */
     private PluginFailureReport() {
     }
 

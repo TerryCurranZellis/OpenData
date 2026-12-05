@@ -22,7 +22,7 @@ import java.util.UUID;
  * @param errorMessage optional error message recorded for the run
   *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 public record PluginRunResult(
         String pluginId,

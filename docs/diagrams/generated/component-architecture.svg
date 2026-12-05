@@ -1,1 +1,238 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:1277px;height:954px;background:#FFFFFF;" width="1277px" height="954px" viewBox="0 0 1277 954" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css"><?plantuml 1.2026.9?><defs/><g font-family="sans-serif" lengthAdjust="spacing"><g class="title" data-source-line="2"><text x="397.506" y="24.533" fill="#000" font-size="14" textLength="474.988" font-weight="700">OpenData 4.0.0 — Component Architecture (4.1.0 Launcher Separation)</text></g><!--cluster Launcher / Distribution--><g class="cluster" data-qualified-name="Launcher . Distribution" id="ent0001" data-source-line="6"><path d="M16.5,42.609 L170.728,42.609 A3.75,3.75 0 0 1 173.228,45.109 L180.228,66.219 L273.5,66.219 A2.5,2.5 0 0 1 276,68.719 L276,266.109 A2.5,2.5 0 0 1 273.5,268.609 L16.5,268.609 A2.5,2.5 0 0 1 14,266.109 L14,45.109 A2.5,2.5 0 0 1 16.5,42.609" style="stroke:#000;stroke-width:1.5;" fill="none"/><line x1="14" y1="66.219" x2="180.228" y2="66.219" style="stroke:#000;stroke-width:1.5;"/><text x="18" y="59.143" fill="#000" font-size="14" textLength="153.228" font-weight="700">Launcher / Distribution</text></g><!--cluster opendata-core--><g class="cluster" data-qualified-name="opendata-core" id="ent0004" data-source-line="10"><path d="M431.5,170.609 L528.962,170.609 A3.75,3.75 0 0 1 531.462,173.109 L538.462,194.219 L1046.5,194.219 A2.5,2.5 0 0 1 1049,196.719 L1049,791.109 A2.5,2.5 0 0 1 1046.5,793.609 L431.5,793.609 A2.5,2.5 0 0 1 429,791.109 L429,173.109 A2.5,2.5 0 0 1 431.5,170.609" style="stroke:#000;stroke-width:1.5;" fill="none"/><line x1="429" y1="194.219" x2="538.462" y2="194.219" style="stroke:#000;stroke-width:1.5;"/><text x="433" y="187.143" fill="#000" font-size="14" textLength="96.462" font-weight="700">opendata-core</text></g><!--cluster opendata-api--><g class="cluster" data-qualified-name="opendata-api" id="ent0015" data-source-line="22"><path d="M111.5,832.609 L199.617,832.609 A3.75,3.75 0 0 1 202.117,835.109 L209.117,856.219 L582.5,856.219 A2.5,2.5 0 0 1 585,858.719 L585,928.109 A2.5,2.5 0 0 1 582.5,930.609 L111.5,930.609 A2.5,2.5 0 0 1 109,928.109 L109,835.109 A2.5,2.5 0 0 1 111.5,832.609" style="stroke:#000;stroke-width:1.5;" fill="none"/><line x1="109" y1="856.219" x2="209.117" y2="856.219" style="stroke:#000;stroke-width:1.5;"/><text x="113" y="849.143" fill="#000" font-size="14" textLength="87.117" font-weight="700">opendata-api</text></g><!--cluster opendata-common--><g class="cluster" data-qualified-name="opendata-common" id="ent0018" data-source-line="26"><path d="M143.5,304.609 L269.728,304.609 A3.75,3.75 0 0 1 272.228,307.109 L279.228,328.219 L410.5,328.219 A2.5,2.5 0 0 1 413,330.719 L413,400.109 A2.5,2.5 0 0 1 410.5,402.609 L143.5,402.609 A2.5,2.5 0 0 1 141,400.109 L141,307.109 A2.5,2.5 0 0 1 143.5,304.609" style="stroke:#000;stroke-width:1.5;" fill="none"/><line x1="141" y1="328.219" x2="279.228" y2="328.219" style="stroke:#000;stroke-width:1.5;"/><text x="145" y="321.143" fill="#000" font-size="14" textLength="125.228" font-weight="700">opendata-common</text></g><!--entity Sql--><g class="entity" data-qualified-name="Sql" id="ent0020" data-source-line="29"><path d="M601.5,882.109 C601.5,872.109 681.924,872.109 681.924,872.109 C681.924,872.109 762.348,872.109 762.348,882.109 L762.348,908.719 C762.348,918.719 681.924,918.719 681.924,918.719 C681.924,918.719 601.5,918.719 601.5,908.719 L601.5,882.109" style="stroke:#181818;stroke-width:0.5;" fill="#F1F1F1"/><path d="M601.5,882.109 C601.5,892.109 681.924,892.109 681.924,892.109 C681.924,892.109 762.348,892.109 762.348,882.109" style="stroke:#181818;stroke-width:0.5;" fill="none"/><text x="611.5" y="910.643" fill="#000" font-size="14" textLength="140.848">SQL Server OpenData</text></g><!--entity Config--><g class="entity" data-qualified-name="Config" id="ent0021" data-source-line="30"><path d="M1067.5,730.609 L1108.5,730.609 A3.75,3.75 0 0 1 1111,733.109 L1118,751.609 L1266.83,751.609 A2.5,2.5 0 0 1 1269.33,754.109 L1269.33,783.719 A2.5,2.5 0 0 1 1266.83,786.219 L1067.5,786.219 A2.5,2.5 0 0 1 1065,783.719 L1065,733.109 A2.5,2.5 0 0 1 1067.5,730.609" style="stroke:#181818;stroke-width:0.5;" fill="#F1F1F1"/><line x1="1065" y1="751.609" x2="1118" y2="751.609" style="stroke:#181818;stroke-width:0.5;"/><text x="1075" y="773.143" fill="#000" font-size="14" textLength="174.33">config/application.properties</text></g><!--entity Launcher--><g class="entity" data-qualified-name="Launcher . Distribution.Launcher" id="ent0002" data-source-line="7"><rect x="122.5" y="86.609" width="136.758" height="37.609" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/><text x="132.5" y="111.143" fill="#000" font-size="14" textLength="116.758">opendata-launcher</text></g><!--entity Providers--><g class="entity" data-qualified-name="Launcher . Distribution.Providers" id="ent0003" data-source-line="8"><rect x="30" y="214.609" width="230.082" height="37.609" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/><text x="40" y="239.143" fill="#000" font-size="14" textLength="210.082">Six provider implementation JARs</text></g><!--entity Main--><g class="entity" data-qualified-name="opendata-core.Main" id="ent0005" data-source-line="11"><rect x="725.5" y="214.609" width="153.082" height="37.609" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/><text x="735.5" y="239.143" fill="#000" font-size="14" textLength="133.082">OpenData entry point</text></g><!--entity Cli--><g class="entity" data-qualified-name="opendata-core.Cli" id="ent0006" data-source-line="12"><rect x="445" y="348.609" width="241.765" height="37.609" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/><text x="455" y="373.143" fill="#000" font-size="14" textLength="221.765">CommandLineArgumentsProcessor</text></g><!--entity Gui--><g class="entity" data-qualified-name="opendata-core.Gui" id="ent0007" data-source-line="13"><rect x="937" y="348.609" width="96.241" height="37.609" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/><text x="947" y="373.143" fill="#000" font-size="14" textLength="76.241">JavaFX GUI</text></g><!--entity Wizard--><g class="entity" data-qualified-name="opendata-core.Wizard" id="ent0008" data-source-line="14"><rect x="718.5" y="448.609" width="136.71" height="37.609" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/><text x="728.5" y="473.143" fill="#000" font-size="14" textLength="116.71">InitialisationWizard</text></g><!--entity Setup--><g class="entity" data-qualified-name="opendata-core.Setup" id="ent0009" data-source-line="15"><rect x="693" y="542.609" width="139.834" height="37.609" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/><text x="703" y="567.143" fill="#000" font-size="14" textLength="119.834">InitialisationService</text></g><!--entity Cipher--><g class="entity" data-qualified-name="opendata-core.Cipher" id="ent0010" data-source-line="16"><rect x="803" y="636.609" width="230.109" height="37.609" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/><text x="813" y="661.143" fill="#000" font-size="14" textLength="210.109">AesConfigurationPasswordCipher</text></g><!--entity Registry--><g class="entity" data-qualified-name="opendata-core.Registry" id="ent0011" data-source-line="17"><rect x="504" y="636.609" width="139.834" height="37.609" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/><text x="514" y="661.143" fill="#000" font-size="14" textLength="119.834">JdbcPluginRegistry</text></g><!--entity Coordinator--><g class="entity" data-qualified-name="opendata-core.Coordinator" id="ent0012" data-source-line="18"><rect x="705" y="348.609" width="193.551" height="37.609" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/><text x="715" y="373.143" fill="#000" font-size="14" textLength="173.551">PluginExecutionCoordinator</text></g><!--entity Factory--><g class="entity" data-qualified-name="opendata-core.Factory" id="ent0013" data-source-line="19"><rect x="491" y="448.609" width="167.848" height="37.609" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/><text x="501" y="473.143" fill="#000" font-size="14" textLength="147.848">ReflectionPluginFactory</text></g><!--entity Resource--><g class="entity" data-qualified-name="opendata-core.Resource" id="ent0014" data-source-line="20"><rect x="578.5" y="739.609" width="149.165" height="37.609" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/><text x="588.5" y="764.143" fill="#000" font-size="14" textLength="129.165">SQLServerResource</text></g><!--entity Contracts--><g class="entity" data-qualified-name="opendata-api.Contracts" id="ent0016" data-source-line="23"><rect x="125" y="876.609" width="230.116" height="37.609" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/><text x="135" y="901.143" fill="#000" font-size="14" textLength="210.116">OpenDataPlugin / PluginRegistrar</text></g><!--entity DbContract--><g class="entity" data-qualified-name="opendata-api.DbContract" id="ent0017" data-source-line="24"><rect x="373.5" y="876.609" width="195.103" height="37.609" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/><text x="383.5" y="901.143" fill="#000" font-size="14" textLength="175.103">DatabaseResourceManager</text></g><!--entity Support--><g class="entity" data-qualified-name="opendata-common.Support" id="ent0019" data-source-line="27"><rect x="157.5" y="348.609" width="238.668" height="37.609" fill="#F1F1F1" style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/><text x="167.5" y="373.143" fill="#000" font-size="14" textLength="218.668">JDBC helpers and provider support</text></g><g class="link" data-entity-1="ent0002" data-entity-2="ent0005" id="lnk22" data-link-type="dependency"><polygon points="725.135,216.758,717.129,211.023,720.238,215.749,715.513,218.858,725.135,216.758" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M259.606,120.757 C374.486,144.448 600.068,190.967 720.238,215.749" style="stroke:#181818;stroke-width:1;" fill="none"/><text x="462" y="158.104" fill="#000" font-size="13" textLength="154.629">provides runtime classpath</text></g><g class="link" data-entity-1="ent0002" data-entity-2="ent0003" id="lnk23" data-link-type="dependency"><polygon points="112.646,214.583,107.232,206.355,108.438,211.882,102.911,213.088,112.646,214.583" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M122.318,111.906 C102.626,116.995 83.205,126.206 71,142.609 C51.861,168.333 80.58,194.003 108.438,211.882" style="stroke:#181818;stroke-width:1;" fill="none"/><text x="73" y="158.104" fill="#000" font-size="13" textLength="207.365">provides provider classes/resources</text></g><g class="link" data-entity-1="ent0002" data-entity-2="ent0019" id="lnk24" data-link-type="dependency"><polygon points="283.892,348.379,290.621,341.187,285.531,343.655,283.063,338.565,283.892,348.379" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M259.716,123.027 C268.493,127.938 276.364,134.319 282,142.609 C325.737,206.948 299.722,302.752 285.531,343.655" style="stroke:#181818;stroke-width:1;" fill="none"/><text x="308" y="239.104" fill="#000" font-size="13" textLength="93.945">supplies helpers</text></g><g class="link" data-entity-1="ent0005" data-entity-2="ent0006" id="lnk25" data-link-type="dependency"><polygon points="598.307,348.539,608.115,347.637,602.671,346.098,604.21,340.655,598.307,348.539" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M769.68,252.687 C724.613,277.894 647.732,320.895 602.671,346.098" style="stroke:#181818;stroke-width:1;" fill="none"/></g><g class="link" data-entity-1="ent0005" data-entity-2="ent0007" id="lnk26" data-link-type="dependency"><polygon points="976.87,348.5,976.487,338.659,974.663,344.014,969.308,342.19,976.87,348.5" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M877.714,252.635 C893.641,258.613 909.643,266.438 923,276.609 C948.209,295.806 964.705,323.77 974.663,344.014" style="stroke:#181818;stroke-width:1;" fill="none"/></g><g class="link" data-entity-1="ent0005" data-entity-2="ent0011" id="lnk27" data-link-type="dependency"><polygon points="574.852,636.488,579.702,627.917,575.334,631.512,571.739,627.144,574.852,636.488" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M848.521,252.733 C870.783,264.047 895.305,281.013 908,304.609 C928.636,342.966 933.467,367.275 908,402.609 C901.426,411.731 892.494,403.243 884,410.609 C876.492,417.121 882.156,424.931 874,430.609 C813.824,472.51 774.673,414.053 710,448.609 C690.802,458.867 593.226,578.895 584,598.609 C578.433,610.506 576.434,620.18 575.334,631.512" style="stroke:#181818;stroke-width:1;" fill="none"/></g><g class="link" data-entity-1="ent0005" data-entity-2="ent0012" id="lnk28" data-link-type="dependency"><polygon points="802,348.327,806,339.327,802,343.327,798,339.327,802,348.327" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M802,252.687 C802,277.823 802,318.081 802,343.327" style="stroke:#181818;stroke-width:1;" fill="none"/></g><g class="link" data-entity-1="ent0007" data-entity-2="ent0008" id="lnk29" data-link-type="dependency"><polygon points="841.403,448.542,851.233,449.147,846.088,446.796,848.439,441.65,841.403,448.542" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M958.8,386.659 C938.87,399.897 910.455,417.733 884,430.609 C870.514,437.173 860.191,441.539 846.088,446.796" style="stroke:#181818;stroke-width:1;" fill="none"/><text x="920" y="426.104" fill="#000" font-size="13" textLength="81.301">when init=true</text></g><g class="link" data-entity-1="ent0008" data-entity-2="ent0009" id="lnk30" data-link-type="dependency"><polygon points="767.732,542.471,773.874,534.772,768.994,537.633,766.133,532.753,767.732,542.471" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M782.258,486.786 C778.051,502.914 773.198,521.515 768.994,537.633" style="stroke:#181818;stroke-width:1;" fill="none"/><text x="779" y="520.104" fill="#000" font-size="13" textLength="95.393">background task</text></g><g class="link" data-entity-1="ent0009" data-entity-2="ent0014" id="lnk31" data-link-type="dependency"><polygon points="653.285,739.35,657.761,730.577,653.553,734.357,649.773,730.148,653.285,739.35" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M762.556,580.704 C761.308,592.903 757.721,608.548 748,618.609 C728.951,638.326 708.318,617.157 689,636.609 C661.201,664.602 654.965,708.058 653.553,734.357" style="stroke:#181818;stroke-width:1;" fill="none"/><text x="691" y="661.104" fill="#000" font-size="13" textLength="101.156">provision schema</text></g><g class="link" data-entity-1="ent0009" data-entity-2="ent0010" id="lnk32" data-link-type="dependency"><polygon points="887.441,636.471,881.743,628.437,883.141,633.919,877.66,635.317,887.441,636.471" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M793.623,580.786 C820.797,596.914 855.987,617.801 883.141,633.919" style="stroke:#181818;stroke-width:1;" fill="none"/><text x="856" y="614.104" fill="#000" font-size="13" textLength="123.57">encrypted credentials</text></g><g class="link" data-entity-1="ent0010" data-entity-2="ent0021" id="lnk33" data-link-type="dependency"><polygon points="1100.37,730.583,1093.533,723.493,1095.736,728.703,1090.526,730.906,1100.37,730.583" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M962.516,674.666 C1000.845,690.213 1052.079,710.995 1095.736,728.703" style="stroke:#181818;stroke-width:1;" fill="none"/><text x="1051" y="708.104" fill="#000" font-size="13" textLength="140.175">key path from properties</text></g><g class="link" data-entity-1="ent0009" data-entity-2="ent0011" id="lnk34" data-link-type="dependency"><polygon points="579.232,636.564,586.07,629.475,580.943,631.866,578.552,626.739,579.232,636.564" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M692.61,565.737 C662.805,570.113 629.219,579.405 604,598.609 C591.627,608.031 585.494,619.364 580.943,631.866" style="stroke:#181818;stroke-width:1;" fill="none"/><text x="606" y="614.104" fill="#000" font-size="13" textLength="140.194">register plugins disabled</text></g><g class="link" data-entity-1="ent0012" data-entity-2="ent0013" id="lnk35" data-link-type="dependency"><polygon points="603.672,448.383,613.439,447.115,607.942,445.781,609.276,440.284,603.672,448.383" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M745.261,386.658 C714.36,396.589 681.007,407.515 674,410.609 C649.434,421.46 627.299,433.984 607.942,445.781" style="stroke:#181818;stroke-width:1;" fill="none"/><text x="676" y="426.104" fill="#000" font-size="13" textLength="196.53">resolve classes from configuration</text></g><g class="link" data-entity-1="ent0013" data-entity-2="ent0016" id="lnk36" data-link-type="dependency"><polygon points="246.658,876.551,253.373,869.346,248.288,871.824,245.81,866.738,246.658,876.551" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M490.85,477.385 C400.572,489.198 270,514.289 270,560.609 C270,560.609 270,560.609 270,759.609 C270,802.346 257.126,846.192 248.288,871.824" style="stroke:#181818;stroke-width:1;" fill="none"/><text x="272" y="661.104" fill="#000" font-size="13" textLength="154.642">instantiate by API interface</text></g><g class="link" data-entity-1="ent0003" data-entity-2="ent0016" id="lnk37" data-link-type="dependency"><polygon points="205.512,876.545,199.845,868.49,201.222,873.977,195.736,875.354,205.512,876.545" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M138.193,252.678 C129.341,277.835 115,325.012 115,366.609 C115,366.609 115,366.609 115,759.609 C115,813.112 164.223,851.827 201.222,873.977" style="stroke:#181818;stroke-width:1;" fill="none"/><text x="117" y="567.104" fill="#000" font-size="13" textLength="59.966">implement</text></g><g class="link" data-entity-1="ent0003" data-entity-2="ent0019" id="lnk38" data-link-type="dependency"><polygon points="258.717,348.327,255.182,339.134,255.182,344.791,249.525,344.791,258.717,348.327" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M163.077,252.687 C188.214,277.823 229.936,319.546 255.182,344.791" style="stroke:#181818;stroke-width:1;" fill="none"/><text x="206" y="292.104" fill="#000" font-size="13" textLength="32.519">reuse</text></g><g class="link" data-entity-1="ent0011" data-entity-2="ent0014" id="lnk39" data-link-type="dependency"><polygon points="638.732,739.368,636.338,729.815,635.652,735.43,630.037,734.744,638.732,739.368" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M588.124,674.666 C602.414,692.937 621.31,717.094 635.652,735.43" style="stroke:#181818;stroke-width:1;" fill="none"/></g><g class="link" data-entity-1="ent0014" data-entity-2="ent0017" id="lnk40" data-link-type="dependency"><polygon points="495.446,876.476,505.058,874.327,499.462,873.497,500.292,867.902,495.446,876.476" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M628.455,777.816 C593.622,803.654 534.241,847.7 499.462,873.497" style="stroke:#181818;stroke-width:1;" fill="none"/><text x="591" y="820.104" fill="#000" font-size="13" textLength="59.966">implement</text></g><g class="link" data-entity-1="ent0014" data-entity-2="ent0020" id="lnk41" data-link-type="dependency"><polygon points="677.087,871.74,679.108,862.1,676.037,866.851,671.286,863.78,677.087,871.74" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M656.911,777.816 C662.137,802.142 670.347,840.361 676.037,866.851" style="stroke:#181818;stroke-width:1;" fill="none"/></g><?plantuml-src TLJ1RXCn4BtxAuQSuD2qI3qXWHGIMhLgHMY4G48S9jx9nehNDhOtRK18V0HVo9SmjdStIGktjVrcvisyD_lCUQmR18qxsqO83KKqAAAAck2z8pF3Y70-FXkVmPzVls5g6sSDcGWJBzSgaeoj9tX-Fdx9Y1jiZLoJXmKvz1YLDIz4s2YJJWt8FdWHTvpUSp2QMfE8ra6qiBGnsWOgbLuuLWY7SeCrmMZ8V0ep5Q9NopOXHl1307onJBHYeYUwWtq530ERX5Ye1t3URbN5ELJZD3NC8pE4wybTo07p3X34pttb8RUqdhfwms0uXz-1iyh4dE4MbKa07bE3fhfHXYQ-RbEjmDabXM0BkQbM2NYDMxpu39SVh_BjPPjlhuoA2hKAcU0dzHrzbT_BvrF8WlnMISgO1SNM9SY4mjIQbQhR8iKSGxYtlfegru-eV6OYrLBETLihSqTrcl0k0_f3WfJdTmyay-odbdCfWx7lQ7zEw3jQwI9ZYRj0oIybQ_UTXVbmayYJlwDWMz_rq1_-AGGwzKY7Ke6zSTG1zhnO92uOKaH2Bp5GN-2MtLvtmvWjU-X_z6-QmN7NixTJM9Dsx1PWfVVc2grprXSxBCetfwkwkZ3YXg5qFEpNA6E_QR6oEgKOoIpRAJgdbSpQZJa_rugAmgXhYX5237jnSl8ckmzUzLG2-DP4rH18pSexZEjZ-63tmvYXZnn4uTHtamh7mLrh79eQrioh7uV8D18cUNmu96iFXy5MU-o1UnYQxuhRkSJzcWmeTlphw5iItNscaSpEY2NBLNlRiX8HmqQK-rAgyE-R36db0_VHu06gB09Zo4Y_Sv4ga9ugtbjUiY2wvq8qJPwH6-BDvw72olDFQw_FKUtI9gDz_kGSBbiqy5yku59J9Guwpq7TSkIOOFMMUYbA8Ncuqg87TyoAqJcKA_2_bSb7WkKE9lChlkBoA-IbsWl_9Ap_Cpx2xDNsr0OIGsE74nR3gDFjVfkEyXvXsFD_0G00?></g></svg>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 2.42.4 (0)
+ -->
+<!-- Pages: 1 -->
+<svg width="638pt" height="584pt"
+ viewBox="0.00 0.00 637.50 584.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 580)">
+<polygon fill="white" stroke="transparent" points="-4,4 -4,-580 633.5,-580 633.5,4 -4,4"/>
+<text text-anchor="middle" x="314.75" y="-557.6" font-family="Times,serif" font-size="18.00">OpenData 4.0.0 — component architecture</text>
+<g id="clust1" class="cluster">
+<title>cluster_core</title>
+<polygon fill="white" stroke="black" points="8,-64 8,-504 332,-504 332,-64 8,-64"/>
+<text text-anchor="middle" x="170" y="-485.6" font-family="Times,serif" font-size="18.00">opendata&#45;core</text>
+</g>
+<!-- launcher -->
+<g id="node1" class="node">
+<title>launcher</title>
+<path fill="#edf3f8" stroke="black" d="M443,-548C443,-548 325,-548 325,-548 319,-548 313,-542 313,-536 313,-536 313,-524 313,-524 313,-518 319,-512 325,-512 325,-512 443,-512 443,-512 449,-512 455,-518 455,-524 455,-524 455,-536 455,-536 455,-542 449,-548 443,-548"/>
+<text text-anchor="middle" x="384" y="-527.2" font-family="Arial" font-size="11.00">opendata&#45;launcher (POM)</text>
+</g>
+<!-- providers -->
+<g id="node2" class="node">
+<title>providers</title>
+<path fill="#edf3f8" stroke="black" d="M617.5,-468C617.5,-468 424.5,-468 424.5,-468 418.5,-468 412.5,-462 412.5,-456 412.5,-456 412.5,-444 412.5,-444 412.5,-438 418.5,-432 424.5,-432 424.5,-432 617.5,-432 617.5,-432 623.5,-432 629.5,-438 629.5,-444 629.5,-444 629.5,-456 629.5,-456 629.5,-462 623.5,-468 617.5,-468"/>
+<text text-anchor="middle" x="521" y="-453.2" font-family="Arial" font-size="11.00">opendata&#45;plugins</text>
+<text text-anchor="middle" x="521" y="-441.2" font-family="Arial" font-size="11.00">Six independent provider implementations</text>
+</g>
+<!-- launcher&#45;&gt;providers -->
+<g id="edge12" class="edge">
+<title>launcher&#45;&gt;providers</title>
+<path fill="none" stroke="#586779" d="M414.07,-511.88C434.05,-500.5 460.49,-485.45 482.08,-473.16"/>
+<polygon fill="#586779" stroke="#586779" points="484.05,-476.07 491,-468.08 480.58,-469.98 484.05,-476.07"/>
+</g>
+<!-- common -->
+<g id="node3" class="node">
+<title>common</title>
+<path fill="#edf3f8" stroke="black" d="M492.5,-396C492.5,-396 377.5,-396 377.5,-396 371.5,-396 365.5,-390 365.5,-384 365.5,-384 365.5,-372 365.5,-372 365.5,-366 371.5,-360 377.5,-360 377.5,-360 492.5,-360 492.5,-360 498.5,-360 504.5,-366 504.5,-372 504.5,-372 504.5,-384 504.5,-384 504.5,-390 498.5,-396 492.5,-396"/>
+<text text-anchor="middle" x="435" y="-381.2" font-family="Arial" font-size="11.00">opendata&#45;common</text>
+<text text-anchor="middle" x="435" y="-369.2" font-family="Arial" font-size="11.00">JDBC / CSV / file helpers</text>
+</g>
+<!-- launcher&#45;&gt;common -->
+<g id="edge13" class="edge">
+<title>launcher&#45;&gt;common</title>
+<path fill="none" stroke="#586779" d="M385.84,-511.7C388.34,-491.92 393.72,-458.81 404,-432 407.53,-422.79 412.56,-413.31 417.54,-404.97"/>
+<polygon fill="#586779" stroke="#586779" points="420.55,-406.76 422.86,-396.42 414.61,-403.06 420.55,-406.76"/>
+</g>
+<!-- main -->
+<g id="node5" class="node">
+<title>main</title>
+<path fill="#edf3f8" stroke="black" d="M230.5,-468C230.5,-468 135.5,-468 135.5,-468 129.5,-468 123.5,-462 123.5,-456 123.5,-456 123.5,-444 123.5,-444 123.5,-438 129.5,-432 135.5,-432 135.5,-432 230.5,-432 230.5,-432 236.5,-432 242.5,-438 242.5,-444 242.5,-444 242.5,-456 242.5,-456 242.5,-462 236.5,-468 230.5,-468"/>
+<text text-anchor="middle" x="183" y="-447.2" font-family="Arial" font-size="11.00">OpenData entry point</text>
+</g>
+<!-- launcher&#45;&gt;main -->
+<g id="edge14" class="edge">
+<title>launcher&#45;&gt;main</title>
+<path fill="none" stroke="#586779" d="M339.89,-511.88C309.52,-500.1 268.99,-484.37 236.73,-471.85"/>
+<polygon fill="#586779" stroke="#586779" points="237.6,-468.43 227.01,-468.08 235.06,-474.96 237.6,-468.43"/>
+</g>
+<!-- providers&#45;&gt;common -->
+<g id="edge16" class="edge">
+<title>providers&#45;&gt;common</title>
+<path fill="none" stroke="#586779" d="M499.74,-431.7C488.91,-422.88 475.58,-412.03 463.84,-402.47"/>
+<polygon fill="#586779" stroke="#586779" points="465.98,-399.7 456.01,-396.1 461.56,-405.13 465.98,-399.7"/>
+</g>
+<!-- api -->
+<g id="node4" class="node">
+<title>api</title>
+<path fill="#edf3f8" stroke="black" d="M586.5,-36C586.5,-36 449.5,-36 449.5,-36 443.5,-36 437.5,-30 437.5,-24 437.5,-24 437.5,-12 437.5,-12 437.5,-6 443.5,0 449.5,0 449.5,0 586.5,0 586.5,0 592.5,0 598.5,-6 598.5,-12 598.5,-12 598.5,-24 598.5,-24 598.5,-30 592.5,-36 586.5,-36"/>
+<text text-anchor="middle" x="518" y="-21.2" font-family="Arial" font-size="11.00">opendata&#45;api</text>
+<text text-anchor="middle" x="518" y="-9.2" font-family="Arial" font-size="11.00">Plugin and database contracts</text>
+</g>
+<!-- providers&#45;&gt;api -->
+<g id="edge17" class="edge">
+<title>providers&#45;&gt;api</title>
+<path fill="none" stroke="#586779" d="M528.08,-431.85C538.31,-405.49 556,-353.21 556,-307 556,-307 556,-307 556,-161 556,-119.63 540.77,-73.72 529.59,-45.61"/>
+<polygon fill="#586779" stroke="#586779" points="532.72,-44.02 525.69,-36.09 526.24,-46.67 532.72,-44.02"/>
+</g>
+<!-- cli -->
+<g id="node6" class="node">
+<title>cli</title>
+<path fill="#edf3f8" stroke="black" d="M58,-396C58,-396 28,-396 28,-396 22,-396 16,-390 16,-384 16,-384 16,-372 16,-372 16,-366 22,-360 28,-360 28,-360 58,-360 58,-360 64,-360 70,-366 70,-372 70,-372 70,-384 70,-384 70,-390 64,-396 58,-396"/>
+<text text-anchor="middle" x="43" y="-375.2" font-family="Arial" font-size="11.00">CLI</text>
+</g>
+<!-- main&#45;&gt;cli -->
+<g id="edge1" class="edge">
+<title>main&#45;&gt;cli</title>
+<path fill="none" stroke="#586779" d="M148.75,-431.88C127.74,-421.37 100.85,-407.92 79.44,-397.22"/>
+<polygon fill="#586779" stroke="#586779" points="80.85,-394.01 70.34,-392.67 77.72,-400.27 80.85,-394.01"/>
+</g>
+<!-- gui -->
+<g id="node7" class="node">
+<title>gui</title>
+<path fill="#edf3f8" stroke="black" d="M152,-396C152,-396 100,-396 100,-396 94,-396 88,-390 88,-384 88,-384 88,-372 88,-372 88,-366 94,-360 100,-360 100,-360 152,-360 152,-360 158,-360 164,-366 164,-372 164,-372 164,-384 164,-384 164,-390 158,-396 152,-396"/>
+<text text-anchor="middle" x="126" y="-375.2" font-family="Arial" font-size="11.00">JavaFX GUI</text>
+</g>
+<!-- main&#45;&gt;gui -->
+<g id="edge2" class="edge">
+<title>main&#45;&gt;gui</title>
+<path fill="none" stroke="#586779" d="M168.91,-431.7C162.08,-423.3 153.74,-413.07 146.24,-403.86"/>
+<polygon fill="#586779" stroke="#586779" points="148.96,-401.65 139.93,-396.1 143.53,-406.07 148.96,-401.65"/>
+</g>
+<!-- registry -->
+<g id="node11" class="node">
+<title>registry</title>
+<path fill="#edf3f8" stroke="black" d="M283,-180C283,-180 191,-180 191,-180 185,-180 179,-174 179,-168 179,-168 179,-156 179,-156 179,-150 185,-144 191,-144 191,-144 283,-144 283,-144 289,-144 295,-150 295,-156 295,-156 295,-168 295,-168 295,-174 289,-180 283,-180"/>
+<text text-anchor="middle" x="237" y="-159.2" font-family="Arial" font-size="11.00">JDBC plugin registry</text>
+</g>
+<!-- main&#45;&gt;registry -->
+<g id="edge3" class="edge">
+<title>main&#45;&gt;registry</title>
+<path fill="none" stroke="#586779" d="M180.92,-431.85C177.82,-402.17 173.37,-339.46 184,-288 191.41,-252.13 209.35,-213.76 222.3,-189.13"/>
+<polygon fill="#586779" stroke="#586779" points="225.51,-190.55 227.17,-180.09 219.35,-187.24 225.51,-190.55"/>
+</g>
+<!-- coordinator -->
+<g id="node12" class="node">
+<title>coordinator</title>
+<path fill="#edf3f8" stroke="black" d="M311.5,-396C311.5,-396 214.5,-396 214.5,-396 208.5,-396 202.5,-390 202.5,-384 202.5,-384 202.5,-372 202.5,-372 202.5,-366 208.5,-360 214.5,-360 214.5,-360 311.5,-360 311.5,-360 317.5,-360 323.5,-366 323.5,-372 323.5,-372 323.5,-384 323.5,-384 323.5,-390 317.5,-396 311.5,-396"/>
+<text text-anchor="middle" x="263" y="-375.2" font-family="Arial" font-size="11.00">Execution coordinator</text>
+</g>
+<!-- main&#45;&gt;coordinator -->
+<g id="edge4" class="edge">
+<title>main&#45;&gt;coordinator</title>
+<path fill="none" stroke="#586779" d="M202.78,-431.7C212.75,-422.97 225.01,-412.24 235.86,-402.75"/>
+<polygon fill="#586779" stroke="#586779" points="238.23,-405.32 243.45,-396.1 233.62,-400.06 238.23,-405.32"/>
+</g>
+<!-- wizard -->
+<g id="node8" class="node">
+<title>wizard</title>
+<path fill="#edf3f8" stroke="black" d="M137,-324C137,-324 69,-324 69,-324 63,-324 57,-318 57,-312 57,-312 57,-300 57,-300 57,-294 63,-288 69,-288 69,-288 137,-288 137,-288 143,-288 149,-294 149,-300 149,-300 149,-312 149,-312 149,-318 143,-324 137,-324"/>
+<text text-anchor="middle" x="103" y="-303.2" font-family="Arial" font-size="11.00">First&#45;run wizard</text>
+</g>
+<!-- gui&#45;&gt;wizard -->
+<g id="edge5" class="edge">
+<title>gui&#45;&gt;wizard</title>
+<path fill="none" stroke="#586779" d="M120.31,-359.7C117.75,-351.9 114.67,-342.51 111.82,-333.83"/>
+<polygon fill="#586779" stroke="#586779" points="115.07,-332.51 108.62,-324.1 108.42,-334.7 115.07,-332.51"/>
+</g>
+<!-- setup -->
+<g id="node9" class="node">
+<title>setup</title>
+<path fill="#edf3f8" stroke="black" d="M141.5,-252C141.5,-252 56.5,-252 56.5,-252 50.5,-252 44.5,-246 44.5,-240 44.5,-240 44.5,-228 44.5,-228 44.5,-222 50.5,-216 56.5,-216 56.5,-216 141.5,-216 141.5,-216 147.5,-216 153.5,-222 153.5,-228 153.5,-228 153.5,-240 153.5,-240 153.5,-246 147.5,-252 141.5,-252"/>
+<text text-anchor="middle" x="99" y="-231.2" font-family="Arial" font-size="11.00">Initialisation service</text>
+</g>
+<!-- wizard&#45;&gt;setup -->
+<g id="edge6" class="edge">
+<title>wizard&#45;&gt;setup</title>
+<path fill="none" stroke="#586779" d="M102.01,-287.7C101.57,-279.98 101.04,-270.71 100.55,-262.11"/>
+<polygon fill="#586779" stroke="#586779" points="104.04,-261.89 99.98,-252.1 97.05,-262.29 104.04,-261.89"/>
+</g>
+<!-- cipher -->
+<g id="node10" class="node">
+<title>cipher</title>
+<path fill="#edf3f8" stroke="black" d="M148.5,-180C148.5,-180 101.5,-180 101.5,-180 95.5,-180 89.5,-174 89.5,-168 89.5,-168 89.5,-156 89.5,-156 89.5,-150 95.5,-144 101.5,-144 101.5,-144 148.5,-144 148.5,-144 154.5,-144 160.5,-150 160.5,-156 160.5,-156 160.5,-168 160.5,-168 160.5,-174 154.5,-180 148.5,-180"/>
+<text text-anchor="middle" x="125" y="-159.2" font-family="Arial" font-size="11.00">AES cipher</text>
+</g>
+<!-- setup&#45;&gt;cipher -->
+<g id="edge7" class="edge">
+<title>setup&#45;&gt;cipher</title>
+<path fill="none" stroke="#586779" d="M105.43,-215.7C108.36,-207.81 111.89,-198.3 115.14,-189.55"/>
+<polygon fill="#586779" stroke="#586779" points="118.45,-190.7 118.65,-180.1 111.88,-188.26 118.45,-190.7"/>
+</g>
+<!-- setup&#45;&gt;registry -->
+<g id="edge8" class="edge">
+<title>setup&#45;&gt;registry</title>
+<path fill="none" stroke="#586779" d="M132.76,-215.88C151.22,-206.51 174.28,-194.81 194.02,-184.8"/>
+<polygon fill="#586779" stroke="#586779" points="195.78,-187.83 203.11,-180.19 192.61,-181.59 195.78,-187.83"/>
+</g>
+<!-- database -->
+<g id="node14" class="node">
+<title>database</title>
+<path fill="#edf3f8" stroke="black" d="M283.5,-108C283.5,-108 190.5,-108 190.5,-108 184.5,-108 178.5,-102 178.5,-96 178.5,-96 178.5,-84 178.5,-84 178.5,-78 184.5,-72 190.5,-72 190.5,-72 283.5,-72 283.5,-72 289.5,-72 295.5,-78 295.5,-84 295.5,-84 295.5,-96 295.5,-96 295.5,-102 289.5,-108 283.5,-108"/>
+<text text-anchor="middle" x="237" y="-87.2" font-family="Arial" font-size="11.00">SQLServerResource</text>
+</g>
+<!-- setup&#45;&gt;database -->
+<g id="edge9" class="edge">
+<title>setup&#45;&gt;database</title>
+<path fill="none" stroke="#586779" d="M88.13,-215.98C77.39,-196.78 64.61,-165.43 80,-144 100.14,-115.94 135.93,-102.54 168.26,-96.22"/>
+<polygon fill="#586779" stroke="#586779" points="168.92,-99.66 178.16,-94.48 167.7,-92.77 168.92,-99.66"/>
+</g>
+<!-- config -->
+<g id="node16" class="node">
+<title>config</title>
+<polygon fill="#edf3f8" stroke="black" points="490,-108 487,-112 466,-112 463,-108 340,-108 340,-72 490,-72 490,-108"/>
+<text text-anchor="middle" x="415" y="-87.2" font-family="Arial" font-size="11.00">config/application.properties</text>
+</g>
+<!-- cipher&#45;&gt;config -->
+<g id="edge20" class="edge">
+<title>cipher&#45;&gt;config</title>
+<path fill="none" stroke="#586779" d="M160.7,-146.97C163.82,-145.91 166.96,-144.9 170,-144 172,-143.41 259.63,-124.48 329.52,-109.42"/>
+<polygon fill="#586779" stroke="#586779" points="330.65,-112.75 339.69,-107.22 329.18,-105.91 330.65,-112.75"/>
+</g>
+<!-- registry&#45;&gt;database -->
+<g id="edge11" class="edge">
+<title>registry&#45;&gt;database</title>
+<path fill="none" stroke="#586779" d="M237,-143.7C237,-135.98 237,-126.71 237,-118.11"/>
+<polygon fill="#586779" stroke="#586779" points="240.5,-118.1 237,-108.1 233.5,-118.1 240.5,-118.1"/>
+</g>
+<!-- factory -->
+<g id="node13" class="node">
+<title>factory</title>
+<path fill="#edf3f8" stroke="black" d="M311.5,-324C311.5,-324 204.5,-324 204.5,-324 198.5,-324 192.5,-318 192.5,-312 192.5,-312 192.5,-300 192.5,-300 192.5,-294 198.5,-288 204.5,-288 204.5,-288 311.5,-288 311.5,-288 317.5,-288 323.5,-294 323.5,-300 323.5,-300 323.5,-312 323.5,-312 323.5,-318 317.5,-324 311.5,-324"/>
+<text text-anchor="middle" x="258" y="-303.2" font-family="Arial" font-size="11.00">Reflection plugin factory</text>
+</g>
+<!-- coordinator&#45;&gt;factory -->
+<g id="edge10" class="edge">
+<title>coordinator&#45;&gt;factory</title>
+<path fill="none" stroke="#586779" d="M261.76,-359.7C261.21,-351.98 260.55,-342.71 259.94,-334.11"/>
+<polygon fill="#586779" stroke="#586779" points="263.43,-333.83 259.22,-324.1 256.44,-334.33 263.43,-333.83"/>
+</g>
+<!-- factory&#45;&gt;api -->
+<g id="edge15" class="edge">
+<title>factory&#45;&gt;api</title>
+<path fill="none" stroke="#586779" d="M290.88,-287.88C343.7,-258.57 446.78,-193.57 499,-108 510.35,-89.4 514.99,-65 516.85,-46.46"/>
+<polygon fill="#586779" stroke="#586779" points="520.35,-46.55 517.65,-36.31 513.37,-46 520.35,-46.55"/>
+</g>
+<!-- database&#45;&gt;api -->
+<g id="edge18" class="edge">
+<title>database&#45;&gt;api</title>
+<path fill="none" stroke="#586779" d="M295.61,-73.18C307.32,-70.09 319.54,-66.9 331,-64 365.18,-55.34 402.97,-46.17 435.58,-38.39"/>
+<polygon fill="#586779" stroke="#586779" points="436.61,-41.74 445.53,-36.02 434.99,-34.93 436.61,-41.74"/>
+</g>
+<!-- sql -->
+<g id="node15" class="node">
+<title>sql</title>
+<path fill="#edf3f8" stroke="black" d="M300,-32.73C300,-34.53 271.76,-36 237,-36 202.24,-36 174,-34.53 174,-32.73 174,-32.73 174,-3.27 174,-3.27 174,-1.47 202.24,0 237,0 271.76,0 300,-1.47 300,-3.27 300,-3.27 300,-32.73 300,-32.73"/>
+<path fill="none" stroke="black" d="M300,-32.73C300,-30.92 271.76,-29.45 237,-29.45 202.24,-29.45 174,-30.92 174,-32.73"/>
+<text text-anchor="middle" x="237" y="-15.2" font-family="Arial" font-size="11.00">SQL Server OpenData</text>
+</g>
+<!-- database&#45;&gt;sql -->
+<g id="edge19" class="edge">
+<title>database&#45;&gt;sql</title>
+<path fill="none" stroke="#586779" d="M237,-71.7C237,-63.98 237,-54.71 237,-46.11"/>
+<polygon fill="#586779" stroke="#586779" points="240.5,-46.1 237,-36.1 233.5,-46.1 240.5,-46.1"/>
+</g>
+</g>
+</svg>

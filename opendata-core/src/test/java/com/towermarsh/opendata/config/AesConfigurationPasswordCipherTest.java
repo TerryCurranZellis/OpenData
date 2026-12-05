@@ -22,53 +22,80 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** Tests for short, authenticated AES-256-GCM password values.
  * @author Terry Curran
- * @version 4.3.0
+ * @version 4.4.0
  */
 class AesConfigurationPasswordCipherTest {
 
     @TempDir Path temporaryDirectory;
 
+    /**
+     * New cipher.
+     *
+     * @param fileName file name
+     * @return result of new cipher
+     * @throws Exception if new cipher fails
+     */
     private AesConfigurationPasswordCipher newCipher(final String fileName) throws Exception {
-        final byte[] key = new byte[32];
+        byte[] key = new byte[32];
         new SecureRandom().nextBytes(key);
-        final Path file = temporaryDirectory.resolve(fileName);
+        Path file = temporaryDirectory.resolve(fileName);
         Files.writeString(file, Base64.getEncoder().encodeToString(key), StandardCharsets.US_ASCII);
         return new AesConfigurationPasswordCipher(file);
     }
 
+    /**
+     * Verifies that the implementation round trips with short ciphertext.
+     *
+     * @throws Exception if round trips with short ciphertext fails
+     */
     @Test
     void roundTripsWithShortCiphertext() throws Exception {
         var cipher = newCipher("key-a.txt");
-        final String encrypted = cipher.encrypt("SQL-Password12");
+        String encrypted = cipher.encrypt("SQL-Password12");
         assertTrue(encrypted.startsWith("{aes}"));
         assertTrue(encrypted.length() < 80);
         assertEquals("SQL-Password12", cipher.decrypt(encrypted));
         assertEquals(encrypted, cipher.encrypt(encrypted));
     }
 
+    /**
+     * Verifies that the implementation uses fresh nonce for every encryption.
+     *
+     * @throws Exception if uses fresh nonce for every encryption fails
+     */
     @Test
     void usesFreshNonceForEveryEncryption() throws Exception {
         var cipher = newCipher("key-a.txt");
         assertNotEquals(cipher.encrypt("same password"), cipher.encrypt("same password"));
     }
 
+    /**
+     * Verifies that the implementation rejects wrong key and modified ciphertext.
+     *
+     * @throws Exception if rejects wrong key and modified ciphertext fails
+     */
     @Test
     void rejectsWrongKeyAndModifiedCiphertext() throws Exception {
         var first = newCipher("key-a.txt");
         var second = newCipher("key-b.txt");
-        final String encrypted = first.encrypt("secret");
+        String encrypted = first.encrypt("secret");
         assertThrows(ConfigurationException.class,
                 () -> second.decrypt(encrypted));
         // Change a nonce byte (rather than unused low bits of the final Base64 char).
-        final int position = AesConfigurationPasswordCipher.ENCRYPTED_PREFIX.length() + 2;
-        final char oldCharacter = encrypted.charAt(position);
-        final String modified = encrypted.substring(0, position)
+        int position = AesConfigurationPasswordCipher.ENCRYPTED_PREFIX.length() + 2;
+        char oldCharacter = encrypted.charAt(position);
+        String modified = encrypted.substring(0, position)
                 + (oldCharacter == 'A' ? 'B' : 'A')
                 + encrypted.substring(position + 1);
         assertThrows(ConfigurationException.class,
                 () -> first.decrypt(modified));
     }
 
+    /**
+     * Verifies that the implementation supports plaintext during migration but refuses legacy rsa.
+     *
+     * @throws Exception if supports plaintext during migration but refuses legacy rsa fails
+     */
     @Test
     void supportsPlaintextDuringMigrationButRefusesLegacyRsa() throws Exception {
         var cipher = newCipher("key-a.txt");
@@ -80,6 +107,9 @@ class AesConfigurationPasswordCipherTest {
                 () -> cipher.encrypt("{enc}legacy"));
     }
 
+    /**
+     * Verifies that the implementation fails when key file is missing.
+     */
     @Test
     void failsWhenKeyFileIsMissing() {
         var cipher = new AesConfigurationPasswordCipher(

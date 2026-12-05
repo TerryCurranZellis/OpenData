@@ -14,10 +14,15 @@ import org.junit.jupiter.api.Test;
 
 /**
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 class DataParserFactoryTest {
 
+    /**
+     * Verifies that the implementation selects csv and excel parsers.
+     *
+     * @throws Exception if selects csv and excel parsers fails
+     */
     @Test
     void selectsCsvAndExcelParsers() throws Exception {
         assertInstanceOf(CsvDataParser.class,
@@ -28,6 +33,9 @@ class DataParserFactoryTest {
                 DataParserFactory.forFile(Path.of("data.xls")));
     }
 
+    /**
+     * Verifies that the implementation rejects unsupported extension.
+     */
     @Test
     void rejectsUnsupportedExtension() {
         assertThrows(ImportException.class,

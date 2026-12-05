@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Terry Curran
  * @since 4.1.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 class JavadocInventoryTest {
 
@@ -78,7 +78,7 @@ class JavadocInventoryTest {
      * @param path normalised path
      * @return true for Java source-set paths
      */
-    private static boolean isSourceTree(String path) {
+    private static boolean isSourceTree(final String path) {
         return isMainSourceTree(path) || path.contains("/src/test/java/");
     }
 
@@ -88,7 +88,7 @@ class JavadocInventoryTest {
      * @param path normalised path
      * @return true for production sources, including example and template code
      */
-    private static boolean isMainSourceTree(String path) {
+    private static boolean isMainSourceTree(final String path) {
         return path.contains("/src/main/java/");
     }
 

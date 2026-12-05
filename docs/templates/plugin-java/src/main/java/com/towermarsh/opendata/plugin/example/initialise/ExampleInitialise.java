@@ -23,7 +23,7 @@ import java.util.Objects;
  * Creates stage objects and controls the complete example lifecycle.
  *
  * @author Terry Curran
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class ExampleInitialise {
 
@@ -33,6 +33,11 @@ public final class ExampleInitialise {
     private final ExampleLoad load;
     private final ExampleFinalise finalise;
 
+    /**
+     * Creates a example initialise instance.
+     *
+     * @param configuration configuration
+     */
     public ExampleInitialise(final ExampleConfiguration configuration) {
         Objects.requireNonNull(configuration, "configuration");
         this.extract = new ExampleExtractor(

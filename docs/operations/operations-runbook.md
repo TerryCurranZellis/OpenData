@@ -7,7 +7,7 @@
 
 
 **Document ID:** OPS-RUNBOOK-001  
-**Version:** 4.2.0 (current Maven source)  
+**Version:** 4.0.0  
 **Status:** Current operational guidance; historical CLI examples retained  
 **Baseline date:** 15 August 2026  
 

@@ -9,7 +9,7 @@
 
 **Document ID:** ARCH-011  
 **Version:** 4.0.0  
-**Status:** Current 4.0.0 baseline; 4.1.0 refactoring review  
+**Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
 **Minimum Java version:** 24
 
@@ -37,9 +37,8 @@ See the [initialisation guide](../guides/first-run-initialisation.md).
 
 `config/plugins/index.properties` and `config/plugins/<id>.properties` describe
 plugins available for registration. In the source tree they are packaged from
-the corresponding provider project under
-`opendata-plugins/opendata-plugin-<id>/src/main/resources/config/plugins`.
-Every provider project contributes an index containing its own plugin id.
+`opendata-plugins/src/main/resources/config/plugins`.
+The consolidated index contains all six plugin IDs.
 They are not the authoritative installed state.
 
 ## Persistent registry and configuration

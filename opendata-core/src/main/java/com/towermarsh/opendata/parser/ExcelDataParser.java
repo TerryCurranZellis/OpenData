@@ -28,7 +28,7 @@ import org.apache.poi.ss.usermodel.WorkbookFactory;
  * Parser for Excel `.xls` and `.xlsx` workbooks.
   *
  * @author Terry Curran
- * @version 4.2.0
+ * @version 4.4.0
  */
 public final class ExcelDataParser implements DataParser<Map<String, String>> {
 
@@ -46,7 +46,7 @@ public final class ExcelDataParser implements DataParser<Map<String, String>> {
      *
      * @param options Excel parser options
      */
-    public ExcelDataParser(ExcelParserOptions options) {
+    public ExcelDataParser(final ExcelParserOptions options) {
         this.options = Objects.requireNonNull(options, "options");
     }
 
@@ -58,7 +58,7 @@ public final class ExcelDataParser implements DataParser<Map<String, String>> {
      * @throws ImportException if parse fails
      */
     @Override
-    public List<Map<String, String>> parse(Path file) throws ImportException {
+    public List<Map<String, String>> parse(final Path file) throws ImportException {
         Objects.requireNonNull(file, "file");
         try (var input = Files.newInputStream(file);
                 var workbook = WorkbookFactory.create(input)) {
@@ -102,7 +102,7 @@ public final class ExcelDataParser implements DataParser<Map<String, String>> {
      * @return selected sheet
      * @throws ImportException if the configured sheet cannot be resolved
      */
-    private Sheet selectSheet(Workbook workbook) throws ImportException {
+    private Sheet selectSheet(final Workbook workbook) throws ImportException {
         if (!options.sheetName().isBlank()) {
             Sheet sheet = workbook.getSheet(options.sheetName());
             if (sheet == null) {
@@ -129,9 +129,9 @@ public final class ExcelDataParser implements DataParser<Map<String, String>> {
      * @throws ImportException if the header row contains no cells
      */
     private static List<String> readHeaders(
-            Row headerRow,
-            DataFormatter formatter,
-            FormulaEvaluator evaluator) throws ImportException {
+            final Row headerRow,
+            final DataFormatter formatter,
+            final FormulaEvaluator evaluator) throws ImportException {
         var columnCount = Math.max(0, headerRow.getLastCellNum());
         if (columnCount == 0) {
             throw new ImportException("Excel header row contains no cells");
@@ -158,10 +158,10 @@ public final class ExcelDataParser implements DataParser<Map<String, String>> {
      * @return row values keyed by header
      */
     private static Map<String, String> readRow(
-            Row row,
-            List<String> headers,
-            DataFormatter formatter,
-            FormulaEvaluator evaluator) {
+            final Row row,
+            final List<String> headers,
+            final DataFormatter formatter,
+            final FormulaEvaluator evaluator) {
         var record = new LinkedHashMap<String, String>();
         for (int columnIndex = 0; columnIndex < headers.size(); columnIndex++) {
             var cell = row == null ? null : row.getCell(columnIndex);
@@ -179,9 +179,9 @@ public final class ExcelDataParser implements DataParser<Map<String, String>> {
      * @return formatted cell value
      */
     private static String format(
-            Cell cell,
-            DataFormatter formatter,
-            FormulaEvaluator evaluator) {
+            final Cell cell,
+            final DataFormatter formatter,
+            final FormulaEvaluator evaluator) {
         if (cell == null) {
             return "";
         }

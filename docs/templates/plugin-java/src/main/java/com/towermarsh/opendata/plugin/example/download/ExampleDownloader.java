@@ -17,13 +17,18 @@ import java.util.Objects;
  * Provider acquisition helper used by the extract stage.
  *
  * @author Terry Curran
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class ExampleDownloader {
 
     private final ExampleConfiguration configuration;
     private final HttpDataDownloader downloader;
 
+    /**
+     * Creates a example downloader instance.
+     *
+     * @param configuration configuration
+     */
     public ExampleDownloader(final ExampleConfiguration configuration) {
         this.configuration = Objects.requireNonNull(
                 configuration, "configuration");

@@ -15,7 +15,7 @@ import java.util.Objects;
  * Applies dry-run policy and delegates write mode to the repository loader.
  *
  * @author Terry Curran
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class ExampleLoad {
 

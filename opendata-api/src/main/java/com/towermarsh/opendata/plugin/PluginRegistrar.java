@@ -19,7 +19,7 @@ import com.towermarsh.opendata.database.DatabaseResourceManager;
  *
  * @author Terry Curran
  * @since 3.1.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public interface PluginRegistrar {
 
@@ -38,5 +38,5 @@ public interface PluginRegistrar {
      *
      * @param database database resource manager
      */
-    void register(DatabaseResourceManager database);
+    void register(final DatabaseResourceManager database);
 }

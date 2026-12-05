@@ -14,7 +14,7 @@ import java.lang.reflect.InvocationTargetException;
  *
  * @author Terry Curran
  * @since 3.3.0
- * @version 4.3.0
+ * @version 4.4.0
  */
 public class ReflectionPluginFactory implements PluginFactory {
 
@@ -25,7 +25,7 @@ public class ReflectionPluginFactory implements PluginFactory {
      * @return executable plugin instance
      */
     @Override
-    public OpenDataPlugin create(ResolvedPlugin plugin) {
+    public OpenDataPlugin create(final ResolvedPlugin plugin) {
         var className = plugin.descriptor().implementationClass();
         try {
             var implementation = Class.forName(
@@ -53,8 +53,8 @@ public class ReflectionPluginFactory implements PluginFactory {
      * @throws ReflectiveOperationException if instantiate fails
      */
     private static OpenDataPlugin instantiate(
-            Class<? extends OpenDataPlugin> implementation,
-            PluginDefinition definition) throws ReflectiveOperationException {
+            final Class<? extends OpenDataPlugin> implementation,
+            final PluginDefinition definition) throws ReflectiveOperationException {
         try {
             return implementation.getConstructor(PluginDefinition.class).newInstance(definition);
         } catch (NoSuchMethodException missingConfiguredConstructor) {

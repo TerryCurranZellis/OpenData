@@ -1,7 +1,7 @@
 # 4. Configuration
 
 **Document ID:** USER-004  
-**Checked-in source:** OpenData Maven 4.2.0  
+**Documentation version:** 4.0.0  
 **First-run feature baseline:** 4.0.0
 
 ## Configuration sources

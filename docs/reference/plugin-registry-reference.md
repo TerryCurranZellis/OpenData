@@ -8,7 +8,7 @@
 
 
 **Document ID:** REF-REGISTRY-001  
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Status:** OpenData 3.0.0 implementation reference  
 **Baseline date:** 15 August 2026  
 
@@ -54,9 +54,9 @@ Packaged registration loads definitions through
 `PropertiesPluginDefinitionLoader` validates the file before
 `JdbcPluginRegistry` stores metadata and properties.
 
-In the source tree, each provider project owns its definition and catalogue
+In the source tree, each provider owns its definition and shares the consolidated catalogue
 index under
-`opendata-plugins/opendata-plugin-<id>/src/main/resources/config/plugins`.
+`opendata-plugins/src/main/resources/config/plugins`.
 
 For an existing registry row, registration refreshes metadata and configuration
 but preserves the current enabled/disabled state. A new row uses the

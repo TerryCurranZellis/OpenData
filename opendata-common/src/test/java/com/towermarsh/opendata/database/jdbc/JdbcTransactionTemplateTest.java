@@ -27,34 +27,44 @@ import org.mockito.InOrder;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.2.0
+ * @version 4.4.0
  */
 class JdbcTransactionTemplateTest {
 
+    /**
+     * Verifies that the implementation commits successful work and restores auto commit.
+     *
+     * @throws SQLException if commits successful work and restores auto commit fails
+     */
     @Test
     void commitsSuccessfulWorkAndRestoresAutoCommit() throws SQLException {
-        final DatabaseResourceManager database = mock(DatabaseResourceManager.class);
-        final Connection connection = mock(Connection.class);
+        DatabaseResourceManager database = mock(DatabaseResourceManager.class);
+        Connection connection = mock(Connection.class);
         when(database.getConnection()).thenReturn(connection);
         when(connection.getAutoCommit()).thenReturn(true);
 
-        final String result = new JdbcTransactionTemplate(database).execute(
+        String result = new JdbcTransactionTemplate(database).execute(
                 "Unable to save data",
                 current -> "saved");
 
         assertEquals("saved", result);
-        final InOrder order = inOrder(connection);
+        InOrder order = inOrder(connection);
         order.verify(connection).setAutoCommit(false);
         order.verify(connection).commit();
         order.verify(connection).setAutoCommit(true);
         order.verify(connection).close();
     }
 
+    /**
+     * Verifies that the implementation rolls back checked failure and wraps it.
+     *
+     * @throws SQLException if rolls back checked failure and wraps it fails
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rollsBackCheckedFailureAndWrapsIt() throws SQLException {
-        final DatabaseResourceManager database = mock(DatabaseResourceManager.class);
-        final Connection connection = mock(Connection.class);
+        DatabaseResourceManager database = mock(DatabaseResourceManager.class);
+        Connection connection = mock(Connection.class);
         when(database.getConnection()).thenReturn(connection);
         when(connection.getAutoCommit()).thenReturn(true);
 
@@ -78,13 +88,13 @@ class JdbcTransactionTemplateTest {
      */
     @Test
     void restoresAutoCommitWhenCleanupThrowsUncheckedException() throws SQLException {
-        final DatabaseResourceManager database = mock(DatabaseResourceManager.class);
-        final Connection connection = mock(Connection.class);
+        DatabaseResourceManager database = mock(DatabaseResourceManager.class);
+        Connection connection = mock(Connection.class);
         when(database.getConnection()).thenReturn(connection);
         when(connection.getAutoCommit()).thenReturn(true);
-        final var cleanupFailure = new IllegalStateException("cleanup failed");
+        var cleanupFailure = new IllegalStateException("cleanup failed");
 
-        final var thrown = assertThrows(IllegalStateException.class,
+        var thrown = assertThrows(IllegalStateException.class,
                 () -> new JdbcTransactionTemplate(database).execute(
                         "Unable to save data", current -> "saved",
                         current -> {
@@ -94,7 +104,7 @@ class JdbcTransactionTemplateTest {
         assertSame(cleanupFailure, thrown);
         verify(connection).commit();
         verify(connection, never()).rollback();
-        final InOrder order = inOrder(connection);
+        InOrder order = inOrder(connection);
         order.verify(connection).setAutoCommit(false);
         order.verify(connection).commit();
         order.verify(connection).setAutoCommit(true);
@@ -109,16 +119,16 @@ class JdbcTransactionTemplateTest {
      */
     @Test
     void preservesOriginalSqlFailureWhenCleanupAlsoFails() throws SQLException {
-        final DatabaseResourceManager database = mock(DatabaseResourceManager.class);
-        final Connection connection = mock(Connection.class);
+        DatabaseResourceManager database = mock(DatabaseResourceManager.class);
+        Connection connection = mock(Connection.class);
         when(database.getConnection()).thenReturn(connection);
         when(connection.getAutoCommit()).thenReturn(true);
-        final var original = new SQLException("insert failed");
-        final var cleanupFailure = new IllegalStateException("cleanup failed");
-        final var rollbackFailure = new SQLException("rollback failed");
+        var original = new SQLException("insert failed");
+        var cleanupFailure = new IllegalStateException("cleanup failed");
+        var rollbackFailure = new SQLException("rollback failed");
         org.mockito.Mockito.doThrow(rollbackFailure).when(connection).rollback();
 
-        final var thrown = assertThrows(DatabaseAccessException.class,
+        var thrown = assertThrows(DatabaseAccessException.class,
                 () -> new JdbcTransactionTemplate(database).execute(
                         "Unable to save data", current -> {
                             throw original;
@@ -142,14 +152,14 @@ class JdbcTransactionTemplateTest {
      */
     @Test
     void preservesOriginalErrorWhenCleanupFails() throws SQLException {
-        final DatabaseResourceManager database = mock(DatabaseResourceManager.class);
-        final Connection connection = mock(Connection.class);
+        DatabaseResourceManager database = mock(DatabaseResourceManager.class);
+        Connection connection = mock(Connection.class);
         when(database.getConnection()).thenReturn(connection);
         when(connection.getAutoCommit()).thenReturn(true);
-        final var original = new AssertionError("fatal execution failure");
-        final var cleanupFailure = new SQLException("cleanup failed");
+        var original = new AssertionError("fatal execution failure");
+        var cleanupFailure = new SQLException("cleanup failed");
 
-        final var thrown = assertThrows(AssertionError.class,
+        var thrown = assertThrows(AssertionError.class,
                 () -> new JdbcTransactionTemplate(database).execute(
                         "Unable to save data", current -> {
                             throw original;

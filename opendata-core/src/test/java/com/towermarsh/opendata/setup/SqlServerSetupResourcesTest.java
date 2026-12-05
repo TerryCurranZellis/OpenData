@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Terry Curran
  * @since 4.1.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 class SqlServerSetupResourcesTest {
 

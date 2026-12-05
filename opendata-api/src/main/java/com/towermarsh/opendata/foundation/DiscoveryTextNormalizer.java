@@ -15,11 +15,14 @@ import java.util.Set;
  * Normalises discovery text for case-insensitive matching and filtering.
  *
  * @author Terry Curran
- * @version 4.1.0
+ * @version 4.4.0
  * @since 4.1.0
  */
 public final class DiscoveryTextNormalizer {
 
+    /**
+     * Creates a discovery text normalizer instance.
+     */
     private DiscoveryTextNormalizer() {
         // Utility class.
     }
@@ -31,7 +34,7 @@ public final class DiscoveryTextNormalizer {
      * @return normalised text, or an empty string when the value is null or
      * blank
      */
-    public static String normalizeFreeText(String value) {
+    public static String normalizeFreeText(final String value) {
         if (value == null || value.isBlank()) {
             return "";
         }
@@ -46,7 +49,7 @@ public final class DiscoveryTextNormalizer {
      * @param terms raw search terms
      * @return immutable distinct lower-case terms
      */
-    public static List<String> normalizeTerms(List<String> terms) {
+    public static List<String> normalizeTerms(final List<String> terms) {
         if (terms == null || terms.isEmpty()) {
             return List.of();
         }
@@ -64,7 +67,7 @@ public final class DiscoveryTextNormalizer {
      * @param extensions raw extension values
      * @return immutable distinct lower-case extensions without leading dots
      */
-    public static Set<String> normalizeExtensions(Set<String> extensions) {
+    public static Set<String> normalizeExtensions(final Set<String> extensions) {
         if (extensions == null || extensions.isEmpty()) {
             return Set.of();
         }

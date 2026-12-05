@@ -24,7 +24,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 2.1.0
- * @version 4.3.0
+ * @version 4.4.0
  */
 public record ApplicationBootstrapProperties(
         String applicationVersion,
@@ -95,7 +95,7 @@ public record ApplicationBootstrapProperties(
      * @return ordered file values
      */
     public Map<String, String> toFileValues(final String encryptedPassword) {
-        final Map<String, String> values = new LinkedHashMap<>();
+        Map<String, String> values = new LinkedHashMap<>();
         values.put("application.version", applicationVersion);
         values.put("application.use-database-properties", Boolean.toString(useDatabaseProperties));
         values.put("database.url", databaseUrl);
@@ -141,7 +141,7 @@ public record ApplicationBootstrapProperties(
      * @return merged bootstrap properties
      */
     public ApplicationBootstrapProperties merge(final Map<String, String> values) {
-        final var properties = new ApplicationPropertyValues(values);
+        var properties = new ApplicationPropertyValues(values);
         return new ApplicationBootstrapProperties(
                 properties.text("version", applicationVersion),
                 properties.text("database.url", databaseUrl),

@@ -23,7 +23,7 @@ import java.util.Objects;
  * @since 2.0.0
  *
  * @author Terry Curran
- * @version 4.1.0
+ * @version 4.4.0
  */
 public record ExampleConfiguration(
         URI sourceUri,

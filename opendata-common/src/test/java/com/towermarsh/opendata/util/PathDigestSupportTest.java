@@ -16,13 +16,18 @@ import org.junit.jupiter.api.Test;
  * Tests shared filesystem digest helpers.
  *
  * @author Terry Curran
- * @version 3.3.0
+ * @version 4.4.0
  */
 class PathDigestSupportTest {
 
+    /**
+     * Verifies that the implementation returns file name and sha256.
+     *
+     * @throws IOException if returns file name and sha256 fails
+     */
     @Test
     void returnsFileNameAndSha256() throws IOException {
-        final var file = Files.createTempFile("opendata-path-digest", ".txt");
+        var file = Files.createTempFile("opendata-path-digest", ".txt");
         Files.writeString(file, "OpenData", StandardCharsets.UTF_8);
 
         try {
@@ -32,5 +37,21 @@ class PathDigestSupportTest {
         } finally {
             Files.deleteIfExists(file);
         }
+    }
+
+    /**
+     * Verifies directory filtering excludes directories and retains the specified order.
+     *
+     * @throws IOException when fixture creation fails
+     */
+    @Test
+    void listsAndCountsRegularFiles(@org.junit.jupiter.api.io.TempDir final java.nio.file.Path directory) throws IOException {
+        var first = Files.writeString(directory.resolve("a.pdf"), "a");
+        var second = Files.writeString(directory.resolve("b.pdf"), "b");
+        Files.writeString(directory.resolve("ignored.txt"), "c");
+        Files.createDirectory(directory.resolve("sub.pdf"));
+        assertEquals(java.util.List.of(first, second), PathDigestSupport.listFiles(directory,
+                path -> path.toString().endsWith(".pdf"), java.util.Comparator.naturalOrder()));
+        assertEquals(3, PathDigestSupport.countFiles(directory));
     }
 }

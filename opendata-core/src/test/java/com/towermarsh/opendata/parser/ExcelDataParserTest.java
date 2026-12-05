@@ -20,13 +20,18 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 class ExcelDataParserTest {
 
     @TempDir
     Path tempDirectory;
 
+    /**
+     * Verifies that the implementation parses named sheet and evaluates formula.
+     *
+     * @throws Exception if parses named sheet and evaluates formula fails
+     */
     @Test
     void parsesNamedSheetAndEvaluatesFormula() throws Exception {
         Path file = tempDirectory.resolve("sample.xlsx");
@@ -52,6 +57,11 @@ class ExcelDataParserTest {
         assertEquals("15", records.get(0).get("Amount"));
     }
 
+    /**
+     * Verifies that the implementation makes blank and duplicate headers usable.
+     *
+     * @throws Exception if makes blank and duplicate headers usable fails
+     */
     @Test
     void makesBlankAndDuplicateHeadersUsable() throws Exception {
         Path file = tempDirectory.resolve("headers.xlsx");

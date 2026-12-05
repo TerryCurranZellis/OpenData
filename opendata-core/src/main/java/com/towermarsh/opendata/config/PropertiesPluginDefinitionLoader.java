@@ -44,7 +44,7 @@ import com.towermarsh.opendata.config.model.PluginPropertyType;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.3.0
+ * @version 4.4.0
  */
 public final class PropertiesPluginDefinitionLoader
         implements PluginDefinitionLoader {
@@ -76,8 +76,8 @@ public final class PropertiesPluginDefinitionLoader
      */
     @Override
     public PluginDefinition load(
-            String pluginId,
-            Map<String, String> overrides) {
+            final String pluginId,
+            final Map<String, String> overrides) {
 
         var normalisedPluginId = normalise(pluginId);
         var values = new LinkedHashMap<>(source.loadPluginProperties(normalisedPluginId));
@@ -128,7 +128,7 @@ public final class PropertiesPluginDefinitionLoader
      * @return list of plugin endpoints
      */
     private List<PluginEndpointDefinition> parseEndpoints(
-            Map<String, String> values) {
+            final Map<String, String> values) {
 
         var names = extractNames(values, "endpoint.");
         var result = new ArrayList<PluginEndpointDefinition>();
@@ -166,8 +166,8 @@ public final class PropertiesPluginDefinitionLoader
      * @return definition if it exists
      */
     private Optional<LinkDiscoveryDefinition> parseLinkDiscovery(
-            Map<String, String> values,
-            String endpointPrefix) {
+            final Map<String, String> values,
+            final String endpointPrefix) {
 
         var prefix = endpointPrefix + "link-discovery.";
         if (!values.containsKey(prefix + "css-selector")) {
@@ -188,7 +188,7 @@ public final class PropertiesPluginDefinitionLoader
      * @return map of plugin and properties
      */
     private Map<String, PluginPropertyDefinition> parsePluginProperties(
-            Map<String, String> values) {
+            final Map<String, String> values) {
 
         var names = extractPropertyNames(values);
         var result = new LinkedHashMap<String, PluginPropertyDefinition>();
@@ -223,10 +223,10 @@ public final class PropertiesPluginDefinitionLoader
      * @return credentials mapped to plugin
      */
     private Map<String, CredentialReference> parseCredentials(
-            Map<String, String> values) {
+            final Map<String, String> values) {
 
         var names = extractNames(values, "credential.");
-        final Map<String, CredentialReference> result = new LinkedHashMap<>();
+        Map<String, CredentialReference> result = new LinkedHashMap<>();
 
         names.forEach((var name) -> {
             var prefix = "credential." + name + ".";
@@ -251,8 +251,8 @@ public final class PropertiesPluginDefinitionLoader
      * @return the key map
      */
     private static TreeSet<String> extractNames(
-            Map<String, String> values,
-            String rootPrefix) {
+            final Map<String, String> values,
+            final String rootPrefix) {
 
         var names = new TreeSet<String>();
         for (var key : values.keySet()) {
@@ -276,7 +276,7 @@ public final class PropertiesPluginDefinitionLoader
      * @return the properties
      */
     private static TreeSet<String> extractPropertyNames(
-            Map<String, String> values) {
+            final Map<String, String> values) {
 
         var rootPrefix = "property.";
         var names = new TreeSet<String>();
@@ -302,8 +302,8 @@ public final class PropertiesPluginDefinitionLoader
      * @return the new map
      */
     private static Map<String, String> subMap(
-            Map<String, String> values,
-            String prefix) {
+            final Map<String, String> values,
+            final String prefix) {
 
         return values.entrySet().stream()
                 .filter(entry -> entry.getKey().startsWith(prefix))
@@ -320,8 +320,8 @@ public final class PropertiesPluginDefinitionLoader
      * @return the key
      */
     private static String require(
-            Map<String, String> values,
-            String key) {
+            final Map<String, String> values,
+            final String key) {
 
         return Optional.ofNullable(values.get(normalise(key)))
                 .map(String::trim)
@@ -338,8 +338,8 @@ public final class PropertiesPluginDefinitionLoader
      * @return return the value if its there
      */
     private static Optional<String> optional(
-            Map<String, String> values,
-            String key) {
+            final Map<String, String> values,
+            final String key) {
 
         return Optional.ofNullable(values.get(normalise(key)))
                 .map(String::trim)
@@ -355,9 +355,9 @@ public final class PropertiesPluginDefinitionLoader
      * @return true if the key or default is present
      */
     private static boolean getBoolean(
-            Map<String, String> values,
-            String key,
-            boolean defaultValue) {
+            final Map<String, String> values,
+            final String key,
+            final boolean defaultValue) {
 
         var value = values.get(normalise(key));
         if (value == null) {
@@ -381,12 +381,12 @@ public final class PropertiesPluginDefinitionLoader
      * @param values map to check
      * @param key key to check
      * @param defaultValue default value if key not founf
-     * @return
+     * @return the get int result
      */
     private static int getInt(
-            Map<String, String> values,
-            String key,
-            int defaultValue) {
+            final Map<String, String> values,
+            final String key,
+            final int defaultValue) {
 
         var value = values.get(normalise(key));
         if (value == null) {
@@ -409,12 +409,12 @@ public final class PropertiesPluginDefinitionLoader
      * @param values map of values
      * @param key key to find
      * @param enumClass enum class
-     * @return
+     * @return the enum value result
      */
     private static <E extends Enum<E>> E enumValue(
-            Map<String, String> values,
-            String key,
-            Class<E> enumClass) {
+            final Map<String, String> values,
+            final String key,
+            final Class<E> enumClass) {
 
         return enumValue(values, key, enumClass, null);
     }
@@ -422,17 +422,17 @@ public final class PropertiesPluginDefinitionLoader
     /**
      *
      * @param <E>
-     * @param values
-     * @param key
-     * @param enumClass
-     * @param defaultValue
-     * @return
+     * @param values values
+     * @param key key
+     * @param enumClass enumClass
+     * @param defaultValue defaultValue
+     * @return the enum value result
      */
     private static <E extends Enum<E>> E enumValue(
-            Map<String, String> values,
-            String key,
-            Class<E> enumClass,
-            E defaultValue) {
+            final Map<String, String> values,
+            final String key,
+            final Class<E> enumClass,
+            final E defaultValue) {
 
         var value = values.get(normalise(key));
         if (value == null) {
@@ -464,9 +464,9 @@ public final class PropertiesPluginDefinitionLoader
      * @param propertyValue raw property value
      */
     private static void validatePropertyValue(
-            String propertyName,
-            PluginPropertyType propertyType,
-            String propertyValue) {
+            final String propertyName,
+            final PluginPropertyType propertyType,
+            final String propertyValue) {
         if (propertyValue.isBlank()) {
             return;
         }
@@ -495,8 +495,8 @@ public final class PropertiesPluginDefinitionLoader
 
     /**
      * normalize string
-     * @param value
-     * @return
+     * @param value value
+     * @return the normalise result
      */
     private static String normalise(final String value) {
         return Objects.requireNonNull(value, "value")

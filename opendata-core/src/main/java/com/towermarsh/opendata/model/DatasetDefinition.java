@@ -14,7 +14,7 @@ import java.util.Objects;
  * @param name dataset name
  * @param source owning data source
  * @author Terry Curran
- * @version 4.3.0
+ * @version 4.4.0
  */
 public record DatasetDefinition(String datasetId, String name, DataSourceDefinition source) {
 

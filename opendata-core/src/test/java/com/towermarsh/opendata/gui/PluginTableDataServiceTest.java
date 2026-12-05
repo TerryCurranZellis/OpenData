@@ -29,10 +29,15 @@ import org.junit.jupiter.api.Test;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 class PluginTableDataServiceTest {
 
+    /**
+     * Verifies that the implementation combines registry rows with latest run and leaves never run plugin blank.
+     *
+     * @throws Exception if combines registry rows with latest run and leaves never run plugin blank fails
+     */
     @Test
     void combinesRegistryRowsWithLatestRunAndLeavesNeverRunPluginBlank() throws Exception {
         var database = mock(DatabaseResourceManager.class);
@@ -65,6 +70,11 @@ class PluginTableDataServiceTest {
         assertEquals(true, rows.get(1).lastRunStartedAtUtc().isEmpty());
     }
 
+    /**
+     * Verifies that the implementation translates latest run query failure.
+     *
+     * @throws Exception if translates latest run query failure fails
+     */
     @Test
     void translatesLatestRunQueryFailure() throws Exception {
         var database = mock(DatabaseResourceManager.class);
@@ -75,6 +85,14 @@ class PluginTableDataServiceTest {
                 () -> new PluginTableDataService(database, registry).load());
     }
 
+    /**
+     * Descriptor.
+     *
+     * @param id id
+     * @param description description
+     * @param enabled enabled
+     * @return result of descriptor
+     */
     private static PluginDescriptor descriptor(
             final String id,
             final String description,

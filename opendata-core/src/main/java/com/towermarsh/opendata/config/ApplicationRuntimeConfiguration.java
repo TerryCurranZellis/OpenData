@@ -20,7 +20,7 @@ import java.util.Objects;
   *
  * @author Terry Curran
  * @since 4.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public record ApplicationRuntimeConfiguration(
         DatabasePoolConfiguration database,
@@ -59,8 +59,8 @@ public record ApplicationRuntimeConfiguration(
      * @return resolved runtime configuration
      */
     public static ApplicationRuntimeConfiguration load(
-            ConfigurationPropertiesSource source,
-            Map<String, String> overrides) {
+            final ConfigurationPropertiesSource source,
+            final Map<String, String> overrides) {
         var values = defaultPropertyValues();
         values.putAll(Objects.requireNonNull(source, "source").loadApplicationProperties());
         values.putAll(Objects.requireNonNull(overrides, "overrides"));

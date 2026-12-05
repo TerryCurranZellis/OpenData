@@ -20,7 +20,7 @@ package com.towermarsh.opendata.exception;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public class PluginException extends OpenDataException {
 
@@ -35,7 +35,7 @@ public class PluginException extends OpenDataException {
      *                   exception (e.g. {@code "octopus"}, {@code "ofgem"})
      * @param message    the detail message
      */
-    public PluginException(String pluginName, String message) {
+    public PluginException(final String pluginName, final String message) {
         super("[" + requirePluginName(pluginName) + "] " + message);
         this.pluginName = pluginName;
     }
@@ -49,9 +49,9 @@ public class PluginException extends OpenDataException {
      * @param cause      the underlying cause
      */
     public PluginException(
-            String pluginName,
-            String message,
-            Throwable cause) {
+            final String pluginName,
+            final String message,
+            final Throwable cause) {
         super("[" + requirePluginName(pluginName) + "] " + message, cause);
         this.pluginName = pluginName;
     }
@@ -71,7 +71,7 @@ public class PluginException extends OpenDataException {
      * @param pluginName requested plugin name
      * @return result of require plugin name
      */
-    private static String requirePluginName(String pluginName) {
+    private static String requirePluginName(final String pluginName) {
         if (pluginName == null || pluginName.isBlank()) {
             throw new IllegalArgumentException("pluginName must not be null or blank");
         }

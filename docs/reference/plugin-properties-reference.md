@@ -1,8 +1,8 @@
 # Plugin Properties Reference
 
 **Document ID:** REF-PLUGIN-PROP-001  
-**Version:** 3.0.0  
-**Status:** Version 3.0.0 implementation reference  
+**Version:** 4.0.0  
+**Status:** Current version 4 documentation
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24
 
@@ -101,7 +101,7 @@ typed plugin configuration chooses a Java accessor and applies domain rules.
 Use `PluginPropertyValues` rather than plugin-local parsing helpers:
 
 ```java
-final var properties = new PluginPropertyValues(definition);
+var properties = new PluginPropertyValues(definition);
 final int timeoutSeconds = ValidationRules.requireRange(
         properties.integer("request-timeout-seconds", 60),
         1,

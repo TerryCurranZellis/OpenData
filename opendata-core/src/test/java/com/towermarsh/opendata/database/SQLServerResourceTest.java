@@ -21,10 +21,13 @@ import org.junit.jupiter.api.Test;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 class SQLServerResourceTest {
 
+    /**
+     * Verifies that the implementation exposes configured pool limit without opening a connection.
+     */
     @Test
     void exposesConfiguredPoolLimitWithoutOpeningAConnection() {
         DatabasePoolConfiguration configuration = new DatabasePoolConfiguration(
@@ -53,7 +56,7 @@ class SQLServerResourceTest {
      */
     @Test
     void canReinitialiseAfterShutdownWithoutClosingNewPool() {
-        final var configuration = new DatabasePoolConfiguration(
+        var configuration = new DatabasePoolConfiguration(
                 "com.microsoft.sqlserver.jdbc.SQLServerDriver",
                 "jdbc:sqlserver://localhost;databaseName=OpenData;encrypt=true;trustServerCertificate=true",
                 "OpenData",
@@ -65,12 +68,12 @@ class SQLServerResourceTest {
                 Duration.ofSeconds(2),
                 "SELECT 1");
 
-        final var first = SQLServerResource.initialise(configuration);
+        var first = SQLServerResource.initialise(configuration);
         try {
             assertSame(first, SQLServerResource.getInstance());
             first.close();
             assertThrows(IllegalStateException.class, SQLServerResource::getInstance);
-            final var second = SQLServerResource.initialise(configuration);
+            var second = SQLServerResource.initialise(configuration);
             try {
                 assertNotSame(first, second);
                 assertSame(second, SQLServerResource.getInstance());

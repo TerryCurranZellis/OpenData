@@ -1,5 +1,13 @@
 # OpenData 4.0.0 Release Notes
 
+## 4.4.0 implementation notes
+
+- Consolidated all six executable plugins into one JAR, preserving IDs and resources.
+- Extracted shared generic CSV/JDBC/file processing and validation helpers.
+- Aligned Java parameter/local-variable conventions and updated documentation (version 4.0.0).
+- Retained the POM-only launcher and integration tests; full build and live acceptance pending.
+
+
 The version 4 source introduces a graphical first-run configuration wizard
 triggered by `init=true` in the writable properties file. It provisions the
 SQL Server database and core objects, installs plugin schemas, registers all

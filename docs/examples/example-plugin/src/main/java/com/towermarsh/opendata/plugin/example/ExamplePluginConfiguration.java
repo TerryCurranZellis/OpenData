@@ -17,12 +17,16 @@ import java.util.Objects;
  * @param requestTimeout positive HTTP request timeout
  *
  * @author Terry Curran
- * @version 4.1.0
+ * @version 4.4.0
  */
 public record ExamplePluginConfiguration(
         URI endpoint,
         Duration requestTimeout) {
 
+    /**
+     * Creates a example plugin configuration instance.
+     *
+     */
     public ExamplePluginConfiguration {
         Objects.requireNonNull(endpoint, "endpoint");
         Objects.requireNonNull(requestTimeout, "requestTimeout");

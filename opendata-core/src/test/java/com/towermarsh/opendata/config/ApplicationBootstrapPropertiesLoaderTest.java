@@ -26,9 +26,14 @@ class ApplicationBootstrapPropertiesLoaderTest {
     @TempDir
     Path temporaryDirectory;
 
+    /**
+     * Verifies that the implementation stores encrypted password and loads plain text value.
+     *
+     * @throws Exception if stores encrypted password and loads plain text value fails
+     */
     @Test
     void storesEncryptedPasswordAndLoadsPlainTextValue() throws Exception {
-        final ConfigurationPasswordCipher cipher = new ConfigurationPasswordCipher() {
+        ConfigurationPasswordCipher cipher = new ConfigurationPasswordCipher() {
             @Override
             public String encrypt(final String plainText) {
                 return plainText.isBlank()
@@ -48,12 +53,12 @@ class ApplicationBootstrapPropertiesLoaderTest {
                 return storedValue != null && storedValue.startsWith("{enc}");
             }
         };
-        final var propertiesFile = temporaryDirectory.resolve("config/application.properties");
-        final var loader = new ApplicationBootstrapPropertiesLoader(
+        var propertiesFile = temporaryDirectory.resolve("config/application.properties");
+        var loader = new ApplicationBootstrapPropertiesLoader(
                 propertiesFile,
                 Thread.currentThread().getContextClassLoader(),
                 cipher);
-        final var bootstrap = new ApplicationBootstrapProperties(
+        var bootstrap = new ApplicationBootstrapProperties(
                 "2.1.0",
                 "jdbc:sqlserver://localhost;databaseName=OpenData",
                 "OpenData",
@@ -62,11 +67,11 @@ class ApplicationBootstrapPropertiesLoaderTest {
 
         loader.store(bootstrap);
 
-        final var storedText = Files.readString(propertiesFile);
+        var storedText = Files.readString(propertiesFile);
         assertFalse(storedText.contains("secret-value"));
         assertTrue(storedText.contains("{enc}"));
 
-        final var loaded = loader.load(Map.of());
+        var loaded = loader.load(Map.of());
         assertTrue(loaded.useDatabaseProperties());
         org.junit.jupiter.api.Assertions.assertEquals("secret-value", loaded.databasePassword());
     }

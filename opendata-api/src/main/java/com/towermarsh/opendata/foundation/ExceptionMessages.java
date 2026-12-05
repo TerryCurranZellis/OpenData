@@ -14,10 +14,13 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 4.1.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class ExceptionMessages {
 
+    /**
+     * Creates a exception messages instance.
+     */
     private ExceptionMessages() {
         // Utility class.
     }
@@ -29,7 +32,7 @@ public final class ExceptionMessages {
      * @param exception exception to inspect
      * @return user-facing root-cause message
      */
-    public static String rootCauseMessage(Throwable exception) {
+    public static String rootCauseMessage(final Throwable exception) {
         var current = Objects.requireNonNull(exception, "exception");
         var visited = Collections.newSetFromMap(new IdentityHashMap<>());
         visited.add(current);

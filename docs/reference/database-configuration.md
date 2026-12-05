@@ -8,7 +8,7 @@
 
 
 **Document ID:** REF-DB-CONFIG-001  
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Status:** OpenData 3.0.0 implementation reference  
 **Baseline date:** 15 August 2026  
 

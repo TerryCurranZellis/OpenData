@@ -10,7 +10,7 @@ package com.towermarsh.opendata.exception;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public class DiscoveryException extends OpenDataException {
 
@@ -21,7 +21,7 @@ public class DiscoveryException extends OpenDataException {
      *
      * @param message the detail message
      */
-    public DiscoveryException(String message) {
+    public DiscoveryException(final String message) {
         super(message);
     }
 
@@ -32,7 +32,7 @@ public class DiscoveryException extends OpenDataException {
      * @param cause the cause of this exception
      *
      */
-    public DiscoveryException(String message, Throwable cause) {
+    public DiscoveryException(final String message, final Throwable cause) {
         super(message, cause);
     }
 }

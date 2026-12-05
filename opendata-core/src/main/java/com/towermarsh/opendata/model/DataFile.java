@@ -16,7 +16,7 @@ import java.util.Objects;
  * @param size size in bytes
  * @param downloadedAt download timestamp
  * @author Terry Curran
- * @version 4.3.0
+ * @version 4.4.0
  */
 public record DataFile(Path filePath, long size, LocalDateTime downloadedAt) {
 

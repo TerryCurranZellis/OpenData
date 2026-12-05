@@ -16,7 +16,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class ConfigurationRegistrationService {
 
@@ -36,11 +36,11 @@ public final class ConfigurationRegistrationService {
      * @param passwordCipher password cipher
      */
     public ConfigurationRegistrationService(
-            ConfigurationPropertiesSource applicationFileSource,
-            JdbcConfigurationPropertiesSource databaseSource,
-            JdbcPluginRegistry pluginRegistry,
-            ApplicationBootstrapPropertiesLoader bootstrapLoader,
-            ConfigurationPasswordCipher passwordCipher) {
+            final ConfigurationPropertiesSource applicationFileSource,
+            final JdbcConfigurationPropertiesSource databaseSource,
+            final JdbcPluginRegistry pluginRegistry,
+            final ApplicationBootstrapPropertiesLoader bootstrapLoader,
+            final ConfigurationPasswordCipher passwordCipher) {
         this.applicationFileSource = Objects.requireNonNull(
                 applicationFileSource, "applicationFileSource");
         this.databaseSource = Objects.requireNonNull(databaseSource, "databaseSource");
@@ -57,8 +57,8 @@ public final class ConfigurationRegistrationService {
      * @param plugins validated plugins to register
      */
     public void register(
-            ApplicationBootstrapProperties bootstrapProperties,
-            List<PluginRegistration> plugins) {
+            final ApplicationBootstrapProperties bootstrapProperties,
+            final List<PluginRegistration> plugins) {
         Objects.requireNonNull(bootstrapProperties, "bootstrapProperties");
         Objects.requireNonNull(plugins, "plugins");
         if (plugins.isEmpty()) {

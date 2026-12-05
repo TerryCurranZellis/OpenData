@@ -20,7 +20,7 @@ import java.util.Objects;
  * @param extension lower-case filename extension without a leading dot
  *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 public record DiscoveredLink(
         URI pageUri,

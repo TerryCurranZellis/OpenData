@@ -15,7 +15,7 @@ import java.util.UUID;
  *
  * @author Terry Curran
  * @since 4.1.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class PluginLogContext {
 
@@ -35,7 +35,7 @@ public final class PluginLogContext {
      * @param runId plugin run identifier
      * @return scope that restores the previous thread context when closed
      */
-    public static Scope open(String pluginId, UUID runId) {
+    public static Scope open(final String pluginId, final UUID runId) {
         var previous = CURRENT.get();
         CURRENT.set(new Entry(pluginId, runId));
         return () -> {

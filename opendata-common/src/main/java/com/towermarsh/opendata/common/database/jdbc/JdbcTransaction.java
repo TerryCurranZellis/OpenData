@@ -14,7 +14,7 @@ import java.sql.Connection;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 @FunctionalInterface
 public interface JdbcTransaction<T> {
@@ -26,5 +26,5 @@ public interface JdbcTransaction<T> {
      * @return transaction result
      * @throws Exception when processing fails
      */
-    T execute(Connection connection) throws Exception;
+    T execute(final Connection connection) throws Exception;
 }

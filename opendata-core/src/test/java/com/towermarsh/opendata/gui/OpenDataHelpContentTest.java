@@ -12,13 +12,16 @@ import org.junit.jupiter.api.Test;
  * Tests availability of the built-in JavaFX fallback help text.
  *
  * @author Terry Curran
- * @version 3.0.0
+ * @version 4.4.0
  */
 class OpenDataHelpContentTest {
 
+    /**
+     * Verifies that the implementation packaged help describes core gui actions.
+     */
     @Test
     void packagedHelpDescribesCoreGuiActions() {
-        final var help = OpenDataHelpContent.load();
+        var help = OpenDataHelpContent.load();
 
         assertTrue(help.contains("OpenData Processing Framework"));
         assertTrue(help.contains("Plugin Detail"));

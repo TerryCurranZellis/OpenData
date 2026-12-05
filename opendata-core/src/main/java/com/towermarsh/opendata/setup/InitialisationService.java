@@ -41,7 +41,7 @@ import java.util.function.Consumer;
  * The init flag is only cleared after every database operation succeeds.
  *
  * @author Terry Curran
- * @version 4.3.0
+ * @version 4.4.0
  */
 public final class InitialisationService {
 
@@ -68,10 +68,10 @@ public final class InitialisationService {
      * @param sqlInitialiser database schema installer
      */
     public InitialisationService(
-            ApplicationBootstrapPropertiesLoader loader,
-            PluginRegistrationResolver resolver,
-            PluginConfigurationDirectoryScanner scanner,
-            SqlServerInitialiser sqlInitialiser) {
+            final ApplicationBootstrapPropertiesLoader loader,
+            final PluginRegistrationResolver resolver,
+            final PluginConfigurationDirectoryScanner scanner,
+            final SqlServerInitialiser sqlInitialiser) {
         this.loader = Objects.requireNonNull(loader, "loader");
         this.resolver = Objects.requireNonNull(resolver, "resolver");
         this.scanner = Objects.requireNonNull(scanner, "scanner");
@@ -88,7 +88,7 @@ public final class InitialisationService {
      * @return identifiers of registered disabled plugins
      */
     public List<String> initialise(
-            InitialisationRequest request,Consumer<String> progress) {
+            final InitialisationRequest request,final Consumer<String> progress) {
         Objects.requireNonNull(request, "request");
         Objects.requireNonNull(progress, "progress");
         if (!loader.initialisationRequested()) {
@@ -177,7 +177,7 @@ public final class InitialisationService {
      * @param source validated registration
      * @return disabled registration
      */
-    public static PluginRegistration asDisabled(PluginRegistration source) {
+    public static PluginRegistration asDisabled(final PluginRegistration source) {
         Objects.requireNonNull(source, "source");
         var descriptor = source.descriptor();
         var disabled = new PluginDescriptor(descriptor.id(), descriptor.displayName(),
@@ -195,7 +195,7 @@ public final class InitialisationService {
      *
      * @param keyFile destination outside source control
      */
-    public static void prepareKey(Path keyFile) {
+    public static void prepareKey(final Path keyFile) {
         Objects.requireNonNull(keyFile, "keyFile");
         try {
             if (Files.exists(keyFile)) {

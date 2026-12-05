@@ -14,10 +14,14 @@ import java.util.Objects;
  * @param value source value to persist
  *
  * @author Terry Curran
- * @version 4.1.0
+ * @version 4.4.0
  */
 public record ExampleRecord(String sourceKey, String value) {
 
+    /**
+     * Creates a example record instance.
+     *
+     */
     public ExampleRecord {
         sourceKey = Objects.requireNonNull(
                 sourceKey, "sourceKey").trim();

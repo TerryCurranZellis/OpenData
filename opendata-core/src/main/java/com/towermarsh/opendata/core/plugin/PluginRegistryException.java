@@ -9,13 +9,13 @@ package com.towermarsh.opendata.core.plugin;
  * Indicates invalid or missing plugin registry metadata.
   *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 public class PluginRegistryException extends RuntimeException {
 
     /**
      *
-     * @param message
+     * @param message message
      */
     public PluginRegistryException(final String message) {
         super(message);
@@ -23,8 +23,8 @@ public class PluginRegistryException extends RuntimeException {
 
     /**
      *
-     * @param message
-     * @param cause
+     * @param message message
+     * @param cause cause
      */
     public PluginRegistryException(
             final String message,

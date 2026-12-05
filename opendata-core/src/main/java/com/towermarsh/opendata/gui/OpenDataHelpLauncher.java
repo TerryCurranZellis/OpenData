@@ -30,7 +30,7 @@ import javafx.stage.Window;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 final class OpenDataHelpLauncher {
 
@@ -38,6 +38,9 @@ final class OpenDataHelpLauncher {
 
     static final String HELP_FILE_NAME = "OpenData-Technical-User-Guide.chm";
 
+    /**
+     * Creates a open data help launcher instance.
+     */
     private OpenDataHelpLauncher() {
         // Utility class.
     }
@@ -71,7 +74,7 @@ final class OpenDataHelpLauncher {
      * @param roots candidate roots in priority order
      * @return resolved Help file, or empty when none exists
      */
-    static Optional<Path> locateHelpFile(List<Path> roots) {
+    static Optional<Path> locateHelpFile(final List<Path> roots) {
         Objects.requireNonNull(roots, "roots");
         for (Path root : roots) {
             if (root == null) {
@@ -101,7 +104,7 @@ final class OpenDataHelpLauncher {
      * @param osName operating-system name
      * @return true for Windows
      */
-    static boolean isWindows(String osName) {
+    static boolean isWindows(final String osName) {
         return Objects.requireNonNullElse(osName, "")
                 .toLowerCase(Locale.ROOT)
                 .startsWith("windows");

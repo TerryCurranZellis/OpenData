@@ -1,7 +1,7 @@
 # OpenMeteo Historical Weather Architecture
 
 **Document ID:** ARCH-026
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Status:** Runtime and shared persistence integration implemented; live acceptance pending
 **Baseline date:** 15 August 2026  
 

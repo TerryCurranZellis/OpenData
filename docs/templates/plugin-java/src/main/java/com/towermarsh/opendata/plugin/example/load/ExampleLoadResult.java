@@ -9,10 +9,14 @@ package com.towermarsh.opendata.plugin.example.load;
  * Row counts returned by the example transactional loader.
  *
  * @author Terry Curran
- * @version 4.1.0
+ * @version 4.4.0
  */
 public record ExampleLoadResult(long inserted, long updated, long skipped) {
 
+    /**
+     * Creates a example load result instance.
+     *
+     */
     public ExampleLoadResult {
         if (inserted < 0 || updated < 0 || skipped < 0) {
             throw new IllegalArgumentException(

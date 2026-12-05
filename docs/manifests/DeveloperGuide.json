@@ -6,7 +6,7 @@
   "metadata": {
     "documentType": "Developer guide",
     "audience": "OpenData maintainers and plugin developers",
-    "revisionSummary": "OpenData 4.0.0 first-run GUI, six providers and current module layout; 4.1.0 refactor under review"
+    "revisionSummary": "Version 4.0.0 documentation: consolidated plugin module, shared processing and current architecture"
   },
   "sections": [
     "shared/introduction.md",
@@ -50,6 +50,7 @@
     "architecture/CURRENT-CODE-INVENTORY.md",
     "decisions/README.md",
     "decisions/ADR-REGISTER.md",
+    "decisions/ADR-0064-consolidated-plugin-module.md",
     "governance/README.md",
     "governance/data-and-privacy-governance.md",
     "governance/dependency-and-attribution-management.md",

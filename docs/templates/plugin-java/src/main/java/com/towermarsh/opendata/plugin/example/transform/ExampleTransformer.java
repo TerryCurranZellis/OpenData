@@ -17,7 +17,7 @@ import java.util.Objects;
  * Converts the downloaded example text file into typed records.
  *
  * @author Terry Curran
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class ExampleTransformer {
 
@@ -34,7 +34,7 @@ public final class ExampleTransformer {
         var records = new ArrayList<ExampleRecord>();
         var lines = Files.readAllLines(source.getFilePath());
         for (int index = 0; index < lines.size(); index++) {
-            final String value = lines.get(index).trim();
+            String value = lines.get(index).trim();
             if (!value.isEmpty()) {
                 records.add(new ExampleRecord(index + 1L, value));
             }

@@ -28,7 +28,7 @@ import javafx.application.Platform;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class JavaFxLogHandler extends Handler {
 
@@ -54,7 +54,7 @@ public final class JavaFxLogHandler extends Handler {
      * @param record input record
      */
     @Override
-    public void publish(LogRecord record) {
+    public void publish(final LogRecord record) {
         if (closed.get() || !isLoggable(record)) {
             return;
         }

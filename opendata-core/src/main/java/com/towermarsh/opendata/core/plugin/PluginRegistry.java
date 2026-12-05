@@ -17,7 +17,7 @@ import java.util.Optional;
  * catalogue used by {@code --register} when no external file is supplied.</p>
   *
  * @author Terry Curran
- * @version 2.0.0
+ * @version 4.4.0
  */
 public interface PluginRegistry {
 
@@ -34,7 +34,7 @@ public interface PluginRegistry {
      * @param pluginId plugin identifier
      * @return descriptor when installed
      */
-    Optional<PluginDescriptor> find(String pluginId);
+    Optional<PluginDescriptor> find(final String pluginId);
 
     /**
      * Requires an installed and enabled plugin.
@@ -43,5 +43,5 @@ public interface PluginRegistry {
      * @return enabled plugin descriptor
      * @throws PluginRegistryException when absent or disabled
      */
-    PluginDescriptor requireEnabled(String pluginId);
+    PluginDescriptor requireEnabled(final String pluginId);
 }

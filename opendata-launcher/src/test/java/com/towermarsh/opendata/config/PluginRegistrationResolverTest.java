@@ -23,13 +23,16 @@ import org.junit.jupiter.api.io.TempDir;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.3.0
+ * @version 4.4.0
  */
 class PluginRegistrationResolverTest {
 
     @TempDir
     Path temporaryDirectory;
 
+    /**
+     * Verifies that the implementation lists packaged plugin catalogue.
+     */
     @Test
     void listsPackagedPluginCatalogue() {
         var resolver = new PluginRegistrationResolver();
@@ -41,6 +44,9 @@ class PluginRegistrationResolverTest {
         assertEquals(List.of("electric-demand", "electric-supply", "octopus", "octopus-adjustment", "ofgem", "openmeteo"), ids);
     }
 
+    /**
+     * Verifies that the implementation resolves named packaged registration.
+     */
     @Test
     void resolvesNamedPackagedRegistration() {
         var resolver = new PluginRegistrationResolver();
@@ -53,6 +59,11 @@ class PluginRegistrationResolverTest {
         assertFalse(registrations.get(0).properties().isEmpty());
     }
 
+    /**
+     * Verifies that the implementation resolves external file using its plugin id.
+     *
+     * @throws IOException if resolves external file using its plugin id fails
+     */
     @Test
     void resolvesExternalFileUsingItsPluginId() throws IOException {
         var file = copyPackagedPlugin("ofgem");
@@ -64,6 +75,11 @@ class PluginRegistrationResolverTest {
         assertTrue(registration.properties().containsKey("dataset.id"));
     }
 
+    /**
+     * Verifies that the implementation preserves cli requested id validation for external file.
+     *
+     * @throws IOException if preserves cli requested id validation for external file fails
+     */
     @Test
     void preservesCliRequestedIdValidationForExternalFile() throws IOException {
         var file = copyPackagedPlugin("ofgem");
@@ -74,7 +90,14 @@ class PluginRegistrationResolverTest {
                 () -> resolver.resolveFile("openmeteo", file));
     }
 
-    private Path copyPackagedPlugin(String pluginId) throws IOException {
+    /**
+     * Copy packaged plugin.
+     *
+     * @param pluginId plugin id
+     * @return result of copy packaged plugin
+     * @throws IOException if copy packaged plugin fails
+     */
+    private Path copyPackagedPlugin(final String pluginId) throws IOException {
         var resource = "config/plugins/" + pluginId + ".properties";
         var target = temporaryDirectory.resolve(pluginId + ".properties");
         try (var input = Thread.currentThread().getContextClassLoader()

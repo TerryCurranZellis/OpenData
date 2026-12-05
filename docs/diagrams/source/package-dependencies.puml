@@ -1,40 +1,18 @@
 @startuml
 !pragma layout smetana
-title OpenData 4.0.0 — Maven Dependencies (4.1.0 Refactor)
+title OpenData 4.0.0 - Maven Dependencies
 skinparam componentStyle rectangle
 top to bottom direction
-
-package "Runtime assembly (no reverse dependencies)" {
-    [opendata-launcher] as Launcher
-}
-package "Core application" {
-    [opendata-core] as Core
-    [JavaFX GUI and first-run wizard] as Gui
-    [CLI and execution coordinator] as Executor
-}
-package "Shared dependencies" {
-    [opendata-api] as Api
-    [opendata-common] as Common
-}
-package "Provider implementations" {
-    [opendata-plugins] as Plugins
-    [electricity support] as ElectricSupport
-    [octopus support] as OctopusSupport
-}
+[opendata-launcher (POM)] as Launcher
+[opendata-core (JAR)] as Core
+[opendata-plugins (JAR)] as Plugins
+[opendata-common (JAR)] as Common
+[opendata-api (JAR)] as Api
 Launcher --> Core : assembly
-Launcher --> Common : support JAR
-Launcher --> Plugins : provider JARs
-Core --> Api : compile only
-Common --> Api : contracts
-Plugins --> Api : plugin contracts
-Plugins --> Common : shared helpers
-Plugins --> ElectricSupport
-Plugins --> OctopusSupport
-Gui -[hidden]-> Executor
-Core -- Gui
-Core -- Executor
-note bottom of Core
-  Core does not declare dependencies on
-  Common or provider implementations.
-end note
+Launcher --> Common : runtime
+Launcher --> Plugins : runtime
+Core --> Api : compile
+Plugins --> Api : compile
+Plugins --> Common : compile
+Common --> Api : compile
 @enduml

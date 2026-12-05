@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.towermarsh</groupId>
     <artifactId>opendata-parent</artifactId>
-    <version>4.3.0</version>
+    <version>4.4.0</version>
     <packaging>pom</packaging>
     <name>OpenData</name>
     <description>Parent and root build aggregator for the OpenData projects.</description>
@@ -54,42 +54,7 @@
             </dependency>
             <dependency>
                 <groupId>com.towermarsh</groupId>
-                <artifactId>opendata-plugin-electric-demand</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.towermarsh</groupId>
-                <artifactId>opendata-plugin-electric-supply</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.towermarsh</groupId>
-                <artifactId>opendata-plugin-octopus</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.towermarsh</groupId>
-                <artifactId>opendata-plugin-octopus-adjustment</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.towermarsh</groupId>
-                <artifactId>opendata-plugin-ofgem</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.towermarsh</groupId>
-                <artifactId>opendata-plugin-openmeteo</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.towermarsh</groupId>
-                <artifactId>opendata-plugin-electricity-common</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.towermarsh</groupId>
-                <artifactId>opendata-plugin-octopus-common</artifactId>
+                <artifactId>opendata-plugins</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

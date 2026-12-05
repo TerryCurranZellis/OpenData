@@ -1,6 +1,6 @@
 # OpenData
 
-Checked-in Maven version: **4.2.0** (4.0 first-run GUI documentation retained as a feature baseline)
+Documentation version: **4.0.0** (covers the current version 4 application; Maven artifact versions are declared in `pom.xml`).
 
 OpenData is a modular Java application targeting Java 24 bytecode and currently requiring JDK 26 for full Maven builds for acquiring, validating, and loading
 OpenData sources through a shared framework, a JavaFX desktop interface, and a
@@ -13,15 +13,15 @@ command-line entry point.
 | `opendata-api` | Shared plugin contracts, immutable configuration records, database interfaces, exception hierarchy and dependency-free validation/formatting |
 | `opendata-common` | Provider-oriented JDBC helpers, compatibility utilities and reusable download-support strategies |
 | `opendata-core` | JavaFX/CLI, first-run setup, execution orchestration, SQL Server infrastructure; depends on API only |
-| `opendata-plugins` | Aggregator for independent provider plugin projects and shared plugin-support projects |
-| `opendata-launcher` | Runnable composition module depending on Core, Common and all provider plugins; owns packaged-plugin integration tests |
+| `opendata-plugins` | Single JAR containing all six independently executable plugins and provider-family support |
+| `opendata-launcher` | POM-only runtime assembly; owns packaged-plugin integration tests |
 
-Each provider plugin (Ofgem, OpenMeteo, Octopus, Octopus Adjustment, Electric
-Demand and Electric Supply) is its own Maven project under `opendata-plugins`.
-Shared NESO and Octopus implementation support also has separate projects.
-`opendata-launcher` depends on Core, Common and the provider projects, so the
-per-project classpath catalogues, implementations and registration SQL are available at runtime.
-Core itself must not depend on Common or provider implementations.
+All six providers (Ofgem, OpenMeteo, Octopus, Octopus Adjustment, Electric Demand
+and Electric Supply) share the `opendata-plugins` Maven project and a single
+classpath catalogue, but remain independently selectable. Octopus and electricity
+share family-specific packages. The four production JARs are API, Common, Core and
+Plugins; `opendata-launcher` is a POM-only assembly and test module.
+Core depends on API only, not Common or provider implementations.
 
 ## New in version 4: first-run configuration
 
@@ -49,11 +49,11 @@ mvn -Dquality.failOnViolation=true clean verify
 ```
 
 The reactor verifies the shared modules, application, provider plugins, and
-plugin-support projects together. Provider projects can also be selected with
-their required dependencies, for example:
+provider-family support together. The consolidated provider project can also be selected with
+its required dependencies, for example:
 
 ```powershell
-mvn -pl opendata-plugins/opendata-plugin-openmeteo -am verify
+mvn -pl opendata-plugins -am verify
 ```
 
 Older JDKs may still be used for limited compilation checks of the non-JavaFX
@@ -83,7 +83,7 @@ Two independent plugins: `electric-demand` and `electric-supply`. See [electrici
 
 ## Code quality and architectural review
 
-The checked-in 4.2.0 reactor runs strict Checkstyle, SpotBugs and test verification:
+The current reactor runs strict Checkstyle, SpotBugs and test verification:
 
 ```powershell
 mvn -Dquality.failOnViolation=true clean verify

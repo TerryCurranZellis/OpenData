@@ -1,8 +1,8 @@
 # Octopus Adjustment Architecture
 
 **Document ID:** ARCH-029  
-**Version:** 3.1.0  
-**Status:** Version 3.1.0 implementation specification  
+**Version:** 4.0.0  
+**Status:** Current version 4 documentation
 **Baseline date:** 15 August 2026  
 
 ---

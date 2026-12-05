@@ -25,7 +25,7 @@ import org.junit.jupiter.api.io.TempDir;
  * not remove a handler scoped to the OpenData application logger.
  *
  * @author Terry Curran
- * @version 3.0.0
+ * @version 4.4.0
  */
 class LoggingManagerScopedHandlerTest {
 
@@ -34,6 +34,9 @@ class LoggingManagerScopedHandlerTest {
 
     private Handler scopedHandler;
 
+    /**
+     * Cleanup logging.
+     */
     @AfterEach
     void cleanupLogging() {
         if (scopedHandler != null) {
@@ -43,9 +46,14 @@ class LoggingManagerScopedHandlerTest {
         LoggingManager.shutdown();
     }
 
+    /**
+     * Verifies that the implementation runtime configure preserves and uses application scoped handler.
+     *
+     * @throws Exception if runtime configure preserves and uses application scoped handler fails
+     */
     @Test
     void runtimeConfigurePreservesAndUsesApplicationScopedHandler() throws Exception {
-        final var records = new AtomicInteger();
+        var records = new AtomicInteger();
         scopedHandler = new Handler() {
             @Override
             public void publish(final LogRecord record) {
@@ -75,11 +83,16 @@ class LoggingManagerScopedHandlerTest {
         assertTrue(Arrays.asList(LoggingManager.getLogger().getHandlers())
                 .contains(scopedHandler));
 
-        final Logger child = Logger.getLogger("com.towermarsh.opendata.plugin.batch6-test");
+        Logger child = Logger.getLogger("com.towermarsh.opendata.plugin.batch6-test");
         child.info("scoped handler survives root reconfiguration");
         assertEquals(1, records.get());
     }
 
+    /**
+     * Verifies that the implementation configure creates timestamped startup log file.
+     *
+     * @throws Exception if configure creates timestamped startup log file fails
+     */
     @Test
     void configureCreatesTimestampedStartupLogFile() throws Exception {
         LoggingManager.configure(

@@ -6,7 +6,7 @@
 
 **Project:** {{projectTitle}}  
 **Author:** {{author}}  
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Generated:** {{date}}
 
 \newpage

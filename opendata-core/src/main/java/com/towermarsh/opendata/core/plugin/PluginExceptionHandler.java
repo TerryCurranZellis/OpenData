@@ -18,21 +18,21 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public class PluginExceptionHandler {
 
     /** Executes a plugin and normalises any stage failure.
-     * @param pluginId
-     * @param plugin
-     * @param context
-     * @return 
-     * @throws com.towermarsh.opendata.exception.PluginException
+     * @param pluginId pluginId
+     * @param plugin plugin
+     * @param context context
+     * @return the execute result
+     * @throws com.towermarsh.opendata.exception.PluginException if the operation fails
      * @throws java.lang.InterruptedException */
     public PluginMetrics execute(
-            String pluginId,
-            OpenDataPlugin plugin,
-            PluginExecutionContext context) throws PluginException, InterruptedException {
+            final String pluginId,
+            final OpenDataPlugin plugin,
+            final PluginExecutionContext context) throws PluginException, InterruptedException {
         Objects.requireNonNull(pluginId, "pluginId");
         Objects.requireNonNull(plugin, "plugin");
         Objects.requireNonNull(context, "context");
@@ -55,7 +55,7 @@ public class PluginExceptionHandler {
      * @return result of failure message
      */
     private static String failureMessage(final Throwable failure) {
-        final String message = failure.getMessage();
+        String message = failure.getMessage();
         return message == null || message.isBlank()
                 ? "Plugin execution failed during " + failure.getClass().getSimpleName()
                 : message;

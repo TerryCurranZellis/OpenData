@@ -1,7 +1,7 @@
 # Backup and Recovery
 
 **Document ID:** OPS-RECOVERY-001  
-**Version:** 4.2.0 (current Maven source)  
+**Version:** 4.0.0  
 **Status:** Current AES configuration recovery guidance  
 **Baseline date:** 15 August 2026  
 

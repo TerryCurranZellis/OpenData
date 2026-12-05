@@ -25,7 +25,7 @@ import javafx.util.Duration;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 final class OpenDataSplashScreen {
 
@@ -39,7 +39,13 @@ final class OpenDataSplashScreen {
     private Stage stage;
     private long shownAtNanos;
 
-    private OpenDataSplashScreen(Stage stage, long shownAtNanos) {
+    /**
+     * Creates a open data splash screen instance.
+     *
+     * @param stage stage
+     * @param shownAtNanos shown at nanos
+     */
+    private OpenDataSplashScreen(final Stage stage, final long shownAtNanos) {
         this.stage = stage;
         this.shownAtNanos = shownAtNanos;
     }
@@ -54,7 +60,7 @@ final class OpenDataSplashScreen {
                 OpenDataSplashScreen.class.getResourceAsStream(SPLASH_RESOURCE),
                 "Unable to locate splash resource " + SPLASH_RESOURCE);
 
-        final Image image;
+        Image image;
         try (resource) {
             image = new Image(resource, MAXIMUM_IMAGE_WIDTH, 0.0, true, true);
         } catch (java.io.IOException exception) {
@@ -88,7 +94,7 @@ final class OpenDataSplashScreen {
      *
      * @param afterClose action to run after the splash closes
      */
-    void closeAfterMinimumDisplay(Runnable afterClose) {
+    void closeAfterMinimumDisplay(final Runnable afterClose) {
         Objects.requireNonNull(afterClose, "afterClose");
 
         var minimumNanos = (long) (MINIMUM_DISPLAY_DURATION.toMillis() * 1_000_000L);

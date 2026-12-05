@@ -28,7 +28,7 @@ import java.util.Properties;
  * @param copyright copyright info
  *
  * @author Terry Curran
- * @version 3.3.0
+ * @version 4.4.0
  */
 public record ApplicationInfo(
         String productName,
@@ -70,7 +70,7 @@ public record ApplicationInfo(
      * @param classLoader load Java class
      * @return Java properties
      */
-    private static Properties loadMetadata(ClassLoader classLoader) {
+    private static Properties loadMetadata(final ClassLoader classLoader) {
         var properties = new Properties();
         try (var input = classLoader.getResourceAsStream("application-metadata.properties")) {
             if (input != null) {

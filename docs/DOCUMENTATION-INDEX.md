@@ -1,8 +1,8 @@
 # OpenData Documentation Index
 
-**Checked-in build:** OpenData 4.2.0 (`pom.xml`). Some first-run and
-historical guides deliberately retain their original 4.0.0 and 3.x version
-labels; these should not be interpreted as the current Maven release number.
+**Documentation version:** 4.0.0. Maven artifact releases are tracked separately
+in the root `pom.xml`; documentation remains at 4.0.0 until version 5.0.0.
+Historical reviews and release records retain their original release references.
 
 ## Start here
 

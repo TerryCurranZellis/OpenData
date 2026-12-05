@@ -19,7 +19,7 @@ import java.util.UUID;
  * @since 2.0.0
  *
  * @author Terry Curran
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class ExampleLoader {
 
@@ -64,7 +64,7 @@ public final class ExampleLoader {
         return transactions.execute(
                 "Unable to persist example records",
                 connection -> {
-                    final int inserted = JdbcBatchExecutor.execute(
+                    int inserted = JdbcBatchExecutor.execute(
                             connection,
                             INSERT_SQL,
                             records,

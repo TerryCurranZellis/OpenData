@@ -17,13 +17,18 @@ import com.towermarsh.opendata.exception.DownloadException;
 
 /**
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 class HtmlLinkResolverTest {
 
+    /**
+     * Verifies that the implementation resolves relative workbook link using text and href patterns.
+     *
+     * @throws DownloadException if resolves relative workbook link using text and href patterns fails
+     */
     @Test
     void resolvesRelativeWorkbookLinkUsingTextAndHrefPatterns() throws DownloadException {
-        final String html = """
+        String html = """
                 <html><body>
                   <a href="/files/notes.pdf">Notes</a>
                   <a href="/files/cap-rates.xlsx">
@@ -32,13 +37,13 @@ class HtmlLinkResolverTest {
                 </body></html>
                 """;
 
-        final var definition = new LinkDiscoveryDefinition(
+        var definition = new LinkDiscoveryDefinition(
                 "a[href]",
                 "(?i).*\\.xlsx$",
                 "(?i).*final levelised cap rates model.*",
                 false);
 
-        final URI resolved = new HtmlLinkResolver().resolve(
+        URI resolved = new HtmlLinkResolver().resolve(
                 URI.create("https://example.org/publications/current"),
                 html,
                 definition);
@@ -48,10 +53,13 @@ class HtmlLinkResolverTest {
                 resolved);
     }
 
+    /**
+     * Verifies that the implementation fails clearly when no link matches.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void failsClearlyWhenNoLinkMatches() {
-        final var definition = new LinkDiscoveryDefinition(
+        var definition = new LinkDiscoveryDefinition(
                 "a[href]",
                 "(?i).*\\.xlsx$",
                 "",

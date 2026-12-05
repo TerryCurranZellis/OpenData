@@ -14,11 +14,14 @@ import java.time.Duration;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** Tests typed application-property access. @version 4.3.0
+/** Tests typed application-property access. @version 4.4.0
  * @author Terry Curran
  */
 class ApplicationPropertyValuesTest {
 
+    /**
+     * Verifies that the implementation parses types case insensitively.
+     */
     @Test
     void parsesTypesCaseInsensitively() {
         var values = new ApplicationPropertyValues(Map.of(
@@ -31,6 +34,9 @@ class ApplicationPropertyValuesTest {
         assertFalse(values.bool("missing", false));
     }
 
+    /**
+     * Verifies that the implementation parses custom typed value with generic mapper.
+     */
     @Test
     void parsesCustomTypedValueWithGenericMapper() {
         var values = new ApplicationPropertyValues(Map.of("workers", " 8 "));
@@ -38,6 +44,9 @@ class ApplicationPropertyValuesTest {
         assertEquals(3L, values.parse("missing", 3L, Long::parseLong, "a long integer"));
     }
 
+    /**
+     * Verifies that the implementation excludes raw property values from error messages.
+     */
     @Test
     void excludesRawPropertyValuesFromErrorMessages() {
         var values = new ApplicationPropertyValues(Map.of("secret", "supersecret-value"));
@@ -46,6 +55,9 @@ class ApplicationPropertyValuesTest {
         assertFalse(error.getMessage().contains("supersecret-value"));
     }
 
+    /**
+     * Verifies that the implementation rejects invalid typed values.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsInvalidTypedValues() {
@@ -53,6 +65,9 @@ class ApplicationPropertyValuesTest {
         assertThrows(ConfigurationException.class, () -> values.integer("count", 1));
     }
 
+    /**
+     * Verifies that the implementation allows blank optional defaults but requires named values.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void allowsBlankOptionalDefaultsButRequiresNamedValues() {

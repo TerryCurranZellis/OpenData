@@ -28,7 +28,7 @@ import java.util.Optional;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class PluginTableDataService {
 
@@ -69,10 +69,10 @@ public final class PluginTableDataService {
      * @return immutable rows in registry order
      */
     public List<PluginTableEntry> load() {
-        final var latestRuns = loadLatestRuns();
+        var latestRuns = loadLatestRuns();
         return registry.list().stream()
                 .map(plugin -> {
-                    final var latest = latestRuns.get(plugin.id().toLowerCase(Locale.ROOT));
+                    var latest = latestRuns.get(plugin.id().toLowerCase(Locale.ROOT));
                     return new PluginTableEntry(
                             plugin.id(),
                             plugin.description(),
@@ -93,14 +93,14 @@ public final class PluginTableDataService {
      * @return result of load latest runs
      */
     private Map<String, LatestRun> loadLatestRuns() {
-        final Map<String, LatestRun> result = new HashMap<>();
+        Map<String, LatestRun> result = new HashMap<>();
         try (var connection = database.getConnection();
                 var statement = connection.prepareStatement(LATEST_RUNS_SQL);
                 var resultSet = statement.executeQuery()) {
             while (resultSet.next()) {
-                final var pluginId = resultSet.getString("PluginId");
-                final var status = PluginRunStatus.valueOf(resultSet.getString("Status"));
-                final var startedAt = resultSet.getObject("StartedAt", LocalDateTime.class);
+                var pluginId = resultSet.getString("PluginId");
+                var status = PluginRunStatus.valueOf(resultSet.getString("Status"));
+                var startedAt = resultSet.getObject("StartedAt", LocalDateTime.class);
                 result.put(pluginId.toLowerCase(Locale.ROOT), new LatestRun(status, startedAt));
             }
             return result;
@@ -118,6 +118,10 @@ public final class PluginTableDataService {
      */
     private record LatestRun(PluginRunStatus status, LocalDateTime startedAtUtc) {
 
+        /**
+         * Creates a latest run instance.
+         *
+         */
         private LatestRun {
             Objects.requireNonNull(status, "status");
             Objects.requireNonNull(startedAtUtc, "startedAtUtc");

@@ -15,7 +15,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class DatabaseHealthCheck {
 
@@ -38,7 +38,7 @@ public final class DatabaseHealthCheck {
      * @param connectionManager connection manager used to query SQL Server
      *
      */
-    public DatabaseHealthCheck(DatabaseConnectionManager connectionManager) {
+    public DatabaseHealthCheck(final DatabaseConnectionManager connectionManager) {
         this.connectionManager = Objects.requireNonNull(
                 connectionManager, "connectionManager");
     }

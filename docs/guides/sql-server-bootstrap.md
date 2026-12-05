@@ -44,6 +44,6 @@ sqlcmd -S $server -E -d OpenData -b -i '.\sql\010-verification-queries.sql'
 
 SQL authentication and permissions depend on the deployment; `-E` is for a Windows-authenticated **administrator**, not OpenData's application SQL login.
 
-Each provider owns its DDL in `opendata-plugins/opendata-plugin-*/src/main/resources/sql/plugins/<id>.sql`. Registering a provider invokes its `RegisterPlugin` hook. The application login needs appropriate DDL privileges for subsequent registrations; the first-run wizard configures this separately from the temporary administrator credentials.
+Each provider owns its DDL in `opendata-plugins/src/main/resources/sql/plugins/<id>.sql`. Registering a provider invokes its `RegisterPlugin` hook. The application login needs appropriate DDL privileges for subsequent registrations; the first-run wizard configures this separately from the temporary administrator credentials.
 
 Verify `core.plugin_registry`, `core.plugin_property`, `core.application_property`, plugin run audits and each provider schema. No provider should be enabled or executed merely because its schema exists.

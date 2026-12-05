@@ -16,7 +16,7 @@ import java.util.Objects;
  *
  * @param <T> persisted record type
  * @author Terry Curran
- * @version 4.3.0
+ * @version 4.4.0
  */
 public final class LoadService<T> {
 
@@ -27,7 +27,7 @@ public final class LoadService<T> {
      *
      * @param repository typed database repository
      */
-    public LoadService(DatabaseRepository<T> repository) {
+    public LoadService(final DatabaseRepository<T> repository) {
         this.repository = Objects.requireNonNull(repository, "repository");
     }
 
@@ -40,7 +40,7 @@ public final class LoadService<T> {
      * @return import result
      * @throws ImportException if loading fails
      */
-    public ImportResult load(String datasetId, String tableName, List<? extends T> records)
+    public ImportResult load(final String datasetId, final String tableName, final List<? extends T> records)
             throws ImportException {
         Objects.requireNonNull(records, "records");
         var inserted = repository.insert(tableName, records);

@@ -13,7 +13,7 @@ import java.time.Duration;
  *
  * @author Terry Curran
  * @since 2.1.0
- * @version 4.3.0
+ * @version 4.4.0
  */
 public class StandardConfigurationValidator implements ConfigurationValidator {
 

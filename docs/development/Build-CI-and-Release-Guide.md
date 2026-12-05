@@ -2,7 +2,7 @@
 
 **Document ID:** DEV-CI-001  
 **Version:** 4.0.0  
-**Status:** Current 4.0.0 baseline; 4.1.0 refactoring review  
+**Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
 **Minimum Java version:** 24
 
@@ -88,8 +88,6 @@ secrets and customer source data.
 
 ## Historic electricity plugins (NESO)
 
-Electric Demand and Electric Supply are separate projects under
-`opendata-plugins`; shared NESO implementation helpers are owned by
-`opendata-plugin-electricity-common`. The root reactor includes all three.
-Use `mvn -pl opendata-plugins/opendata-plugin-electric-demand -am verify` to
-build one provider with its dependencies.
+Electric Demand and Electric Supply remain independent runtime plugins inside
+`opendata-plugins`; shared NESO code is in `plugin.neso`. Run
+`mvn -pl opendata-plugins -am verify` to verify the consolidated provider module.

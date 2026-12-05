@@ -21,7 +21,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.3.0
+ * @version 4.4.0
  */
 public final class JdbcConfigurationPropertiesSource
         implements ConfigurationPropertiesSource {
@@ -95,7 +95,7 @@ public final class JdbcConfigurationPropertiesSource
      */
     @Override
     public Map<String, String> loadPluginProperties(final String pluginId) {
-        final var properties = readPluginProperties(pluginId);
+        var properties = readPluginProperties(pluginId);
         if (properties.isEmpty()) {
             throw new ConfigurationException("No database configuration exists for plugin: " + pluginId);
         }
@@ -112,11 +112,11 @@ public final class JdbcConfigurationPropertiesSource
             final Map<String, String> values,
             final List<String> encryptedKeys) {
         Objects.requireNonNull(values, "values");
-        final var encryptedLookup = List.copyOf(encryptedKeys);
+        var encryptedLookup = List.copyOf(encryptedKeys);
         try (var connection = database.getConnection()) {
             inTransaction(connection, () -> {
                 try (var statement = connection.prepareStatement(UPSERT_APPLICATION_SQL)) {
-                    final var updatedAt = LocalDateTime.now();
+                    var updatedAt = LocalDateTime.now();
                     for (var entry : values.entrySet()) {
                         statement.setString(1, entry.getKey());
                         statement.setString(2, entry.getValue());
@@ -148,7 +148,7 @@ public final class JdbcConfigurationPropertiesSource
                     deleteStatement.executeUpdate();
                 }
                 try (var upsertStatement = connection.prepareStatement(UPSERT_PLUGIN_SQL)) {
-                    final var updatedAt = LocalDateTime.now();
+                    var updatedAt = LocalDateTime.now();
                     for (var entry : values.entrySet()) {
                         upsertStatement.setString(1, pluginId);
                         upsertStatement.setString(2, entry.getKey());
@@ -173,11 +173,11 @@ public final class JdbcConfigurationPropertiesSource
         try (var connection = database.getConnection();
                 var statement = connection.prepareStatement(SELECT_APPLICATION_SQL);
                 var resultSet = statement.executeQuery()) {
-            final Map<String, String> values = new LinkedHashMap<>();
+            Map<String, String> values = new LinkedHashMap<>();
             while (resultSet.next()) {
-                final var key = resultSet.getString(1);
-                final var value = resultSet.getString(2);
-                final var encrypted = resultSet.getBoolean(3);
+                var key = resultSet.getString(1);
+                var value = resultSet.getString(2);
+                var encrypted = resultSet.getBoolean(3);
                 // Retain the self-describing cipher prefix. Legacy unprefixed
                 // database values must be re-registered, not guessed as AES.
                 if (encrypted && value != null
@@ -206,7 +206,7 @@ public final class JdbcConfigurationPropertiesSource
                 var statement = connection.prepareStatement(SELECT_PLUGIN_SQL)) {
             statement.setString(1, pluginId);
             try (var resultSet = statement.executeQuery()) {
-                final Map<String, String> values = new LinkedHashMap<>();
+                Map<String, String> values = new LinkedHashMap<>();
                 while (resultSet.next()) {
                     values.put(resultSet.getString(1), resultSet.getString(2));
                 }
@@ -227,7 +227,7 @@ public final class JdbcConfigurationPropertiesSource
      */
     private static void inTransaction(final Connection connection, final SqlWork work)
             throws SQLException {
-        final var originalAutoCommit = connection.getAutoCommit();
+        var originalAutoCommit = connection.getAutoCommit();
         connection.setAutoCommit(false);
         try {
             work.run();
@@ -246,6 +246,11 @@ public final class JdbcConfigurationPropertiesSource
 
     @FunctionalInterface
     private interface SqlWork {
+        /**
+         * Run.
+         *
+         * @throws SQLException if run fails
+         */
         void run() throws SQLException;
     }
 

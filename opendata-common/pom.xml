@@ -4,7 +4,7 @@
     <parent>
         <groupId>com.towermarsh</groupId>
         <artifactId>opendata-parent</artifactId>
-        <version>4.3.0</version>
+        <version>4.4.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
     <artifactId>opendata-common</artifactId>
@@ -15,6 +15,10 @@
         <mockito.agent.argLine>-javaagent:"${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar"</mockito.agent.argLine>
     </properties>
     <dependencies>
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-csv</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.towermarsh</groupId>
             <artifactId>opendata-api</artifactId>

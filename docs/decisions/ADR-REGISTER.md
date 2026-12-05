@@ -81,8 +81,9 @@
 | [ADR-0059](ADR-0059-three-module-reactor-split.md) | Split the modular monolith into API, common, plugins, and core Maven modules | Superseded | Version 3.1.0 baseline; superseded by ADR-0062 |
 | [ADR-0060](ADR-0060-module-local-build-verification.md) | Apply build-environment and quality verification in every module POM | Accepted | Keeps module checks aligned after the split |
 | [ADR-0061](ADR-0061-module-owned-tests.md) | Keep tests with the module that owns the production code | Accepted | Shared tests moved out of `opendata-core` |
-| [ADR-0062](ADR-0062-independent-provider-plugin-projects.md) | Build each provider plugin as an independent Maven project | Accepted | Provider modules live under the `opendata-plugins` aggregator |
-
-:::
+| [ADR-0062](ADR-0062-independent-provider-plugin-projects.md) | Build each provider plugin as an independent Maven project | Superseded | ADR-0064 consolidates provider JARs |
 
 | [ADR-0063](ADR-0063-first-run-gui-initialisation.md) | GUI first-run SQL Server and disabled plugin registration | Accepted | Version 4.0.0 |
+| [ADR-0064](ADR-0064-consolidated-plugin-module.md) | Consolidate the six provider implementations into one JAR | Accepted | Build acceptance pending |
+
+:::

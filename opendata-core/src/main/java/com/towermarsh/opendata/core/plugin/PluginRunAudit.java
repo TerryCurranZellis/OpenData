@@ -12,7 +12,7 @@ import java.util.UUID;
  * Persists generic plugin-run lifecycle information.
  *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 public interface PluginRunAudit {
 
@@ -24,12 +24,12 @@ public interface PluginRunAudit {
      * @param threadName worker thread name
      * @param startedAt run start time
      */
-    void started(UUID runId, String pluginId, String threadName, Instant startedAt);
+    void started(final UUID runId, final String pluginId, final String threadName, final Instant startedAt);
 
     /**
      * Records completion details for a plugin run.
      *
      * @param result completed plugin run result
      */
-    void completed(PluginRunResult result);
+    void completed(final PluginRunResult result);
 }

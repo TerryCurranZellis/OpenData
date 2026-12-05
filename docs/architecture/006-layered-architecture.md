@@ -2,7 +2,7 @@
 
 **Document ID:** ARCH-006  
 **Version:** 4.0.0  
-**Status:** 4.1.0 module-boundary implementation  
+**Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
 **Minimum Java version:** 24
 

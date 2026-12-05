@@ -1,6 +1,6 @@
 # Distribution Contents
 
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Status:** Current release-candidate packaging baseline  
 **Baseline date:** 15 August 2026
 

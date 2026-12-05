@@ -14,7 +14,7 @@ import com.towermarsh.opendata.model.DataFile;
  * @param file downloaded file, if available
  * @param message human-readable result
  * @author Terry Curran
- * @version 4.3.0
+ * @version 4.4.0
  */
 public record DownloadResult(boolean successful, DataFile file, String message) {
 

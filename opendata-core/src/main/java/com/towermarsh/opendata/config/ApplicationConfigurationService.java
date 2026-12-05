@@ -17,7 +17,7 @@ import com.towermarsh.opendata.core.config.model.BootstrapConfig;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.3.0
+ * @version 4.4.0
  */
 public final class ApplicationConfigurationService {
 
@@ -31,8 +31,8 @@ public final class ApplicationConfigurationService {
      * @param pluginDefinitionLoader loader used to resolve plugin definitions
      */
     public ApplicationConfigurationService(
-            BootstrapConfig bootstrapConfig,
-            PluginDefinitionLoader pluginDefinitionLoader) {
+            final BootstrapConfig bootstrapConfig,
+            final PluginDefinitionLoader pluginDefinitionLoader) {
 
         this.bootstrapConfig = Objects.requireNonNull(
                 bootstrapConfig,
@@ -50,8 +50,8 @@ public final class ApplicationConfigurationService {
      * @return immutable application configuration
      */
     public ApplicationConfig resolve(
-            CommandLineArguments arguments,
-            Map<String, String> runtimeOverrides) {
+            final CommandLineArguments arguments,
+            final Map<String, String> runtimeOverrides) {
 
         var pluginId = arguments.pluginIds().stream().findFirst()
                 .orElseThrow(() -> new ConfigurationException(

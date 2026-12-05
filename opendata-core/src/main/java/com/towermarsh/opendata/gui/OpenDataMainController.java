@@ -39,7 +39,7 @@ import javafx.stage.Window;
  *
  * @author Terry Curran
  * @since 3.3.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class OpenDataMainController {
 
@@ -147,8 +147,8 @@ public final class OpenDataMainController {
      * @param pluginAdministration plugin administration adapter
      */
     OpenDataMainController(
-            PluginTableDataLoader pluginDataLoader,
-            PluginAdministrationGateway pluginAdministration) {
+            final PluginTableDataLoader pluginDataLoader,
+            final PluginAdministrationGateway pluginAdministration) {
         this(
                 pluginDataLoader,
                 pluginAdministration,
@@ -169,12 +169,12 @@ public final class OpenDataMainController {
      * @param pluginExecutionGateway plugin Execute/Dry-run adapter
      */
     OpenDataMainController(
-            PluginTableDataLoader pluginDataLoader,
-            PluginAdministrationGateway pluginAdministration,
-            PluginDetailGateway pluginDetailGateway,
-            ApplicationSettingsGateway settingsGateway,
-            LogViewerService logViewerService,
-            PluginExecutionGateway pluginExecutionGateway) {
+            final PluginTableDataLoader pluginDataLoader,
+            final PluginAdministrationGateway pluginAdministration,
+            final PluginDetailGateway pluginDetailGateway,
+            final ApplicationSettingsGateway settingsGateway,
+            final LogViewerService logViewerService,
+            final PluginExecutionGateway pluginExecutionGateway) {
         this.pluginDataLoader = Objects.requireNonNull(pluginDataLoader, "pluginDataLoader");
         this.pluginAdministration = Objects.requireNonNull(
                 pluginAdministration, "pluginAdministration");
@@ -237,7 +237,7 @@ public final class OpenDataMainController {
         pluginTable.getItems().clear();
         updateSelectionCount();
 
-        final var task = new Task<List<PluginTableEntry>>() {
+        var task = new Task<List<PluginTableEntry>>() {
             /**
              * {@inheritDoc}
              *
@@ -288,7 +288,7 @@ public final class OpenDataMainController {
      *
      * @param entries input entries
      */
-    private void replaceRows(List<PluginTableEntry> entries) {
+    private void replaceRows(final List<PluginTableEntry> entries) {
         var rows = FXCollections.observableArrayList(
                 entries.stream().map(PluginRow::from).toList());
         rows.forEach(row -> row.selectedProperty().addListener(
@@ -328,7 +328,7 @@ public final class OpenDataMainController {
      *
      * @param disabled whether the table should be disabled
      */
-    private void setPluginTableDisabled(boolean disabled) {
+    private void setPluginTableDisabled(final boolean disabled) {
         pluginTable.setDisable(disabled);
         updateSelectAllCheckBox();
     }
@@ -494,7 +494,7 @@ public final class OpenDataMainController {
      *
      * @param dryRun input dry run
      */
-    private void startExecution(boolean dryRun) {
+    private void startExecution(final boolean dryRun) {
         var pluginIds = selectedPluginIdsOrWarn();
         if (pluginIds.isEmpty()) {
             return;
@@ -663,7 +663,7 @@ public final class OpenDataMainController {
      * @param candidates requested candidates
      */
     private void registerDiscoveredPlugins(
-            List<PluginRegistrationCandidate> candidates) {
+            final List<PluginRegistrationCandidate> candidates) {
         runAdministrationTask(
                 "Registering discovered plugin" + pluralSuffix(candidates) + "...",
                 () -> pluginAdministration.registerDiscovered(candidates),
@@ -679,7 +679,7 @@ public final class OpenDataMainController {
      *
      * @param enabled input enabled
      */
-    private void changeEnabledState(boolean enabled) {
+    private void changeEnabledState(final boolean enabled) {
         var pluginIds = selectedPluginIdsOrWarn();
         if (pluginIds.isEmpty()) {
             return;
@@ -765,10 +765,10 @@ public final class OpenDataMainController {
      * @param failureState input failure state
      */
     private <T> void runAdministrationTask(
-            String workingState,
-            Callable<T> operation,
-            Consumer<T> onSucceeded,
-            String failureState) {
+            final String workingState,
+            final Callable<T> operation,
+            final Consumer<T> onSucceeded,
+            final String failureState) {
         Objects.requireNonNull(operation, "operation");
         Objects.requireNonNull(onSucceeded, "onSucceeded");
 
@@ -846,10 +846,10 @@ public final class OpenDataMainController {
      * @param failureState input failure state
      */
     private <T> void runInformationTask(
-            String workingState,
-            Callable<T> operation,
-            Consumer<T> onSucceeded,
-            String failureState) {
+            final String workingState,
+            final Callable<T> operation,
+            final Consumer<T> onSucceeded,
+            final String failureState) {
         Objects.requireNonNull(operation, "operation");
         Objects.requireNonNull(onSucceeded, "onSucceeded");
 
@@ -898,8 +898,8 @@ public final class OpenDataMainController {
                 return;
             }
             informationTask = null;
-            final var exception = task.getException();
-            final var message = rootCauseMessage(exception);
+            var exception = task.getException();
+            var message = rootCauseMessage(exception);
             LOGGER.log(Level.SEVERE, failureState + ": {0}", message);
             LOGGER.log(Level.FINE, "GUI information operation failure details.", exception);
             setState(failureState);
@@ -916,7 +916,7 @@ public final class OpenDataMainController {
      *
      * @param disabled input disabled
      */
-    private void setMutatingActionsDisabled(boolean disabled) {
+    private void setMutatingActionsDisabled(final boolean disabled) {
         setAdministrationActionsDisabled(disabled);
         executeMenuItem.setDisable(disabled);
         dryRunMenuItem.setDisable(disabled);
@@ -929,7 +929,7 @@ public final class OpenDataMainController {
      *
      * @param disabled input disabled
      */
-    private void setAdministrationActionsDisabled(boolean disabled) {
+    private void setAdministrationActionsDisabled(final boolean disabled) {
         registerMenuItem.setDisable(disabled);
         registerFromFileMenuItem.setDisable(disabled);
         unregisterMenuItem.setDisable(disabled);
@@ -956,7 +956,7 @@ public final class OpenDataMainController {
      * @param pluginIds requested plugin ids
      * @return result of selection summary
      */
-    private static String selectionSummary(List<String> pluginIds) {
+    private static String selectionSummary(final List<String> pluginIds) {
         return "Selected plugin" + pluralSuffix(pluginIds) + ":\n"
                 + String.join(System.lineSeparator(), pluginIds);
     }
@@ -968,7 +968,7 @@ public final class OpenDataMainController {
      * @return result of registration summary
      */
     private static String registrationSummary(
-            List<PluginRegistrationCandidate> candidates) {
+            final List<PluginRegistrationCandidate> candidates) {
         return candidates.stream()
                 .map(candidate -> "%s — %s (%s)".formatted(
                 candidate.pluginId(),
@@ -983,7 +983,7 @@ public final class OpenDataMainController {
      * @param values value of values
      * @return result of plural suffix
      */
-    private static String pluralSuffix(List<?> values) {
+    private static String pluralSuffix(final List<?> values) {
         return values.size() == 1 ? "" : "s";
     }
 }

@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '24'
+          java-version: '26'
           cache: maven
       - name: Determine release version
         id: version
@@ -44,6 +44,13 @@ jobs:
           }
       - name: Build release artifacts
         run: mvn --batch-mode --no-transfer-progress clean verify package -Dquality.failOnViolation=true
+      - name: Collect production JARs
+        shell: bash
+        run: |
+          mkdir -p target
+          for module in opendata-api opendata-common opendata-core opendata-plugins; do
+            cp "$module/target/$module-${{ steps.version.outputs.version }}.jar" target/
+          done
       - name: Create source archive
         shell: bash
         run: |

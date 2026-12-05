@@ -26,7 +26,7 @@ import javafx.beans.property.StringProperty;
  *
  * @author Terry Curran
  * @since 3.3.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class PluginRow {
 
@@ -53,11 +53,11 @@ public final class PluginRow {
      */
     public PluginRow(
             final boolean selected,
-            String pluginId,
-            String description,
-            String enabledState,
-            String lastRunStatus,
-            String lastRunDate) {
+            final String pluginId,
+            final String description,
+            final String enabledState,
+            final String lastRunStatus,
+            final String lastRunDate) {
         this.selected = new SimpleBooleanProperty(selected);
         this.pluginId = new SimpleStringProperty(pluginId);
         this.description = new SimpleStringProperty(description);
@@ -102,7 +102,7 @@ public final class PluginRow {
      * @param value value of value
      * @return result of title case
      */
-    private static String titleCase(String value) {
+    private static String titleCase(final String value) {
         if (value == null || value.isBlank()) {
             return "";
         }

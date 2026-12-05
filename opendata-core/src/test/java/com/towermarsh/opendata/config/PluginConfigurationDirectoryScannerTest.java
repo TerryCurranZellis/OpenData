@@ -18,23 +18,28 @@ import org.junit.jupiter.api.io.TempDir;
  * Tests discovery of GUI-registerable plugin properties files.
  *
  * @author Terry Curran
- * @version 3.0.0
+ * @version 4.4.0
  */
 class PluginConfigurationDirectoryScannerTest {
 
     @TempDir
     Path temporaryDirectory;
 
+    /**
+     * Verifies that the implementation finds properties and ignores index and other files.
+     *
+     * @throws IOException if finds properties and ignores index and other files fails
+     */
     @Test
     void findsPropertiesAndIgnoresIndexAndOtherFiles() throws IOException {
-        final var first = Files.createDirectories(temporaryDirectory.resolve("config/plugins"));
-        final var second = Files.createDirectories(temporaryDirectory.resolve("source/plugins"));
+        var first = Files.createDirectories(temporaryDirectory.resolve("config/plugins"));
+        var second = Files.createDirectories(temporaryDirectory.resolve("source/plugins"));
         Files.writeString(first.resolve("zeta.properties"), "plugin.id=zeta");
         Files.writeString(first.resolve("index.properties"), "plugins=zeta");
         Files.writeString(first.resolve("notes.txt"), "ignore");
         Files.writeString(second.resolve("alpha.properties"), "plugin.id=alpha");
 
-        final var scanner = new PluginConfigurationDirectoryScanner(List.of(first, second));
+        var scanner = new PluginConfigurationDirectoryScanner(List.of(first, second));
 
         assertEquals(
                 List.of(
@@ -43,9 +48,12 @@ class PluginConfigurationDirectoryScannerTest {
                 scanner.scan());
     }
 
+    /**
+     * Verifies that the implementation missing directories produce empty result.
+     */
     @Test
     void missingDirectoriesProduceEmptyResult() {
-        final var scanner = new PluginConfigurationDirectoryScanner(
+        var scanner = new PluginConfigurationDirectoryScanner(
                 List.of(temporaryDirectory.resolve("missing")));
 
         assertEquals(List.of(), scanner.scan());

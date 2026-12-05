@@ -23,7 +23,7 @@ import org.jsoup.nodes.Document;
  * Jsoup implementation of HTML link discovery.
   *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer {
 
@@ -48,7 +48,7 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer {
      * @param timeout request timeout
      * @param userAgent HTTP user agent
      */
-    public JsoupHtmlLinkDiscoverer(Duration timeout, String userAgent) {
+    public JsoupHtmlLinkDiscoverer(final Duration timeout, final String userAgent) {
         this.timeout = Objects.requireNonNull(timeout, "timeout");
         this.userAgent = Objects.requireNonNull(userAgent, "userAgent");
         if (timeout.isZero() || timeout.isNegative()) {
@@ -64,7 +64,7 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer {
      * @throws DiscoveryException if discover fails
      */
     @Override
-    public List<DiscoveredLink> discover(LinkDiscoveryRequest request)
+    public List<DiscoveredLink> discover(final LinkDiscoveryRequest request)
             throws DiscoveryException {
         Objects.requireNonNull(request, "request");
         try {
@@ -92,9 +92,9 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer {
      * @throws DiscoveryException if the HTML cannot be parsed
      */
     public List<DiscoveredLink> discoverHtml(
-            URI pageUri,
-            String html,
-            LinkDiscoveryRequest request) throws DiscoveryException {
+            final URI pageUri,
+            final String html,
+            final LinkDiscoveryRequest request) throws DiscoveryException {
         Objects.requireNonNull(pageUri, "pageUri");
         Objects.requireNonNull(html, "html");
         Objects.requireNonNull(request, "request");
@@ -114,8 +114,8 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer {
      * @return matching discovered links
      */
     private List<DiscoveredLink> discoverDocument(
-            Document document,
-            LinkDiscoveryRequest request) {
+            final Document document,
+            final LinkDiscoveryRequest request) {
         Map<URI, DiscoveredLink> uniqueLinks = new LinkedHashMap<>();
 
         for (var anchor : document.select("a[href]")) {
@@ -158,7 +158,7 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer {
      * @param uri target URI
      * @return trailing path segment or an empty string
      */
-    private static String fileName(URI uri) {
+    private static String fileName(final URI uri) {
         var path = Objects.requireNonNullElse(uri.getPath(), "");
         var slash = path.lastIndexOf('/');
         return slash >= 0 ? path.substring(slash + 1) : path;
@@ -170,7 +170,7 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer {
      * @param fileName file name to inspect
      * @return lower-case extension without the dot, or an empty string
      */
-    private static String extension(String fileName) {
+    private static String extension(final String fileName) {
         var dot = fileName.lastIndexOf('.');
         if (dot < 0 || dot == fileName.length() - 1) {
             return "";

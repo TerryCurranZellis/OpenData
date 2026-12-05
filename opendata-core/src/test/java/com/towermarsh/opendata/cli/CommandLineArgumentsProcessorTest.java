@@ -16,12 +16,15 @@ import org.junit.jupiter.api.Test;
 
 /** Tests OpenData command-line parsing and validation.
  * @author Terry Curran
- * @version 4.1.0
+ * @version 4.4.0
  */
 class CommandLineArgumentsProcessorTest {
 
     private final CommandLineArgumentsProcessor processor = new CommandLineArgumentsProcessor();
 
+    /**
+     * Verifies that the implementation accepts repeated and comma separated plugins in order.
+     */
     @Test
     void acceptsRepeatedAndCommaSeparatedPluginsInOrder() {
         var arguments = processor.parse(new String[]{
@@ -34,6 +37,9 @@ class CommandLineArgumentsProcessorTest {
         assertTrue(arguments.executeRequested());
     }
 
+    /**
+     * Verifies that the implementation recognises all for run.
+     */
     @Test
     void recognisesAllForRun() {
         var arguments = processor.parse(new String[]{"--plugin", "all", "--execute"});
@@ -43,6 +49,9 @@ class CommandLineArgumentsProcessorTest {
         assertTrue(arguments.runRequested());
     }
 
+    /**
+     * Verifies that the implementation accepts execute short option.
+     */
     @Test
     void acceptsExecuteShortOption() {
         var arguments = processor.parse(new String[]{"-p", "ofgem", "-x"});
@@ -50,6 +59,9 @@ class CommandLineArgumentsProcessorTest {
         assertTrue(arguments.runRequested());
     }
 
+    /**
+     * Verifies that the implementation accepts detail for exactly one named plugin.
+     */
     @Test
     void acceptsDetailForExactlyOneNamedPlugin() {
         var arguments = processor.parse(new String[]{"--plugin", "ofgem", "--detail"});
@@ -59,6 +71,9 @@ class CommandLineArgumentsProcessorTest {
         assertFalse(arguments.executeRequested());
     }
 
+    /**
+     * Verifies that the implementation rejects detail for all or multiple plugins.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsDetailForAllOrMultiplePlugins() {
@@ -70,6 +85,9 @@ class CommandLineArgumentsProcessorTest {
                 }));
     }
 
+    /**
+     * Verifies that the implementation rejects execute and run options with detail.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsExecuteAndRunOptionsWithDetail() {
@@ -79,6 +97,9 @@ class CommandLineArgumentsProcessorTest {
                 () -> processor.parse(new String[]{"--plugin", "ofgem", "--detail", "--dry-run"}));
     }
 
+    /**
+     * Verifies that the implementation requires execute for normal plugin runs.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void requiresExecuteForNormalPluginRuns() {
@@ -88,6 +109,9 @@ class CommandLineArgumentsProcessorTest {
                 () -> processor.parse(new String[]{"--plugin", "ofgem", "--parallelism", "2"}));
     }
 
+    /**
+     * Verifies that the implementation accepts dry run without execute.
+     */
     @Test
     void acceptsDryRunWithoutExecute() {
         var longForm = processor.parse(new String[]{"--plugin", "ofgem", "--dry-run"});
@@ -101,6 +125,9 @@ class CommandLineArgumentsProcessorTest {
         assertTrue(shortForm.runRequested());
     }
 
+    /**
+     * Verifies that the implementation rejects execute with administration operations.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsExecuteWithAdministrationOperations() {
@@ -110,6 +137,9 @@ class CommandLineArgumentsProcessorTest {
                 () -> processor.parse(new String[]{"--plugin", "ofgem", "--disable", "-x"}));
     }
 
+    /**
+     * Verifies that the implementation accepts every administration operation with plugin selection.
+     */
     @Test
     void acceptsEveryAdministrationOperationWithPluginSelection() {
         assertEquals(PluginCommand.REGISTER,
@@ -122,6 +152,9 @@ class CommandLineArgumentsProcessorTest {
                 processor.parse(new String[]{"--plugin", "ofgem", "--disable"}).command());
     }
 
+    /**
+     * Verifies that the implementation accepts administration short options.
+     */
     @Test
     void acceptsAdministrationShortOptions() {
         assertTrue(processor.parse(new String[]{"-p", "ofgem", "-r"}).registerRequested());
@@ -130,6 +163,9 @@ class CommandLineArgumentsProcessorTest {
         assertTrue(processor.parse(new String[]{"-p", "ofgem", "-d"}).disableRequested());
     }
 
+    /**
+     * Verifies that the implementation accepts remove alias.
+     */
     @Test
     void acceptsRemoveAlias() {
         var arguments = processor.parse(new String[]{"--plugin", "all", "--remove"});
@@ -137,6 +173,9 @@ class CommandLineArgumentsProcessorTest {
         assertTrue(arguments.allPluginsRequested());
     }
 
+    /**
+     * Verifies that the implementation accepts plugin definition file for one registration.
+     */
     @Test
     void acceptsPluginDefinitionFileForOneRegistration() {
         var arguments = processor.parse(new String[]{
@@ -147,6 +186,9 @@ class CommandLineArgumentsProcessorTest {
         assertTrue(arguments.registerRequested());
     }
 
+    /**
+     * Verifies that the implementation assigns disable to d and dry run to n.
+     */
     @Test
     void assignsDisableToDAndDryRunToN() {
         var disable = processor.parse(new String[]{"--plugin", "ofgem", "-d"});
@@ -159,6 +201,9 @@ class CommandLineArgumentsProcessorTest {
         assertTrue(dryRun.dryRun());
     }
 
+    /**
+     * Verifies that the implementation accepts long dry run.
+     */
     @Test
     void acceptsLongDryRun() {
         var arguments = processor.parse(new String[]{"--plugin all --execute --dry-run"});
@@ -167,6 +212,9 @@ class CommandLineArgumentsProcessorTest {
         assertTrue(arguments.dryRun());
     }
 
+    /**
+     * Verifies that the implementation accepts informational options without plugin selection.
+     */
     @Test
     void acceptsInformationalOptionsWithoutPluginSelection() {
         assertTrue(processor.parse(new String[]{"--help"}).helpRequested());
@@ -174,12 +222,18 @@ class CommandLineArgumentsProcessorTest {
         assertTrue(processor.parse(new String[]{"-l"}).listPluginsRequested());
     }
 
+    /**
+     * Verifies that the implementation accepts gui options without plugin selection.
+     */
     @Test
     void acceptsGuiOptionsWithoutPluginSelection() {
         assertTrue(processor.parse(new String[]{"--gui"}).guiRequested());
         assertTrue(processor.parse(new String[]{"-g"}).guiRequested());
     }
 
+    /**
+     * Verifies that the implementation defaults empty command lines to gui.
+     */
     @Test
     void defaultsEmptyCommandLinesToGui() {
         assertTrue(processor.parse(new String[0]).guiRequested());
@@ -187,6 +241,9 @@ class CommandLineArgumentsProcessorTest {
         assertTrue(processor.parse(new String[]{"   "}).guiRequested());
     }
 
+    /**
+     * Verifies that the implementation preserves quoted file path when launcher passes one argument.
+     */
     @Test
     void preservesQuotedFilePathWhenLauncherPassesOneArgument() {
         var arguments = processor.parse(new String[]{
@@ -196,6 +253,9 @@ class CommandLineArgumentsProcessorTest {
                 arguments.pluginFile().orElseThrow());
     }
 
+    /**
+     * Verifies that the implementation rejects unterminated quoted launcher argument.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsUnterminatedQuotedLauncherArgument() {
@@ -204,6 +264,9 @@ class CommandLineArgumentsProcessorTest {
                     "--plugin example --register --file \"C:\\OpenData Files"}));
     }
 
+    /**
+     * Verifies that the implementation rejects missing plugin for operational commands.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsMissingPluginForOperationalCommands() {
@@ -223,6 +286,9 @@ class CommandLineArgumentsProcessorTest {
                 () -> processor.parse(new String[]{"--dry-run"}));
     }
 
+    /**
+     * Verifies that the implementation rejects mutually exclusive administration operations.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsMutuallyExclusiveAdministrationOperations() {
@@ -237,6 +303,9 @@ class CommandLineArgumentsProcessorTest {
                     "--plugin", "ofgem", "--detail", "--disable"}));
     }
 
+    /**
+     * Verifies that the implementation rejects dry run with administration.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsDryRunWithAdministration() {
@@ -245,6 +314,9 @@ class CommandLineArgumentsProcessorTest {
                     "--plugin", "ofgem", "--register", "--dry-run"}));
     }
 
+    /**
+     * Verifies that the implementation rejects invalid file combinations.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsInvalidFileCombinations() {
@@ -263,6 +335,9 @@ class CommandLineArgumentsProcessorTest {
                     "--plugin", "ofgem", "--detail", "--file", "ofgem.properties"}));
     }
 
+    /**
+     * Verifies that the implementation rejects duplicate and all combined plugin selections.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsDuplicateAndAllCombinedPluginSelections() {
@@ -273,6 +348,9 @@ class CommandLineArgumentsProcessorTest {
                 () -> processor.parse(new String[]{"--plugin", "all,openmeteo", "--execute"}));
     }
 
+    /**
+     * Verifies that the implementation validates parallelism range and type.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void validatesParallelismRangeAndType() {
@@ -291,6 +369,9 @@ class CommandLineArgumentsProcessorTest {
                     "--plugin", "ofgem", "--execute", "--parallelism", "many"}));
     }
 
+    /**
+     * Verifies that the implementation rejects informational and operational mixtures.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsInformationalAndOperationalMixtures() {
@@ -302,6 +383,9 @@ class CommandLineArgumentsProcessorTest {
                 () -> processor.parse(new String[]{"--help", "--execute"}));
     }
 
+    /**
+     * Verifies that the implementation reserves short v for verbose logging.
+     */
     @Test
     void reservesShortVForVerboseLogging() {
         var arguments = processor.parse(new String[]{"--plugin", "example", "--execute", "-v"});
@@ -309,6 +393,9 @@ class CommandLineArgumentsProcessorTest {
         assertFalse(arguments.aboutRequested());
     }
 
+    /**
+     * Verifies that the implementation rejects removed version option.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsRemovedVersionOption() {

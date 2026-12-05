@@ -21,9 +21,12 @@ import org.junit.jupiter.api.Test;
  */
 class ApplicationRuntimeConfigurationTest {
 
+    /**
+     * Verifies that the implementation uses built in defaults when bootstrap file is minimal.
+     */
     @Test
     void usesBuiltInDefaultsWhenBootstrapFileIsMinimal() {
-        final var source = new ConfigurationPropertiesSource() {
+        var source = new ConfigurationPropertiesSource() {
             @Override
             public Map<String, String> loadApplicationProperties() {
                 return Map.of(
@@ -38,17 +41,20 @@ class ApplicationRuntimeConfigurationTest {
             }
         };
 
-        final var runtime = ApplicationRuntimeConfiguration.load(source, Map.of());
+        var runtime = ApplicationRuntimeConfiguration.load(source, Map.of());
 
         assertEquals("OpenData", runtime.database().poolName());
         assertEquals(Path.of("logs"), runtime.logging().directory());
         assertEquals(4, runtime.execution().maxParallelPlugins());
     }
 
+    /**
+     * Verifies that the implementation rejects invalid typed application value.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsInvalidTypedApplicationValue() {
-        final var source = new ConfigurationPropertiesSource() {
+        var source = new ConfigurationPropertiesSource() {
             @Override
             public Map<String, String> loadApplicationProperties() {
                 return Map.of(

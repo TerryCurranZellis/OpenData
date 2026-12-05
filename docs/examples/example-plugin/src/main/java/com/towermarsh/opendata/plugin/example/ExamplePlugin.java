@@ -16,7 +16,7 @@ import java.util.Objects;
  * Compact example of the current executable plugin contract.
  *
  * @author Terry Curran
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class ExamplePlugin implements OpenDataPlugin {
 
@@ -34,6 +34,13 @@ public final class ExamplePlugin implements OpenDataPlugin {
                 new ExampleTransformer());
     }
 
+    /**
+     * Creates a example plugin instance.
+     *
+     * @param configuration configuration
+     * @param sourceClient source client
+     * @param transformer transformer
+     */
     ExamplePlugin(
             final ExamplePluginConfiguration configuration,
             final ExampleSourceClient sourceClient,
@@ -57,8 +64,8 @@ public final class ExamplePlugin implements OpenDataPlugin {
     public PluginMetrics execute(final PluginExecutionContext context)
             throws Exception {
         Objects.requireNonNull(context, "context");
-        final String payload = sourceClient.download(configuration);
-        final List<ExampleRecord> records =
+        String payload = sourceClient.download(configuration);
+        List<ExampleRecord> records =
                 transformer.transform(payload);
 
         if (context.dryRun()) {

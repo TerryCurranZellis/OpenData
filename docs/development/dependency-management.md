@@ -2,7 +2,7 @@
 
 **Document ID:** DEV-DEPENDENCY-001  
 **Version:** 4.0.0  
-**Status:** Current 4.0.0 baseline; 4.1.0 refactoring review  
+**Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
 **Minimum Java version:** 24
 
@@ -20,13 +20,13 @@ notices when the dependency set changes.
 - `opendata-api` must not depend on sibling OpenData modules.
 - `opendata-common` may depend on `opendata-api` but not on Core or providers.
 - Provider projects depend on `opendata-api`, `opendata-common`, and only the
-  shared provider-support projects and external libraries they use.
+  API/Common and external libraries they use.
 - `opendata-core` depends on `opendata-api` only; it may not declare a
   runtime or compile dependency on Common or provider implementations.
-- `opendata-launcher` assembles Core, Common and all six provider runtime JARs.
+- `opendata-launcher` assembles Core, Common and the consolidated Plugins runtime JAR.
 
 Keep shared contracts and Core-facing validation in `opendata-api`, provider
-implementation helpers in `opendata-common`, provider code in its own project under `opendata-plugins`,
+implementation helpers in `opendata-common`, provider code in its own package under `opendata-plugins`,
 and application/runtime orchestration, registry, and execution infrastructure
 in `opendata-core`.
 
@@ -35,13 +35,13 @@ in `opendata-core`.
 | Dependency | Primary module | Purpose |
 |---|---|---|
 | Apache Commons CLI | `opendata-core` | Command-line parsing |
-| Jackson Databind | `opendata-core`, `opendata-plugin-openmeteo`, `opendata-plugin-electricity-common` | Generic JSON parsing and provider response handling |
-| Apache Commons CSV | `opendata-core`, `opendata-plugin-electricity-common` | Standards-compliant CSV parsing |
+| Jackson Databind | `opendata-core`, `opendata-plugins` | Generic JSON parsing and provider response handling |
+| Apache Commons CSV | `opendata-core`, `opendata-common`, `opendata-plugins` | Standards-compliant CSV parsing |
 | Jsoup | `opendata-common` | Static HTML link discovery support |
-| Apache POI OOXML | `opendata-core`, `opendata-plugin-ofgem` | XLS and XLSX workbook parsing |
+| Apache POI OOXML | `opendata-core`, `opendata-plugins` | XLS and XLSX workbook parsing |
 | Apache Commons DBCP | `opendata-core` | JDBC connection pooling |
 | Microsoft JDBC Driver | `opendata-core` | SQL Server access |
-| Apache PDFBox | `opendata-plugin-octopus-common` | Octopus Energy PDF text extraction |
+| Apache PDFBox | `opendata-plugins` | Octopus Energy PDF text extraction |
 | Log4j-to-JUL bridge | `opendata-core` | Route dependency Log4j API calls into JUL |
 
 JUnit Jupiter and Mockito are test-scoped module dependencies where needed.

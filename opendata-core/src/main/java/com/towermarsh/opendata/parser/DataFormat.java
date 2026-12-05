@@ -13,7 +13,7 @@ import java.util.Objects;
  * Tabular and structured file formats understood by the parser factory.
   *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 public enum DataFormat {
 
@@ -38,9 +38,9 @@ public enum DataFormat {
      * @param file source file
      * @return detected format
      */
-    public static DataFormat fromPath(Path file) {
+    public static DataFormat fromPath(final Path file) {
         Objects.requireNonNull(file, "file");
-        final var fileName = file.getFileName();
+        var fileName = file.getFileName();
         if (fileName == null) {
             throw new IllegalArgumentException("Path must include a file name: " + file);
         }

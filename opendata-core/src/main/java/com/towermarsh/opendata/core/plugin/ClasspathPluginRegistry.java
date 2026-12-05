@@ -24,13 +24,13 @@ import java.util.Properties;
  * Packaged plugin catalogue backed by an explicit classpath index.
  *
  * <p>
- * Each plugin module contributes one {@code config/plugins/index.properties}
- * resource so directory scanning is not required once the application is
- * packaged in JARs.</p>
+ * The consolidated provider module contributes one {@code config/plugins/index.properties}
+ * resource containing six plugin IDs. Additional catalogue resources may still
+ * be loaded from the classpath; no packaged directory scanning is required.</p>
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class ClasspathPluginRegistry implements PluginRegistry {
 
@@ -108,7 +108,7 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
      * @return result of load plugins
      */
     private static Map<String, PluginDescriptor> loadPlugins(
-            ClassLoader classLoader) {
+            final ClassLoader classLoader) {
         var result = new LinkedHashMap<String, PluginDescriptor>();
         var indexes = loadRequiredIndexes(classLoader);
 
@@ -131,10 +131,10 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
      * @param indexResource input index resource
      */
     private static void addDescriptor(
-            ClassLoader classLoader,
-            Map<String, PluginDescriptor> result,
-            String id,
-            String indexResource) {
+            final ClassLoader classLoader,
+            final Map<String, PluginDescriptor> result,
+            final String id,
+            final String indexResource) {
         var resource = PLUGIN_RESOURCE_PATTERN.formatted(id);
         var descriptor = readDescriptor(
                 id,
@@ -157,7 +157,7 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
      */
     private static Map<String, Properties> loadRequiredIndexes(final ClassLoader classLoader) {
         var indexes = new LinkedHashMap<String, Properties>();
-        final Enumeration<java.net.URL> resources;
+        Enumeration<java.net.URL> resources;
         try {
             resources = classLoader.getResources(INDEX_RESOURCE);
         } catch (IOException exception) {
@@ -189,9 +189,9 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
      * @return result of read descriptor
      */
     private static PluginDescriptor readDescriptor(
-            String indexedId,
-            Properties properties,
-            String resource) {
+            final String indexedId,
+            final Properties properties,
+            final String resource) {
 
         var declaredId = normaliseId(required(properties, "plugin.id"));
 
@@ -221,8 +221,8 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
      * @return result of load required properties
      */
     private static Properties loadRequiredProperties(
-            ClassLoader classLoader,
-            String resourceName) {
+            final ClassLoader classLoader,
+            final String resourceName) {
         try (var input = classLoader.getResourceAsStream(resourceName)) {
             if (input == null) {
                 throw new PluginRegistryException(
@@ -251,9 +251,9 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
      * @return result of load required properties
      */
     private static Properties loadRequiredProperties(
-            ClassLoader classLoader,
-            String resourceName,
-            java.net.URL resource) {
+            final ClassLoader classLoader,
+            final String resourceName,
+            final java.net.URL resource) {
         try (var input = resource.openStream()) {
             var properties = new Properties();
             try (var reader = new InputStreamReader(input, StandardCharsets.UTF_8)) {
@@ -276,8 +276,8 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
      * @return result of required
      */
     private static String required(
-            Properties properties,
-            String key) {
+            final Properties properties,
+            final String key) {
 
         return Optional.ofNullable(properties.getProperty(key))
                 .map(String::trim)
@@ -295,11 +295,11 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
      * @return result of boolean value
      */
     private static boolean booleanValue(
-            Properties properties,
-            String key,
-            boolean defaultValue) {
+            final Properties properties,
+            final String key,
+            final boolean defaultValue) {
 
-        final String value = properties.getProperty(key);
+        String value = properties.getProperty(key);
         if (value == null) {
             return defaultValue;
         }
@@ -325,9 +325,9 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
      * @return result of integer value
      */
     private static int integerValue(
-            Properties properties,
-            String key,
-            int defaultValue) {
+            final Properties properties,
+            final String key,
+            final int defaultValue) {
 
         var value = properties.getProperty(key);
         if (value == null) {

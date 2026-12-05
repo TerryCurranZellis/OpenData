@@ -19,7 +19,7 @@ import java.util.logging.LogRecord;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public class ContextualLogFormatter extends Formatter {
 
@@ -33,7 +33,7 @@ public class ContextualLogFormatter extends Formatter {
      * @return formatted log entry including a platform line separator
      */
     @Override
-    public String format(LogRecord record) {
+    public String format(final LogRecord record) {
 
         var builder = new StringBuilder()
                 .append("[").append(TIMESTAMP.format(Instant.ofEpochMilli(record.getMillis())))

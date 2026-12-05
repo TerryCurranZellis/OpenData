@@ -31,7 +31,7 @@ import java.util.logging.Logger;
  *
  * @author Terry Curran
  * @since 2.1.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class PluginExecutionCoordinator {
     private static final Logger LOGGER = Logger.getLogger(PluginExecutionCoordinator.class.getName());
@@ -53,11 +53,11 @@ public final class PluginExecutionCoordinator {
      * @param shutdownTimeout maximum wait for executor shutdown
      */
     public PluginExecutionCoordinator(
-            PluginFactory pluginFactory,
-            PluginRunAudit audit,
-            DatabaseResourceManager database,
-            Clock clock,
-            Duration shutdownTimeout) {
+            final PluginFactory pluginFactory,
+            final PluginRunAudit audit,
+            final DatabaseResourceManager database,
+            final Clock clock,
+            final Duration shutdownTimeout) {
         this.pluginFactory = Objects.requireNonNull(pluginFactory, "pluginFactory");
         this.audit = Objects.requireNonNull(audit, "audit");
         this.database = Objects.requireNonNull(database, "database");
@@ -80,9 +80,9 @@ public final class PluginExecutionCoordinator {
      * @throws InterruptedException if the calling thread is interrupted
      */
     public PluginExecutionSummary execute(
-            List<ResolvedPlugin> plugins,
-            int requestedParallelism,
-            boolean dryRun) throws InterruptedException {
+            final List<ResolvedPlugin> plugins,
+            final int requestedParallelism,
+            final boolean dryRun) throws InterruptedException {
         var immutablePlugins = List.copyOf(Objects.requireNonNull(plugins, "plugins"));
         if (immutablePlugins.isEmpty()) {
             return new PluginExecutionSummary(List.of());
@@ -143,7 +143,7 @@ public final class PluginExecutionCoordinator {
      * @return the plugin's execution result
      */
     @SuppressWarnings("try")
-    private PluginRunResult executeOne(ResolvedPlugin resolved, boolean dryRun) {
+    private PluginRunResult executeOne(final ResolvedPlugin resolved, final boolean dryRun) {
         var pluginId = resolved.descriptor().id();
         var runId = UUID.randomUUID();
         var startedAt = clock.instant();
@@ -159,7 +159,7 @@ public final class PluginExecutionCoordinator {
                 auditStarted = true;
             }
             LOGGER.log(Level.INFO, "Starting plugin {0}.", pluginId);
-            final OpenDataPlugin plugin = pluginFactory.create(resolved);
+            OpenDataPlugin plugin = pluginFactory.create(resolved);
             metrics = exceptionHandler.execute(pluginId, plugin, new PluginExecutionContext(
                     runId,
                     resolved.descriptor(),

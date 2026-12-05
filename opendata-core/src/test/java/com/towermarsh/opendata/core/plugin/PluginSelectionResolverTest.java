@@ -17,14 +17,17 @@ import org.junit.jupiter.api.Test;
  * Regression tests for PluginSelectionResolver behaviour.
  *
  * @author Terry Curran
- * @version 4.1.0
+ * @version 4.4.0
  */
 class PluginSelectionResolverTest {
+    /**
+     * Verifies that the implementation all returns only enabled plugins in registry order.
+     */
     @Test
     void allReturnsOnlyEnabledPluginsInRegistryOrder() {
         var enabled = descriptor("openmeteo", true);
         var disabled = descriptor("future", false);
-        final PluginRegistry registry = new PluginRegistry() {
+        PluginRegistry registry = new PluginRegistry() {
             @Override
             public List<PluginDescriptor> list() {
                 return List.of(enabled, disabled);
@@ -45,18 +48,24 @@ class PluginSelectionResolverTest {
                 .toList());
     }
 
+    /**
+     * Verifies that the implementation selected plugin resolves by id.
+     */
     @Test
     void selectedPluginResolvesById() {
         var ofgem = descriptor("ofgem", true);
-        final PluginRegistry registry = registry(ofgem);
+        PluginRegistry registry = registry(ofgem);
         assertEquals(List.of(ofgem), new PluginSelectionResolver().resolve(List.of("ofgem"), registry));
     }
 
+    /**
+     * Verifies that the implementation explicit gui selection resolves canonical ids in requested order.
+     */
     @Test
     void explicitGuiSelectionResolvesCanonicalIdsInRequestedOrder() {
         var ofgem = descriptor("ofgem", true);
         var openmeteo = descriptor("openmeteo", true);
-        final PluginRegistry registry = registry(ofgem, openmeteo);
+        PluginRegistry registry = registry(ofgem, openmeteo);
 
         assertEquals(
                 List.of(openmeteo, ofgem),
@@ -64,9 +73,12 @@ class PluginSelectionResolverTest {
                         List.of(" OpenMeteo ", "OFGEM"), registry));
     }
 
+    /**
+     * Verifies that the implementation explicit gui selection rejects empty selection.
+     */
     @Test
     void explicitGuiSelectionRejectsEmptySelection() {
-        final PluginRegistry registry = registry(descriptor("ofgem", true));
+        PluginRegistry registry = registry(descriptor("ofgem", true));
 
         assertThrows(
                 PluginRegistryException.class,
@@ -76,8 +88,8 @@ class PluginSelectionResolverTest {
     /** Invalid identifiers are rejected before querying the registry. */
     @Test
     void rejectsBlankAndNullSelectedPluginIds() {
-        final PluginRegistry registry = registry(descriptor("ofgem", true));
-        final var resolver = new PluginSelectionResolver();
+        PluginRegistry registry = registry(descriptor("ofgem", true));
+        var resolver = new PluginSelectionResolver();
 
         assertThrows(PluginRegistryException.class,
                 () -> resolver.resolve(List.of("  "), registry));
@@ -85,16 +97,25 @@ class PluginSelectionResolverTest {
                 () -> resolver.resolve(java.util.Arrays.asList("ofgem", null), registry));
     }
 
+    /**
+     * Verifies that the implementation selected duplicate plugin ids are rejected.
+     */
     @Test
     void selectedDuplicatePluginIdsAreRejected() {
-        final PluginRegistry registry = registry(descriptor("ofgem", true));
+        PluginRegistry registry = registry(descriptor("ofgem", true));
         assertThrows(
                 PluginRegistryException.class,
                 () -> new PluginSelectionResolver().resolve(List.of("ofgem", "ofgem"), registry));
     }
 
+    /**
+     * Registry.
+     *
+     * @param descriptors descriptors
+     * @return result of registry
+     */
     private static PluginRegistry registry(final PluginDescriptor... descriptors) {
-        final List<PluginDescriptor> plugins = List.of(descriptors);
+        List<PluginDescriptor> plugins = List.of(descriptors);
         return new PluginRegistry() {
             @Override
             public List<PluginDescriptor> list() {
@@ -113,6 +134,13 @@ class PluginSelectionResolverTest {
         };
     }
 
+    /**
+     * Descriptor.
+     *
+     * @param id id
+     * @param enabled enabled
+     * @return result of descriptor
+     */
     private static PluginDescriptor descriptor(final String id, final boolean enabled) {
         return new PluginDescriptor(id, id, "", "example." + id, enabled, 1);
     }

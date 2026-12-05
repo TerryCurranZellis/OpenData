@@ -2,7 +2,7 @@
 
 **Document ID:** DEV-BUILD-001  
 **Version:** 4.0.0  
-**Status:** Current 4.0.0 baseline; 4.1.0 refactoring review  
+**Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
 **Minimum Java version:** 24
 
@@ -39,10 +39,10 @@ Each module executes the same build-environment, Surefire, Checkstyle,
 SpotBugs, JaCoCo, Javadoc, and dependency-analysis configuration. Checkstyle, SpotBugs and dependency analysis are strict on this branch;
 review the reports and resolve every finding before merge.
 
-Build one provider project together with its required reactor dependencies with:
+Build the consolidated Plugins project together with its required reactor dependencies:
 
 ```powershell
-mvn -pl opendata-plugins/opendata-plugin-openmeteo -am verify
+mvn -pl opendata-plugins -am verify
 ```
 
 ## Run from an IDE

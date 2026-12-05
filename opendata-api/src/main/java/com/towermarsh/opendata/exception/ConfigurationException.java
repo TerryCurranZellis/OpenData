@@ -11,7 +11,7 @@ package com.towermarsh.opendata.exception;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public class ConfigurationException extends RuntimeException {
 
@@ -23,7 +23,7 @@ public class ConfigurationException extends RuntimeException {
      * @param message the detail message
      *
      */
-    public ConfigurationException(String message) {
+    public ConfigurationException(final String message) {
         super(message);
     }
 
@@ -34,7 +34,7 @@ public class ConfigurationException extends RuntimeException {
      * @param cause the cause of this exception
      *
      */
-    public ConfigurationException(String message, Throwable cause) {
+    public ConfigurationException(final String message, final Throwable cause) {
         super(message, cause);
     }
 }

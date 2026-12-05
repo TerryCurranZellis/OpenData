@@ -9,7 +9,7 @@
 ---
 
 OpenData is a modular monolith: one Maven reactor and one application JVM, with
-independent provider JARs and explicit compile-time dependency boundaries.
+one consolidated provider JAR and explicit compile-time dependency boundaries.
 
 ## Reactor modules
 
@@ -18,8 +18,8 @@ independent provider JARs and explicit compile-time dependency boundaries.
 | `opendata-api` | Plugin, configuration and database interfaces; shared exception contracts and dependency-free helpers | None |
 | `opendata-common` | JDBC helpers, provider-facing download strategies and legacy utility adapters | API |
 | `opendata-core` | JavaFX/CLI, first-run setup, plugin registry, execution coordination, SQL Server resources and logging | API only |
-| `opendata-plugins` | Aggregator for six providers and electricity/Octopus support projects | API, Common, allowed provider-specific support |
-| `opendata-launcher` | Executable application classpath and integration tests requiring packaged plugins | Core, Common, provider implementations |
+| `opendata-plugins` | One JAR for six providers and electricity/Octopus support packages | API, Common |
+| `opendata-launcher` | POM-only application classpath and integration tests requiring packaged plugins | Core, Common, provider implementations |
 
 No Core compilation or Maven runtime dependency points to Common or any
 provider plugin. The launcher owns assembly, so Core remains provider-neutral.
@@ -43,7 +43,7 @@ provider plugin. The launcher owns assembly, so Core remains provider-neutral.
 
 A single launcher classpath carries provider implementations and resources
 while application Core depends only on API. Packaged-plugin integration tests
-live in the launcher module. Normal `mvn clean verify` requires Java 24 or
-later, and Checkstyle and SpotBugs are strict verification gates.
+live in the launcher module. Normal `mvn clean verify` requires JDK 26 or
+later (bytecode target Java 24), and Checkstyle and SpotBugs are strict verification gates.
 
 ![Component architecture](../diagrams/generated/component-architecture.svg)

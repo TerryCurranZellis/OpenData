@@ -18,7 +18,7 @@ import java.util.Objects;
   *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class DatabaseConnectionManager implements AutoCloseable {
 
@@ -29,7 +29,7 @@ public final class DatabaseConnectionManager implements AutoCloseable {
      *
      * @param configuration SQL Server and connection-pool configuration
      */
-    public DatabaseConnectionManager(DatabasePoolConfiguration configuration) {
+    public DatabaseConnectionManager(final DatabasePoolConfiguration configuration) {
         this(SQLServerResource.initialise(configuration));
     }
 
@@ -38,7 +38,7 @@ public final class DatabaseConnectionManager implements AutoCloseable {
      *
      * @param resourceManager resource manager
      */
-    public DatabaseConnectionManager(DatabaseResourceManager resourceManager) {
+    public DatabaseConnectionManager(final DatabaseResourceManager resourceManager) {
         this.resourceManager = Objects.requireNonNull(resourceManager, "resourceManager");
     }
 

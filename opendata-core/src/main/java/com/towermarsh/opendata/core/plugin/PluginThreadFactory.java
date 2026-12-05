@@ -13,7 +13,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public class PluginThreadFactory implements ThreadFactory {
     private final AtomicInteger sequence = new AtomicInteger();
@@ -25,7 +25,7 @@ public class PluginThreadFactory implements ThreadFactory {
      * @return a new, not-yet-started non-daemon thread
      */
     @Override
-    public Thread newThread(Runnable task) {
+    public Thread newThread(final Runnable task) {
         var thread = new Thread(task, "opendata-plugin-" + sequence.incrementAndGet());
         thread.setDaemon(false);
         thread.setUncaughtExceptionHandler((worker, error) ->

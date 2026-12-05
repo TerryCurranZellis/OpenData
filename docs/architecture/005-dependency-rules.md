@@ -2,7 +2,7 @@
 
 **Document ID:** ARCH-005  
 **Version:** 4.0.0  
-**Status:** 4.1.0 dependency refactor implemented and verified by Maven tests  
+**Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
 **Minimum Java version:** 24
 
@@ -15,12 +15,12 @@
 | `opendata-api` | JDK and third-party contracts only | Core, Common, all provider modules |
 | `opendata-common` | API and external libraries | Core and all provider modules |
 | `opendata-core` | API and external libraries | Common and all provider modules |
-| Provider plugins | API, Common, relevant provider-support modules | Core and other provider implementations |
+| `opendata-plugins` | API, Common and external libraries | Core and launcher |
 | `opendata-launcher` | Core, Common, API and provider JARs | No reverse dependency into launcher |
 
 Runtime-scoped dependencies are **still dependencies**: they are not permitted
 in Core merely because they are declared with `<scope>runtime</scope>`.
-Only the launcher may assemble the provider implementation JARs.
+Only the launcher may assemble the provider implementation JAR.
 
 The provider-neutral plugin factory loads the implementation class named in
 metadata, but it does not import provider implementation types. Provider
@@ -31,7 +31,7 @@ resources using interfaces defined in API.
 
 - CLI and JavaFX presentation code delegate database access and execution to
   application services.
-- Provider-to-provider implementation references are not permitted.
+- Provider-to-provider implementation references are not permitted; shared family-specific packages may be reused within Plugins.
 - Provider-specific SQL and transaction logic belongs in provider-owned load
   repositories; Common supplies reusable helpers where appropriate.
 - Dry-run execution must not write provider data, normal run-audit rows or

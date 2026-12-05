@@ -21,16 +21,17 @@ import java.util.Objects;
  * <p>
  * The deployment-style folder {@code config/plugins} is checked first. The
  * development source-tree fallbacks include the local
- * {@code src/main/resources/config/plugins} directory plus each provider
- * project's {@code src/main/resources/config/plugins} directory under
- * {@code opendata-plugins} beneath the working directory and its parent. This
+ * {@code src/main/resources/config/plugins} directory and the consolidated
+ * {@code opendata-plugins/src/main/resources/config/plugins} directory beneath
+ * the working directory and its parent. Legacy provider directories remain
+ * supported during migration. This
  * lets GUI registration discover definitions from a development checkout. The
  * classpath index file is deliberately ignored: GUI registration discovers
  * complete {@code *.properties} definitions directly.</p>
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.3.0
+ * @version 4.4.0
  */
 public final class PluginConfigurationDirectoryScanner {
 
@@ -146,11 +147,12 @@ public final class PluginConfigurationDirectoryScanner {
      * @param pluginsRoot input plugins root
      */
     private static void addPluginSourceDirectories(
-            List<Path> directories,
-            Path pluginsRoot) {
+            final List<Path> directories,
+            final Path pluginsRoot) {
         if (!Files.isDirectory(pluginsRoot)) {
             return;
         }
+        directories.add(sourceDirectory(pluginsRoot));
         try (var projects = Files.list(pluginsRoot)) {
             projects.filter(Files::isDirectory)
                     .sorted()

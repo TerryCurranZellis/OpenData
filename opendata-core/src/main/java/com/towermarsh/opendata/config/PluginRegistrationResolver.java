@@ -27,7 +27,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.3.0
+ * @version 4.4.0
  */
 public final class PluginRegistrationResolver {
 
@@ -100,8 +100,8 @@ public final class PluginRegistrationResolver {
      * @return validated plugin registration
      */
     public PluginRegistration resolveFile(
-            String requestedPluginId,
-            Path file) {
+            final String requestedPluginId,
+            final Path file) {
         Objects.requireNonNull(requestedPluginId, "requestedPluginId");
         var source = new PropertiesFileConfigurationPropertiesSource(file);
         var properties = source.loadPluginProperties(requestedPluginId);

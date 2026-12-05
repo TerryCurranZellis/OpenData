@@ -14,7 +14,7 @@ import java.util.Objects;
  * Enforces response-level and cross-record rules.
  *
  * @author Terry Curran
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class ExampleValidator {
 

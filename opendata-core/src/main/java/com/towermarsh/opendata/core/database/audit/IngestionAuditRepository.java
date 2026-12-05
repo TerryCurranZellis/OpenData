@@ -12,57 +12,57 @@ import java.sql.SQLException;
  * Persists the shared ingestion audit trail.
   *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 public interface IngestionAuditRepository {
 
     /**
      *
-     * @param datasetCode
-     * @param sourcePageUri
-     * @param applicationVersion
-     * @return
-     * @throws SQLException
+     * @param datasetCode datasetCode
+     * @param sourcePageUri sourcePageUri
+     * @param applicationVersion applicationVersion
+     * @return the start run result
+     * @throws SQLException if the operation fails
      */
-    long startRun(String datasetCode, URI sourcePageUri, String applicationVersion)
+    long startRun(final String datasetCode, final URI sourcePageUri, final String applicationVersion)
             throws SQLException;
 
     /**
      *
-     * @param ingestionRunId
-     * @param metadata
-     * @return
-     * @throws SQLException
+     * @param ingestionRunId ingestionRunId
+     * @param metadata metadata
+     * @return the register source file result
+     * @throws SQLException if the operation fails
      */
-    long registerSourceFile(long ingestionRunId, SourceFileMetadata metadata)
+    long registerSourceFile(final long ingestionRunId, final SourceFileMetadata metadata)
             throws SQLException;
 
     /**
      *
-     * @param ingestionRunId
-     * @param completion
-     * @throws SQLException
+     * @param ingestionRunId ingestionRunId
+     * @param completion completion
+     * @throws SQLException if the operation fails
      */
-    void completeRun(long ingestionRunId, IngestionRunCompletion completion)
+    void completeRun(final long ingestionRunId, final IngestionRunCompletion completion)
             throws SQLException;
 
     /**
      *
-     * @param ingestionRunId
-     * @param sourceFileId
-     * @param sourceRowNumber
-     * @param stage
-     * @param errorCode
-     * @param message
-     * @param rawPayload
-     * @throws SQLException
+     * @param ingestionRunId ingestionRunId
+     * @param sourceFileId sourceFileId
+     * @param sourceRowNumber sourceRowNumber
+     * @param stage stage
+     * @param errorCode errorCode
+     * @param message message
+     * @param rawPayload rawPayload
+     * @throws SQLException if the operation fails
      */
     void recordError(
-            long ingestionRunId,
-            Long sourceFileId,
-            Long sourceRowNumber,
-            String stage,
-            String errorCode,
-            String message,
-            String rawPayload) throws SQLException;
+            final long ingestionRunId,
+            final Long sourceFileId,
+            final Long sourceRowNumber,
+            final String stage,
+            final String errorCode,
+            final String message,
+            final String rawPayload) throws SQLException;
 }

@@ -15,14 +15,14 @@ import org.junit.jupiter.api.Test;
  *
  * @author Terry Curran
  * @since 4.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 class InitialisationRequestTest {
 
     /** Ensures the application URL targets the selected database only. */
     @Test
     void buildsValidatedJdbcUrl() {
-        final var request = request("testserver", "OpenData");
+        var request = request("testserver", "OpenData");
         assertEquals("jdbc:sqlserver://testserver:1433;databaseName=OpenData;encrypt=true;"
                 + "trustServerCertificate=false;loginTimeout=15", request.jdbcUrl(request.database()));
     }
@@ -49,7 +49,7 @@ class InitialisationRequestTest {
     /** Preserves significant whitespace in both SQL Server passwords. */
     @Test
     void preservesLeadingAndTrailingPasswordWhitespace() {
-        final var request = new InitialisationRequest("localhost", 1433,
+        var request = new InitialisationRequest("localhost", 1433,
                 "OpenData", "sa", " admin pass ", "OpenData", " app pass ",
                 Path.of("key"), false);
         assertEquals(" admin pass ", request.administratorPassword());

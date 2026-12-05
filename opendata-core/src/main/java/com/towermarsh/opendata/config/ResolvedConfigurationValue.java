@@ -12,7 +12,7 @@ package com.towermarsh.opendata.config;
  * @param source source that supplied the value
  *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 public record ResolvedConfigurationValue(
         String value,

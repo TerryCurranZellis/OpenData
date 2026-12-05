@@ -1,8 +1,8 @@
 # Plugin API Reference
 
 **Document ID:** REF-PLUGIN-API-001  
-**Version:** 3.1.0  
-**Status:** Version 3.1.0 implementation reference  
+**Version:** 4.0.0  
+**Status:** Current version 4 documentation
 **Baseline date:** 18 September 2026  
 **Minimum Java version:** 24
 
@@ -10,9 +10,7 @@
 
 The plugin API is compiled from the `opendata-api` module. Runtime registries,
 selection, factories, and execution orchestration are compiled from
-`opendata-core`. Provider implementations are separate projects under
-`opendata-plugins`; `opendata-core` includes providers through project
-dependencies.
+`opendata-core`. Provider implementations share `opendata-plugins`; the POM-only launcher supplies the provider JAR at runtime. Core depends only on API.
 
 ## `PluginRegistrar`
 

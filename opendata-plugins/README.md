@@ -1,25 +1,26 @@
 # OpenData Plugins
 
-This Maven aggregator contains one project for each provider plugin:
+**Documentation version:** 4.0.0
 
-| Project | Plugin |
-|---|---|
-| `opendata-plugin-electric-demand` | Electric Demand |
-| `opendata-plugin-electric-supply` | Electric Supply |
-| `opendata-plugin-octopus` | Octopus |
-| `opendata-plugin-octopus-adjustment` | Octopus Adjustment |
-| `opendata-plugin-ofgem` | Ofgem |
-| `opendata-plugin-openmeteo` | OpenMeteo |
+One Maven JAR packages six independently executable providers. The existing Java
+packages, reflection entry points and plugin IDs remain stable.
 
-`opendata-plugin-electricity-common` and `opendata-plugin-octopus-common`
-contain code shared by their corresponding providers. Each provider project
-owns its Java sources, tests, packaged definition, classpath index, and SQL
-registration script. The application includes the six providers through
-runtime dependencies declared by `opendata-core`.
+| Family | Java package suffix | Plugin IDs |
+|---|---|---|
+| Octopus | `octopus`, `octopusadjustment`, `octopus.common` | `octopus`, `octopus-adjustment` |
+| Electricity | `electricdemand`, `electricsupply`, `neso` | `electric-demand`, `electric-supply` |
+| Ofgem | `ofgem` | `ofgem` |
+| OpenMeteo | `openmeteo` | `openmeteo` |
 
-Build all projects from the repository root with `mvn clean verify`. Build one
-provider and its required reactor dependencies with, for example:
+Java production code is under `src/main/java`, tests under `src/test/java`,
+plugin definitions and the common six-entry catalogue under
+`src/main/resources/config/plugins`, and provider registration scripts under
+`src/main/resources/sql/plugins`. The launcher assembles Core, API, Common and
+Plugins without introducing Core-to-provider dependencies.
 
-```shell
-mvn -pl opendata-plugins/opendata-plugin-openmeteo -am verify
+```powershell
+mvn -pl opendata-plugins -am verify
 ```
+
+For a complete application and integration test build, run `mvn clean install`
+from the repository root. Use `mvn -pl opendata-launcher exec:java` to launch.

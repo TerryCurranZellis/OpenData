@@ -2,7 +2,7 @@
 
 **Document ID:** DEV-INDEX-001  
 **Version:** 4.0.0  
-**Status:** 4.0 GUI feature documentation; checked-in Maven build at 4.2.0
+**Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
 **Minimum Java version:** 24
 
@@ -16,7 +16,7 @@
 - Maven: 3.9 or later.
 - OpenData is one Maven reactor with `opendata-api`, `opendata-common`,
   `opendata-core`, `opendata-plugins` and a separate executable
-  `opendata-launcher` module. The launcher assembles the provider JARs
+  `opendata-launcher` module. The launcher assembles the consolidated provider JAR
   without making Core depend on Common or provider implementations.
 
 ## Start here
@@ -65,5 +65,5 @@ from that module.
 
 Run `mvn clean verify` with JDK 26 or later. Checkstyle and SpotBugs are
 configured to fail on detected violations; the CI equivalent explicitly sets
-`-Dquality.failOnViolation=true`. Tests requiring all six provider JARs
+`-Dquality.failOnViolation=true`. Tests requiring all six providers in the Plugins JAR
 run in `opendata-launcher`, not in the API-only Core dependency tree.

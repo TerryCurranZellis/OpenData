@@ -14,7 +14,7 @@ import java.util.Objects;
  * @param results completed results for the selected plugins
   *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 public record PluginExecutionSummary(List<PluginRunResult> results) {
     /** 

@@ -17,7 +17,7 @@ import java.util.Objects;
  * Thin framework entry point for one example plugin execution.
  *
  * @author Terry Curran
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class ExamplePlugin implements OpenDataPlugin {
 
@@ -30,6 +30,11 @@ public final class ExamplePlugin implements OpenDataPlugin {
         this(ExampleConfiguration.from(definition));
     }
 
+    /**
+     * Creates a example plugin instance.
+     *
+     * @param configuration configuration
+     */
     public ExamplePlugin(final ExampleConfiguration configuration) {
         this.initialise = new ExampleInitialise(
                 Objects.requireNonNull(configuration, "configuration"));

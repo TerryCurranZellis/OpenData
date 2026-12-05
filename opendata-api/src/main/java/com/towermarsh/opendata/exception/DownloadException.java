@@ -10,7 +10,7 @@ package com.towermarsh.opendata.exception;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public class DownloadException extends OpenDataException {
 
@@ -21,7 +21,7 @@ public class DownloadException extends OpenDataException {
      *
      * @param message the detail message
      */
-    public DownloadException(String message) {
+    public DownloadException(final String message) {
         super(message);
     }
 
@@ -32,8 +32,8 @@ public class DownloadException extends OpenDataException {
      * @param cause the cause of this exception
      */
     public DownloadException(
-            String message,
-            Throwable cause) {
+            final String message,
+            final Throwable cause) {
 
         super(message, cause);
     }

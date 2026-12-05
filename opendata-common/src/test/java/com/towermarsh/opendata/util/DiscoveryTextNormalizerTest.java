@@ -16,10 +16,13 @@ import com.towermarsh.opendata.foundation.DiscoveryTextNormalizer;
  * Tests shared discovery-text normalization helpers.
  *
  * @author Terry Curran
- * @version 3.3.0
+ * @version 4.4.0
  */
 class DiscoveryTextNormalizerTest {
 
+    /**
+     * Verifies that the implementation normalizes extensions terms and free text.
+     */
     @Test
     void normalizesExtensionsTermsAndFreeText() {
         assertEquals(Set.of("csv", "xlsx"),

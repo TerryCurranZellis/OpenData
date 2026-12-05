@@ -26,7 +26,7 @@ import java.util.Optional;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public record PluginDefinition(
         String id,
@@ -71,7 +71,7 @@ public record PluginDefinition(
      * @param name endpoint name
      * @return matching endpoint definition
      */
-    public PluginEndpointDefinition requireEndpoint(String name) {
+    public PluginEndpointDefinition requireEndpoint(final String name) {
         return endpoints.stream()
                 .filter(endpoint -> endpoint.name().equalsIgnoreCase(name))
                 .findFirst()
@@ -85,7 +85,7 @@ public record PluginDefinition(
      * @param name property name
      * @return matching property definition when present
      */
-    public Optional<PluginPropertyDefinition> findProperty(String name) {
+    public Optional<PluginPropertyDefinition> findProperty(final String name) {
         return Optional.ofNullable(properties.get(name.toLowerCase(java.util.Locale.ROOT)));
     }
 
@@ -95,7 +95,7 @@ public record PluginDefinition(
      * @param name property name
      * @return property value
      */
-    public String requireProperty(String name) {
+    public String requireProperty(final String name) {
         return findProperty(name)
                 .map(PluginPropertyDefinition::value)
                 .filter(value -> !value.isBlank())

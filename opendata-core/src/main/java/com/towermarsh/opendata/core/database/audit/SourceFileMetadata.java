@@ -21,7 +21,7 @@ import java.util.Objects;
  * @param downloadedAt time when the file was downloaded
  *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 public record SourceFileMetadata(
         URI sourceUri,
@@ -62,7 +62,7 @@ public record SourceFileMetadata(
      * @param name field name for error reporting
      * @return trimmed text value
      */
-    private static String requireText(String value, String name) {
+    private static String requireText(final String value, final String name) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(name + " cannot be blank");
         }

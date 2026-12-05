@@ -29,7 +29,7 @@ import javafx.stage.Window;
  * the operator can review the complete scrollable log before closing it.</p>
  *
  * @author Terry Curran
- * @version 3.0.0
+ * @version 4.4.0
  */
 final class OpenDataExecutionWindow {
 
@@ -39,12 +39,19 @@ final class OpenDataExecutionWindow {
     private final Button closeButton = new Button("Close");
     private boolean running = true;
 
+    /**
+     * Creates a open data execution window instance.
+     *
+     * @param owner owner
+     * @param operationName operation name
+     * @param pluginIds plugin ids
+     */
     OpenDataExecutionWindow(
             final Window owner,
             final String operationName,
             final List<String> pluginIds) {
         Objects.requireNonNull(operationName, "operationName");
-        final var selected = List.copyOf(Objects.requireNonNull(pluginIds, "pluginIds"));
+        var selected = List.copyOf(Objects.requireNonNull(pluginIds, "pluginIds"));
 
         stage.setTitle("OpenData — " + operationName);
         if (owner != null) {
@@ -54,13 +61,13 @@ final class OpenDataExecutionWindow {
             stage.initModality(Modality.APPLICATION_MODAL);
         }
 
-        final var heading = new Label(operationName + " selected plugin"
+        var heading = new Label(operationName + " selected plugin"
                 + (selected.size() == 1 ? "" : "s"));
         heading.getStyleClass().add("section-title");
-        final var plugins = new Label(String.join(", ", selected));
+        var plugins = new Label(String.join(", ", selected));
         plugins.setWrapText(true);
 
-        final var header = new VBox(4.0, heading, plugins, statusLabel);
+        var header = new VBox(4.0, heading, plugins, statusLabel);
         header.setPadding(new Insets(12.0, 12.0, 8.0, 12.0));
 
         logArea.setEditable(false);
@@ -71,13 +78,13 @@ final class OpenDataExecutionWindow {
         closeButton.setDisable(true);
         closeButton.setPrefWidth(100.0);
         closeButton.setOnAction(event -> stage.close());
-        final var buttons = new HBox(closeButton);
+        var buttons = new HBox(closeButton);
         buttons.setAlignment(Pos.CENTER);
         buttons.setPadding(new Insets(10.0, 12.0, 12.0, 12.0));
 
-        final var root = new BorderPane(logArea, header, null, buttons, null);
-        final var scene = new Scene(root, 1040.0, 620.0);
-        final var stylesheet = OpenDataExecutionWindow.class.getResource("opendata-light.css");
+        var root = new BorderPane(logArea, header, null, buttons, null);
+        var scene = new Scene(root, 1040.0, 620.0);
+        var stylesheet = OpenDataExecutionWindow.class.getResource("opendata-light.css");
         if (stylesheet != null) {
             scene.getStylesheets().add(stylesheet.toExternalForm());
         }
@@ -91,10 +98,18 @@ final class OpenDataExecutionWindow {
         });
     }
 
+    /**
+     * Show.
+     */
     void show() {
         stage.show();
     }
 
+    /**
+     * Append log.
+     *
+     * @param text text
+     */
     void appendLog(final String text) {
         if (text == null || text.isEmpty()) {
             return;
@@ -103,6 +118,11 @@ final class OpenDataExecutionWindow {
         logArea.positionCaret(logArea.getLength());
     }
 
+    /**
+     * Complete.
+     *
+     * @param summary summary
+     */
     void complete(final PluginExecutionSummary summary) {
         Objects.requireNonNull(summary, "summary");
         running = false;
@@ -114,6 +134,11 @@ final class OpenDataExecutionWindow {
         closeButton.setDisable(false);
     }
 
+    /**
+     * Fail.
+     *
+     * @param message message
+     */
     void fail(final String message) {
         running = false;
         statusLabel.setText("Execution could not be completed.");

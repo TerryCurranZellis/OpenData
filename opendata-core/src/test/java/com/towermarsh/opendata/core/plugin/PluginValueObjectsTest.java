@@ -18,16 +18,22 @@ import org.junit.jupiter.api.Test;
 
 /**
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 class PluginValueObjectsTest {
 
+    /**
+     * Verifies that the implementation metrics reject negative counts.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void metricsRejectNegativeCounts() {
         assertThrows(IllegalArgumentException.class, () -> new PluginMetrics(-1, 0, 0, 0));
     }
 
+    /**
+     * Verifies that the implementation summary counts success and failure.
+     */
     @Test
     void summaryCountsSuccessAndFailure() {
         var now = Instant.parse("2026-07-25T12:00:00Z");
@@ -41,6 +47,9 @@ class PluginValueObjectsTest {
         assertEquals(1, s.failed());
     }
 
+    /**
+     * Verifies that the implementation successful includes dry run.
+     */
     @Test
     void successfulIncludesDryRun() {
         var now = Instant.now();

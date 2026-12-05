@@ -13,7 +13,7 @@ import java.sql.SQLException;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 @FunctionalInterface
 public interface JdbcConnectionCleanup {
@@ -24,5 +24,5 @@ public interface JdbcConnectionCleanup {
      * @param connection open connection
      * @throws SQLException when cleanup fails
      */
-    void cleanup(Connection connection) throws SQLException;
+    void cleanup(final Connection connection) throws SQLException;
 }

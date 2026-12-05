@@ -16,10 +16,13 @@ import org.junit.jupiter.api.Test;
 /**
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 class ClasspathPluginRegistryTest {
 
+    /**
+     * Verifies that the implementation lists all bundled plugins from single classpath index.
+     */
     @Test
     void listsAllBundledPluginsFromSingleClasspathIndex() {
         PluginRegistry registry =
@@ -33,5 +36,17 @@ class ClasspathPluginRegistryTest {
 
         assertTrue(registry.requireEnabled("OPENMETEO").enabled());
         assertTrue(registry.requireEnabled("OCTOPUS").enabled());
+    }
+
+    /**
+     * Checks that all provider definitions are discoverable from a single classpath index.
+     *
+     * @throws java.io.IOException if resources cannot be listed
+     */
+    @Test
+    void usesOneConsolidatedIndex() throws java.io.IOException {
+        var resources = java.util.Collections.list(getClass().getClassLoader()
+                .getResources("config/plugins/index.properties"));
+        assertEquals(1, resources.size());
     }
 }

@@ -16,7 +16,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.2.0
+ * @version 4.4.0
  */
 public final class JdbcTransactionTemplate {
 
@@ -31,7 +31,7 @@ public final class JdbcTransactionTemplate {
      *
      * @param database database resource manager
      */
-    public JdbcTransactionTemplate(DatabaseResourceManager database) {
+    public JdbcTransactionTemplate(final DatabaseResourceManager database) {
         this.database = Objects.requireNonNull(database, "database");
     }
 
@@ -44,8 +44,8 @@ public final class JdbcTransactionTemplate {
      * @return transaction result
      */
     public <T> T execute(
-            String failureMessage,
-            JdbcTransaction<T> transaction) {
+            final String failureMessage,
+            final JdbcTransaction<T> transaction) {
         return execute(failureMessage, transaction, NO_CLEANUP);
     }
 
@@ -60,9 +60,9 @@ public final class JdbcTransactionTemplate {
      * @return transaction result
      */
     public <T> T execute(
-            String failureMessage,
-            JdbcTransaction<T> transaction,
-            JdbcConnectionCleanup cleanup) {
+            final String failureMessage,
+            final JdbcTransaction<T> transaction,
+            final JdbcConnectionCleanup cleanup) {
         Validation.requireArguments(failureMessage, transaction, cleanup);
         try (var connection = database.getConnection()) {
             return execute(connection, transaction, cleanup);
@@ -85,9 +85,9 @@ public final class JdbcTransactionTemplate {
      */
     @SuppressWarnings("ThrowFromFinallyBlock")
     private static <T> T execute(
-            Connection connection,
-            JdbcTransaction<T> transaction,
-            JdbcConnectionCleanup cleanup) throws Exception {
+            final Connection connection,
+            final JdbcTransaction<T> transaction,
+            final JdbcConnectionCleanup cleanup) throws Exception {
         var originalAutoCommit = connection.getAutoCommit();
         connection.setAutoCommit(false);
         Throwable primaryFailure = null;
@@ -117,8 +117,8 @@ public final class JdbcTransactionTemplate {
      * @param originalFailure original transaction failure
      */
     private static void rollback(
-            Connection connection,
-            Throwable originalFailure) {
+            final Connection connection,
+            final Throwable originalFailure) {
         try {
             connection.rollback();
         } catch (SQLException rollbackFailure) {
@@ -135,9 +135,9 @@ public final class JdbcTransactionTemplate {
      * @return checked or unchecked cleanup failure, or null
      */
     private static Exception cleanup(
-            Connection connection,
-            JdbcConnectionCleanup cleanup,
-            boolean originalAutoCommit) {
+            final Connection connection,
+            final JdbcConnectionCleanup cleanup,
+            final boolean originalAutoCommit) {
         Exception failure = null;
         try {
             cleanup.cleanup(connection);
@@ -158,6 +158,9 @@ public final class JdbcTransactionTemplate {
 
     private static final class Validation {
 
+        /**
+         * Creates a validation instance.
+         */
         private Validation() {
         }
 
@@ -169,9 +172,9 @@ public final class JdbcTransactionTemplate {
          * @param cleanup input cleanup
          */
         private static void requireArguments(
-                String failureMessage,
-                JdbcTransaction<?> transaction,
-                JdbcConnectionCleanup cleanup) {
+                final String failureMessage,
+                final JdbcTransaction<?> transaction,
+                final JdbcConnectionCleanup cleanup) {
             if (failureMessage == null || failureMessage.isBlank()) {
                 throw new IllegalArgumentException("failureMessage must not be blank");
             }

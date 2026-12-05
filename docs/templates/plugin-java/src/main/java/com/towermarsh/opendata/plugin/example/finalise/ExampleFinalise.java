@@ -18,7 +18,7 @@ import java.util.logging.Logger;
  * Performs non-destructive final reporting for the example template.
  *
  * @author Terry Curran
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class ExampleFinalise {
 

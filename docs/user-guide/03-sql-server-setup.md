@@ -1,7 +1,7 @@
 # 3. SQL Server Setup
 
 **Document ID:** USER-003  
-**Checked-in source:** OpenData Maven 4.2.0  
+**Documentation version:** 4.0.0  
 **First-run feature baseline:** 4.0.0
 
 ## Preferred setup: JavaFX wizard
@@ -25,7 +25,7 @@ Administrators can execute the ordered scripts in [sql/README.md](../../sql/READ
 7. `009-grant-shared-schema-permissions.sql`
 8. `010-verification-queries.sql` (read-only)
 
-Provider SQL resources are owned by their provider modules at `opendata-plugins/opendata-plugin-*/src/main/resources/sql/plugins/`, not by the top-level SQL folder.
+Provider SQL resources are owned by their provider packages at `opendata-plugins/src/main/resources/sql/plugins/`, not by the top-level SQL folder.
 
 ## Verify safely
 

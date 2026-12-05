@@ -1,7 +1,7 @@
 # Phase 3 — SQL Server Persistence and Ofgem Import Foundation
 
 **Document ID:** ARCH-PHASE-3-001  
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Status:** Historical phase design; runtime integration subsequently implemented  
 **Baseline date:** 15 August 2026  
 

@@ -15,7 +15,7 @@ import com.towermarsh.opendata.cli.CommandLineArguments;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class ConfigurationService {
 
@@ -41,8 +41,8 @@ public final class ConfigurationService {
      * @param validators validators for service config
      */
     public ConfigurationService(
-            ConfigurationLoader loader,
-            List<ConfigurationValidator> validators) {
+            final ConfigurationLoader loader,
+            final List<ConfigurationValidator> validators) {
 
         this.loader = Objects.requireNonNull(loader, "loader");
         this.validators = List.copyOf(Objects.requireNonNull(validators, "validators"));

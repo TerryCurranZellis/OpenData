@@ -1,7 +1,7 @@
 # 7. OpenMeteo Weather Plugin
 
 **Document ID:** USER-007  
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Status:** Runtime implemented; acceptance required  
 **Baseline date:** 15 August 2026  
 

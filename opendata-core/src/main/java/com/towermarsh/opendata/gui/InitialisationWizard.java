@@ -39,7 +39,7 @@ import javafx.stage.Stage;
  *
  * @author Terry Curran
  * @since 4.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class InitialisationWizard {
 
@@ -196,7 +196,7 @@ public final class InitialisationWizard {
      *
      * @param destination zero-based wizard page
      */
-    private void changePage(int destination) {
+    private void changePage(final int destination) {
         if (destination < 0 || destination >= pages.size()) {
             return;
         }
@@ -311,7 +311,7 @@ public final class InitialisationWizard {
      *
      * @param request validated first-run configuration
      */
-    private void runInstallation(InitialisationRequest request) {
+    private void runInstallation(final InitialisationRequest request) {
         changePage(3);
         busy.set(true);
         cancel.setDisable(true);
@@ -365,8 +365,8 @@ public final class InitialisationWizard {
      * @param label field label
      * @param input form control
      */
-    private static void line(GridPane grid, int row,
-            String label, Node input) {
+    private static void line(final GridPane grid, final int row,
+            final String label, final Node input) {
         grid.add(new Label(label), 0, row);
         grid.add(input, 1, row);
         GridPane.setHgrow(input, Priority.ALWAYS);
@@ -381,7 +381,7 @@ public final class InitialisationWizard {
      * @param title alert heading
      * @param detail error detail
      */
-    private void showError(String title, String detail) {
+    private void showError(final String title, final String detail) {
         var alert = new Alert(Alert.AlertType.ERROR);
         alert.initOwner(stage);
         alert.setTitle(title);

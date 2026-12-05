@@ -22,7 +22,7 @@ import java.util.logging.Logger;
  * Central java util logging configuration.
  *
  * @author Terry Curran
- * @version 3.0.0
+ * @version 4.4.0
  */
 @SuppressWarnings("ClassWithMultipleLoggers")
 public class LoggingManager {
@@ -52,7 +52,7 @@ public class LoggingManager {
      * @param logDirectory log output directory
      * @throws IOException if logging cannot be initialised
      */
-    public static void initialise(Path logDirectory) throws IOException {
+    public static void initialise(final Path logDirectory) throws IOException {
         configure(new LoggingConfiguration(logDirectory, 10_485_760, 10, true), false);
     }
 
@@ -64,7 +64,7 @@ public class LoggingManager {
      * @param verbose whether `FINE` logging should be enabled
      * @throws IOException if a file handler cannot be created
      */
-    public static void configure(LoggingConfiguration configuration, boolean verbose) throws IOException {
+    public static void configure(final LoggingConfiguration configuration, final boolean verbose) throws IOException {
         synchronized (LOCK) {
             Files.createDirectories(configuration.directory());
             activeLogDirectory = configuration.directory().toAbsolutePath().normalize();
@@ -105,7 +105,7 @@ public class LoggingManager {
      *
      * @param verbose whether FINE logging should be enabled
      */
-    public static void setVerbose(boolean verbose) {
+    public static void setVerbose(final boolean verbose) {
         synchronized (LOCK) {
             var level = verbose ? Level.FINE : Level.INFO;
             ROOT.setLevel(level);

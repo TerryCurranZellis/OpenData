@@ -18,10 +18,13 @@ import com.towermarsh.opendata.config.model.DownloadStrategyType;
 /**
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 class PropertiesPluginDefinitionLoaderTest {
 
+    /**
+     * Verifies that the implementation loads structured ofgem definition.
+     */
     @Test
     void loadsStructuredOfgemDefinition() {
         var loader = new PropertiesPluginDefinitionLoader();
@@ -44,6 +47,9 @@ class PropertiesPluginDefinitionLoaderTest {
                 definition.requireProperty("database.target-schema"));
     }
 
+    /**
+     * Verifies that the implementation runtime override changes structured property.
+     */
     @Test
     void runtimeOverrideChangesStructuredProperty() {
         var loader = new PropertiesPluginDefinitionLoader();
@@ -58,6 +64,9 @@ class PropertiesPluginDefinitionLoaderTest {
                 definition.requireProperty("database.target-schema"));
     }
 
+    /**
+     * Verifies that the implementation loads octopus definition without endpoints.
+     */
     @Test
     void loadsOctopusDefinitionWithoutEndpoints() {
         var loader = new PropertiesPluginDefinitionLoader();

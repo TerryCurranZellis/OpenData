@@ -18,16 +18,21 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** Tests external plugin definition registration sources.
  * @author Terry Curran
- * @version 4.3.0
+ * @version 4.4.0
  */
 class ConfigurationServiceTest {
 
     @TempDir
     Path temporaryDirectory;
 
+    /**
+     * Verifies that the implementation external plugin file uses packaged plugin definition format.
+     *
+     * @throws Exception if external plugin file uses packaged plugin definition format fails
+     */
     @Test
     void externalPluginFileUsesPackagedPluginDefinitionFormat() throws Exception {
-        final Path pluginFile = temporaryDirectory.resolve("example.properties");
+        Path pluginFile = temporaryDirectory.resolve("example.properties");
         Files.writeString(pluginFile, """
                 plugin.id=example
                 plugin.display-name=Example Plugin
@@ -52,10 +57,15 @@ class ConfigurationServiceTest {
                 .get("property.batch-size.value"));
     }
 
+    /**
+     * Verifies that the implementation external plugin file must match requested plugin id.
+     *
+     * @throws Exception if external plugin file must match requested plugin id fails
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void externalPluginFileMustMatchRequestedPluginId() throws Exception {
-        final Path pluginFile = temporaryDirectory.resolve("example.properties");
+        Path pluginFile = temporaryDirectory.resolve("example.properties");
         Files.writeString(pluginFile, """
                 plugin.id=example
                 plugin.display-name=Example Plugin
@@ -69,6 +79,9 @@ class ConfigurationServiceTest {
                         .load("different", Map.of()));
     }
 
+    /**
+     * Verifies that the implementation missing external plugin file is rejected.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void missingExternalPluginFileIsRejected() {

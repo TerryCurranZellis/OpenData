@@ -1,1 +1,153 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" data-diagram-type="DESCRIPTION" style="width:1548px;height:509px;background:#FFFFFF;" width="1548px" height="509px" viewBox="0 0 1548 509" zoomAndPan="magnify" preserveAspectRatio="none" contentStyleType="text/css"><?plantuml 1.2026.9?><defs/><g font-family="sans-serif" lengthAdjust="spacing"><g class="title" data-source-line="2"><text x="665.869" y="24.533" fill="#000" font-size="14" textLength="209.262" font-weight="700">OpenData Repository Structure</text></g><!--cluster OpenData--><g class="cluster" data-qualified-name="OpenData" id="ent0001" data-source-line="6"><path d="M16.5,42.609 L83.624,42.609 A3.75,3.75 0 0 1 86.124,45.109 L93.124,66.219 L1537.5,66.219 A2.5,2.5 0 0 1 1540,68.719 L1540,482.609 A2.5,2.5 0 0 1 1537.5,485.109 L16.5,485.109 A2.5,2.5 0 0 1 14,482.609 L14,45.109 A2.5,2.5 0 0 1 16.5,42.609" style="stroke:#000;stroke-width:1.5;" fill="none"/><line x1="14" y1="66.219" x2="93.124" y2="66.219" style="stroke:#000;stroke-width:1.5;"/><text x="18" y="59.143" fill="#000" font-size="14" textLength="66.124" font-weight="700">OpenData</text></g><!--cluster opendata-plugins--><g class="cluster" data-qualified-name="OpenData.opendata-plugins" id="ent0005" data-source-line="10"><path d="M1108.5,86.609 L1226.162,86.609 A3.75,3.75 0 0 1 1228.662,89.109 L1235.662,110.219 L1521.5,110.219 A2.5,2.5 0 0 1 1524,112.719 L1524,466.609 A2.5,2.5 0 0 1 1521.5,469.109 L1108.5,469.109 A2.5,2.5 0 0 1 1106,466.609 L1106,89.109 A2.5,2.5 0 0 1 1108.5,86.609" style="stroke:#000;stroke-width:1.5;" fill="none"/><line x1="1106" y1="110.219" x2="1235.662" y2="110.219" style="stroke:#000;stroke-width:1.5;"/><text x="1110" y="103.143" fill="#000" font-size="14" textLength="116.662" font-weight="700">opendata-plugins</text></g><!--cluster docs--><g class="cluster" data-qualified-name="OpenData.docs" id="ent0011" data-source-line="17"><path d="M32.5,95.109 L66.176,95.109 A3.75,3.75 0 0 1 68.676,97.609 L75.676,118.719 L423.5,118.719 A2.5,2.5 0 0 1 426,121.219 L426,337.609 A2.5,2.5 0 0 1 423.5,340.109 L32.5,340.109 A2.5,2.5 0 0 1 30,337.609 L30,97.609 A2.5,2.5 0 0 1 32.5,95.109" style="stroke:#000;stroke-width:1.5;" fill="none"/><line x1="30" y1="118.719" x2="75.676" y2="118.719" style="stroke:#000;stroke-width:1.5;"/><text x="34" y="111.643" fill="#000" font-size="14" textLength="32.676" font-weight="700">docs</text></g><!--entity Api--><g class="entity" data-qualified-name="OpenData.Api" id="ent0002" data-source-line="7"><path d="M730.5,130.609 L771.5,130.609 A3.75,3.75 0 0 1 774,133.109 L781,151.609 L925.113,151.609 A2.5,2.5 0 0 1 927.613,154.109 L927.613,201.328 A2.5,2.5 0 0 1 925.113,203.828 L730.5,203.828 A2.5,2.5 0 0 1 728,201.328 L728,133.109 A2.5,2.5 0 0 1 730.5,130.609" style="stroke:#181818;stroke-width:0.5;" fill="#F1F1F1"/><line x1="728" y1="151.609" x2="781" y2="151.609" style="stroke:#181818;stroke-width:0.5;"/><text x="738" y="173.143" fill="#000" font-size="14" textLength="81.737">opendata-api</text><text x="738" y="190.752" fill="#000" font-size="14" textLength="169.613">(contracts, PluginRegistrar)</text></g><!--entity Common--><g class="entity" data-qualified-name="OpenData.Common" id="ent0003" data-source-line="8"><path d="M819,259.609 L860,259.609 A3.75,3.75 0 0 1 862.5,262.109 L869.5,280.609 L1007.372,280.609 A2.5,2.5 0 0 1 1009.872,283.109 L1009.872,330.328 A2.5,2.5 0 0 1 1007.372,332.828 L819,332.828 A2.5,2.5 0 0 1 816.5,330.328 L816.5,262.109 A2.5,2.5 0 0 1 819,259.609" style="stroke:#181818;stroke-width:0.5;" fill="#F1F1F1"/><line x1="816.5" y1="280.609" x2="869.5" y2="280.609" style="stroke:#181818;stroke-width:0.5;"/><text x="826.5" y="302.143" fill="#000" font-size="14" textLength="116.737">opendata-common</text><text x="826.5" y="319.752" fill="#000" font-size="14" textLength="163.372">(JDBC, SQL script runner)</text></g><!--entity Core--><g class="entity" data-qualified-name="OpenData.Core" id="ent0004" data-source-line="9"><path d="M816.5,388.609 L857.5,388.609 A3.75,3.75 0 0 1 860,391.109 L867,409.609 L1009.527,409.609 A2.5,2.5 0 0 1 1012.027,412.109 L1012.027,459.328 A2.5,2.5 0 0 1 1009.527,461.828 L816.5,461.828 A2.5,2.5 0 0 1 814,459.328 L814,391.109 A2.5,2.5 0 0 1 816.5,388.609" style="stroke:#181818;stroke-width:0.5;" fill="#F1F1F1"/><line x1="814" y1="409.609" x2="867" y2="409.609" style="stroke:#181818;stroke-width:0.5;"/><text x="824" y="431.143" fill="#000" font-size="14" textLength="90.289">opendata-core</text><text x="824" y="448.752" fill="#000" font-size="14" textLength="168.027">(runtime, GUI/CLI, registry)</text></g><!--entity Sql--><g class="entity" data-qualified-name="OpenData.Sql" id="ent0010" data-source-line="16"><path d="M710.5,268.109 L751.5,268.109 A3.75,3.75 0 0 1 754,270.609 L761,289.109 L775.5,289.109 A2.5,2.5 0 0 1 778,291.609 L778,321.219 A2.5,2.5 0 0 1 775.5,323.719 L710.5,323.719 A2.5,2.5 0 0 1 708,321.219 L708,270.609 A2.5,2.5 0 0 1 710.5,268.109" style="stroke:#181818;stroke-width:0.5;" fill="#F1F1F1"/><line x1="708" y1="289.109" x2="761" y2="289.109" style="stroke:#181818;stroke-width:0.5;"/><text x="718" y="310.643" fill="#000" font-size="14" textLength="17.896">sql</text></g><!--entity Config--><g class="entity" data-qualified-name="OpenData.Config" id="ent0016" data-source-line="23"><path d="M622.5,268.109 L663.5,268.109 A3.75,3.75 0 0 1 666,270.609 L673,289.109 L687.5,289.109 A2.5,2.5 0 0 1 690,291.609 L690,321.219 A2.5,2.5 0 0 1 687.5,323.719 L622.5,323.719 A2.5,2.5 0 0 1 620,321.219 L620,270.609 A2.5,2.5 0 0 1 622.5,268.109" style="stroke:#181818;stroke-width:0.5;" fill="#F1F1F1"/><line x1="620" y1="289.109" x2="673" y2="289.109" style="stroke:#181818;stroke-width:0.5;"/><text x="630" y="310.643" fill="#000" font-size="14" textLength="37.358">config</text></g><!--entity Scripts--><g class="entity" data-qualified-name="OpenData.Scripts" id="ent0017" data-source-line="24"><path d="M515.5,397.109 L556.5,397.109 A3.75,3.75 0 0 1 559,399.609 L566,418.109 L580.948,418.109 A2.5,2.5 0 0 1 583.448,420.609 L583.448,450.219 A2.5,2.5 0 0 1 580.948,452.719 L515.5,452.719 A2.5,2.5 0 0 1 513,450.219 L513,399.609 A2.5,2.5 0 0 1 515.5,397.109" style="stroke:#181818;stroke-width:0.5;" fill="#F1F1F1"/><line x1="513" y1="418.109" x2="566" y2="418.109" style="stroke:#181818;stroke-width:0.5;"/><text x="523" y="439.643" fill="#000" font-size="14" textLength="40.448">scripts</text></g><!--entity Github--><g class="entity" data-qualified-name="OpenData.Github" id="ent0018" data-source-line="25"><path d="M532.5,268.109 L573.5,268.109 A3.75,3.75 0 0 1 576,270.609 L583,289.109 L599.534,289.109 A2.5,2.5 0 0 1 602.034,291.609 L602.034,321.219 A2.5,2.5 0 0 1 599.534,323.719 L532.5,323.719 A2.5,2.5 0 0 1 530,321.219 L530,270.609 A2.5,2.5 0 0 1 532.5,268.109" style="stroke:#181818;stroke-width:0.5;" fill="#F1F1F1"/><line x1="530" y1="289.109" x2="583" y2="289.109" style="stroke:#181818;stroke-width:0.5;"/><text x="540" y="310.643" fill="#000" font-size="14" textLength="42.034">.github</text></g><!--entity Tools--><g class="entity" data-qualified-name="OpenData.Tools" id="ent0019" data-source-line="26"><path d="M444.5,268.109 L485.5,268.109 A3.75,3.75 0 0 1 488,270.609 L495,289.109 L509.5,289.109 A2.5,2.5 0 0 1 512,291.609 L512,321.219 A2.5,2.5 0 0 1 509.5,323.719 L444.5,323.719 A2.5,2.5 0 0 1 442,321.219 L442,270.609 A2.5,2.5 0 0 1 444.5,268.109" style="stroke:#181818;stroke-width:0.5;" fill="#F1F1F1"/><line x1="442" y1="289.109" x2="495" y2="289.109" style="stroke:#181818;stroke-width:0.5;"/><text x="452" y="310.643" fill="#000" font-size="14" textLength="29.572">tools</text></g><!--entity ProviderProjects--><g class="entity" data-qualified-name="OpenData.opendata-plugins.ProviderProjects" id="ent0006" data-source-line="11"><path d="M1340.5,259.609 L1381.5,259.609 A3.75,3.75 0 0 1 1384,262.109 L1391,280.609 L1505.172,280.609 A2.5,2.5 0 0 1 1507.672,283.109 L1507.672,330.328 A2.5,2.5 0 0 1 1505.172,332.828 L1340.5,332.828 A2.5,2.5 0 0 1 1338,330.328 L1338,262.109 A2.5,2.5 0 0 1 1340.5,259.609" style="stroke:#181818;stroke-width:0.5;" fill="#F1F1F1"/><line x1="1338" y1="280.609" x2="1391" y2="280.609" style="stroke:#181818;stroke-width:0.5;"/><text x="1348" y="302.143" fill="#000" font-size="14" textLength="132.33">opendata-plugin-&lt;id></text><text x="1348" y="319.752" fill="#000" font-size="14" textLength="139.672">(provider code + tests)</text></g><!--entity Resources--><g class="entity" data-qualified-name="OpenData.opendata-plugins.Resources" id="ent0007" data-source-line="12"><path d="M1125,130.609 L1166,130.609 A3.75,3.75 0 0 1 1168.5,133.109 L1175.5,151.609 L1308.758,151.609 A2.5,2.5 0 0 1 1311.258,154.109 L1311.258,201.328 A2.5,2.5 0 0 1 1308.758,203.828 L1125,203.828 A2.5,2.5 0 0 1 1122.5,201.328 L1122.5,133.109 A2.5,2.5 0 0 1 1125,130.609" style="stroke:#181818;stroke-width:0.5;" fill="#F1F1F1"/><line x1="1122.5" y1="151.609" x2="1175.5" y2="151.609" style="stroke:#181818;stroke-width:0.5;"/><text x="1132.5" y="173.143" fill="#000" font-size="14" textLength="115.938">provider resources</text><text x="1132.5" y="190.752" fill="#000" font-size="14" textLength="158.758">(definition + index + SQL)</text></g><!--entity ProviderSupport--><g class="entity" data-qualified-name="OpenData.opendata-plugins.ProviderSupport" id="ent0008" data-source-line="13"><path d="M1332.5,139.109 L1373.5,139.109 A3.75,3.75 0 0 1 1376,141.609 L1383,160.109 L1505.361,160.109 A2.5,2.5 0 0 1 1507.861,162.609 L1507.861,192.219 A2.5,2.5 0 0 1 1505.361,194.719 L1332.5,194.719 A2.5,2.5 0 0 1 1330,192.219 L1330,141.609 A2.5,2.5 0 0 1 1332.5,139.109" style="stroke:#181818;stroke-width:0.5;" fill="#F1F1F1"/><line x1="1330" y1="160.109" x2="1383" y2="160.109" style="stroke:#181818;stroke-width:0.5;"/><text x="1340" y="181.643" fill="#000" font-size="14" textLength="147.861">shared provider support</text></g><!--entity Tests--><g class="entity" data-qualified-name="OpenData.opendata-plugins.Tests" id="ent0009" data-source-line="14"><path d="M1384.5,397.109 L1425.5,397.109 A3.75,3.75 0 0 1 1428,399.609 L1435,418.109 L1461.638,418.109 A2.5,2.5 0 0 1 1464.138,420.609 L1464.138,450.219 A2.5,2.5 0 0 1 1461.638,452.719 L1384.5,452.719 A2.5,2.5 0 0 1 1382,450.219 L1382,399.609 A2.5,2.5 0 0 1 1384.5,397.109" style="stroke:#181818;stroke-width:0.5;" fill="#F1F1F1"/><line x1="1382" y1="418.109" x2="1435" y2="418.109" style="stroke:#181818;stroke-width:0.5;"/><text x="1392" y="439.643" fill="#000" font-size="14" textLength="52.138">test/java</text></g><!--entity Markdown--><g class="entity" data-qualified-name="OpenData.docs.Markdown" id="ent0012" data-source-line="18"><path d="M200.5,139.109 L241.5,139.109 A3.75,3.75 0 0 1 244,141.609 L251,160.109 L407.603,160.109 A2.5,2.5 0 0 1 410.103,162.609 L410.103,192.219 A2.5,2.5 0 0 1 407.603,194.719 L200.5,194.719 A2.5,2.5 0 0 1 198,192.219 L198,141.609 A2.5,2.5 0 0 1 200.5,139.109" style="stroke:#181818;stroke-width:0.5;" fill="#F1F1F1"/><line x1="198" y1="160.109" x2="251" y2="160.109" style="stroke:#181818;stroke-width:0.5;"/><text x="208" y="181.643" fill="#000" font-size="14" textLength="182.103">architecture / guides / plugins</text></g><!--entity Puml--><g class="entity" data-qualified-name="OpenData.docs.Puml" id="ent0013" data-source-line="19"><path d="M49,139.109 L90,139.109 A3.75,3.75 0 0 1 92.5,141.609 L99.5,160.109 L177.489,160.109 A2.5,2.5 0 0 1 179.989,162.609 L179.989,192.219 A2.5,2.5 0 0 1 177.489,194.719 L49,194.719 A2.5,2.5 0 0 1 46.5,192.219 L46.5,141.609 A2.5,2.5 0 0 1 49,139.109" style="stroke:#181818;stroke-width:0.5;" fill="#F1F1F1"/><line x1="46.5" y1="160.109" x2="99.5" y2="160.109" style="stroke:#181818;stroke-width:0.5;"/><text x="56.5" y="181.643" fill="#000" font-size="14" textLength="103.489">diagrams/source</text></g><!--entity Svg--><g class="entity" data-qualified-name="OpenData.docs.Svg" id="ent0014" data-source-line="20"><path d="M49,268.109 L90,268.109 A3.75,3.75 0 0 1 92.5,270.609 L99.5,289.109 L198.523,289.109 A2.5,2.5 0 0 1 201.023,291.609 L201.023,321.219 A2.5,2.5 0 0 1 198.523,323.719 L49,323.719 A2.5,2.5 0 0 1 46.5,321.219 L46.5,270.609 A2.5,2.5 0 0 1 49,268.109" style="stroke:#181818;stroke-width:0.5;" fill="#F1F1F1"/><line x1="46.5" y1="289.109" x2="99.5" y2="289.109" style="stroke:#181818;stroke-width:0.5;"/><text x="56.5" y="310.643" fill="#000" font-size="14" textLength="124.523">diagrams/generated</text></g><!--entity Manifests--><g class="entity" data-qualified-name="OpenData.docs.Manifests" id="ent0015" data-source-line="21"><path d="M298.5,268.109 L339.5,268.109 A3.75,3.75 0 0 1 342,270.609 L349,289.109 L383.41,289.109 A2.5,2.5 0 0 1 385.91,291.609 L385.91,321.219 A2.5,2.5 0 0 1 383.41,323.719 L298.5,323.719 A2.5,2.5 0 0 1 296,321.219 L296,270.609 A2.5,2.5 0 0 1 298.5,268.109" style="stroke:#181818;stroke-width:0.5;" fill="#F1F1F1"/><line x1="296" y1="289.109" x2="349" y2="289.109" style="stroke:#181818;stroke-width:0.5;"/><text x="306" y="310.643" fill="#000" font-size="14" textLength="59.91">manifests</text></g><g class="link" data-entity-1="ent0002" data-entity-2="ent0003" id="lnk20" data-link-type="dependency"><polygon points="888.981,259.223,887.3,249.519,886.2,255.068,880.651,253.968,888.981,259.223" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M851.903,203.824 C863.492,221.138 874.597,237.731 886.2,255.068" style="stroke:#181818;stroke-width:1;" fill="none"/></g><g class="link" data-entity-1="ent0003" data-entity-2="ent0004" id="lnk21" data-link-type="dependency"><polygon points="913,388.223,917,379.223,913,383.223,909,379.223,913,388.223" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M913,332.824 C913,350.138 913,365.886 913,383.223" style="stroke:#181818;stroke-width:1;" fill="none"/></g><g class="link" data-entity-1="ent0002" data-entity-2="ent0004" id="lnk22" data-link-type="dependency"><polygon points="849.529,388.592,844.782,379.962,845.547,385.567,839.943,386.332,849.529,388.592" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M812.639,203.911 C799.575,240.069 785.984,296.64 807,340.109 C816.352,359.452 828.579,372.674 845.547,385.567" style="stroke:#181818;stroke-width:1;" fill="none"/></g><g class="link" data-entity-1="ent0006" data-entity-2="ent0004" id="lnk23" data-link-type="dependency"><polygon points="1012.248,404.961,1021.845,407.176,1017.157,404.01,1020.323,399.322,1012.248,404.961" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M1353.739,332.628 C1347.155,335.377 1340.508,337.927 1334,340.109 C1318.719,345.233 1136.737,380.842 1017.157,404.01" style="stroke:#181818;stroke-width:1;" fill="none"/><text x="1283" y="366.104" fill="#000" font-size="13" textLength="127.918">runtime dependencies</text></g><g class="link" data-entity-1="ent0008" data-entity-2="ent0006" id="lnk24" data-link-type="dependency"><polygon points="1421.87,259.226,1425.584,250.104,1421.712,254.228,1417.588,250.356,1421.87,259.226" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M1419.858,195.354 C1420.446,214.012 1421.074,233.954 1421.712,254.228" style="stroke:#181818;stroke-width:1;" fill="none"/></g><g class="link" data-entity-1="ent0006" data-entity-2="ent0009" id="lnk25" data-link-type="dependency"><polygon points="1423,396.711,1427,387.711,1423,391.711,1419,387.711,1423,396.711" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M1423,332.824 C1423,353.073 1423,373.018 1423,391.711" style="stroke:#181818;stroke-width:1;" fill="none"/><text x="1425" y="366.104" fill="#000" font-size="13" textLength="59.249">verified by</text></g><g class="link" data-entity-1="ent0007" data-entity-2="ent0004" id="lnk26" data-link-type="dependency"><polygon points="967.248,388.419,976.828,386.135,971.222,385.384,971.972,379.778,967.248,388.419" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M1131.28,203.692 C1104.317,218.023 1076.104,236.67 1055,259.609 C1028.341,288.588 1042.249,309.086 1018,340.109 C1003.839,358.226 989.004,371.802 971.222,385.384" style="stroke:#181818;stroke-width:1;" fill="none"/><text x="1057" y="301.604" fill="#000" font-size="13" textLength="270.283">classpath catalogue and registration definitions</text></g><g class="link" data-entity-1="ent0010" data-entity-2="ent0004" id="lnk27" data-link-type="dependency"><polygon points="813.91,413.086,805.621,407.768,808.968,412.328,804.408,415.676,813.91,413.086" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M716.06,324.516 C710.538,329.823 704.676,335.243 699,340.109 C693.095,345.172 688.478,343.653 685,350.609 C681.025,358.56 679.479,363.643 685,370.609 C701.446,391.361 755.236,404.088 808.968,412.328" style="stroke:#181818;stroke-width:1;" fill="none"/><text x="687" y="366.104" fill="#000" font-size="13" textLength="103.346">database contract</text></g><g class="link" data-entity-1="ent0013" data-entity-2="ent0014" id="lnk28" data-link-type="dependency"><polygon points="121.644,267.91,124.853,258.598,121.213,262.928,116.882,259.288,121.644,267.91" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M115.36,195.354 C117.216,216.782 119.358,241.512 121.213,262.928" style="stroke:#181818;stroke-width:1;" fill="none"/><text x="122" y="237.104" fill="#000" font-size="13" textLength="52.038">rendered</text></g><g class="link" data-entity-1="ent0012" data-entity-2="ent0015" id="lnk29" data-link-type="dependency"><polygon points="295.828,281.516,289.143,274.283,291.236,279.539,285.98,281.631,295.828,281.516" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M261.737,195.329 C246.598,208.618 235.385,225.244 245,241.609 C256.115,260.528 272.024,271.269 291.236,279.539" style="stroke:#181818;stroke-width:1;" fill="none"/><text x="247" y="237.104" fill="#000" font-size="13" textLength="77.321">composed by</text></g><g class="link" data-entity-1="ent0015" data-entity-2="ent0017" id="lnk30" data-link-type="dependency"><polygon points="512.765,424.828,503.873,420.593,507.766,424.697,503.663,428.59,512.765,424.828" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M339.536,324.328 C340.182,339.717 343.648,358.284 355,370.609 C395.633,414.728 464.139,423.55 507.766,424.697" style="stroke:#181818;stroke-width:1;" fill="none"/><text x="357" y="366.104" fill="#000" font-size="13" textLength="175.621">existing documentation engine</text></g><g class="link" data-entity-1="ent0016" data-entity-2="ent0017" id="lnk31" data-link-type="dependency"><polygon points="570.916,396.91,579.774,392.604,574.138,393.086,573.656,387.45,570.916,396.91" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M632.046,324.354 C613.992,345.782 592.182,371.67 574.138,393.086" style="stroke:#181818;stroke-width:1;" fill="none"/></g><g class="link" data-entity-1="ent0018" data-entity-2="ent0017" id="lnk32" data-link-type="dependency"><polygon points="551.855,396.91,557.078,388.56,552.557,391.959,549.158,387.437,551.855,396.91" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M562.139,324.354 C559.102,345.782 555.592,370.543 552.557,391.959" style="stroke:#181818;stroke-width:1;" fill="none"/></g><g class="link" data-entity-1="ent0019" data-entity-2="ent0017" id="lnk33" data-link-type="dependency"><polygon points="549.724,397.023,553.528,387.939,549.616,392.024,545.53,388.112,549.724,397.023" fill="#181818" style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/><path d="M503.127,324.477 C508.811,329.899 514.942,335.372 521,340.109 C527.996,345.579 533.16,343.163 538,350.609 C546.843,364.214 549.295,377.233 549.616,392.024" style="stroke:#181818;stroke-width:1;" fill="none"/></g><?plantuml-src TLJ1Rjim3BthAxYUDYnPxiDGO6s1eaE7TKbtsuML64MjBQcId3KO-k-Z93knq-mackHx9CLdlVC1TOlGuCvr2M9B2IsAP593yCEJlSA4i2Jleaakx62LGYTJ5qZ49sCz1cmXRb2vFyPgM6CJnn6FyWarhTAEwG999jSD2R5sZQ80PqE5C_Wh00QlOwzYxnoz-MtVIsTJG9dY3EwQJXkx96qYkyA7Cy08Nxqv1PQkRPrb_BUhYyiPh7xUGfJ1-0IXivPwy6N9EeqFn6XEJgQb6Lp_kbbStjxCU8vIVZSGy5sSWFlIQgoJ_JS-_sBKELVnmMrDJf1E4No4H375Mk2k3_7vo3SO9tHxNA3ekY0fCfcYjR4c6MUPoLX5Btpo_9LlEMHEY7Y7WHJi-MBdlGjfqi6g-YQutEZY4RTOCkzpsnn_7Tr8V6vARFNSZBpAoJTtWq5kJA8YBrY0xhXeP6D_bSpo7SCJYyrEWCgWPhd5HPsiDjsrpUaaJRnzJAHgMrizIMlHcdKUeo_NVnqDnPfS6zqB89lZWOlAAdvLxL7qapPfqpsKw7KnHy7aN5E1zzaIhqAmkc4-Fn-4Me_UmyexXFdZM2hx27o6NiUWA2kGh3IiWAFDblmtUZl9MZRDj5iAPcrOEGyxiLVMkAviC4QFQGEIPTyutH6WLSDVX4Mc1yL6mJePu_FFye2HO7W6HDvioU3LvS7oEAnTCKYZnFQBoosubj-lskF1NnZgUZY7NhYR_8InCBkMRAgDaMNbaQWx7aD4tTt4LNOszlm3?></g></svg>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 2.42.4 (0)
+ -->
+<!-- Pages: 1 -->
+<svg width="998pt" height="216pt"
+ viewBox="0.00 0.00 997.50 216.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 212)">
+<polygon fill="white" stroke="transparent" points="-4,4 -4,-212 993.5,-212 993.5,4 -4,4"/>
+<text text-anchor="middle" x="494.75" y="-189.6" font-family="Times,serif" font-size="18.00">OpenData 4.0.0 — repository structure</text>
+<!-- root -->
+<g id="node1" class="node">
+<title>root</title>
+<polygon fill="#edf3f8" stroke="black" points="448.5,-180 445.5,-184 424.5,-184 421.5,-180 382.5,-180 382.5,-144 448.5,-144 448.5,-180"/>
+<text text-anchor="middle" x="415.5" y="-159.2" font-family="Arial" font-size="11.00">OpenData</text>
+</g>
+<!-- api -->
+<g id="node2" class="node">
+<title>api</title>
+<polygon fill="#edf3f8" stroke="black" points="111,-108 108,-112 87,-112 84,-108 0,-108 0,-72 111,-72 111,-108"/>
+<text text-anchor="middle" x="55.5" y="-87.2" font-family="Arial" font-size="11.00">opendata&#45;api (JAR)</text>
+</g>
+<!-- root&#45;&gt;api -->
+<g id="edge1" class="edge">
+<title>root&#45;&gt;api</title>
+<path fill="none" stroke="#586779" d="M382.15,-155.88C327.31,-147.26 214.77,-128.76 120.5,-108 117.42,-107.32 114.27,-106.6 111.1,-105.85"/>
+</g>
+<!-- common -->
+<g id="node3" class="node">
+<title>common</title>
+<polygon fill="#edf3f8" stroke="black" points="267.5,-108 264.5,-112 243.5,-112 240.5,-108 129.5,-108 129.5,-72 267.5,-72 267.5,-108"/>
+<text text-anchor="middle" x="198.5" y="-87.2" font-family="Arial" font-size="11.00">opendata&#45;common (JAR)</text>
+</g>
+<!-- root&#45;&gt;common -->
+<g id="edge2" class="edge">
+<title>root&#45;&gt;common</title>
+<path fill="none" stroke="#586779" d="M382.07,-150.22C347.24,-138.98 292.15,-121.21 251.41,-108.07"/>
+</g>
+<!-- core -->
+<g id="node4" class="node">
+<title>core</title>
+<polygon fill="#edf3f8" stroke="black" points="403.5,-108 400.5,-112 379.5,-112 376.5,-108 285.5,-108 285.5,-72 403.5,-72 403.5,-108"/>
+<text text-anchor="middle" x="344.5" y="-87.2" font-family="Arial" font-size="11.00">opendata&#45;core (JAR)</text>
+</g>
+<!-- root&#45;&gt;core -->
+<g id="edge3" class="edge">
+<title>root&#45;&gt;core</title>
+<path fill="none" stroke="#586779" d="M397.95,-143.7C386.94,-132.85 372.82,-118.92 361.85,-108.1"/>
+</g>
+<!-- plugins -->
+<g id="node5" class="node">
+<title>plugins</title>
+<polygon fill="#edf3f8" stroke="black" points="553,-108 550,-112 529,-112 526,-108 422,-108 422,-72 553,-72 553,-108"/>
+<text text-anchor="middle" x="487.5" y="-87.2" font-family="Arial" font-size="11.00">opendata&#45;plugins (JAR)</text>
+</g>
+<!-- root&#45;&gt;plugins -->
+<g id="edge4" class="edge">
+<title>root&#45;&gt;plugins</title>
+<path fill="none" stroke="#586779" d="M433.3,-143.7C444.46,-132.85 458.79,-118.92 469.91,-108.1"/>
+</g>
+<!-- launcher -->
+<g id="node6" class="node">
+<title>launcher</title>
+<polygon fill="#edf3f8" stroke="black" points="801.5,-108 798.5,-112 777.5,-112 774.5,-108 571.5,-108 571.5,-72 801.5,-72 801.5,-108"/>
+<text text-anchor="middle" x="686.5" y="-87.2" font-family="Arial" font-size="11.00">opendata&#45;launcher (POM + integration tests)</text>
+</g>
+<!-- root&#45;&gt;launcher -->
+<g id="edge5" class="edge">
+<title>root&#45;&gt;launcher</title>
+<path fill="none" stroke="#586779" d="M448.73,-152.42C491.34,-141.41 566.22,-122.07 620.58,-108.03"/>
+</g>
+<!-- support -->
+<g id="node7" class="node">
+<title>support</title>
+<polygon fill="#edf3f8" stroke="black" points="989.5,-108 986.5,-112 965.5,-112 962.5,-108 819.5,-108 819.5,-72 989.5,-72 989.5,-108"/>
+<text text-anchor="middle" x="904.5" y="-87.2" font-family="Arial" font-size="11.00">config / docs / scripts / sql / tools</text>
+</g>
+<!-- root&#45;&gt;support -->
+<g id="edge6" class="edge">
+<title>root&#45;&gt;support</title>
+<path fill="none" stroke="#586779" d="M448.61,-157.07C516.57,-148.9 676.71,-129.06 810.5,-108 813.45,-107.54 816.45,-107.05 819.48,-106.56"/>
+</g>
+<!-- octopus -->
+<g id="node8" class="node">
+<title>octopus</title>
+<polygon fill="#edf3f8" stroke="black" points="235.5,-36 232.5,-40 211.5,-40 208.5,-36 53.5,-36 53.5,0 235.5,0 235.5,-36"/>
+<text text-anchor="middle" x="144.5" y="-21.2" font-family="Arial" font-size="11.00">Octopus statements + adjustments</text>
+<text text-anchor="middle" x="144.5" y="-9.2" font-family="Arial" font-size="11.00">Shared: octopus.common</text>
+</g>
+<!-- plugins&#45;&gt;octopus -->
+<g id="edge7" class="edge">
+<title>plugins&#45;&gt;octopus</title>
+<path fill="none" stroke="#586779" d="M421.67,-73.97C418.57,-73.3 415.5,-72.64 412.5,-72 353.11,-59.4 286.11,-46.15 233.96,-36.05"/>
+</g>
+<!-- electric -->
+<g id="node9" class="node">
+<title>electric</title>
+<polygon fill="#edf3f8" stroke="black" points="401.5,-36 398.5,-40 377.5,-40 374.5,-36 253.5,-36 253.5,0 401.5,0 401.5,-36"/>
+<text text-anchor="middle" x="327.5" y="-21.2" font-family="Arial" font-size="11.00">Electricity demand + supply</text>
+<text text-anchor="middle" x="327.5" y="-9.2" font-family="Arial" font-size="11.00">Shared: neso</text>
+</g>
+<!-- plugins&#45;&gt;electric -->
+<g id="edge8" class="edge">
+<title>plugins&#45;&gt;electric</title>
+<path fill="none" stroke="#586779" d="M448.36,-71.88C423.47,-60.99 391.38,-46.95 366.51,-36.07"/>
+</g>
+<!-- ofgem -->
+<g id="node10" class="node">
+<title>ofgem</title>
+<polygon fill="#edf3f8" stroke="black" points="473.5,-36 470.5,-40 449.5,-40 446.5,-36 419.5,-36 419.5,0 473.5,0 473.5,-36"/>
+<text text-anchor="middle" x="446.5" y="-15.2" font-family="Arial" font-size="11.00">Ofgem</text>
+</g>
+<!-- plugins&#45;&gt;ofgem -->
+<g id="edge9" class="edge">
+<title>plugins&#45;&gt;ofgem</title>
+<path fill="none" stroke="#586779" d="M477.37,-71.7C471.01,-60.85 462.85,-46.92 456.52,-36.1"/>
+</g>
+<!-- meteo -->
+<g id="node11" class="node">
+<title>meteo</title>
+<polygon fill="#edf3f8" stroke="black" points="565,-36 562,-40 541,-40 538,-36 492,-36 492,0 565,0 565,-36"/>
+<text text-anchor="middle" x="528.5" y="-15.2" font-family="Arial" font-size="11.00">OpenMeteo</text>
+</g>
+<!-- plugins&#45;&gt;meteo -->
+<g id="edge10" class="edge">
+<title>plugins&#45;&gt;meteo</title>
+<path fill="none" stroke="#586779" d="M497.63,-71.7C503.99,-60.85 512.15,-46.92 518.48,-36.1"/>
+</g>
+<!-- resources -->
+<g id="node12" class="node">
+<title>resources</title>
+<polygon fill="#edf3f8" stroke="black" points="816,-36 813,-40 792,-40 789,-36 583,-36 583,0 816,0 816,-36"/>
+<text text-anchor="middle" x="699.5" y="-15.2" font-family="Arial" font-size="11.00">One catalogue, six definitions, six SQL scripts</text>
+</g>
+<!-- plugins&#45;&gt;resources -->
+<g id="edge11" class="edge">
+<title>plugins&#45;&gt;resources</title>
+<path fill="none" stroke="#586779" d="M539.09,-71.97C572.06,-61.08 614.66,-47.01 647.68,-36.11"/>
+</g>
+<!-- tests -->
+<g id="node13" class="node">
+<title>tests</title>
+<polygon fill="#edf3f8" stroke="black" points="917,-36 914,-40 893,-40 890,-36 834,-36 834,0 917,0 917,-36"/>
+<text text-anchor="middle" x="875.5" y="-15.2" font-family="Arial" font-size="11.00">Provider tests</text>
+</g>
+<!-- plugins&#45;&gt;tests -->
+<g id="edge12" class="edge">
+<title>plugins&#45;&gt;tests</title>
+<path fill="none" stroke="#586779" d="M553.28,-73.75C556.39,-73.14 559.48,-72.55 562.5,-72 678.58,-50.94 710.68,-63.11 825.5,-36 828.27,-35.35 831.1,-34.6 833.93,-33.8"/>
+</g>
+</g>
+</svg>

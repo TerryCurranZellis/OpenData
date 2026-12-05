@@ -1,7 +1,7 @@
 # Octopus Energy Statement Architecture
 
 **Document ID:** ARCH-027
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Status:** Runtime, generic upsert integration and dry-run implemented; live acceptance pending
 **Baseline date:** 15 August 2026  
 

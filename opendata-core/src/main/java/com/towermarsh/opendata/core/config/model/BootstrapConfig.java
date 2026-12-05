@@ -20,7 +20,7 @@ import java.util.Objects;
  * @param values additional bootstrap values
  *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 public record BootstrapConfig(
         String applicationName,

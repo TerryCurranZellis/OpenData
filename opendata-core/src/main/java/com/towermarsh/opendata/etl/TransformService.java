@@ -15,7 +15,7 @@ import java.util.Objects;
  * Performs transformation of extracted data.
  *
  * @author Terry Curran
- * @version 4.2.0
+ * @version 4.4.0
  */
 public class TransformService {
 
@@ -26,7 +26,7 @@ public class TransformService {
      * @return transformed records
      */
     public List<Map<String, String>> transform(
-            List<Map<String, String>> records) {
+            final List<Map<String, String>> records) {
 
         return mapRecords(records, this::cleanRecord);
     }
@@ -45,8 +45,8 @@ public class TransformService {
      * @return transformed records in input order
      */
     public <S, T> List<T> mapRecords(
-            List<? extends S> records,
-            Function<? super S, ? extends T> mapping) {
+            final List<? extends S> records,
+            final Function<? super S, ? extends T> mapping) {
         Objects.requireNonNull(records, "records");
         Objects.requireNonNull(mapping, "mapping");
         return records.stream().map(mapping).collect(Collectors.toList());
@@ -59,7 +59,7 @@ public class TransformService {
      * @return result of clean record
      */
     private Map<String, String> cleanRecord(
-            Map<String, String> record) {
+            final Map<String, String> record) {
 
         record.replaceAll(
                 (key, value)

@@ -1,7 +1,7 @@
 # 2. Prerequisites and Installation
 
 **Document ID:** USER-002  
-**Current checked-in source:** OpenData Maven 4.2.0  
+**Documentation version:** 4.0.0  
 **First-run GUI feature baseline:** OpenData 4.0.0
 
 ## Required software

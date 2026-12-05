@@ -17,10 +17,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * @author Terry Curran
  * @since 4.3.0
- * @version 4.3.0
+ * @version 4.4.0
  */
 class ValueRecordsTest {
 
+    /**
+     * Verifies that the implementation exposes record components and legacy accessors.
+     */
     @Test
     void exposesRecordComponentsAndLegacyAccessors() {
         var timestamp = LocalDateTime.of(2026, 11, 30, 12, 0);
@@ -40,6 +43,9 @@ class ValueRecordsTest {
         assertTrue(imported.isSuccessful());
     }
 
+    /**
+     * Verifies that the implementation defines source and dataset as immutable records.
+     */
     @Test
     void definesSourceAndDatasetAsImmutableRecords() {
         var source = new DataSourceDefinition("NESO", "electricity supply", "https://example.com");
@@ -55,6 +61,9 @@ class ValueRecordsTest {
         assertEquals(dataset, new DatasetDefinition("supply", "Electricity supply", source));
     }
 
+    /**
+     * Verifies that the implementation rejects missing download path.
+     */
     @Test
     void rejectsMissingDownloadPath() {
         assertThrows(NullPointerException.class,

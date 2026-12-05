@@ -15,11 +15,14 @@ import java.util.logging.Logger;
  * Shared logging and resource-shutdown helpers for plugin execution entry points.
  *
  * @author Terry Curran
- * @version 4.1.0
+ * @version 4.4.0
  * @since 3.3.0
  */
 public final class PluginExecutionSupport {
 
+    /**
+     * Creates a plugin execution support instance.
+     */
     private PluginExecutionSupport() {
         // Utility class.
     }

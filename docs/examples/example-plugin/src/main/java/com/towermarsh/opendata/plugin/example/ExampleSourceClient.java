@@ -14,7 +14,7 @@ import java.util.Objects;
  * Minimal HTTP extraction example; production code needs source-specific limits.
  *
  * @author Terry Curran
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class ExampleSourceClient {
 

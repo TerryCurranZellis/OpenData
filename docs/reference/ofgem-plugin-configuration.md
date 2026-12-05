@@ -1,7 +1,7 @@
 # Ofgem Plugin Configuration Reference
 
 **Document ID:** REF-CONFIG-OFGEM-001
-**Version:** 3.0.0  
+**Version:** 4.0.0  
 **Status:** Current active configuration
 **Baseline date:** 15 August 2026  
 

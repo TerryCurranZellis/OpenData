@@ -2,7 +2,7 @@
 
 **Document ID:** ARCH-INDEX-001
 **Version:** 4.0.0  
-**Status:** Version 4.0.0 application baseline; 4.1.0 dependency refactor under review
+**Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
 **Minimum Java version:** 24
 

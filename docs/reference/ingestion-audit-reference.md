@@ -1,8 +1,8 @@
 # Ingestion Audit Reference
 
 **Document ID:** REF-AUDIT-001  
-**Version:** 3.0.0  
-**Status:** Version 3.0.0 implementation reference  
+**Version:** 4.0.0  
+**Status:** Current version 4 documentation
 **Baseline date:** 3 August 2026  
 **Minimum Java version:** 24
 

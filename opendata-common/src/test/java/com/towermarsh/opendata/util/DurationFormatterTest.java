@@ -11,22 +11,31 @@ import java.time.Duration;
 import org.junit.jupiter.api.Test;
 import com.towermarsh.opendata.foundation.DurationFormatter;
 
-/** Tests shared elapsed-duration formatting. @version 4.2.0
+/** Tests shared elapsed-duration formatting. @version 4.4.0
  * @author Terry Curran
  */
 class DurationFormatterTest {
 
+    /**
+     * Verifies that the implementation formats zero and sub hour durations.
+     */
     @Test
     void formatsZeroAndSubHourDurations() {
         assertEquals("00:00:00", DurationFormatter.formatElapsed(Duration.ZERO));
         assertEquals("00:02:03", DurationFormatter.formatElapsed(Duration.ofSeconds(123)));
     }
 
+    /**
+     * Verifies that the implementation preserves total hours beyond one day.
+     */
     @Test
     void preservesTotalHoursBeyondOneDay() {
         assertEquals("49:02:03", DurationFormatter.formatElapsed(Duration.ofHours(49).plusMinutes(2).plusSeconds(3)));
     }
 
+    /**
+     * Verifies that the implementation rejects negative durations.
+     */
     @Test
     void rejectsNegativeDurations() {
         assertThrows(IllegalArgumentException.class,

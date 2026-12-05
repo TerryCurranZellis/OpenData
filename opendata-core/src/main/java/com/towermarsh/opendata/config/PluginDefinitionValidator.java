@@ -17,7 +17,7 @@ import com.towermarsh.opendata.config.model.PluginDefinition;
  * Validates structural and cross-reference rules for plugin definitions.
  *
  * @author Terry Curran
- * @version 4.3.0
+ * @version 4.4.0
  */
 public class PluginDefinitionValidator {
 
@@ -44,7 +44,7 @@ public class PluginDefinitionValidator {
                     "Plugin must define at least one endpoint or one property.");
         }
 
-        final Set<String> endpointNames = new HashSet<>();
+        Set<String> endpointNames = new HashSet<>();
         definition.endpoints().stream().map((var endpoint) -> {
             if (!endpointNames.add(endpoint.name().toLowerCase())) {
                 throw new ConfigurationException(

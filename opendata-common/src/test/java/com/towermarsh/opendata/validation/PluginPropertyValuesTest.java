@@ -23,13 +23,16 @@ import org.junit.jupiter.api.Test;
  * Tests shared typed plugin-property parsing.
  *
  * @author Terry Curran
- * @version 2.0.0
+ * @version 4.4.0
  */
 class PluginPropertyValuesTest {
 
+    /**
+     * Verifies that the implementation parses supported common types.
+     */
     @Test
     void parsesSupportedCommonTypes() {
-        final PluginPropertyValues values = new PluginPropertyValues(definition(Map.of(
+        PluginPropertyValues values = new PluginPropertyValues(definition(Map.of(
                 "count", property("count", "42", PluginPropertyType.INTEGER),
                 "enabled", property("enabled", "yes", PluginPropertyType.BOOLEAN),
                 "timeout", property("timeout", "PT30S", PluginPropertyType.DURATION),
@@ -42,12 +45,15 @@ class PluginPropertyValuesTest {
         assertFalse(values.booleanValue("missing", false));
     }
 
+    /**
+     * Verifies that the implementation reports plugin and property without exposing invalid value.
+     */
     @Test
     void reportsPluginAndPropertyWithoutExposingInvalidValue() {
-        final PluginPropertyValues values = new PluginPropertyValues(definition(Map.of(
+        PluginPropertyValues values = new PluginPropertyValues(definition(Map.of(
                 "enabled", property("enabled", "secret-invalid-value", PluginPropertyType.BOOLEAN))));
 
-        final IllegalArgumentException exception = assertThrows(
+        IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
                 () -> values.booleanValue("enabled", false));
 
@@ -56,6 +62,12 @@ class PluginPropertyValuesTest {
         assertFalse(exception.getMessage().contains("secret-invalid-value"));
     }
 
+    /**
+     * Definition.
+     *
+     * @param properties properties
+     * @return result of definition
+     */
     private static PluginDefinition definition(
             final Map<String, PluginPropertyDefinition> properties) {
         return new PluginDefinition(
@@ -71,6 +83,14 @@ class PluginPropertyValuesTest {
                 Map.of());
     }
 
+    /**
+     * Property.
+     *
+     * @param name name
+     * @param value value
+     * @param type type
+     * @return result of property
+     */
     private static PluginPropertyDefinition property(
             final String name,
             final String value,

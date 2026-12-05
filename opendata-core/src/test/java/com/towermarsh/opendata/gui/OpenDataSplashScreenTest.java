@@ -12,10 +12,13 @@ import org.junit.jupiter.api.Test;
  * Tests the startup splash policy without starting the JavaFX toolkit.
  *
  * @author Terry Curran
- * @version 3.0.0
+ * @version 4.4.0
  */
 class OpenDataSplashScreenTest {
 
+    /**
+     * Verifies that the implementation minimum display duration is five seconds.
+     */
     @Test
     void minimumDisplayDurationIsFiveSeconds() {
         assertEquals(5_000.0,

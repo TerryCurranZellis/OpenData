@@ -31,7 +31,7 @@ import com.towermarsh.opendata.exception.DownloadException;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.1.0
+ * @version 4.4.0
  */
 public final class DirectHttpDownloadStrategy {
 
@@ -43,7 +43,7 @@ public final class DirectHttpDownloadStrategy {
      * @param connectTimeout connection timeout
      */
     public DirectHttpDownloadStrategy(
-            Duration connectTimeout) {
+            final Duration connectTimeout) {
 
         Objects.requireNonNull(connectTimeout, "connectTimeout");
         this.httpClient = HttpClient.newBuilder()
@@ -63,10 +63,10 @@ public final class DirectHttpDownloadStrategy {
      * @throws DownloadException if the request or file operation fails
      */
     public ResolvedDownload download(
-            URI requestedUri,
-            Path destination,
-            Map<String, String> headers,
-            Duration requestTimeout) throws DownloadException {
+            final URI requestedUri,
+            final Path destination,
+            final Map<String, String> headers,
+            final Duration requestTimeout) throws DownloadException {
 
         Objects.requireNonNull(requestedUri, "requestedUri");
         Objects.requireNonNull(destination, "destination");
@@ -136,8 +136,8 @@ public final class DirectHttpDownloadStrategy {
      * @throws IOException if moving the completed file fails
      */
     private static void moveCompletedFile(
-            Path partFile,
-            Path destination) throws IOException {
+            final Path partFile,
+            final Path destination) throws IOException {
 
         try {
             Files.move(
@@ -158,7 +158,7 @@ public final class DirectHttpDownloadStrategy {
      *
      * @param file temporary file
      */
-    private static void deleteQuietly(Path file) {
+    private static void deleteQuietly(final Path file) {
         try {
             Files.deleteIfExists(file);
         } catch (IOException ignored) {

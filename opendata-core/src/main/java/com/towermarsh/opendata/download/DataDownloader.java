@@ -13,7 +13,7 @@ import java.net.URI;
  * Defines the contract for downloading OpenData files.
  *
  * @author Terry Curran
- * @version 1.0.0
+ * @version 4.4.0
  */
 public interface DataDownloader {
 
@@ -26,7 +26,7 @@ public interface DataDownloader {
      * @throws DownloadException if download fails
      */
     DataFile download(
-            URI sourceUri,
-            java.nio.file.Path destination)
+            final URI sourceUri,
+            final java.nio.file.Path destination)
             throws DownloadException;
 }

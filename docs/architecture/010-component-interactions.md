@@ -1,8 +1,8 @@
 # Component Interactions
 
 **Document ID:** ARCH-010  
-**Version:** 3.0.0  
-**Status:** Version 3.0.0 implementation baseline  
+**Version:** 4.0.0  
+**Status:** Current version 4 documentation
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24
 

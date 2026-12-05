@@ -14,12 +14,15 @@ import java.nio.charset.StandardCharsets;
  * integrated in the final GUI batch.
  *
  * @author Terry Curran
- * @version 3.0.0
+ * @version 4.4.0
  */
 final class OpenDataHelpContent {
 
     private static final String RESOURCE = "OpenDataHelp.txt";
 
+    /**
+     * Creates a open data help content instance.
+     */
     private OpenDataHelpContent() {
     }
 

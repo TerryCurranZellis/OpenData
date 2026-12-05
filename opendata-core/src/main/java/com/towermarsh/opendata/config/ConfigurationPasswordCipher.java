@@ -9,7 +9,7 @@ package com.towermarsh.opendata.config;
  * Encrypts and decrypts configuration secrets stored in properties.
  *
  * @author Terry Curran
- * @version 2.0.0
+ * @version 4.4.0
  */
 public interface ConfigurationPasswordCipher {
 
@@ -19,7 +19,7 @@ public interface ConfigurationPasswordCipher {
      * @param plainText plain-text value
      * @return encrypted value ready for storage
      */
-    String encrypt(String plainText);
+    String encrypt(final String plainText);
 
     /**
      * Decrypts one stored value.
@@ -27,7 +27,7 @@ public interface ConfigurationPasswordCipher {
      * @param storedValue stored value, encrypted or plain text
      * @return plain-text value
      */
-    String decrypt(String storedValue);
+    String decrypt(final String storedValue);
 
     /**
      * Checks whether one stored value is encrypted.
@@ -35,5 +35,5 @@ public interface ConfigurationPasswordCipher {
      * @param storedValue stored value
      * @return {@code true} when encrypted
      */
-    boolean isEncrypted(String storedValue);
+    boolean isEncrypted(final String storedValue);
 }
