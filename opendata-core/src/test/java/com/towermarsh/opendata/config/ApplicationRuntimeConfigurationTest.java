@@ -36,7 +36,7 @@ class ApplicationRuntimeConfigurationTest {
             }
 
             @Override
-            public Map<String, String> loadPluginProperties(final String pluginId) {
+            public Map<String, String> loadPluginProperties(String pluginId) {
                 return Map.of();
             }
         };
@@ -65,7 +65,7 @@ class ApplicationRuntimeConfigurationTest {
             }
 
             @Override
-            public Map<String, String> loadPluginProperties(final String pluginId) {
+            public Map<String, String> loadPluginProperties(String pluginId) {
                 return Map.of();
             }
         };

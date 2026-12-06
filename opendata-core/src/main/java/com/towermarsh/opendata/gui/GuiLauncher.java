@@ -40,7 +40,7 @@ public final class GuiLauncher {
      *
      * @param args arguments to expose to the JavaFX application
      */
-    public static void launch(final String... args) {
+    public static void launch(String... args) {
         OpenDataGuiApplication.launchGui(Objects.requireNonNull(args, "args"));
     }
 }

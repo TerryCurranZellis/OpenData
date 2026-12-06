@@ -54,7 +54,7 @@ public final class PdfTextExtractor {
      * @throws IOException if the file cannot be read, is not a valid PDF, or is
      * encrypted and cannot be opened without a password
      */
-    public static String extract(final Path pdfPath) throws IOException {
+    public static String extract( Path pdfPath) throws IOException {
         try (var document = Loader.loadPDF(pdfPath.toFile())) {
             var stripper = new PDFTextStripper();
             return stripper.getText(document);

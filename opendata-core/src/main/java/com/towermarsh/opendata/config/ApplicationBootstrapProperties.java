@@ -94,7 +94,7 @@ public record ApplicationBootstrapProperties(
      * @param encryptedPassword encrypted password text to persist
      * @return ordered file values
      */
-    public Map<String, String> toFileValues(final String encryptedPassword) {
+    public Map<String, String> toFileValues(String encryptedPassword) {
         Map<String, String> values = new LinkedHashMap<>();
         values.put("application.version", applicationVersion);
         values.put("application.use-database-properties", Boolean.toString(useDatabaseProperties));
@@ -110,7 +110,7 @@ public record ApplicationBootstrapProperties(
      * @param password resolved plain-text password
      * @return updated bootstrap properties
      */
-    public ApplicationBootstrapProperties withDatabasePassword(final String password) {
+    public ApplicationBootstrapProperties withDatabasePassword(String password) {
         return new ApplicationBootstrapProperties(
                 applicationVersion,
                 databaseUrl,
@@ -125,7 +125,7 @@ public record ApplicationBootstrapProperties(
      * @param enabled flag value
      * @return updated bootstrap properties
      */
-    public ApplicationBootstrapProperties withUseDatabaseProperties(final boolean enabled) {
+    public ApplicationBootstrapProperties withUseDatabaseProperties(boolean enabled) {
         return new ApplicationBootstrapProperties(
                 applicationVersion,
                 databaseUrl,
@@ -140,7 +140,7 @@ public record ApplicationBootstrapProperties(
      * @param values bootstrap override values
      * @return merged bootstrap properties
      */
-    public ApplicationBootstrapProperties merge(final Map<String, String> values) {
+    public ApplicationBootstrapProperties merge(Map<String, String> values) {
         var properties = new ApplicationPropertyValues(values);
         return new ApplicationBootstrapProperties(
                 properties.text("version", applicationVersion),
@@ -157,7 +157,7 @@ public record ApplicationBootstrapProperties(
      * @param fieldName field name
      * @return trimmed value
      */
-    private static String requireText(final String value, final String fieldName) {
+    private static String requireText(String value, String fieldName) {
         try {
             return ValidationRules.requireText(value, fieldName);
         } catch (IllegalArgumentException exception) {

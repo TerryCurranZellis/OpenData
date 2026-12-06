@@ -19,7 +19,7 @@ public interface ConfigurationPasswordCipher {
      * @param plainText plain-text value
      * @return encrypted value ready for storage
      */
-    String encrypt(final String plainText);
+    String encrypt(String plainText);
 
     /**
      * Decrypts one stored value.
@@ -27,7 +27,7 @@ public interface ConfigurationPasswordCipher {
      * @param storedValue stored value, encrypted or plain text
      * @return plain-text value
      */
-    String decrypt(final String storedValue);
+    String decrypt(String storedValue);
 
     /**
      * Checks whether one stored value is encrypted.
@@ -35,5 +35,5 @@ public interface ConfigurationPasswordCipher {
      * @param storedValue stored value
      * @return {@code true} when encrypted
      */
-    boolean isEncrypted(final String storedValue);
+    boolean isEncrypted(String storedValue);
 }

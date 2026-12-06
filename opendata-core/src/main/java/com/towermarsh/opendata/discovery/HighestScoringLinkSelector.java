@@ -40,7 +40,7 @@ public class HighestScoringLinkSelector implements DiscoveredLinkSelector {
      *
      * @param failOnTie whether equal best scores should be rejected
      */
-    public HighestScoringLinkSelector(final boolean failOnTie) {
+    public HighestScoringLinkSelector(boolean failOnTie) {
         this.failOnTie = failOnTie;
     }
 
@@ -55,8 +55,8 @@ public class HighestScoringLinkSelector implements DiscoveredLinkSelector {
      */
     @Override
     public DiscoveredLink select(
-            final List<DiscoveredLink> candidates,
-            final List<String> preferredTerms) throws DiscoveryException {
+            List<DiscoveredLink> candidates,
+            List<String> preferredTerms) throws DiscoveryException {
         Objects.requireNonNull(candidates, "candidates");
         var terms = DiscoveryTextNormalizer.normalizeTerms(preferredTerms);
         if (candidates.isEmpty()) {
@@ -84,7 +84,7 @@ public class HighestScoringLinkSelector implements DiscoveredLinkSelector {
      * @param terms preferred search terms
      * @return computed score
      */
-    private static int score(final DiscoveredLink link, final List<String> terms) {
+    private static int score(DiscoveredLink link, List<String> terms) {
         var fileName = DiscoveryTextNormalizer.normalizeFreeText(link.fileName());
         var descriptive = DiscoveryTextNormalizer.normalizeFreeText(link.linkText() + " " + link.title());
         var score = "https".equalsIgnoreCase(link.targetUri().getScheme()) ? 1 : 0;

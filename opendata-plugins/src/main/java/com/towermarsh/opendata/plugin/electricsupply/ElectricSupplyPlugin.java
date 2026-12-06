@@ -36,7 +36,7 @@ public final class ElectricSupplyPlugin implements OpenDataPlugin {
      *
      * @param definition resolved plugin definition
      */
-    public ElectricSupplyPlugin(final PluginDefinition definition) {
+    public ElectricSupplyPlugin( PluginDefinition definition) {
         Objects.requireNonNull(definition, "definition");
         if (!PLUGIN_ID.equals(definition.id())) {
             throw new IllegalArgumentException("Wrong plugin id: " + definition.id());
@@ -52,7 +52,7 @@ public final class ElectricSupplyPlugin implements OpenDataPlugin {
      * @throws Exception if execute fails
      */
     @Override
-    public PluginMetrics execute(final PluginExecutionContext context) throws Exception {
+    public PluginMetrics execute( PluginExecutionContext context) throws Exception {
         return initialise.execute(Objects.requireNonNull(context, "context"));
     }
 }

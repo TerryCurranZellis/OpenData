@@ -60,7 +60,7 @@ public final class OctopusPlugin implements OpenDataPlugin {
      *
      * @param definition resolved plugin definition
      */
-    public OctopusPlugin(final PluginDefinition definition) {
+    public OctopusPlugin( PluginDefinition definition) {
         this(OctopusConfiguration.from(definition));
     }
 
@@ -69,7 +69,7 @@ public final class OctopusPlugin implements OpenDataPlugin {
      *
      * @param configuration typed Octopus configuration
      */
-    public OctopusPlugin(final OctopusConfiguration configuration) {
+    public OctopusPlugin( OctopusConfiguration configuration) {
         this.configuration = Objects.requireNonNull(configuration, "configuration");
         this.initialise = new OctopusInitialise(configuration);
     }
@@ -82,7 +82,7 @@ public final class OctopusPlugin implements OpenDataPlugin {
      * @throws Exception if a pipeline phase fails
      */
     @Override
-    public PluginMetrics execute(final PluginExecutionContext context) throws Exception {
+    public PluginMetrics execute( PluginExecutionContext context) throws Exception {
         Objects.requireNonNull(context, "context");
         LOGGER.info(() -> "OctopusPlugin.execute starting (runId=%s, dryRun=%s)"
                 .formatted(context.runId(), context.dryRun()));

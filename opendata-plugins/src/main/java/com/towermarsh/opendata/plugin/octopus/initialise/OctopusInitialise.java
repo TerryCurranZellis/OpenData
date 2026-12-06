@@ -50,7 +50,7 @@ public final class OctopusInitialise {
      *
      * @param configuration typed Octopus plugin configuration
      */
-    public OctopusInitialise(final OctopusConfiguration configuration) {
+    public OctopusInitialise( OctopusConfiguration configuration) {
         this(
                 configuration,
                 new OctopusExtract(),
@@ -89,7 +89,7 @@ public final class OctopusInitialise {
      * @return plugin metrics summarising the run
      * @throws Exception if any pipeline phase fails
      */
-    public PluginMetrics execute(final PluginExecutionContext context) throws Exception {
+    public PluginMetrics execute( PluginExecutionContext context) throws Exception {
         Objects.requireNonNull(context, "context");
 
         LOGGER.info(() -> "Octopus initialise: starting pipeline (dryRun=%s)"

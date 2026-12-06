@@ -25,7 +25,7 @@ public final class OfgemFinalise {
      *
      * @param downloader component that archives successfully processed workbooks
      */
-    public OfgemFinalise(final OfgemWorkbookDownloader downloader) {
+    public OfgemFinalise( OfgemWorkbookDownloader downloader) {
         this.downloader = Objects.requireNonNull(downloader, "downloader");
     }
 
@@ -38,8 +38,8 @@ public final class OfgemFinalise {
      * @param metrics execution read and write counts
      * @throws IOException if archiving the workbook fails
      */
-    public void complete(final PluginExecutionContext context, final ResolvedDownload download,
-            final OfgemPriceCapWorkbookData data, final PluginMetrics metrics) throws IOException {
+    public void complete( PluginExecutionContext context, ResolvedDownload download,
+            final OfgemPriceCapWorkbookData data, PluginMetrics metrics) throws IOException {
         if (context.dryRun() || download == null || data == null) return;
         downloader.archive(download.localFile(), data.period().effectiveFrom());
         LOGGER.log(Level.INFO, "Ofgem finalise complete; read={0}, inserted={1}, updated={2}, skipped={3}",

@@ -268,7 +268,7 @@ class OctopusPersistenceRepositoryTest {
          * @param sql sql
          * @return result of prepared statement
          */
-        private PreparedStatement preparedStatement(final String sql) {
+        private PreparedStatement preparedStatement( String sql) {
             Map<Integer, Object> parameters = new HashMap<>();
             return proxy(PreparedStatement.class, (proxy, method, arguments) -> {
                 String methodName = method.getName();
@@ -296,7 +296,7 @@ class OctopusPersistenceRepositoryTest {
          * @return result of execute query
          * @throws SQLException if execute query fails
          */
-        private ResultSet executeQuery(final String sql) throws SQLException {
+        private ResultSet executeQuery( String sql) throws SQLException {
             if (fail) {
                 throw new SQLException("simulated Octopus SQL failure");
             }
@@ -318,7 +318,7 @@ class OctopusPersistenceRepositoryTest {
          * @return result of execute update
          * @throws SQLException if execute update fails
          */
-        private int executeUpdate(final String sql) throws SQLException {
+        private int executeUpdate( String sql) throws SQLException {
             if (fail) {
                 throw new SQLException("simulated Octopus SQL failure");
             }
@@ -342,7 +342,7 @@ class OctopusPersistenceRepositoryTest {
          * @param value value
          * @return result of result set
          */
-        private static ResultSet resultSet(final boolean value) {
+        private static ResultSet resultSet( boolean value) {
             boolean[] first = {true};
             return proxy(ResultSet.class, (proxy, method, arguments) -> switch (method.getName()) {
                 case "next" -> {
@@ -364,7 +364,7 @@ class OctopusPersistenceRepositoryTest {
          * @param type type
          * @return result of default value
          */
-        private static Object defaultValue(final Class<?> type) {
+        private static Object defaultValue( Class<?> type) {
             if (!type.isPrimitive()) {
                 return null;
             }

@@ -51,7 +51,7 @@ public final class PluginConfigurationDirectoryScanner {
      *
      * @param directories configuration directories in search order
      */
-    public PluginConfigurationDirectoryScanner(final List<Path> directories) {
+    public PluginConfigurationDirectoryScanner(List<Path> directories) {
         Objects.requireNonNull(directories, "directories");
         this.directories = directories.stream()
                 .map(path -> Objects.requireNonNull(path, "directory")
@@ -106,7 +106,7 @@ public final class PluginConfigurationDirectoryScanner {
      * @param path target path
      * @return result of is plugin properties file
      */
-    private static boolean isPluginPropertiesFile(final Path path) {
+    private static boolean isPluginPropertiesFile(Path path) {
         var fileName = path.getFileName();
         if (fileName == null) {
             return false;
@@ -147,8 +147,8 @@ public final class PluginConfigurationDirectoryScanner {
      * @param pluginsRoot input plugins root
      */
     private static void addPluginSourceDirectories(
-            final List<Path> directories,
-            final Path pluginsRoot) {
+            List<Path> directories,
+            Path pluginsRoot) {
         if (!Files.isDirectory(pluginsRoot)) {
             return;
         }
@@ -171,7 +171,7 @@ public final class PluginConfigurationDirectoryScanner {
      * @param moduleRoot input module root
      * @return result of source directory
      */
-    private static Path sourceDirectory(final Path moduleRoot) {
+    private static Path sourceDirectory(Path moduleRoot) {
         return moduleRoot.resolve("src").resolve("main").resolve("resources")
                 .resolve("config").resolve("plugins");
     }

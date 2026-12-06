@@ -28,7 +28,7 @@ public class OfgemPlugin implements OpenDataPlugin {
      *
      * @param definition source and database settings for the Ofgem plugin
      */
-    public OfgemPlugin(final PluginDefinition definition) {
+    public OfgemPlugin( PluginDefinition definition) {
         this(OfgemConfiguration.from(definition));
     }
 
@@ -37,7 +37,7 @@ public class OfgemPlugin implements OpenDataPlugin {
      *
      * @param configuration validated Ofgem configuration
      */
-    public OfgemPlugin(final OfgemConfiguration configuration) {
+    public OfgemPlugin( OfgemConfiguration configuration) {
         this.initialise = new OfgemInitialise(configuration);
     }
 
@@ -49,7 +49,7 @@ public class OfgemPlugin implements OpenDataPlugin {
      * @throws Exception if extraction, transformation or persistence fails
      */
     @Override
-    public PluginMetrics execute(final PluginExecutionContext context) throws Exception {
+    public PluginMetrics execute( PluginExecutionContext context) throws Exception {
         return initialise.execute(Objects.requireNonNull(context, "context"));
     }
 

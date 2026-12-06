@@ -35,7 +35,7 @@ public class ElectricDemandTransform {
      * @return parsed records
      * @throws IOException when a file cannot be read
      */
-    public List<DemandRecord> transform(final NesoExtraction extraction, final NesoSettings settings)
+    public List<DemandRecord> transform( NesoExtraction extraction, NesoSettings settings)
             throws IOException {
         var records = NesoResourceReader.read(extraction, settings,
                 ElectricDemandTransform::parse, DemandRecord::settlementDate);
@@ -50,7 +50,7 @@ public class ElectricDemandTransform {
      * @param row input row
      * @return result of parse
      */
-    static DemandRecord parse(final CSVRecord row) {
+    static DemandRecord parse( CSVRecord row) {
         var date = DateTimeParsers.parseDate(NesoCsv.field(row, "SETTLEMENT_DATE", "Settlement Date"));
         var period = Integer.parseInt(NesoCsv.field(row, "SETTLEMENT_PERIOD", "Settlement Period"));
         var values = Arrays.asList(

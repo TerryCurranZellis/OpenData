@@ -28,7 +28,7 @@ public class OfgemWorkbookDataValidator {
      * @return validated workbook data
      * @throws ImportException when a source cell or business key is repeated
      */
-    public OfgemPriceCapWorkbookData validate(final OfgemPriceCapWorkbookData data)
+    public OfgemPriceCapWorkbookData validate( OfgemPriceCapWorkbookData data)
             throws ImportException {
         Objects.requireNonNull(data, "data");
         Set<String> sourceCells = new HashSet<>();

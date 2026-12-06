@@ -64,8 +64,8 @@ public final class PluginAdministrationGateway {
      * @param configurationScanner plugin configuration folder scanner
      */
     PluginAdministrationGateway(
-            final PluginRegistrationResolver registrationResolver,
-            final PluginConfigurationDirectoryScanner configurationScanner) {
+            PluginRegistrationResolver registrationResolver,
+            PluginConfigurationDirectoryScanner configurationScanner) {
         this.registrationResolver = Objects.requireNonNull(
                 registrationResolver, "registrationResolver");
         this.configurationScanner = Objects.requireNonNull(
@@ -127,7 +127,7 @@ public final class PluginAdministrationGateway {
      * @return registered plugin identifiers
      */
     public List<String> registerDiscovered(
-            final List<PluginRegistrationCandidate> candidates) {
+            List<PluginRegistrationCandidate> candidates) {
         var requested = List.copyOf(Objects.requireNonNull(candidates, "candidates"));
         if (requested.isEmpty()) {
             throw new IllegalArgumentException("At least one plugin must be supplied for registration.");
@@ -166,7 +166,7 @@ public final class PluginAdministrationGateway {
      * @param file complete plugin properties file
      * @return registered plugin identifier
      */
-    public String registerFromFile(final Path file) {
+    public String registerFromFile(Path file) {
         Objects.requireNonNull(file, "file");
         return withContext(context -> {
             var registration = registrationResolver.resolveFile(file);
@@ -181,7 +181,7 @@ public final class PluginAdministrationGateway {
      * @param pluginIds registered plugin identifiers
      * @return identifiers successfully unregistered
      */
-    public List<String> unregister(final List<String> pluginIds) {
+    public List<String> unregister(List<String> pluginIds) {
         return mutate(pluginIds, (registry, pluginId) -> registry.unregister(pluginId));
     }
 
@@ -193,8 +193,8 @@ public final class PluginAdministrationGateway {
      * @return identifiers successfully updated
      */
     public List<String> setEnabled(
-            final List<String> pluginIds,
-            final boolean enabled) {
+            List<String> pluginIds,
+            boolean enabled) {
         return mutate(pluginIds,
                 (registry, pluginId) -> registry.setEnabled(pluginId, enabled));
     }
@@ -207,8 +207,8 @@ public final class PluginAdministrationGateway {
      * @return result of mutate
      */
     private List<String> mutate(
-            final List<String> pluginIds,
-            final RegistryMutation mutation) {
+            List<String> pluginIds,
+            RegistryMutation mutation) {
         var requested = List.copyOf(Objects.requireNonNull(pluginIds, "pluginIds"));
         if (requested.isEmpty()) {
             throw new IllegalArgumentException("At least one plugin must be selected.");
@@ -228,8 +228,8 @@ public final class PluginAdministrationGateway {
      * @param registrations input registrations
      */
     private static void register(
-            final AdministrationContext context,
-            final List<PluginRegistration> registrations) {
+            AdministrationContext context,
+            List<PluginRegistration> registrations) {
         new ConfigurationRegistrationService(
                 new ClasspathConfigurationPropertiesSource(),
                 new JdbcConfigurationPropertiesSource(context.database()),
@@ -246,7 +246,7 @@ public final class PluginAdministrationGateway {
      * @return result of with context
      */
     private static <T> T withContext(
-            final Function<AdministrationContext, T> operation) {
+            Function<AdministrationContext, T> operation) {
         ConfigurationPasswordCipher passwordCipher = new AesConfigurationPasswordCipher();
         var bootstrapLoader = new ApplicationBootstrapPropertiesLoader(passwordCipher);
         var bootstrap = bootstrapLoader.load(Map.of());
@@ -288,6 +288,6 @@ public final class PluginAdministrationGateway {
          * @param registry registry
          * @param pluginId plugin id
          */
-        void apply(final JdbcPluginRegistry registry, final String pluginId);
+        void apply(JdbcPluginRegistry registry, String pluginId);
     }
 }

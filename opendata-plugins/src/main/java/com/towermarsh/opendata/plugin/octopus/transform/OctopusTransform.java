@@ -28,7 +28,7 @@ public class OctopusTransform {
      * @param statements extracted statements with their provenance
      * @return combined electricity, gas and source statement records
      */
-    public OctopusParseResult transform(final List<ExtractedOctopusStatement> statements) {
+    public OctopusParseResult transform( List<ExtractedOctopusStatement> statements) {
         Objects.requireNonNull(statements, "statements");
         var electricity = new ArrayList<ElectricityRecord>();
         var gas = new ArrayList<GasRecord>();

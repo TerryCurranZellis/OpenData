@@ -32,7 +32,7 @@ public class ElectricDemandExtract {
      * @throws IOException on catalogue, download or file failure
      * @throws InterruptedException when interrupted
      */
-    public NesoExtraction extract(final NesoSettings settings) throws IOException, InterruptedException {
+    public NesoExtraction extract( NesoSettings settings) throws IOException, InterruptedException {
         return NesoResourceDownloader.download(settings, "electric-demand",
                 name -> NesoCsv.includesYear(name, settings.startDate(), settings.endDate()), LOG);
     }

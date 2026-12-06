@@ -59,7 +59,7 @@ public final class HttpDataDownloader implements DataDownloader {
      * @param options HTTP download options
      *
      */
-    public HttpDataDownloader(final HttpDownloadOptions options) {
+    public HttpDataDownloader(HttpDownloadOptions options) {
         this.options = Objects.requireNonNull(options, "options");
         this.client = HttpClient.newBuilder()
                 .connectTimeout(options.connectTimeout())
@@ -76,7 +76,7 @@ public final class HttpDataDownloader implements DataDownloader {
      * @throws DownloadException if download fails
      */
     @Override
-    public DataFile download(final URI sourceUri, final Path destination)
+    public DataFile download(URI sourceUri, Path destination)
             throws DownloadException {
         Objects.requireNonNull(sourceUri, "sourceUri");
         Objects.requireNonNull(destination, "destination");
@@ -158,7 +158,7 @@ public final class HttpDataDownloader implements DataDownloader {
      * @throws DownloadException if the declared length exceeds the configured
      * maximum
      */
-    private void enforceMaximum(final long contentLength, final URI sourceUri)
+    private void enforceMaximum(long contentLength, URI sourceUri)
             throws DownloadException {
         if (options.maximumBytes() > 0
                 && contentLength > options.maximumBytes()) {
@@ -180,9 +180,9 @@ public final class HttpDataDownloader implements DataDownloader {
      * @throws DownloadException if the download exceeds the configured maximum
      */
     private static long copyWithLimit(
-            final InputStream input,
-            final OutputStream output,
-            final long maximumBytes) throws IOException, DownloadException {
+            InputStream input,
+            OutputStream output,
+            long maximumBytes) throws IOException, DownloadException {
         var buffer = new byte[64 * 1024];
         var total = 0L;
         int read;
@@ -205,7 +205,7 @@ public final class HttpDataDownloader implements DataDownloader {
      * @param destination final destination file
      * @throws IOException if the move fails
      */
-    private static void moveIntoPlace(final Path source, final Path destination)
+    private static void moveIntoPlace(Path source, Path destination)
             throws IOException {
         try {
             Files.move(source, destination,
@@ -221,7 +221,7 @@ public final class HttpDataDownloader implements DataDownloader {
      *
      * @param path temporary file path
      */
-    private static void deleteQuietly(final Path path) {
+    private static void deleteQuietly(Path path) {
         try {
             Files.deleteIfExists(path);
         } catch (IOException ex) {

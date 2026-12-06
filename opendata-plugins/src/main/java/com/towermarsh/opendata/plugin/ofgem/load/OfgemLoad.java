@@ -27,7 +27,7 @@ public class OfgemLoad {
      * @param data validated price-cap records
      * @return read, inserted, updated and skipped row counts
      */
-    public PluginMetrics load(final PluginExecutionContext context,
+    public PluginMetrics load( PluginExecutionContext context,
             final ResolvedDownload download,
             final OfgemPriceCapWorkbookData data) {
         Objects.requireNonNull(context, "context");

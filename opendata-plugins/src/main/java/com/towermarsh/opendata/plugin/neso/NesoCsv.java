@@ -31,7 +31,7 @@ public class NesoCsv {
      * @param aliases accepted header names
      * @return trimmed value
      */
-    public static String field(final CSVRecord r, final String... aliases) {
+    public static String field( CSVRecord r, String... aliases) {
         for (var s : aliases) {
             if (r.isMapped(s)) {
                 return r.get(s).trim();
@@ -47,7 +47,7 @@ public class NesoCsv {
      * @param aliases accepted header names
      * @return number, or {@code null} when blank
      */
-    public static Double number(final CSVRecord r, final String... aliases) {
+    public static Double number( CSVRecord r, String... aliases) {
         var value = field(r, aliases);
         return value.isBlank() || value.equalsIgnoreCase("null") ? null : Double.valueOf(value.replace(",", ""));
     }
@@ -60,7 +60,7 @@ public class NesoCsv {
      * @deprecated Since 4.3.0, use {@link DateTimeParsers#parseDate(String)}.
      */
     @Deprecated(since = "4.3.0", forRemoval = true)
-    public static LocalDate parseDate(final String s) {
+    public static LocalDate parseDate( String s) {
         return DateTimeParsers.parseDate(s);
     }
 
@@ -73,7 +73,7 @@ public class NesoCsv {
      * @deprecated Since 4.3.0, use {@link DateTimeParsers#parseInstant(String)}.
      */
     @Deprecated(since = "4.3.0", forRemoval = true)
-    public static Instant parseInstant(final String s) {
+    public static Instant parseInstant( String s) {
         return DateTimeParsers.parseInstant(s);
     }
 
@@ -85,7 +85,7 @@ public class NesoCsv {
      * @param end last date
      * @return true when a year matches
      */
-    public static boolean includesYear(final String resourceName, final LocalDate start, final LocalDate end) {
+    public static boolean includesYear( String resourceName, LocalDate start, LocalDate end) {
         for (var year = start.getYear(); year <= end.getYear(); year++) {
             if (resourceName.matches("(?s).*\\b" + year + "\\b.*")) {
                 return true;

@@ -70,7 +70,7 @@ class InitialisationRequestTest {
     }
 
     /** Creates a representative valid request. */
-    private static InitialisationRequest request(final String server, final String database) {
+    private static InitialisationRequest request(String server, String database) {
         return new InitialisationRequest(server, 1433, database, "sa", "admin",
                 "OpenData", "application", Path.of("config/keys/key"), false);
     }

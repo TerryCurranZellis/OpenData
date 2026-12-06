@@ -270,7 +270,7 @@ class PluginExecutionCoordinatorTest {
      * @param id id
      * @return result of plugin
      */
-    private static ResolvedPlugin plugin(final String id) {
+    private static ResolvedPlugin plugin(String id) {
         var descriptor = new PluginDescriptor(id, id, "", "example." + id, true, 1);
         var definition = new PluginDefinition(
                 id, id, "", "example." + id, true, 1, id, List.of(), Map.of(), Map.of());

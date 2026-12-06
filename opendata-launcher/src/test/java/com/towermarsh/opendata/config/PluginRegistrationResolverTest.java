@@ -97,7 +97,7 @@ class PluginRegistrationResolverTest {
      * @return result of copy packaged plugin
      * @throws IOException if copy packaged plugin fails
      */
-    private Path copyPackagedPlugin(final String pluginId) throws IOException {
+    private Path copyPackagedPlugin( String pluginId) throws IOException {
         var resource = "config/plugins/" + pluginId + ".properties";
         var target = temporaryDirectory.resolve(pluginId + ".properties");
         try (var input = Thread.currentThread().getContextClassLoader()

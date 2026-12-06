@@ -36,7 +36,7 @@ public class ElectricSupplyTransform {
      * @return parsed records
      * @throws IOException when a file cannot be read
      */
-    public List<GenerationMixRecord> transform(final NesoExtraction extraction, final NesoSettings settings)
+    public List<GenerationMixRecord> transform( NesoExtraction extraction, NesoSettings settings)
             throws IOException {
         var records = NesoResourceReader.read(extraction, settings,
                 ElectricSupplyTransform::parse, record -> record.dateTimeUtc().atOffset(ZoneOffset.UTC).toLocalDate());
@@ -51,7 +51,7 @@ public class ElectricSupplyTransform {
      * @param row input row
      * @return result of parse
      */
-    static GenerationMixRecord parse(final CSVRecord row) {
+    static GenerationMixRecord parse( CSVRecord row) {
         var instant = DateTimeParsers.parseInstant(NesoCsv.field(row, "DATETIME", "Date & Time"));
         var values = Arrays.asList(
                 NesoCsv.number(row, "GAS"), NesoCsv.number(row, "COAL"), NesoCsv.number(row, "NUCLEAR"),

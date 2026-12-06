@@ -53,7 +53,7 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
      *
      * @param classLoader class loader containing plugin resources
      */
-    public ClasspathPluginRegistry(final ClassLoader classLoader) {
+    public ClasspathPluginRegistry(ClassLoader classLoader) {
         Objects.requireNonNull(classLoader, "classLoader");
         this.plugins = loadPlugins(classLoader);
     }
@@ -77,7 +77,7 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
      * @return result of find
      */
     @Override
-    public Optional<PluginDescriptor> find(final String pluginId) {
+    public Optional<PluginDescriptor> find(String pluginId) {
         return Optional.ofNullable(plugins.get(normaliseId(pluginId)));
     }
 
@@ -88,7 +88,7 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
      * @return result of require enabled
      */
     @Override
-    public PluginDescriptor requireEnabled(final String pluginId) {
+    public PluginDescriptor requireEnabled(String pluginId) {
         var descriptor = find(pluginId)
                 .orElseThrow(() -> new PluginRegistryException(
                 "Packaged plugin definition was not found: " + pluginId));
@@ -155,7 +155,7 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
      * @param classLoader input class loader
      * @return result of load required indexes
      */
-    private static Map<String, Properties> loadRequiredIndexes(final ClassLoader classLoader) {
+    private static Map<String, Properties> loadRequiredIndexes(ClassLoader classLoader) {
         var indexes = new LinkedHashMap<String, Properties>();
         Enumeration<java.net.URL> resources;
         try {
@@ -350,7 +350,7 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
      * @param pluginId requested plugin id
      * @return result of normalise id
      */
-    private static String normaliseId(final String pluginId) {
+    private static String normaliseId(String pluginId) {
         Objects.requireNonNull(pluginId, "pluginId");
         var result
                 = pluginId.trim().toLowerCase(Locale.ROOT);

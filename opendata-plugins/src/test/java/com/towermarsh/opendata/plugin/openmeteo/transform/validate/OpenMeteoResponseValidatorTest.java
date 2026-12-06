@@ -43,7 +43,7 @@ class OpenMeteoResponseValidatorTest {
      * @param weatherCodes weather codes
      * @return result of response
      */
-    private static OpenMeteoResponse response(final List<Integer> weatherCodes) {
+    private static OpenMeteoResponse response( List<Integer> weatherCodes) {
         return new OpenMeteoResponse(
                 51.5,
                 -0.1,

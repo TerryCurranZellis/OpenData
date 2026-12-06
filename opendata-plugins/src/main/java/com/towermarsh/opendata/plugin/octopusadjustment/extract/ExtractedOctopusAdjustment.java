@@ -50,7 +50,7 @@ public record ExtractedOctopusAdjustment(
      * @param name requested name
      * @return result of require text
      */
-    private static String requireText(final String value, final String name) {
+    private static String requireText( String value, String name) {
         Objects.requireNonNull(value, name);
         var result = value.trim();
         if (result.isEmpty()) {

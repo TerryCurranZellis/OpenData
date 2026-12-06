@@ -36,7 +36,7 @@ public final class ElectricDemandPlugin implements OpenDataPlugin {
      *
      * @param definition resolved plugin definition
      */
-    public ElectricDemandPlugin(final PluginDefinition definition) {
+    public ElectricDemandPlugin( PluginDefinition definition) {
         Objects.requireNonNull(definition, "definition");
         if (!PLUGIN_ID.equals(definition.id())) {
             throw new IllegalArgumentException("Wrong plugin id: " + definition.id());
@@ -51,7 +51,7 @@ public final class ElectricDemandPlugin implements OpenDataPlugin {
      * @throws Exception if the operation fails
      */
     @Override
-    public PluginMetrics execute(final PluginExecutionContext context) throws Exception {
+    public PluginMetrics execute( PluginExecutionContext context) throws Exception {
         return initialise.execute(Objects.requireNonNull(context, "context"));
     }
 }

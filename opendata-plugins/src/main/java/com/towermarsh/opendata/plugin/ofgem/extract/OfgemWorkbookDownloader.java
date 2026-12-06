@@ -35,7 +35,7 @@ public final class OfgemWorkbookDownloader {
      *
      * @param configuration configuration
      */
-    public OfgemWorkbookDownloader(final OfgemConfiguration configuration) {
+    public OfgemWorkbookDownloader( OfgemConfiguration configuration) {
         this.configuration = Objects.requireNonNull(configuration, "configuration");
     }
 
@@ -63,7 +63,7 @@ public final class OfgemWorkbookDownloader {
      * @param effectiveFrom effectiveFrom
      * @throws IOException if the operation fails
      */
-    public void archive(final Path downloadedFile, final LocalDate effectiveFrom)
+    public void archive( Path downloadedFile, LocalDate effectiveFrom)
             throws IOException {
         Objects.requireNonNull(downloadedFile, "downloadedFile");
         Objects.requireNonNull(effectiveFrom, "effectiveFrom");

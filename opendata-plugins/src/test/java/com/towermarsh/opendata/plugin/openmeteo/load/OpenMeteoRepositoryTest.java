@@ -142,7 +142,7 @@ class OpenMeteoRepositoryTest {
      * @param batchSize batch size
      * @return result of configuration
      */
-    private static OpenMeteoConfiguration configuration(final int batchSize) {
+    private static OpenMeteoConfiguration configuration( int batchSize) {
         return new OpenMeteoConfiguration(
                 URI.create("https://archive-api.open-meteo.com/v1/archive"),
                 "home",
@@ -169,7 +169,7 @@ class OpenMeteoRepositoryTest {
      * @param day day
      * @return result of record
      */
-    private static DailyWeatherRecord record(final int day) {
+    private static DailyWeatherRecord record( int day) {
         return new DailyWeatherRecord(
                 LocalDate.of(2026, 7, day),
                 "Home",
@@ -214,7 +214,7 @@ class OpenMeteoRepositoryTest {
          * @param batchSize batch size
          * @throws Exception if construction fails
          */
-        private Fixture(final int batchSize) throws Exception {
+        private Fixture( int batchSize) throws Exception {
             configuration = configuration(batchSize);
             repository = new OpenMeteoRepository(database);
 

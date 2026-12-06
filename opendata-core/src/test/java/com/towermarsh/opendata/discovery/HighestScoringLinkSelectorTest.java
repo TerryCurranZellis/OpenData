@@ -56,7 +56,7 @@ class HighestScoringLinkSelectorTest {
      * @param text text
      * @return result of link
      */
-    private static DiscoveredLink link(final String filename, final String text) {
+    private static DiscoveredLink link(String filename, String text) {
         URI page = URI.create("https://example.test/");
         URI target = page.resolve(filename);
         return new DiscoveredLink(page, target, text, "", filename, "xlsx");

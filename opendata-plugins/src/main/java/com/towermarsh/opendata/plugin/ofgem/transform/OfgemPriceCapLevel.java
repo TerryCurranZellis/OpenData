@@ -55,7 +55,7 @@ public record OfgemPriceCapLevel(
      * @param name requested name
      * @return result of require text
      */
-    private static String requireText(final String value, final String name) {
+    private static String requireText( String value, String name) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(name + " cannot be blank");
         }

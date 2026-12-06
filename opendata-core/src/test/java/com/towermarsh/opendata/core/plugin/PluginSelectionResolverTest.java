@@ -34,12 +34,12 @@ class PluginSelectionResolverTest {
             }
 
             @Override
-            public Optional<PluginDescriptor> find(final String pluginId) {
+            public Optional<PluginDescriptor> find(String pluginId) {
                 return list().stream().filter(item -> item.id().equals(pluginId)).findFirst();
             }
 
             @Override
-            public PluginDescriptor requireEnabled(final String pluginId) {
+            public PluginDescriptor requireEnabled(String pluginId) {
                 return find(pluginId).filter(PluginDescriptor::enabled).orElseThrow();
             }
         };
@@ -114,7 +114,7 @@ class PluginSelectionResolverTest {
      * @param descriptors descriptors
      * @return result of registry
      */
-    private static PluginRegistry registry(final PluginDescriptor... descriptors) {
+    private static PluginRegistry registry(PluginDescriptor... descriptors) {
         List<PluginDescriptor> plugins = List.of(descriptors);
         return new PluginRegistry() {
             @Override
@@ -123,12 +123,12 @@ class PluginSelectionResolverTest {
             }
 
             @Override
-            public Optional<PluginDescriptor> find(final String pluginId) {
+            public Optional<PluginDescriptor> find(String pluginId) {
                 return plugins.stream().filter(item -> item.id().equals(pluginId)).findFirst();
             }
 
             @Override
-            public PluginDescriptor requireEnabled(final String pluginId) {
+            public PluginDescriptor requireEnabled(String pluginId) {
                 return find(pluginId).filter(PluginDescriptor::enabled).orElseThrow();
             }
         };
@@ -141,7 +141,7 @@ class PluginSelectionResolverTest {
      * @param enabled enabled
      * @return result of descriptor
      */
-    private static PluginDescriptor descriptor(final String id, final boolean enabled) {
+    private static PluginDescriptor descriptor(String id, boolean enabled) {
         return new PluginDescriptor(id, id, "", "example." + id, enabled, 1);
     }
 }

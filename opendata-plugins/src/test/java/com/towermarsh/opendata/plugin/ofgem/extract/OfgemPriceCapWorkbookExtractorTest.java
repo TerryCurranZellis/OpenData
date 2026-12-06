@@ -59,7 +59,7 @@ class OfgemPriceCapWorkbookExtractorTest {
      * @param target target
      * @throws Exception if create workbook fails
      */
-    private static void createWorkbook(final Path target) throws Exception {
+    private static void createWorkbook( Path target) throws Exception {
         try (Workbook workbook = new XSSFWorkbook()) {
             Sheet sheet = workbook.createSheet(OfgemPriceCapWorkbookExtractor.OUTPUT_SHEET);
             Row period = sheet.createRow(5);
@@ -115,7 +115,7 @@ class OfgemPriceCapWorkbookExtractorTest {
      * @param row row
      * @param baseValue base value
      */
-    private static void fillValues(final Row row, final double baseValue) {
+    private static void fillValues( Row row, double baseValue) {
         for (int column = 2; column <= 9; column++) {
             row.createCell(column).setCellValue(baseValue + column);
         }

@@ -73,7 +73,7 @@ public final class JdbcConfigurationPropertiesSource
      *
      * @param database database resource manager
      */
-    public JdbcConfigurationPropertiesSource(final DatabaseResourceManager database) {
+    public JdbcConfigurationPropertiesSource(DatabaseResourceManager database) {
         this.database = Objects.requireNonNull(database, "database");
     }
 
@@ -94,7 +94,7 @@ public final class JdbcConfigurationPropertiesSource
      * @return result of load plugin properties
      */
     @Override
-    public Map<String, String> loadPluginProperties(final String pluginId) {
+    public Map<String, String> loadPluginProperties(String pluginId) {
         var properties = readPluginProperties(pluginId);
         if (properties.isEmpty()) {
             throw new ConfigurationException("No database configuration exists for plugin: " + pluginId);
@@ -109,8 +109,8 @@ public final class JdbcConfigurationPropertiesSource
      * @param encryptedKeys keys whose values are encrypted
      */
     public void saveApplicationProperties(
-            final Map<String, String> values,
-            final List<String> encryptedKeys) {
+            Map<String, String> values,
+            List<String> encryptedKeys) {
         Objects.requireNonNull(values, "values");
         var encryptedLookup = List.copyOf(encryptedKeys);
         try (var connection = database.getConnection()) {
@@ -138,7 +138,7 @@ public final class JdbcConfigurationPropertiesSource
      * @param pluginId plugin identifier
      * @param values plugin properties
      */
-    public void savePluginProperties(final String pluginId, final Map<String, String> values) {
+    public void savePluginProperties(String pluginId, Map<String, String> values) {
         Objects.requireNonNull(pluginId, "pluginId");
         Objects.requireNonNull(values, "values");
         try (var connection = database.getConnection()) {
@@ -201,7 +201,7 @@ public final class JdbcConfigurationPropertiesSource
      * @param pluginId plugin identifier
      * @return stored plugin properties
      */
-    private Map<String, String> readPluginProperties(final String pluginId) {
+    private Map<String, String> readPluginProperties(String pluginId) {
         try (var connection = database.getConnection();
                 var statement = connection.prepareStatement(SELECT_PLUGIN_SQL)) {
             statement.setString(1, pluginId);
@@ -225,7 +225,7 @@ public final class JdbcConfigurationPropertiesSource
      * @param work operations to execute in one transaction
      * @throws SQLException if the transaction fails
      */
-    private static void inTransaction(final Connection connection, final SqlWork work)
+    private static void inTransaction(Connection connection, SqlWork work)
             throws SQLException {
         var originalAutoCommit = connection.getAutoCommit();
         connection.setAutoCommit(false);

@@ -106,7 +106,7 @@ class ModuleBoundariesTest {
      * @param forbiddenPattern forbidden Java import
      * @throws IOException when a source cannot be read
      */
-    private static void checkMatchingImports(final Path sourceRoot, final Pattern forbiddenPattern) throws IOException {
+    private static void checkMatchingImports( Path sourceRoot, Pattern forbiddenPattern) throws IOException {
         try (var sources = Files.walk(sourceRoot)) {
             for (var source : sources.filter(file -> file.toString().endsWith(".java")).toList()) {
                 for (var line : Files.readAllLines(source)) {
@@ -125,7 +125,7 @@ class ModuleBoundariesTest {
      * @param forbidProviders whether provider implementation dependencies are forbidden
      * @throws IOException when the POM cannot be read
      */
-    private static void checkPom(final Path pom, final Set<String> forbidden, final boolean forbidProviders) throws IOException {
+    private static void checkPom( Path pom, Set<String> forbidden, boolean forbidProviders) throws IOException {
         var matcher = DEPENDENCY.matcher(Files.readString(pom));
         while (matcher.find()) {
             var dependency = matcher.group(1);
@@ -142,7 +142,7 @@ class ModuleBoundariesTest {
      * @param forbiddenPrefixes forbidden import prefixes
      * @throws IOException when source files cannot be read
      */
-    private static void checkImports(final Path sourceRoot, final String... forbiddenPrefixes) throws IOException {
+    private static void checkImports( Path sourceRoot, String... forbiddenPrefixes) throws IOException {
         try (var files = Files.walk(sourceRoot)) {
             for (var path : files.filter(file -> file.toString().endsWith(".java")).toList()) {
                 for (var line : Files.readAllLines(path)) {

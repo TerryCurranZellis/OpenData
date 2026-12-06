@@ -26,7 +26,7 @@ public final class OctopusProcessedFileRepository {
      * instantiate 
      * @param database database connection 
      */
-    public OctopusProcessedFileRepository(final DatabaseResourceManager database) {
+    public OctopusProcessedFileRepository( DatabaseResourceManager database) {
         this.database = Objects.requireNonNull(database, "database");
     }
 
@@ -50,7 +50,7 @@ public final class OctopusProcessedFileRepository {
      * @deprecated Since 4.3.0, use {@link JdbcCompletedFileKeys#key(String, String)}.
      */
     @Deprecated(since = "4.3.0", forRemoval = true)
-    public static String key(final String fileName, final String sha256) {
+    public static String key( String fileName, String sha256) {
         return JdbcCompletedFileKeys.key(fileName, sha256);
     }
 }

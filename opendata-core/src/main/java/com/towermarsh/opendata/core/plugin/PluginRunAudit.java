@@ -24,12 +24,12 @@ public interface PluginRunAudit {
      * @param threadName worker thread name
      * @param startedAt run start time
      */
-    void started(final UUID runId, final String pluginId, final String threadName, final Instant startedAt);
+    void started(UUID runId,String pluginId,String threadName,Instant startedAt);
 
     /**
      * Records completion details for a plugin run.
      *
      * @param result completed plugin run result
      */
-    void completed(final PluginRunResult result);
+    void completed(PluginRunResult result);
 }

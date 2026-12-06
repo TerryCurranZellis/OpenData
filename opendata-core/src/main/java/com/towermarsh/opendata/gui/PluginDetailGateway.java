@@ -35,7 +35,7 @@ public final class PluginDetailGateway {
      * @param pluginId registered plugin identifier
      * @return immutable display rows
      */
-    public List<ConfigurationDisplayEntry> load(final String pluginId) {
+    public List<ConfigurationDisplayEntry> load(String pluginId) {
         var requestedId = Objects.requireNonNull(pluginId, "pluginId").trim();
         if (requestedId.isEmpty()) {
             throw new IllegalArgumentException("pluginId must not be blank.");

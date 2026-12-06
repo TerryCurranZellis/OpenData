@@ -56,7 +56,7 @@ class LoggingManagerScopedHandlerTest {
         var records = new AtomicInteger();
         scopedHandler = new Handler() {
             @Override
-            public void publish(final LogRecord record) {
+            public void publish(LogRecord record) {
                 if (isLoggable(record)
                         && "scoped handler survives root reconfiguration"
                                 .equals(record.getMessage())) {

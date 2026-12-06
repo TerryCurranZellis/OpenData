@@ -47,7 +47,7 @@ public final class ClasspathConfigurationPropertiesSource
      *
      * @param classLoader class loader containing the resources
      */
-    public ClasspathConfigurationPropertiesSource(final ClassLoader classLoader) {
+    public ClasspathConfigurationPropertiesSource(ClassLoader classLoader) {
         this.classLoader = Objects.requireNonNull(classLoader, "classLoader");
     }
 
@@ -63,7 +63,7 @@ public final class ClasspathConfigurationPropertiesSource
      * {@inheritDoc}
      */
     @Override
-    public Map<String, String> loadPluginProperties(final String pluginId) {
+    public Map<String, String> loadPluginProperties(String pluginId) {
         var resourceName = PLUGIN_RESOURCE_PATTERN.formatted(normalise(pluginId));
         return loadRequiredResource(resourceName, false);
     }
@@ -76,8 +76,8 @@ public final class ClasspathConfigurationPropertiesSource
      * @return normalised property values
      */
     private Map<String, String> loadRequiredResource(
-            final String resourceName,
-            final boolean allowMissing) {
+            String resourceName,
+            boolean allowMissing) {
         try (var input = classLoader.getResourceAsStream(resourceName)) {
             if (input == null) {
                 if (allowMissing) {
@@ -109,7 +109,7 @@ public final class ClasspathConfigurationPropertiesSource
      * @param value property key
      * @return trimmed lower-case property key
      */
-    private static String normalise(final String value) {
+    private static String normalise(String value) {
         return Objects.requireNonNull(value, "value").trim().toLowerCase(Locale.ROOT);
     }
 }

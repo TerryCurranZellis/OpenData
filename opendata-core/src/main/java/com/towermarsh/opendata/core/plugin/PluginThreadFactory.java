@@ -25,7 +25,7 @@ public class PluginThreadFactory implements ThreadFactory {
      * @return a new, not-yet-started non-daemon thread
      */
     @Override
-    public Thread newThread(final Runnable task) {
+    public Thread newThread(Runnable task) {
         var thread = new Thread(task, "opendata-plugin-" + sequence.incrementAndGet());
         thread.setDaemon(false);
         thread.setUncaughtExceptionHandler((worker, error) ->

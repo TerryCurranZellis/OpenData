@@ -41,7 +41,7 @@ public final class OctopusAdjustmentPlugin implements OpenDataPlugin {
      * @param definition resolved plugin definition
      * @since 3.1.0
      */
-    public OctopusAdjustmentPlugin(final PluginDefinition definition) {
+    public OctopusAdjustmentPlugin( PluginDefinition definition) {
         this(OctopusAdjustmentConfiguration.from(definition));
     }
 
@@ -51,7 +51,7 @@ public final class OctopusAdjustmentPlugin implements OpenDataPlugin {
      * @param configuration typed adjustment configuration
      * @since 3.1.0
      */
-    public OctopusAdjustmentPlugin(final OctopusAdjustmentConfiguration configuration) {
+    public OctopusAdjustmentPlugin( OctopusAdjustmentConfiguration configuration) {
         this.configuration = Objects.requireNonNull(configuration, "configuration");
         this.initialise = new OctopusAdjustmentInitialise(configuration);
     }
@@ -65,7 +65,7 @@ public final class OctopusAdjustmentPlugin implements OpenDataPlugin {
      * @since 3.1.0
      */
     @Override
-    public PluginMetrics execute(final PluginExecutionContext context) throws Exception {
+    public PluginMetrics execute( PluginExecutionContext context) throws Exception {
         Objects.requireNonNull(context, "context");
         LOGGER.info(() -> "OctopusAdjustmentPlugin.execute starting (runId=%s, dryRun=%s)"
                 .formatted(context.runId(), context.dryRun()));

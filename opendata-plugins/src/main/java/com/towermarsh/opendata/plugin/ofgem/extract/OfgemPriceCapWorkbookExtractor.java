@@ -75,7 +75,7 @@ public class OfgemPriceCapWorkbookExtractor {
      * @return extracted data
      * @throws ImportException if the workbook structure or values are invalid
      */
-    public OfgemPriceCapWorkbookData extract(final Path workbookFile)
+    public OfgemPriceCapWorkbookData extract( Path workbookFile)
             throws ImportException {
         Objects.requireNonNull(workbookFile, "workbookFile");
         try (var input = Files.newInputStream(workbookFile);
@@ -359,7 +359,7 @@ public class OfgemPriceCapWorkbookExtractor {
      * @return result of parse amount
      * @throws ImportException if parse amount fails
      */
-    private static BigDecimal parseAmount(final String formatted, final Cell cell)
+    private static BigDecimal parseAmount( String formatted, Cell cell)
             throws ImportException {
         var normalised = formatted
                 .replace("£", "")

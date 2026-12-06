@@ -46,8 +46,8 @@ public final class NesoResourceReader {
      * @return unmodifiable matching observations
      * @throws IOException if a resource cannot be parsed
      */
-    public static <T> List<T> read(final NesoExtraction extraction, final NesoSettings settings,
-            final Function<CSVRecord, T> mapper, final Function<? super T, LocalDate> dateOf)
+    public static <T> List<T> read( NesoExtraction extraction, NesoSettings settings,
+            final Function<CSVRecord, T> mapper, Function<? super T, LocalDate> dateOf)
             throws IOException {
         Objects.requireNonNull(extraction, "extraction");
         Objects.requireNonNull(settings, "settings");

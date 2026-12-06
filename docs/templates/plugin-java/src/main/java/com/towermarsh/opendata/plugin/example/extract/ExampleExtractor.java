@@ -25,7 +25,7 @@ public final class ExampleExtractor {
      *
      * @param downloader downloader
      */
-    public ExampleExtractor(final ExampleDownloader downloader) {
+    public ExampleExtractor( ExampleDownloader downloader) {
         this.downloader = Objects.requireNonNull(
                 downloader, "downloader");
     }

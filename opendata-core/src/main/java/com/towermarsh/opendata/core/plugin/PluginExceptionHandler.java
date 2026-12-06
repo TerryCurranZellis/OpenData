@@ -54,7 +54,7 @@ public class PluginExceptionHandler {
      * @param failure input failure
      * @return result of failure message
      */
-    private static String failureMessage(final Throwable failure) {
+    private static String failureMessage(Throwable failure) {
         String message = failure.getMessage();
         return message == null || message.isBlank()
                 ? "Plugin execution failed during " + failure.getClass().getSimpleName()

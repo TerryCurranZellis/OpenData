@@ -109,7 +109,7 @@ public class OpenMeteoTransformer {
      * @deprecated Since 4.3.0, use {@link ValidationRules#requireValue(Object, String)}.
      */
     @Deprecated(since = "4.3.0", forRemoval = true)
-    private static <T> T requireValue(final T value, final String description) {
+    private static <T> T requireValue( T value, String description) {
         return ValidationRules.requireValue(value, description);
     }
 }

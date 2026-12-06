@@ -28,5 +28,5 @@ public interface ConfigurationPropertiesSource {
      * @param pluginId plugin identifier
      * @return normalised plugin property values
      */
-    Map<String, String> loadPluginProperties(final String pluginId);
+    Map<String, String> loadPluginProperties(String pluginId);
 }

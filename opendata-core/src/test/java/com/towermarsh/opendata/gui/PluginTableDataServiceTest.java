@@ -94,9 +94,9 @@ class PluginTableDataServiceTest {
      * @return result of descriptor
      */
     private static PluginDescriptor descriptor(
-            final String id,
-            final String description,
-            final boolean enabled) {
+            String id,
+            String description,
+            boolean enabled) {
         return new PluginDescriptor(
                 id,
                 id,

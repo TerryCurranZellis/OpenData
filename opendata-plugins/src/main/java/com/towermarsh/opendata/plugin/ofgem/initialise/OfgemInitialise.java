@@ -31,7 +31,7 @@ public final class OfgemInitialise {
      *
      * @param configuration validated price-cap source configuration
      */
-    public OfgemInitialise(final OfgemConfiguration configuration) {
+    public OfgemInitialise( OfgemConfiguration configuration) {
         this.configuration = Objects.requireNonNull(configuration, "configuration");
         this.extract = new OfgemWorkbookDownloader(configuration);
         this.transform = new OfgemPriceCapWorkbookExtractor();
@@ -47,7 +47,7 @@ public final class OfgemInitialise {
      * @return observed and persisted row counts
      * @throws Exception if any pipeline or finalisation step fails
      */
-    public PluginMetrics execute(final PluginExecutionContext context) throws Exception {
+    public PluginMetrics execute( PluginExecutionContext context) throws Exception {
         Objects.requireNonNull(context, "context");
         ResolvedDownload download = null;
         OfgemPriceCapWorkbookData records = null;

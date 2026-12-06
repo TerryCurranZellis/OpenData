@@ -51,7 +51,7 @@ public final class LogViewerService {
      * @return result of locate log file
      * @throws IOException if locate log file fails
      */
-    private static Optional<Path> locateLogFile(final Path directory) throws IOException {
+    private static Optional<Path> locateLogFile(Path directory) throws IOException {
         var current = directory.resolve(CURRENT_LOG_NAME);
         if (Files.isRegularFile(current)) {
             return Optional.of(current);
@@ -73,7 +73,7 @@ public final class LogViewerService {
      * @param path target path
      * @return result of is open data log file
      */
-    private static boolean isOpenDataLogFile(final Path path) {
+    private static boolean isOpenDataLogFile(Path path) {
         var fileName = path.getFileName();
         return fileName != null
                 && fileName.toString().matches("opendata-(?:\\d{14}-)?\\d+\\.log");
@@ -85,7 +85,7 @@ public final class LogViewerService {
      * @param file target file
      * @return result of last modified
      */
-    private static long lastModified(final Path file) {
+    private static long lastModified(Path file) {
         try {
             return Files.getLastModifiedTime(file).toMillis();
         } catch (IOException exception) {

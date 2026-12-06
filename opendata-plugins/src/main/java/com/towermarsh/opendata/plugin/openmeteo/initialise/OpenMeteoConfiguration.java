@@ -133,7 +133,7 @@ public record OpenMeteoConfiguration(
      * @return typed Open-Meteo configuration
      * @since 2.0.0
      */
-    public static OpenMeteoConfiguration from(final PluginDefinition definition) {
+    public static OpenMeteoConfiguration from( PluginDefinition definition) {
         Objects.requireNonNull(definition, "definition");
         if (!"openmeteo".equalsIgnoreCase(definition.id())) {
             throw new IllegalArgumentException(
@@ -183,7 +183,7 @@ public record OpenMeteoConfiguration(
      * @return inclusive query date range
      * @since 2.0.0
      */
-    public DateRange resolveDateRange(final LocalDate today) {
+    public DateRange resolveDateRange( LocalDate today) {
         Objects.requireNonNull(today, "today");
         var effectiveStart = startDate.orElse(LocalDate.of(2000, 1, 1));
         var effectiveEnd = endDate.orElse(today.minusDays(1));
@@ -196,7 +196,7 @@ public record OpenMeteoConfiguration(
      * @param value value of value
      * @return result of slug
      */
-    private static String slug(final String value) {
+    private static String slug( String value) {
         var result = ValidationRules.requireText(value, "location-name")
                 .toLowerCase(Locale.ROOT)
                 .replaceAll("[^a-z0-9]+", "-")

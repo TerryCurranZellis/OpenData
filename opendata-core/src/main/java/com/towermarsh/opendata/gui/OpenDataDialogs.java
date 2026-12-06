@@ -159,7 +159,7 @@ final class OpenDataDialogs {
      * @param dialog input dialog
      * @param owner input owner
      */
-    private static void initOwner(final Dialog<?> dialog, final Window owner) {
+    private static void initOwner(Dialog<?> dialog,Window owner) {
         if (owner != null) {
             dialog.initOwner(owner);
         }

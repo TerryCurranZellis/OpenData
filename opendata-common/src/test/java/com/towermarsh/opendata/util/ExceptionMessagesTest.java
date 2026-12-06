@@ -53,7 +53,7 @@ class ExceptionMessagesTest {
          *
          * @param message message
          */
-        CircularThrowable(final String message) {
+        CircularThrowable( String message) {
             super(message, null);
         }
 

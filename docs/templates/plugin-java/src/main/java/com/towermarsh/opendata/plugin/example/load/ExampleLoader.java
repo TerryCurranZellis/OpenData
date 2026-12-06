@@ -39,7 +39,7 @@ public final class ExampleLoader {
      * @param database database resource manager
      * @since 2.0.0
      */
-    public ExampleLoader(final DatabaseResourceManager database) {
+    public ExampleLoader( DatabaseResourceManager database) {
         transactions = new JdbcTransactionTemplate(
                 Objects.requireNonNull(database, "database"));
     }

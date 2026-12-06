@@ -71,7 +71,7 @@ public record OfgemConfiguration(
      * @return typed Ofgem configuration
      * @since 2.0.0
      */
-    public static OfgemConfiguration from(final PluginDefinition definition) {
+    public static OfgemConfiguration from( PluginDefinition definition) {
         Objects.requireNonNull(definition, "definition");
         if (!"ofgem".equalsIgnoreCase(definition.id())) {
             throw new IllegalArgumentException(

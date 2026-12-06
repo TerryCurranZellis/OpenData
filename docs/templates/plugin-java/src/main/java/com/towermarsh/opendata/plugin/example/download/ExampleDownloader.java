@@ -29,7 +29,7 @@ public final class ExampleDownloader {
      *
      * @param configuration configuration
      */
-    public ExampleDownloader(final ExampleConfiguration configuration) {
+    public ExampleDownloader( ExampleConfiguration configuration) {
         this.configuration = Objects.requireNonNull(
                 configuration, "configuration");
         this.downloader = new HttpDataDownloader(new HttpDownloadOptions(

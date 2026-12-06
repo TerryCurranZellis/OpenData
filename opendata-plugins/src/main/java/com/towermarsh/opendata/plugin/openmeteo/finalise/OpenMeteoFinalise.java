@@ -22,7 +22,7 @@ public class OpenMeteoFinalise {
      *
      * @param metrics metrics
      */
-    public void complete(final PluginMetrics metrics) {
+    public void complete( PluginMetrics metrics) {
         LOGGER.log(Level.INFO, "OpenMeteo finalise complete; read={0}, inserted={1}, updated={2}, skipped={3}",
                 new Object[]{metrics.read(), metrics.inserted(), metrics.updated(), metrics.skipped()});
     }

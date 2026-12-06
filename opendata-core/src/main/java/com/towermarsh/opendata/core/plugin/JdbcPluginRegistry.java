@@ -106,7 +106,7 @@ public final class JdbcPluginRegistry implements PluginRegistry {
      *
      * @param database database resource manager
      */
-    public JdbcPluginRegistry(final DatabaseResourceManager database) {
+    public JdbcPluginRegistry(DatabaseResourceManager database) {
         this.database = Objects.requireNonNull(database, "database");
     }
 
@@ -137,7 +137,7 @@ public final class JdbcPluginRegistry implements PluginRegistry {
      * @return result of find
      */
     @Override
-    public Optional<PluginDescriptor> find(final String pluginId) {
+    public Optional<PluginDescriptor> find(String pluginId) {
         var id = normaliseId(pluginId);
         try (var connection = database.getConnection();
                 var statement = connection.prepareStatement(SELECT_ONE_SQL)) {
@@ -159,7 +159,7 @@ public final class JdbcPluginRegistry implements PluginRegistry {
      * @return result of require enabled
      */
     @Override
-    public PluginDescriptor requireEnabled(final String pluginId) {
+    public PluginDescriptor requireEnabled(String pluginId) {
         var descriptor = find(pluginId)
                 .orElseThrow(() -> new PluginRegistryException(
                         "Plugin is not registered: " + normaliseId(pluginId)));
@@ -201,7 +201,7 @@ public final class JdbcPluginRegistry implements PluginRegistry {
      *
      * @param descriptor plugin metadata
      */
-    public void installPluginSchema(final PluginDescriptor descriptor) {
+    public void installPluginSchema(PluginDescriptor descriptor) {
         new PluginRegistrarLocator().install(descriptor, database);
     }
 
@@ -210,7 +210,7 @@ public final class JdbcPluginRegistry implements PluginRegistry {
      *
      * @param pluginId registered plugin id
      */
-    public void unregister(final String pluginId) {
+    public void unregister(String pluginId) {
         var id = normaliseId(pluginId);
         try (var connection = database.getConnection()) {
             inTransaction(connection, () -> {
@@ -236,7 +236,7 @@ public final class JdbcPluginRegistry implements PluginRegistry {
      * @param pluginId registered plugin id
      * @param enabled new enabled status
      */
-    public void setEnabled(final String pluginId, final boolean enabled) {
+    public void setEnabled(String pluginId,boolean enabled) {
         var id = normaliseId(pluginId);
         try (var connection = database.getConnection()) {
             inTransaction(connection, () -> {
@@ -265,7 +265,7 @@ public final class JdbcPluginRegistry implements PluginRegistry {
      * @return result of read descriptor
      * @throws SQLException if read descriptor fails
      */
-    private static PluginDescriptor readDescriptor(final java.sql.ResultSet resultSet)
+    private static PluginDescriptor readDescriptor(java.sql.ResultSet resultSet)
             throws SQLException {
         return new PluginDescriptor(
                 resultSet.getString("plugin_id"),
@@ -406,7 +406,7 @@ public final class JdbcPluginRegistry implements PluginRegistry {
      * @param pluginId requested plugin id
      * @return result of normalise id
      */
-    private static String normaliseId(final String pluginId) {
+    private static String normaliseId(String pluginId) {
         var result = Objects.requireNonNull(pluginId, "pluginId")
                 .trim().toLowerCase(Locale.ROOT);
         if (result.isBlank()) {

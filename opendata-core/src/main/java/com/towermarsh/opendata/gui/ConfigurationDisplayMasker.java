@@ -37,7 +37,7 @@ final class ConfigurationDisplayMasker {
      * @param values value of values
      * @return result of entries
      */
-    static List<ConfigurationDisplayEntry> entries(final Map<String, String> values) {
+    static List<ConfigurationDisplayEntry> entries(Map<String, String> values) {
         var source = Map.copyOf(Objects.requireNonNull(values, "values"));
         return source.entrySet().stream()
                 .sorted(Map.Entry.comparingByKey(String.CASE_INSENSITIVE_ORDER))
@@ -56,7 +56,7 @@ final class ConfigurationDisplayMasker {
      * @param values value of values
      * @return result of should mask
      */
-    static boolean shouldMask(final String key, final Map<String, String> values) {
+    static boolean shouldMask(String key, Map<String, String> values) {
         var normalised = Objects.requireNonNull(key, "key")
                 .trim().toLowerCase(Locale.ROOT);
 

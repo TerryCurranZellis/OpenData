@@ -23,7 +23,7 @@ public final class OpenMeteoExtract {
      *
      * @param configuration configuration
      */
-    public OpenMeteoExtract(final OpenMeteoConfiguration configuration) {
+    public OpenMeteoExtract( OpenMeteoConfiguration configuration) {
         this.downloader = new OpenMeteoDownloader(Objects.requireNonNull(configuration, "configuration"));
     }
 
@@ -43,7 +43,7 @@ public final class OpenMeteoExtract {
      * @return the extract result
      * @throws IOException if the operation fails
      */
-    public String extract(final LocalDate start, final LocalDate end) throws IOException {
+    public String extract( LocalDate start, LocalDate end) throws IOException {
         return downloader.download(start, end);
     }
 }

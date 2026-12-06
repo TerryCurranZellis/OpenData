@@ -41,8 +41,8 @@ public final class ConfigurationService {
      * @param validators validators for service config
      */
     public ConfigurationService(
-            final ConfigurationLoader loader,
-            final List<ConfigurationValidator> validators) {
+            ConfigurationLoader loader,
+            List<ConfigurationValidator> validators) {
 
         this.loader = Objects.requireNonNull(loader, "loader");
         this.validators = List.copyOf(Objects.requireNonNull(validators, "validators"));
@@ -54,7 +54,7 @@ public final class ConfigurationService {
      * @param arguments parsed command-line arguments
      * @return resolved configuration
      */
-    public ApplicationConfig resolve(final CommandLineArguments arguments) {
+    public ApplicationConfig resolve(CommandLineArguments arguments) {
         var configuration = loader.load(arguments);
         validators.forEach(validator -> validator.validate(configuration));
         return configuration;

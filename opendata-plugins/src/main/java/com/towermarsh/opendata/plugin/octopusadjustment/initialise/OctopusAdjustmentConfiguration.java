@@ -56,7 +56,7 @@ public record OctopusAdjustmentConfiguration(
      * @return typed adjustment configuration
      * @since 3.1.0
      */
-    public static OctopusAdjustmentConfiguration from(final PluginDefinition definition) {
+    public static OctopusAdjustmentConfiguration from( PluginDefinition definition) {
         Objects.requireNonNull(definition, "definition");
         if (!OctopusAdjustmentPlugin.PLUGIN_ID.equalsIgnoreCase(definition.id())) {
             throw new IllegalArgumentException(
@@ -78,7 +78,7 @@ public record OctopusAdjustmentConfiguration(
      * @param value value of value
      * @return result of require safe account number
      */
-    private static String requireSafeAccountNumber(final String value) {
+    private static String requireSafeAccountNumber( String value) {
         Objects.requireNonNull(value, "accountNumber");
         var result = value.trim();
         if (result.isEmpty()) {

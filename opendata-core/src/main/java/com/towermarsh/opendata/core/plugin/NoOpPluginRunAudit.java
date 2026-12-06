@@ -22,7 +22,7 @@ public class NoOpPluginRunAudit implements PluginRunAudit {
      * @param startedAt startedAt
      */
     @Override
-    public void started(final UUID runId, final String pluginId, final String threadName, final Instant startedAt) {
+    public void started(UUID runId,String pluginId,String threadName,Instant startedAt) {
     }
 
     /**
@@ -30,6 +30,6 @@ public class NoOpPluginRunAudit implements PluginRunAudit {
      * @param result result
      */
     @Override
-    public void completed(final PluginRunResult result) {
+    public void completed(PluginRunResult result) {
     }
 }

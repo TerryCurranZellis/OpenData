@@ -36,7 +36,7 @@ public final class PropertiesFileConfigurationPropertiesSource
      *
      * @param file plugin definition properties file
      */
-    public PropertiesFileConfigurationPropertiesSource(final Path file) {
+    public PropertiesFileConfigurationPropertiesSource(Path file) {
         this.file = Objects.requireNonNull(file, "file").toAbsolutePath().normalize();
     }
 
@@ -57,7 +57,7 @@ public final class PropertiesFileConfigurationPropertiesSource
      * @return result of load plugin properties
      */
     @Override
-    public Map<String, String> loadPluginProperties(final String pluginId) {
+    public Map<String, String> loadPluginProperties(String pluginId) {
         if (!Files.isRegularFile(file)) {
             throw new ConfigurationException("Plugin definition file was not found: " + file);
         }
@@ -84,7 +84,7 @@ public final class PropertiesFileConfigurationPropertiesSource
      * @param value value of value
      * @return result of normalise
      */
-    private static String normalise(final String value) {
+    private static String normalise(String value) {
         return Objects.requireNonNull(value, "value")
                 .trim()
                 .toLowerCase(Locale.ROOT);

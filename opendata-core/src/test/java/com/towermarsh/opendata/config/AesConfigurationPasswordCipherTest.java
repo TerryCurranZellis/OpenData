@@ -35,7 +35,7 @@ class AesConfigurationPasswordCipherTest {
      * @return result of new cipher
      * @throws Exception if new cipher fails
      */
-    private AesConfigurationPasswordCipher newCipher(final String fileName) throws Exception {
+    private AesConfigurationPasswordCipher newCipher(String fileName) throws Exception {
         byte[] key = new byte[32];
         new SecureRandom().nextBytes(key);
         Path file = temporaryDirectory.resolve(fileName);
@@ -81,7 +81,7 @@ class AesConfigurationPasswordCipherTest {
         String encrypted = first.encrypt("secret");
         assertThrows(ConfigurationException.class,
                 () -> second.decrypt(encrypted));
-        // Change a nonce byte (rather than unused low bits of the final Base64 char).
+        // Change a nonce byte (rather than unused low bits of the Base64 char).
         int position = AesConfigurationPasswordCipher.ENCRYPTED_PREFIX.length() + 2;
         char oldCharacter = encrypted.charAt(position);
         String modified = encrypted.substring(0, position)

@@ -25,7 +25,7 @@ public class ReflectionPluginFactory implements PluginFactory {
      * @return executable plugin instance
      */
     @Override
-    public OpenDataPlugin create(final ResolvedPlugin plugin) {
+    public OpenDataPlugin create(ResolvedPlugin plugin) {
         var className = plugin.descriptor().implementationClass();
  //       // debugging code
         System.out.println("Classpath:");

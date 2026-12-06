@@ -17,7 +17,7 @@ public class PluginRegistryException extends RuntimeException {
      *
      * @param message message
      */
-    public PluginRegistryException(final String message) {
+    public PluginRegistryException(String message) {
         super(message);
     }
 

@@ -45,7 +45,7 @@ final class OpenDataSplashScreen {
      * @param stage stage
      * @param shownAtNanos shown at nanos
      */
-    private OpenDataSplashScreen(final Stage stage, final long shownAtNanos) {
+    private OpenDataSplashScreen(Stage stage, long shownAtNanos) {
         this.stage = stage;
         this.shownAtNanos = shownAtNanos;
     }
@@ -94,7 +94,7 @@ final class OpenDataSplashScreen {
      *
      * @param afterClose action to run after the splash closes
      */
-    void closeAfterMinimumDisplay(final Runnable afterClose) {
+    void closeAfterMinimumDisplay(Runnable afterClose) {
         Objects.requireNonNull(afterClose, "afterClose");
 
         var minimumNanos = (long) (MINIMUM_DISPLAY_DURATION.toMillis() * 1_000_000L);

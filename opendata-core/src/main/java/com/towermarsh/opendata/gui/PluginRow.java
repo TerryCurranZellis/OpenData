@@ -52,12 +52,12 @@ public final class PluginRow {
      * run
      */
     public PluginRow(
-            final boolean selected,
-            final String pluginId,
-            final String description,
-            final String enabledState,
-            final String lastRunStatus,
-            final String lastRunDate) {
+            boolean selected,
+            String pluginId,
+            String description,
+            String enabledState,
+            String lastRunStatus,
+            String lastRunDate) {
         this.selected = new SimpleBooleanProperty(selected);
         this.pluginId = new SimpleStringProperty(pluginId);
         this.description = new SimpleStringProperty(description);
@@ -76,7 +76,7 @@ public final class PluginRow {
      * @param entry backend table entry
      * @return JavaFX row
      */
-    public static PluginRow from(final PluginTableEntry entry) {
+    public static PluginRow from(PluginTableEntry entry) {
         Objects.requireNonNull(entry, "entry");
         var status = entry.lastRunStatus()
                 .map(value -> titleCase(value.displayName()))
@@ -102,7 +102,7 @@ public final class PluginRow {
      * @param value value of value
      * @return result of title case
      */
-    private static String titleCase(final String value) {
+    private static String titleCase(String value) {
         if (value == null || value.isBlank()) {
             return "";
         }
@@ -141,7 +141,7 @@ public final class PluginRow {
      *
      * @param selectedState new selected state
      */
-    public void setSelected(final boolean selectedState) {
+    public void setSelected(boolean selectedState) {
         selected.set(selectedState);
     }
 

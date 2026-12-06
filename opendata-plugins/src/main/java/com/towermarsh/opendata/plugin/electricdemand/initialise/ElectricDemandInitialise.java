@@ -38,7 +38,7 @@ public final class ElectricDemandInitialise {
      *
      * @param settings validated plugin settings
      */
-    public ElectricDemandInitialise(final NesoSettings settings) {
+    public ElectricDemandInitialise( NesoSettings settings) {
         this(settings, new ElectricDemandExtract(), new ElectricDemandTransform(), new ElectricDemandLoad(), new ElectricDemandFinalise());
     }
 
@@ -71,7 +71,7 @@ public final class ElectricDemandInitialise {
      * @return run metrics
      * @throws Exception when a step fails
      */
-    public PluginMetrics execute(final PluginExecutionContext context) throws Exception {
+    public PluginMetrics execute( PluginExecutionContext context) throws Exception {
         Objects.requireNonNull(context, "context");
         LOG.info(() -> "electric-demand initialise: starting pipeline (dryRun=%s, %s to %s)"
                 .formatted(context.dryRun(), settings.startDate(), settings.endDate()));

@@ -82,17 +82,17 @@ class JdbcUpsertExecutorTest {
         var seen = new ArrayList<Integer>();
         JdbcUpsertAdapter<Number, String> adapter = new JdbcUpsertAdapter<>() {
             @Override
-            public boolean exists(final Connection current, final Number record, final String context) {
+            public boolean exists( Connection current, Number record, String context) {
                 return record.intValue() == 2;
             }
 
             @Override
-            public void insert(final Connection current, final Number record, final String context) {
+            public void insert( Connection current, Number record, String context) {
                 seen.add(record.intValue());
             }
 
             @Override
-            public void update(final Connection current, final Number record, final String context) {
+            public void update( Connection current, Number record, String context) {
                 seen.add(record.intValue());
             }
         };

@@ -27,7 +27,7 @@ public final class ExamplePlugin implements OpenDataPlugin {
     private final ExampleTransformer transformer;
 
     /** Constructor used by {@code ReflectionPluginFactory}. */
-    public ExamplePlugin(final PluginDefinition definition) {
+    public ExamplePlugin( PluginDefinition definition) {
         this(
                 ExamplePluginConfiguration.from(definition),
                 new ExampleSourceClient(),
@@ -61,7 +61,7 @@ public final class ExamplePlugin implements OpenDataPlugin {
      * @throws Exception if execute fails
      */
     @Override
-    public PluginMetrics execute(final PluginExecutionContext context)
+    public PluginMetrics execute( PluginExecutionContext context)
             throws Exception {
         Objects.requireNonNull(context, "context");
         String payload = sourceClient.download(configuration);

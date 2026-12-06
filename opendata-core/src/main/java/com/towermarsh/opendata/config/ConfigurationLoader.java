@@ -67,8 +67,8 @@ public final class ConfigurationLoader {
      * @param builtInDefaults builtInDefaults
      */
     ConfigurationLoader(
-            final ClassLoader classLoader,
-            final Map<String, String> builtInDefaults) {
+            ClassLoader classLoader,
+            Map<String, String> builtInDefaults) {
 
         this.classLoader = Objects.requireNonNull(classLoader, "classLoader");
         this.builtInDefaults = Map.copyOf(Objects.requireNonNull(builtInDefaults, "builtInDefaults"));
@@ -82,7 +82,7 @@ public final class ConfigurationLoader {
      * @throws com.towermarsh.opendata.exception.ConfigurationException if the
      * resource cannot be loaded
      */
-    public ApplicationConfig load(final CommandLineArguments arguments) throws ConfigurationException {
+    public ApplicationConfig load(CommandLineArguments arguments) throws ConfigurationException {
         Objects.requireNonNull(arguments, "arguments");
 
         var pluginId = arguments.pluginIds().stream().findFirst()
@@ -119,7 +119,7 @@ public final class ConfigurationLoader {
      * @param values merged configuration values
      * @return bootstrap configuration
      */
-    private static BootstrapConfig buildBootstrapConfig(final Map<String, String> values) {
+    private static BootstrapConfig buildBootstrapConfig(Map<String, String> values) {
         return new BootstrapConfig(
                 values.getOrDefault("application.name", "OpenData"),
                 values.getOrDefault("application.environment", "production"),
@@ -137,7 +137,7 @@ public final class ConfigurationLoader {
      * @throws ConfigurationException if the resource cannot be closed after
      * reading
      */
-    private Map<String, String> loadOptionalClasspathProperties(final String resourceName) throws ConfigurationException {
+    private Map<String, String> loadOptionalClasspathProperties(String resourceName) throws ConfigurationException {
         try (var input = classLoader.getResourceAsStream(resourceName)) {
             if (input == null) {
                 return Map.of();
@@ -158,7 +158,7 @@ public final class ConfigurationLoader {
      * @throws ConfigurationException if the resource is missing or cannot be
      * closed
      */
-    private Map<String, String> loadRequiredClasspathProperties(final String resourceName) throws ConfigurationException {
+    private Map<String, String> loadRequiredClasspathProperties(String resourceName) throws ConfigurationException {
         try (var input = classLoader.getResourceAsStream(resourceName)) {
             if (input == null) {
                 throw new ConfigurationException(
@@ -181,8 +181,8 @@ public final class ConfigurationLoader {
      * @throws ConfigurationException if the properties cannot be parsed
      */
     private static Map<String, String> readProperties(
-            final InputStream input,
-            final String sourceDescription) throws ConfigurationException {
+            InputStream input,
+            String sourceDescription) throws ConfigurationException {
 
         var properties = new Properties();
         try {
@@ -216,9 +216,9 @@ public final class ConfigurationLoader {
      * @param sourceType source type recorded for each merged value
      */
     private static void merge(
-            final Map<String, ResolvedConfigurationValue> target,
-            final Map<String, String> source,
-            final ConfigurationSource sourceType) {
+            Map<String, ResolvedConfigurationValue> target,
+            Map<String, String> source,
+            ConfigurationSource sourceType) {
 
         source.forEach((key, value)
                 -> target.put(normaliseKey(key), new ResolvedConfigurationValue(value, sourceType)));
@@ -231,7 +231,7 @@ public final class ConfigurationLoader {
      * @return trimmed lower-case property name
      * @throws ConfigurationException if the property name is blank
      */
-    private static String normaliseKey(final String key) throws ConfigurationException {
+    private static String normaliseKey(String key) throws ConfigurationException {
         Objects.requireNonNull(key, "key");
         var normalised = key.trim().toLowerCase(Locale.ROOT);
         if (normalised.isEmpty()) {

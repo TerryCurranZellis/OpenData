@@ -34,7 +34,7 @@ public interface PluginRegistry {
      * @param pluginId plugin identifier
      * @return descriptor when installed
      */
-    Optional<PluginDescriptor> find(final String pluginId);
+    Optional<PluginDescriptor> find(String pluginId);
 
     /**
      * Requires an installed and enabled plugin.
@@ -43,5 +43,5 @@ public interface PluginRegistry {
      * @return enabled plugin descriptor
      * @throws PluginRegistryException when absent or disabled
      */
-    PluginDescriptor requireEnabled(final String pluginId);
+    PluginDescriptor requireEnabled(String pluginId);
 }

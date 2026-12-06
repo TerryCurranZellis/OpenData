@@ -49,7 +49,7 @@ public final class JdbcPluginRunAudit implements PluginRunAudit {
      *
      * @param database database connection provider
      */
-    public JdbcPluginRunAudit(final DatabaseResourceManager database) {
+    public JdbcPluginRunAudit(DatabaseResourceManager database) {
         this.database = Objects.requireNonNull(database, "database");
         this.hostName = resolveHostName();
     }
@@ -90,7 +90,7 @@ public final class JdbcPluginRunAudit implements PluginRunAudit {
      * @param result completed run result
      */
     @Override
-    public void completed(final PluginRunResult result) {
+    public void completed(PluginRunResult result) {
         try (var connection = database.getConnection();
                 var statement = connection.prepareStatement(UPDATE_SQL)) {
             statement.setString(1, result.status().name());
@@ -115,7 +115,7 @@ public final class JdbcPluginRunAudit implements PluginRunAudit {
      * @param instant input instant
      * @return result of utc date time
      */
-    private static LocalDateTime utcDateTime(final Instant instant) {
+    private static LocalDateTime utcDateTime(Instant instant) {
         return LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
     }
 
@@ -139,7 +139,7 @@ public final class JdbcPluginRunAudit implements PluginRunAudit {
      * @param maxLength input max length
      * @return result of truncate
      */
-    private static String truncate(final String value, final int maxLength) {
+    private static String truncate(String value,int maxLength) {
         if (value == null || value.length() <= maxLength) {
             return value;
         }

@@ -31,7 +31,7 @@ public class OpenMeteoPlugin implements OpenDataPlugin {
      *
      * @param definition definition
      */
-    public OpenMeteoPlugin(final PluginDefinition definition) {
+    public OpenMeteoPlugin( PluginDefinition definition) {
         this(OpenMeteoConfiguration.from(definition));
     }
 
@@ -39,7 +39,7 @@ public class OpenMeteoPlugin implements OpenDataPlugin {
      *
      * @param configuration configuration
      */
-    public OpenMeteoPlugin(final OpenMeteoConfiguration configuration) {
+    public OpenMeteoPlugin( OpenMeteoConfiguration configuration) {
         this.initialise = new OpenMeteoInitialise(configuration);
     }
 
@@ -51,7 +51,7 @@ public class OpenMeteoPlugin implements OpenDataPlugin {
      * @throws Exception if the operation fails
      */
     @Override
-    public PluginMetrics execute(final PluginExecutionContext context) throws Exception {
+    public PluginMetrics execute( PluginExecutionContext context) throws Exception {
         return initialise.execute(Objects.requireNonNull(context, "context"));
     }
 
@@ -63,7 +63,7 @@ public class OpenMeteoPlugin implements OpenDataPlugin {
      * @return the execute result
      * @throws Exception if the operation fails
      */
-    public List<DailyWeatherRecord> execute(final LocalDate start, final LocalDate end) throws Exception {
+    public List<DailyWeatherRecord> execute( LocalDate start, LocalDate end) throws Exception {
         return initialise.execute(start, end);
     }
 

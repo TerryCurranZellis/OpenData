@@ -26,7 +26,7 @@ public final class ExamplePlugin implements OpenDataPlugin {
     private final ExampleInitialise initialise;
 
     /** Constructor used by {@code ReflectionPluginFactory}. */
-    public ExamplePlugin(final PluginDefinition definition) {
+    public ExamplePlugin( PluginDefinition definition) {
         this(ExampleConfiguration.from(definition));
     }
 
@@ -35,7 +35,7 @@ public final class ExamplePlugin implements OpenDataPlugin {
      *
      * @param configuration configuration
      */
-    public ExamplePlugin(final ExampleConfiguration configuration) {
+    public ExamplePlugin( ExampleConfiguration configuration) {
         this.initialise = new ExampleInitialise(
                 Objects.requireNonNull(configuration, "configuration"));
     }
@@ -48,7 +48,7 @@ public final class ExamplePlugin implements OpenDataPlugin {
      * @throws Exception if execute fails
      */
     @Override
-    public PluginMetrics execute(final PluginExecutionContext context)
+    public PluginMetrics execute( PluginExecutionContext context)
             throws Exception {
         return initialise.execute(
                 Objects.requireNonNull(context, "context"));

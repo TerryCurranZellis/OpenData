@@ -42,7 +42,7 @@ public final class OctopusPersistenceRepository {
      * @param database database resource manager
      * @since 2.0.0
      */
-    public OctopusPersistenceRepository(final DatabaseResourceManager database) {
+    public OctopusPersistenceRepository( DatabaseResourceManager database) {
         this.transactionTemplate = new JdbcTransactionTemplate(
                 Objects.requireNonNull(database, "database"));
     }

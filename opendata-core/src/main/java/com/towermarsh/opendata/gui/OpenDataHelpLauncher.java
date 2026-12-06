@@ -50,7 +50,7 @@ final class OpenDataHelpLauncher {
      *
      * @param owner owner of the JavaFX fallback dialog
      */
-    static void show(final Window owner) {
+    static void show(Window owner) {
         if (isWindows(System.getProperty("os.name", ""))) {
             var helpFile = locateHelpFile(defaultRoots());
             if (helpFile.isPresent()) {
@@ -74,7 +74,7 @@ final class OpenDataHelpLauncher {
      * @param roots candidate roots in priority order
      * @return resolved Help file, or empty when none exists
      */
-    static Optional<Path> locateHelpFile(final List<Path> roots) {
+    static Optional<Path> locateHelpFile(List<Path> roots) {
         Objects.requireNonNull(roots, "roots");
         for (Path root : roots) {
             if (root == null) {
@@ -104,7 +104,7 @@ final class OpenDataHelpLauncher {
      * @param osName operating-system name
      * @return true for Windows
      */
-    static boolean isWindows(final String osName) {
+    static boolean isWindows(String osName) {
         return Objects.requireNonNullElse(osName, "")
                 .toLowerCase(Locale.ROOT)
                 .startsWith("windows");

@@ -62,7 +62,7 @@ class ConfigurationDisplayMaskerTest {
      */
     private static String value(
             final java.util.List<ConfigurationDisplayEntry> entries,
-            final String property) {
+            String property) {
         return entries.stream()
                 .filter(entry -> entry.property().equals(property))
                 .findFirst()

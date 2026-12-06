@@ -26,8 +26,8 @@ public class OpenMeteoLoad {
      * @param context context
      * @return the load result
      */
-    public PluginMetrics load(final OpenMeteoConfiguration configuration,
-            final List<DailyWeatherRecord> records, final PluginExecutionContext context) {
+    public PluginMetrics load( OpenMeteoConfiguration configuration,
+            final List<DailyWeatherRecord> records, PluginExecutionContext context) {
         Objects.requireNonNull(records, "records");
         var read = records.size();
         if (context.dryRun()) {

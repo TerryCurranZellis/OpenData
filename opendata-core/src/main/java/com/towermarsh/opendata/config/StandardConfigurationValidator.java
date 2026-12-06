@@ -21,7 +21,7 @@ public class StandardConfigurationValidator implements ConfigurationValidator {
      * {@inheritDoc}
      */
     @Override
-    public void validate(final ApplicationConfig configuration) {
+    public void validate(ApplicationConfig configuration) {
         var bootstrap = configuration.bootstrap();
         var properties = new ApplicationPropertyValues(bootstrap.values());
         try {

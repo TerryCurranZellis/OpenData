@@ -25,7 +25,7 @@ public final class OpenDataAboutApplication extends Application {
      * Displays the JavaFX About dialog and terminates its JavaFX session.
      * @param primaryStage */
     @Override
-    public void start(final Stage primaryStage) {
+    public void start(Stage primaryStage) {
         OpenDataInformationDialogs.showAbout(null, ApplicationInfo.current());
         Platform.exit();
     }

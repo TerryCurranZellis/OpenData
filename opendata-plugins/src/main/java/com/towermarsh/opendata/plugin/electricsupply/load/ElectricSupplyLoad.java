@@ -41,7 +41,7 @@ public class ElectricSupplyLoad {
      * @return metrics
      * @throws SQLException when the database write fails
      */
-    public PluginMetrics load(final List<GenerationMixRecord> records, final PluginExecutionContext context)
+    public PluginMetrics load( List<GenerationMixRecord> records, PluginExecutionContext context)
             throws SQLException {
         return JdbcUpsertExecutor.executePrepared(records, context, UPDATE, INSERT,
                 (update, record) -> {
@@ -63,7 +63,7 @@ public class ElectricSupplyLoad {
      * @deprecated Since 4.3.0, use {@link JdbcUpsertExecutor#bindNullableDecimals}.
      */
     @Deprecated(since = "4.3.0", forRemoval = true)
-    private static void bind(final java.sql.PreparedStatement statement, final int first,
+    private static void bind( java.sql.PreparedStatement statement, int first,
             final List<Double> values) throws SQLException {
         JdbcUpsertExecutor.bindNullableDecimals(statement, first, values);
     }

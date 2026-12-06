@@ -40,7 +40,7 @@ public enum OfgemRegion {
      *
      * @param label label
      */
-    OfgemRegion(final String label) {
+    OfgemRegion( String label) {
         this.label = label;
     }
 
@@ -60,7 +60,7 @@ public enum OfgemRegion {
      * @return matching Ofgem region
      * @throws ImportException if no region matches the label
      */
-    public static OfgemRegion fromDisplayName(final String displayName) throws ImportException {
+    public static OfgemRegion fromDisplayName( String displayName) throws ImportException {
         if (displayName == null) {
             throw new ImportException("Unrecognised Ofgem charge-restriction region: null");
         }

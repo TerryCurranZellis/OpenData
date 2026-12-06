@@ -16,7 +16,7 @@ import java.util.Objects;
  * @param targetUri absolute target URI
  * @param linkText visible anchor text
  * @param title anchor title attribute
- * @param fileName final path segment, when available
+ * @param fileName path segment, when available
  * @param extension lower-case filename extension without a leading dot
  *
  * @author Terry Curran
@@ -37,7 +37,7 @@ public record DiscoveredLink(
      * @param targetUri absolute target URI
      * @param linkText visible anchor text
      * @param title anchor title attribute
-     * @param fileName final path segment, when available
+     * @param fileName path segment, when available
      * @param extension lower-case filename extension without a leading dot
      */
     public DiscoveredLink {

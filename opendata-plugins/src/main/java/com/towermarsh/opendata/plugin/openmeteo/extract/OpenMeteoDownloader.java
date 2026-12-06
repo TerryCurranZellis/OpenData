@@ -49,7 +49,7 @@ public final class OpenMeteoDownloader {
      * @param configuration typed Open-Meteo configuration
      *
      */
-    public OpenMeteoDownloader(final OpenMeteoConfiguration configuration) {
+    public OpenMeteoDownloader( OpenMeteoConfiguration configuration) {
         this(
                 configuration,
                 HttpClient.newBuilder()
@@ -90,7 +90,7 @@ public final class OpenMeteoDownloader {
      * @return raw JSON response
      * @throws IOException if the API call fails
      */
-    public String download(final LocalDate startDate, final LocalDate endDate)
+    public String download( LocalDate startDate, LocalDate endDate)
             throws IOException {
         Objects.requireNonNull(startDate, "startDate");
         Objects.requireNonNull(endDate, "endDate");
@@ -131,7 +131,7 @@ public final class OpenMeteoDownloader {
      * @param endDate inclusive end date
      * @return configured HTTP request
      */
-    public HttpRequest buildRequest(final LocalDate startDate, final LocalDate endDate) {
+    public HttpRequest buildRequest( LocalDate startDate, LocalDate endDate) {
         return HttpRequest.newBuilder()
                 .uri(buildUri(startDate, endDate))
                 .GET()
@@ -148,7 +148,7 @@ public final class OpenMeteoDownloader {
      * @param endDate inclusive end date
      * @return request URI
      */
-    URI buildUri(final LocalDate startDate, final LocalDate endDate) {
+    URI buildUri( LocalDate startDate, LocalDate endDate) {
         var separator = configuration.endpoint().toString().contains("?") ? "&" : "?";
         var query = "latitude=" + configuration.latitude()
                 + "&longitude=" + configuration.longitude()
@@ -165,7 +165,7 @@ public final class OpenMeteoDownloader {
      * @param value value to encode
      * @return encoded query parameter value
      */
-    private static String encode(final String value) {
+    private static String encode( String value) {
         return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
     }
 
@@ -175,7 +175,7 @@ public final class OpenMeteoDownloader {
      * @param value text to abbreviate
      * @return abbreviated text
      */
-    private static String abbreviated(final String value) {
+    private static String abbreviated( String value) {
         if (value == null) {
             return "";
         }

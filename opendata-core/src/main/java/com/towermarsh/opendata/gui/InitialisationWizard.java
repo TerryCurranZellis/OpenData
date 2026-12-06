@@ -76,7 +76,7 @@ public final class InitialisationWizard {
      * @param stage JavaFX primary stage
      * @param completed action that opens the main application after setup
      */
-    public InitialisationWizard(final Stage stage, final Runnable completed) {
+    public InitialisationWizard(Stage stage,Runnable completed) {
         this(stage, completed, new InitialisationService());
     }
 
@@ -88,7 +88,7 @@ public final class InitialisationWizard {
      * @param service setup service
      */
     InitialisationWizard(
-            final Stage stage, final Runnable completed, final InitialisationService service) {
+            final Stage stage,Runnable completed,InitialisationService service) {
         this.stage = Objects.requireNonNull(stage, "stage");
         this.completed = Objects.requireNonNull(completed, "completed");
         this.service = Objects.requireNonNull(service, "service");
@@ -196,7 +196,7 @@ public final class InitialisationWizard {
      *
      * @param destination zero-based wizard page
      */
-    private void changePage(final int destination) {
+    private void changePage(int destination) {
         if (destination < 0 || destination >= pages.size()) {
             return;
         }
@@ -311,7 +311,7 @@ public final class InitialisationWizard {
      *
      * @param request validated first-run configuration
      */
-    private void runInstallation(final InitialisationRequest request) {
+    private void runInstallation(InitialisationRequest request) {
         changePage(3);
         busy.set(true);
         cancel.setDisable(true);
@@ -365,8 +365,8 @@ public final class InitialisationWizard {
      * @param label field label
      * @param input form control
      */
-    private static void line(final GridPane grid, final int row,
-            final String label, final Node input) {
+    private static void line(GridPane grid,int row,
+            final String label,Node input) {
         grid.add(new Label(label), 0, row);
         grid.add(input, 1, row);
         GridPane.setHgrow(input, Priority.ALWAYS);
@@ -381,7 +381,7 @@ public final class InitialisationWizard {
      * @param title alert heading
      * @param detail error detail
      */
-    private void showError(final String title, final String detail) {
+    private void showError(String title,String detail) {
         var alert = new Alert(Alert.AlertType.ERROR);
         alert.initOwner(stage);
         alert.setTitle(title);

@@ -27,7 +27,7 @@ public final class OpenMeteoTransform {
      *
      * @param configuration validated Open-Meteo plugin configuration
      */
-    public OpenMeteoTransform(final OpenMeteoConfiguration configuration) {
+    public OpenMeteoTransform( OpenMeteoConfiguration configuration) {
         this.configuration = Objects.requireNonNull(configuration, "configuration");
     }
 
@@ -37,7 +37,7 @@ public final class OpenMeteoTransform {
      * @param downloadedData downloaded API response body
      * @return validated daily weather observations
      */
-    public List<DailyWeatherRecord> transform(final String downloadedData) {
+    public List<DailyWeatherRecord> transform( String downloadedData) {
         return transformer.transform(validator.validate(extractor.extract(downloadedData)), configuration);
     }
 }

@@ -26,7 +26,7 @@ public interface DataDownloader {
      * @throws DownloadException if download fails
      */
     DataFile download(
-            final URI sourceUri,
+            URI sourceUri,
             final java.nio.file.Path destination)
             throws DownloadException;
 }

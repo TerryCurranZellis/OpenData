@@ -90,7 +90,7 @@ public record LinkDiscoveryRequest(
      * @param pageUri source page
      * @return default request
      */
-    public static LinkDiscoveryRequest tabularFiles(final URI pageUri) {
+    public static LinkDiscoveryRequest tabularFiles(URI pageUri) {
         return new LinkDiscoveryRequest(
                 pageUri,
                 Set.of("csv", "xls", "xlsx"),
@@ -106,7 +106,7 @@ public record LinkDiscoveryRequest(
      * @param link candidate link
      * @return {@code true} when the link is accepted
      */
-    public boolean matches(final DiscoveredLink link) {
+    public boolean matches(DiscoveredLink link) {
         Objects.requireNonNull(link, "link");
         var searchable = link.searchableText();
 

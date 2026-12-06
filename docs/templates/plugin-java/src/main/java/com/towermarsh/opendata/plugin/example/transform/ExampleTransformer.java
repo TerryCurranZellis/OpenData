@@ -28,7 +28,7 @@ public final class ExampleTransformer {
      * @return result of transform
      * @throws IOException if transform fails
      */
-    public List<ExampleRecord> transform(final DataFile source)
+    public List<ExampleRecord> transform( DataFile source)
             throws IOException {
         Objects.requireNonNull(source, "source");
         var records = new ArrayList<ExampleRecord>();

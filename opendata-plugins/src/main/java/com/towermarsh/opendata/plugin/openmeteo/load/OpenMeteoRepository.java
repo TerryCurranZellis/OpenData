@@ -38,7 +38,7 @@ public final class OpenMeteoRepository {
      * @param database database resource manager
      * @since 2.0.0
      */
-    public OpenMeteoRepository(final DatabaseResourceManager database) {
+    public OpenMeteoRepository( DatabaseResourceManager database) {
         transactions = new JdbcTransactionTemplate(
                 Objects.requireNonNull(database, "database"));
     }
@@ -230,7 +230,7 @@ public final class OpenMeteoRepository {
      * @param connection input connection
      * @throws SQLException if create stage table fails
      */
-    private static void createStageTable(final Connection connection) throws SQLException {
+    private static void createStageTable( Connection connection) throws SQLException {
         execute(connection, """
                 CREATE TABLE #OpenMeteoDaily (
                     [ObservationDate] date NOT NULL PRIMARY KEY,
@@ -396,7 +396,7 @@ public final class OpenMeteoRepository {
      * @param connection input connection
      * @throws SQLException if reset pooled session fails
      */
-    private static void resetPooledSession(final Connection connection)
+    private static void resetPooledSession( Connection connection)
             throws SQLException {
         SQLException failure = null;
         try {

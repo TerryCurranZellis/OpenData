@@ -52,7 +52,7 @@ class OfgemWorkbookDataValidatorTest {
      * @param levels levels
      * @return result of data
      */
-    private static OfgemPriceCapWorkbookData data(final OfgemPriceCapLevel... levels) {
+    private static OfgemPriceCapWorkbookData data( OfgemPriceCapLevel... levels) {
         return new OfgemPriceCapWorkbookData(
                 new OfgemPriceCapPeriod(
                         "January 2026 - March 2026",
@@ -70,7 +70,7 @@ class OfgemWorkbookDataValidatorTest {
      * @param region region
      * @return result of level
      */
-    private static OfgemPriceCapLevel level(final String cell, final String region) {
+    private static OfgemPriceCapLevel level( String cell, String region) {
         return new OfgemPriceCapLevel(
                 region,
                 "OTHER",

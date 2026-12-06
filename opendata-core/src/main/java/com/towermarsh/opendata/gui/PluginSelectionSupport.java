@@ -30,7 +30,7 @@ public final class PluginSelectionSupport {
      * @param rows plugin rows to inspect
      * @return selected-row count
      */
-    public static long countSelected(final List<PluginRow> rows) {
+    public static long countSelected(List<PluginRow> rows) {
         return snapshot(rows).stream()
                 .filter(PluginRow::isSelected)
                 .count();
@@ -42,7 +42,7 @@ public final class PluginSelectionSupport {
      * @param rows plugin rows to inspect
      * @return {@code true} when one or more rows are selected
      */
-    public static boolean anySelected(final List<PluginRow> rows) {
+    public static boolean anySelected(List<PluginRow> rows) {
         return snapshot(rows).stream().anyMatch(PluginRow::isSelected);
     }
 
@@ -52,7 +52,7 @@ public final class PluginSelectionSupport {
      * @param rows plugin rows to inspect
      * @return {@code true} when the list is non-empty and every row is selected
      */
-    public static boolean allSelected(final List<PluginRow> rows) {
+    public static boolean allSelected(List<PluginRow> rows) {
         var snapshot = snapshot(rows);
         return !snapshot.isEmpty() && snapshot.stream().allMatch(PluginRow::isSelected);
     }
@@ -75,7 +75,7 @@ public final class PluginSelectionSupport {
      * @param rows input rows
      * @return result of snapshot
      */
-    private static List<PluginRow> snapshot(final List<PluginRow> rows) {
+    private static List<PluginRow> snapshot(List<PluginRow> rows) {
         return List.copyOf(Objects.requireNonNull(rows, "rows"));
     }
 }

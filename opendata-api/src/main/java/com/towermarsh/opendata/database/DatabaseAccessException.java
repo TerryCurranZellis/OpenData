@@ -31,7 +31,7 @@ public class DatabaseAccessException extends DatabaseException {
      * @param message explanation of the failure
      * @param cause underlying failure
      */
-    public DatabaseAccessException(String message, final Throwable cause) {
+    public DatabaseAccessException(String message, Throwable cause) {
         super(message, cause);
     }
 }

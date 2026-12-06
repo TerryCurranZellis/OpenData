@@ -56,7 +56,7 @@ public record OctopusConfiguration(
      * @return typed Octopus configuration
      * @since 2.0.0
      */
-    public static OctopusConfiguration from(final PluginDefinition definition) {
+    public static OctopusConfiguration from( PluginDefinition definition) {
         Objects.requireNonNull(definition, "definition");
         if (!"octopus".equalsIgnoreCase(definition.id())) {
             throw new IllegalArgumentException(

@@ -88,7 +88,7 @@ class HttpDataDownloaderTest {
      * @return result of serve
      * @throws Exception if serve fails
      */
-    private URI serve(final byte[] body) throws Exception {
+    private URI serve(byte[] body) throws Exception {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/data", (HttpExchange exchange) -> {
             try (exchange) {

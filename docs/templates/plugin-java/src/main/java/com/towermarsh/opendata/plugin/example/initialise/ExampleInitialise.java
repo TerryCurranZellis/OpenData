@@ -38,7 +38,7 @@ public final class ExampleInitialise {
      *
      * @param configuration configuration
      */
-    public ExampleInitialise(final ExampleConfiguration configuration) {
+    public ExampleInitialise( ExampleConfiguration configuration) {
         Objects.requireNonNull(configuration, "configuration");
         this.extract = new ExampleExtractor(
                 new ExampleDownloader(configuration));
@@ -55,7 +55,7 @@ public final class ExampleInitialise {
      * @return result of execute
      * @throws Exception if execute fails
      */
-    public PluginMetrics execute(final PluginExecutionContext context)
+    public PluginMetrics execute( PluginExecutionContext context)
             throws Exception {
         Objects.requireNonNull(context, "context");
         DataFile source = null;

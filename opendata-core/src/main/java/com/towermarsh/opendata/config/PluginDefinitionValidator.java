@@ -28,7 +28,7 @@ public class PluginDefinitionValidator {
      * validate plugin 
      * @param definition the plugin definition
      */
-    public void validate(final PluginDefinition definition) {
+    public void validate(PluginDefinition definition) {
         if (!PLUGIN_ID.matcher(definition.id()).matches()) {
             throw new ConfigurationException(
                     "Invalid plugin id: " + definition.id());

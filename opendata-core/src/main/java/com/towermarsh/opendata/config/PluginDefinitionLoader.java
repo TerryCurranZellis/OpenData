@@ -24,5 +24,5 @@ public interface PluginDefinitionLoader {
      * @param overrides optional merged override values
      * @return structured plugin definition
      */
-    PluginDefinition load(final String pluginId, final Map<String, String> overrides);
+    PluginDefinition load(String pluginId, Map<String, String> overrides);
 }

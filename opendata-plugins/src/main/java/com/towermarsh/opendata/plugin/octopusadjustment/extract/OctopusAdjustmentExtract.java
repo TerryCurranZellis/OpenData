@@ -106,7 +106,7 @@ public class OctopusAdjustmentExtract {
      * @deprecated Since 4.3.0, use {@link PathDigestSupport#countFiles(java.nio.file.Path)}.
      */
     @Deprecated(since = "4.3.0", forRemoval = true)
-    private static long countIgnored(final java.nio.file.Path directory) {
+    private static long countIgnored( java.nio.file.Path directory) {
         return PathDigestSupport.countFiles(directory);
     }
 
@@ -117,7 +117,7 @@ public class OctopusAdjustmentExtract {
      * @param accountNumber input account number
      * @return result of matches candidate
      */
-    static boolean matchesCandidate(final String fileName, final String accountNumber) {
+    static boolean matchesCandidate( String fileName, String accountNumber) {
         Objects.requireNonNull(fileName, "fileName");
         Objects.requireNonNull(accountNumber, "accountNumber");
         return candidatePattern(accountNumber).matcher(fileName).matches();
@@ -129,7 +129,7 @@ public class OctopusAdjustmentExtract {
      * @param accountNumber input account number
      * @return result of candidate pattern
      */
-    private static Pattern candidatePattern(final String accountNumber) {
+    private static Pattern candidatePattern( String accountNumber) {
         return Pattern.compile(
                 "^" + Pattern.quote(accountNumber) + "-.+\\.pdf$",
                 Pattern.CASE_INSENSITIVE);

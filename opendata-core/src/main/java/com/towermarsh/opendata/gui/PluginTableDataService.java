@@ -57,8 +57,8 @@ public final class PluginTableDataService {
      * @param registry authoritative persistent plugin registry
      */
     public PluginTableDataService(
-            final DatabaseResourceManager database,
-            final PluginRegistry registry) {
+            DatabaseResourceManager database,
+            PluginRegistry registry) {
         this.database = Objects.requireNonNull(database, "database");
         this.registry = Objects.requireNonNull(registry, "registry");
     }

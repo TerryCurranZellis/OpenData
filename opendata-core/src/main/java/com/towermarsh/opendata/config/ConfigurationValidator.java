@@ -19,5 +19,5 @@ public interface ConfigurationValidator {
      *
      * @param configuration resolved configuration
      */
-    void validate(final ApplicationConfig configuration);
+    void validate(ApplicationConfig configuration);
 }

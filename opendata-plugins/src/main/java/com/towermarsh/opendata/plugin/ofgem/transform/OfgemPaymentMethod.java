@@ -28,7 +28,7 @@ public enum OfgemPaymentMethod {
      * @param heading heading
      * @param code code
      */
-    OfgemPaymentMethod(final String heading, final String code) {
+    OfgemPaymentMethod( String heading, String code) {
         this.heading = heading;
         this.code = code;
     }

@@ -152,7 +152,7 @@ public final class SqlServerInitialiser {
      * @param request install request
      * @throws SQLException when SQL Server rejects the statement
      */
-    private static void createDatabase(Connection master, final InitialisationRequest request)
+    private static void createDatabase(Connection master, InitialisationRequest request)
             throws SQLException {
         var db = request.database();
         try (var check = master.prepareStatement("SELECT DB_ID(?)")) {

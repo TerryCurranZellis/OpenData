@@ -32,7 +32,7 @@ public final class OpenMeteoInitialise {
      * Instantiate
      * @param configuration configuration
      */
-    public OpenMeteoInitialise(final OpenMeteoConfiguration configuration) {
+    public OpenMeteoInitialise( OpenMeteoConfiguration configuration) {
         this.configuration = Objects.requireNonNull(configuration, "configuration");
         this.extract = new OpenMeteoExtract(configuration);
         this.transform = new OpenMeteoTransform(configuration);
@@ -43,7 +43,7 @@ public final class OpenMeteoInitialise {
      * @return the execute result
      * @throws Exception if the operation fails
      */
-    public PluginMetrics execute(final PluginExecutionContext context) throws Exception {
+    public PluginMetrics execute( PluginExecutionContext context) throws Exception {
         var metrics = PluginMetrics.ZERO;
         try {
             var records = transform.transform(extract.extract());
@@ -58,7 +58,7 @@ public final class OpenMeteoInitialise {
      * @return the execute result
      * @throws Exception if the operation fails
      */
-    public List<DailyWeatherRecord> execute(final LocalDate start, final LocalDate end) throws Exception {
+    public List<DailyWeatherRecord> execute( LocalDate start, LocalDate end) throws Exception {
         return transform.transform(extract.extract(start, end));
     }
     /**

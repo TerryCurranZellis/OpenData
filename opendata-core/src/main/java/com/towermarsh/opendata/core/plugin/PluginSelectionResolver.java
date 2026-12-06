@@ -51,7 +51,7 @@ public class PluginSelectionResolver {
      * @param pluginId requested plugin id
      * @return result of canonical id
      */
-    private static String canonicalId(final String pluginId) {
+    private static String canonicalId(String pluginId) {
         if (pluginId == null || pluginId.isBlank()) {
             throw new PluginRegistryException("Selected plugin id must not be blank.");
         }

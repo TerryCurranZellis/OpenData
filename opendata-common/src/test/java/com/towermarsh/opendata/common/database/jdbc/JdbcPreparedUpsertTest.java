@@ -150,7 +150,7 @@ class JdbcPreparedUpsertTest {
      * @return observed load metrics
      * @throws SQLException when JDBC work fails
      */
-    private static PluginMetrics run(final DatabaseResourceManager database, final boolean dryRun) throws SQLException {
+    private static PluginMetrics run( DatabaseResourceManager database, boolean dryRun) throws SQLException {
         var descriptor = new PluginDescriptor("test", "Test", "", "example.Test", true, 1);
         var definition = new PluginDefinition("test", "Test", "", "example.Test", true, 1,
                 "test", List.of(), Map.of(), Map.of());

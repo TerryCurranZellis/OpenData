@@ -49,7 +49,7 @@ public final class NesoCkanClient {
      *
      * @param settings NESO settings
      */
-    public NesoCkanClient(final NesoSettings settings) {
+    public NesoCkanClient( NesoSettings settings) {
         this.settings = Objects.requireNonNull(settings, "settings");
         this.http = HttpClient.newBuilder()
                 .connectTimeout(settings.connectTimeout())
@@ -66,7 +66,7 @@ public final class NesoCkanClient {
      * @throws IOException on network or catalogue failure
      * @throws InterruptedException if interrupted
      */
-    public List<NesoResource> listCsvResources(final Predicate<String> nameFilter)
+    public List<NesoResource> listCsvResources( Predicate<String> nameFilter)
             throws IOException, InterruptedException {
         Objects.requireNonNull(nameFilter, "nameFilter");
 
@@ -107,7 +107,7 @@ public final class NesoCkanClient {
      * HTTP URLs even when HTTPS works on its API host. DataStore resources have
      * a canonical HTTPS export path based on their ID.
      */
-    private URI resolveDownloadUrl(final JsonNode resource, final String name)
+    private URI resolveDownloadUrl( JsonNode resource, String name)
             throws IOException {
 
         var base = create(settings.baseUrl()).resolve("/");
@@ -177,7 +177,7 @@ public final class NesoCkanClient {
      * @param id requested id
      * @return result of is uuid
      */
-    private static boolean isUuid(final String id) {
+    private static boolean isUuid( String id) {
         try {
             return UUID.fromString(id).toString().equalsIgnoreCase(id);
         } catch (IllegalArgumentException exception) {
@@ -196,7 +196,7 @@ public final class NesoCkanClient {
      * @throws InterruptedException if interrupted
      */
     public NesoResource download(
-            final NesoResource resource, final Path directory, final int index)
+            final NesoResource resource, Path directory, int index)
             throws IOException, InterruptedException {
         Objects.requireNonNull(resource, "resource");
         var uri = create(resource.url());
@@ -227,7 +227,7 @@ public final class NesoCkanClient {
      * @param uri input uri
      * @return result of request
      */
-    private HttpRequest request(final URI uri) {
+    private HttpRequest request( URI uri) {
         return newBuilder(uri)
                 .timeout(settings.requestTimeout())
                 .header("User-Agent", USER_AGENT)

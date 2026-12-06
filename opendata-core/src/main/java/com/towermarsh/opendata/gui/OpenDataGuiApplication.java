@@ -47,7 +47,7 @@ public final class OpenDataGuiApplication extends Application {
      * @throws IOException if the FXML cannot be loaded
      */
     @Override
-    public void start(final Stage stage) throws IOException {
+    public void start(Stage stage) throws IOException {
         if (new ApplicationBootstrapPropertiesLoader(
                 new AesConfigurationPasswordCipher()).initialisationRequested()) {
             new InitialisationWizard(stage, () -> {
@@ -76,7 +76,7 @@ public final class OpenDataGuiApplication extends Application {
      * @param stage primary application stage
      * @throws IOException if the FXML cannot be loaded
      */
-    private static void configureMainStage(final Stage stage) throws IOException {
+    private static void configureMainStage(Stage stage) throws IOException {
         var view = Objects.requireNonNull(
                 OpenDataGuiApplication.class.getResource(VIEW_RESOURCE),
                 "Unable to locate " + VIEW_RESOURCE);
@@ -105,7 +105,7 @@ public final class OpenDataGuiApplication extends Application {
      *
      * @param args command-line arguments passed to JavaFX
      */
-    public static void launchGui(final String... args) {
+    public static void launchGui(String... args) {
         Application.launch(OpenDataGuiApplication.class, args);
     }
 }

@@ -49,12 +49,12 @@ class GenericEtlServicesTest {
     void loadsTypedRecords() throws Exception {
         DatabaseRepository<Number> repository = new DatabaseRepository<>() {
             @Override
-            public long insert(final String table, final List<? extends Number> records) {
+            public long insert(String table, List<? extends Number> records) {
                 return records.size();
             }
 
             @Override
-            public boolean tableExists(final String table) {
+            public boolean tableExists(String table) {
                 return true;
             }
         };

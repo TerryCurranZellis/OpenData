@@ -102,7 +102,7 @@ public class OctopusExtract {
      * @deprecated Since 4.3.0, use {@link PathDigestSupport#countFiles(java.nio.file.Path)}.
      */
     @Deprecated(since = "4.3.0", forRemoval = true)
-    private static long countFiles(final java.nio.file.Path directory) {
+    private static long countFiles( java.nio.file.Path directory) {
         return PathDigestSupport.countFiles(directory);
     }
 
@@ -111,7 +111,7 @@ public class OctopusExtract {
      * @param path path to file
      * @return  the statement date
      */
-    static LocalDate statementDate(final Path path) {
+    static LocalDate statementDate( Path path) {
        var fileName = PathDigestSupport.fileName(path);
        var matcher = FILE_PATTERN.matcher(fileName);
        if (!matcher.matches()) {

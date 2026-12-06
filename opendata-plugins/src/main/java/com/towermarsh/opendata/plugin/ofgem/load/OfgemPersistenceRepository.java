@@ -51,7 +51,7 @@ public final class OfgemPersistenceRepository {
      * @param database database resource manager
      * @since 2.0.0
      */
-    public OfgemPersistenceRepository(final DatabaseResourceManager database) {
+    public OfgemPersistenceRepository( DatabaseResourceManager database) {
         transactions = new JdbcTransactionTemplate(
                 Objects.requireNonNull(database, "database"));
     }
@@ -248,7 +248,7 @@ public final class OfgemPersistenceRepository {
      * @param localFile target local file
      * @return result of local file name
      */
-    private static String localFileName(final Path localFile) {
+    private static String localFileName( Path localFile) {
         var fileName = Objects.requireNonNull(localFile, "localFile").getFileName();
         if (fileName == null) {
             throw new IllegalArgumentException("Path must include a file name: " + localFile);
@@ -367,7 +367,7 @@ public final class OfgemPersistenceRepository {
      * @param connection input connection
      * @throws SQLException if clear current flag fails
      */
-    private static void clearCurrentFlag(final Connection connection) throws SQLException {
+    private static void clearCurrentFlag( Connection connection) throws SQLException {
         var sql = """
                 UPDATE ofgem.price_cap_period
                    SET is_current = 0,
@@ -497,7 +497,7 @@ public final class OfgemPersistenceRepository {
      * @throws IOException if sha256 fails
      * @throws NoSuchAlgorithmException if sha256 fails
      */
-    private static String sha256(final Path file)
+    private static String sha256( Path file)
             throws IOException, NoSuchAlgorithmException {
         var digest = MessageDigest.getInstance("SHA-256");
         try (var input = Files.newInputStream(file)) {

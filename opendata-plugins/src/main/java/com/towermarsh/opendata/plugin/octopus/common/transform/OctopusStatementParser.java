@@ -149,7 +149,7 @@ public class OctopusStatementParser {
      * @param inputDirectory directory containing
      * {@code octopus-energy-statement-YYYY-MM-DD.pdf} files; must exist
      */
-    public OctopusStatementParser(final Path inputDirectory) {
+    public OctopusStatementParser( Path inputDirectory) {
         this.inputDirectory = inputDirectory;
     }
 
@@ -168,7 +168,7 @@ public class OctopusStatementParser {
      * @return list of extracted electricity records; never {@code null}
      * @throws IOException if the PDF cannot be read
      */
-    public static List<ElectricityRecord> parseElectricityFromFile(final Path pdfPath)
+    public static List<ElectricityRecord> parseElectricityFromFile( Path pdfPath)
             throws IOException {
         var rawText = PdfTextExtractor.extract(pdfPath);
         if (rawText.isBlank()) {
@@ -210,7 +210,7 @@ public class OctopusStatementParser {
      * bills)
      * @throws IOException if the PDF cannot be read
      */
-    public static List<GasRecord> parseGasFromFile(final Path pdfPath)
+    public static List<GasRecord> parseGasFromFile( Path pdfPath)
             throws IOException {
         var rawText = PdfTextExtractor.extract(pdfPath);
         if (rawText.isBlank()) {
@@ -278,7 +278,7 @@ public class OctopusStatementParser {
      * @return combined typed parse result
      * @throws IOException if the PDF cannot be read
      */
-    public static OctopusParseResult parseAllFromFile(final Path pdfPath) throws IOException {
+    public static OctopusParseResult parseAllFromFile( Path pdfPath) throws IOException {
         Objects.requireNonNull(pdfPath, "pdfPath");
         var rawText = PdfTextExtractor.extract(pdfPath);
         if (rawText.isBlank()) {
@@ -409,7 +409,7 @@ public class OctopusStatementParser {
      * @return decoded file
      * @throws java.io.IOException error in file
      */
-    public static OctopusParseResult parseAll(final List<Path> pdfFiles) throws IOException {
+    public static OctopusParseResult parseAll( List<Path> pdfFiles) throws IOException {
         Objects.requireNonNull(pdfFiles, "pdfFiles");
         List<ElectricityRecord> electricity = new ArrayList<>();
         List<GasRecord> gas = new ArrayList<>();
@@ -482,7 +482,7 @@ public class OctopusStatementParser {
      * @param rawText text as returned by {@link PdfTextExtractor#extract}
      * @return normalised single-line string
      */
-    private static String toJoinedText(final String rawText) {
+    private static String toJoinedText( String rawText) {
         var joined = rawText.replaceAll("\\r?\\n", " ");
         return joined.replaceAll("\\s{3,}", "  ");
     }
@@ -506,7 +506,7 @@ public class OctopusStatementParser {
      * @return the date in {@code yyyy-MM-dd} format, or an empty string if
      * {@code dateStr} is blank or cannot be parsed
      */
-    static String convertOctopusDate(final String dateStr) {
+    static String convertOctopusDate( String dateStr) {
         if (dateStr == null || dateStr.isBlank()) {
             return "";
         }
@@ -558,7 +558,7 @@ public class OctopusStatementParser {
      * {@code yyyy-MM-dd} format; both elements are empty strings if the pattern
      * is not found
      */
-    static String[] getBillPeriod(final String fullText) {
+    static String[] getBillPeriod( String fullText) {
         var m = BILL_PERIOD.matcher(fullText);
         if (m.find()) {
             return new String[]{
@@ -589,7 +589,7 @@ public class OctopusStatementParser {
      * @return three-element array {@code {name, startDate, endDate}} where each
      * element is a string (or empty if not found)
      */
-    static String[] getTariffPeriod(final String sectionText) {
+    static String[] getTariffPeriod( String sectionText) {
         var startDate = "";
         var endDate = "";
         var parenPos = -1;
@@ -642,7 +642,7 @@ public class OctopusStatementParser {
      * @param sectionText text of one tariff-period section
      * @return list of {@link MeterReading} objects sorted by date; may be empty
      */
-    static List<MeterReading> getMeterReadings(final String sectionText) {
+    static List<MeterReading> getMeterReadings( String sectionText) {
         List<MeterReading> readings = new ArrayList<>();
         var m = METER_READING.matcher(sectionText);
         while (m.find()) {
@@ -662,7 +662,7 @@ public class OctopusStatementParser {
      * @param fieldName field name for error reporting
      * @return parsed local date
      */
-    private static LocalDate requiredDate(final String value, final String fieldName) {
+    private static LocalDate requiredDate( String value, String fieldName) {
         return Optional.ofNullable(value)
                 .map(String::trim)
                 .filter(text -> !text.isBlank())
@@ -678,7 +678,7 @@ public class OctopusStatementParser {
      * @param fieldName field name for error reporting
      * @return parsed decimal value
      */
-    private static BigDecimal requiredDecimal(final String value, final String fieldName) {
+    private static BigDecimal requiredDecimal( String value, String fieldName) {
         var text = requiredText(value, fieldName);
         try {
             return new BigDecimal(text);
@@ -696,7 +696,7 @@ public class OctopusStatementParser {
      * @param fieldName field name for error reporting
      * @return trimmed non-blank text
      */
-    private static String requiredText(final String value, final String fieldName) {
+    private static String requiredText( String value, String fieldName) {
         var result = Optional.ofNullable(value).map(String::trim).orElse("");
         if (result.isBlank()) {
             throw new IllegalArgumentException(
@@ -720,7 +720,7 @@ public class OctopusStatementParser {
      * @return list of section text strings; may be empty if no electricity
      * sections are found
      */
-    static List<String> getElectricitySections(final String fullText) {
+    static List<String> getElectricitySections( String fullText) {
         return extractSections(fullText, ELEC_START, ELEC_END);
     }
 
@@ -735,7 +735,7 @@ public class OctopusStatementParser {
      * @return list of section text strings; may be empty if no gas sections are
      * found
      */
-    static List<String> getGasSections(final String fullText) {
+    static List<String> getGasSections( String fullText) {
         return extractSections(fullText, GAS_START, GAS_END);
     }
 
@@ -750,7 +750,7 @@ public class OctopusStatementParser {
      * the end marker to capture the total charge amount)
      */
     private static List<String> extractSections(
-            final String fullText, final Pattern start, final Pattern end) {
+            final String fullText, Pattern start, Pattern end) {
         List<String> sections = new ArrayList<>();
         var startM = start.matcher(fullText);
         while (startM.find()) {
@@ -784,8 +784,8 @@ public class OctopusStatementParser {
      * be parsed are empty strings
      */
     static ElectricityRecord newElectricityRecord(
-            final String sectionText, final String billDate,
-            final String billPeriodStart, final String billPeriodEnd) {
+            final String sectionText, String billDate,
+            final String billPeriodStart, String billPeriodEnd) {
 
         // MPAN (13-digit supply point identifier)
         var mpan = "";
@@ -900,8 +900,8 @@ public class OctopusStatementParser {
      * are empty strings
      */
     static GasRecord newGasRecord(
-            final String sectionText, final String billDate,
-            final String billPeriodStart, final String billPeriodEnd) {
+            final String sectionText, String billDate,
+            final String billPeriodStart, String billPeriodEnd) {
 
         // MPRN (gas supply point identifier)
         var mprn = "";

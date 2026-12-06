@@ -65,7 +65,7 @@ public record DatabasePoolConfiguration(
      * @param name field name for error reporting
      * @return trimmed text value
      */
-    private static String requireText(final String value, final String name) {
+    private static String requireText(String value, String name) {
         try {
             return ValidationRules.requireText(value, name);
         } catch (IllegalArgumentException exception) {

@@ -23,6 +23,6 @@ public interface HtmlLinkDiscoverer {
      * @return accepted links in document order
      * @throws DiscoveryException if the page cannot be obtained or parsed
      */
-    List<DiscoveredLink> discover(final LinkDiscoveryRequest request)
+    List<DiscoveredLink> discover(LinkDiscoveryRequest request)
             throws DiscoveryException;
 }

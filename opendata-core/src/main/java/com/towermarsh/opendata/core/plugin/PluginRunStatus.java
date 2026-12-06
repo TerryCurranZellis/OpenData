@@ -46,7 +46,7 @@ public enum PluginRunStatus {
      *
      * @param displayName display name
      */
-    PluginRunStatus(final String displayName) {
+    PluginRunStatus(String displayName) {
         this.displayName = displayName;
     }
      /**

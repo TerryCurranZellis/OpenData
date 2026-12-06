@@ -64,7 +64,7 @@ public enum WmoWeatherCode {
      * @param code code
      * @param description description
      */
-    WmoWeatherCode(final int code, final String description) {
+    WmoWeatherCode( int code, String description) {
         this.code = code;
         this.description = description;
     }
@@ -93,7 +93,7 @@ public enum WmoWeatherCode {
      * @param code provider WMO code
      * @return matching constant or {@link #UNKNOWN}
      */
-    public static WmoWeatherCode fromCode(final int code) {
+    public static WmoWeatherCode fromCode( int code) {
         return BY_CODE.getOrDefault(code, UNKNOWN);
     }
 
@@ -103,7 +103,7 @@ public enum WmoWeatherCode {
      * @param code WMO code
      * @return description, or "Unknown" for unrecognised codes
      */
-    public static String description(final int code) {
+    public static String description( int code) {
         return fromCode(code).description();
     }
 }

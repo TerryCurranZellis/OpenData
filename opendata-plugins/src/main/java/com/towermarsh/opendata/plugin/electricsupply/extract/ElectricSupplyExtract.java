@@ -31,7 +31,7 @@ public class ElectricSupplyExtract {
      * @throws IOException on catalogue, download or file failure
      * @throws InterruptedException when interrupted
      */
-    public NesoExtraction extract(final NesoSettings settings) throws IOException, InterruptedException {
+    public NesoExtraction extract( NesoSettings settings) throws IOException, InterruptedException {
         return NesoResourceDownloader.download(settings, "electric-supply",
                 name -> name.toLowerCase(Locale.ROOT).contains("generation"), LOG);
     }

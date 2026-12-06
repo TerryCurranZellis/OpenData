@@ -42,7 +42,7 @@ public final class JavaFxLogHandler extends Handler {
      *
      * @param sink JavaFX-thread consumer, normally a log TextArea append method
      */
-    public JavaFxLogHandler(final Consumer<String> sink) {
+    public JavaFxLogHandler(Consumer<String> sink) {
         this.sink = Objects.requireNonNull(sink, "sink");
         setLevel(Level.ALL);
         setFormatter(new ContextualLogFormatter());
@@ -54,7 +54,7 @@ public final class JavaFxLogHandler extends Handler {
      * @param record input record
      */
     @Override
-    public void publish(final LogRecord record) {
+    public void publish(LogRecord record) {
         if (closed.get() || !isLoggable(record)) {
             return;
         }

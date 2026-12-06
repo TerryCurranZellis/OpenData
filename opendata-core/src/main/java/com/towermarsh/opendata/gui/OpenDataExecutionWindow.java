@@ -47,9 +47,9 @@ final class OpenDataExecutionWindow {
      * @param pluginIds plugin ids
      */
     OpenDataExecutionWindow(
-            final Window owner,
-            final String operationName,
-            final List<String> pluginIds) {
+            Window owner,
+            String operationName,
+            List<String> pluginIds) {
         Objects.requireNonNull(operationName, "operationName");
         var selected = List.copyOf(Objects.requireNonNull(pluginIds, "pluginIds"));
 
@@ -110,7 +110,7 @@ final class OpenDataExecutionWindow {
      *
      * @param text text
      */
-    void appendLog(final String text) {
+    void appendLog(String text) {
         if (text == null || text.isEmpty()) {
             return;
         }
@@ -123,7 +123,7 @@ final class OpenDataExecutionWindow {
      *
      * @param summary summary
      */
-    void complete(final PluginExecutionSummary summary) {
+    void complete(PluginExecutionSummary summary) {
         Objects.requireNonNull(summary, "summary");
         running = false;
         statusLabel.setText(summary.allSuccessful()
@@ -139,7 +139,7 @@ final class OpenDataExecutionWindow {
      *
      * @param message message
      */
-    void fail(final String message) {
+    void fail(String message) {
         running = false;
         statusLabel.setText("Execution could not be completed.");
         appendLog(System.lineSeparator()

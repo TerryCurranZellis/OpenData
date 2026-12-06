@@ -35,21 +35,21 @@ class ApplicationBootstrapPropertiesLoaderTest {
     void storesEncryptedPasswordAndLoadsPlainTextValue() throws Exception {
         ConfigurationPasswordCipher cipher = new ConfigurationPasswordCipher() {
             @Override
-            public String encrypt(final String plainText) {
+            public String encrypt(String plainText) {
                 return plainText.isBlank()
                         ? plainText
                         : "{enc}" + Base64.getEncoder().encodeToString(plainText.getBytes());
             }
 
             @Override
-            public String decrypt(final String storedValue) {
+            public String decrypt(String storedValue) {
                 return storedValue.startsWith("{enc}")
                         ? new String(Base64.getDecoder().decode(storedValue.substring(5)))
                         : storedValue;
             }
 
             @Override
-            public boolean isEncrypted(final String storedValue) {
+            public boolean isEncrypted(String storedValue) {
                 return storedValue != null && storedValue.startsWith("{enc}");
             }
         };

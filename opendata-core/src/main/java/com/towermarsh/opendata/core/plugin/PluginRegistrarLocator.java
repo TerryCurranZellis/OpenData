@@ -36,7 +36,7 @@ public final class PluginRegistrarLocator {
      *
      * @param classLoader class loader holding plugin classes
      */
-    public PluginRegistrarLocator(final ClassLoader classLoader) {
+    public PluginRegistrarLocator(ClassLoader classLoader) {
         this.classLoader = Objects.requireNonNull(classLoader, "classLoader");
     }
 
@@ -46,7 +46,7 @@ public final class PluginRegistrarLocator {
      * @param descriptor plugin descriptor
      * @return registrar, or empty when the plugin ships none
      */
-    public Optional<PluginRegistrar> find(final PluginDescriptor descriptor) {
+    public Optional<PluginRegistrar> find(PluginDescriptor descriptor) {
         var implementation = Objects.requireNonNull(descriptor, "descriptor").implementationClass();
         var dot = implementation.lastIndexOf('.');
         var registrarName = (dot < 0 ? "" : implementation.substring(0, dot + 1))
@@ -77,7 +77,7 @@ public final class PluginRegistrarLocator {
      * @param descriptor plugin descriptor
      * @param database database resource manager
      */
-    public void install(final PluginDescriptor descriptor, final DatabaseResourceManager database) {
+    public void install(PluginDescriptor descriptor,DatabaseResourceManager database) {
         find(descriptor).ifPresentOrElse(
                 registrar -> {
                     LOGGER.info(() -> "Running registration hook for plugin " + descriptor.id());

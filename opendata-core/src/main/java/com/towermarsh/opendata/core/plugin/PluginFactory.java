@@ -24,5 +24,5 @@ public interface PluginFactory {
      * @return plugin instance ready for execution
      *
      */
-    OpenDataPlugin create(final ResolvedPlugin plugin);
+    OpenDataPlugin create(ResolvedPlugin plugin);
 }

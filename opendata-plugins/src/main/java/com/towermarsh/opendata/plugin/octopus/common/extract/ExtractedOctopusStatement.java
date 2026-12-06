@@ -56,7 +56,7 @@ public record ExtractedOctopusStatement(
      * @param name name of string
      * @return a valid string
      */
-    private static String requireText(final String value, final String name) {
+    private static String requireText( String value, String name) {
         Objects.requireNonNull(value, name);
         var result = value.trim();
         if (result.isEmpty()) {

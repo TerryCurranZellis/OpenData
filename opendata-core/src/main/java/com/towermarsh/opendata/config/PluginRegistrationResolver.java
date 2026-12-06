@@ -45,7 +45,7 @@ public final class PluginRegistrationResolver {
      *
      * @param classLoader class loader containing packaged plugin resources
      */
-    public PluginRegistrationResolver(final ClassLoader classLoader) {
+    public PluginRegistrationResolver(ClassLoader classLoader) {
         this.classLoader = Objects.requireNonNull(classLoader, "classLoader");
     }
 
@@ -73,7 +73,7 @@ public final class PluginRegistrationResolver {
      * @param pluginIds packaged plugin identifiers
      * @return validated packaged registrations in request order
      */
-    public List<PluginRegistration> resolvePackaged(final Collection<String> pluginIds) {
+    public List<PluginRegistration> resolvePackaged(Collection<String> pluginIds) {
         Objects.requireNonNull(pluginIds, "pluginIds");
         var catalog = new ClasspathPluginRegistry(classLoader);
         var source = new ClasspathConfigurationPropertiesSource(classLoader);
@@ -100,8 +100,8 @@ public final class PluginRegistrationResolver {
      * @return validated plugin registration
      */
     public PluginRegistration resolveFile(
-            final String requestedPluginId,
-            final Path file) {
+            String requestedPluginId,
+            Path file) {
         Objects.requireNonNull(requestedPluginId, "requestedPluginId");
         var source = new PropertiesFileConfigurationPropertiesSource(file);
         var properties = source.loadPluginProperties(requestedPluginId);
@@ -118,7 +118,7 @@ public final class PluginRegistrationResolver {
      * @param file complete plugin properties file
      * @return validated plugin registration
      */
-    public PluginRegistration resolveFile(final Path file) {
+    public PluginRegistration resolveFile(Path file) {
         var source = new PropertiesFileConfigurationPropertiesSource(file);
         var properties = source.loadPluginProperties("external");
         var pluginId = Objects.toString(properties.get("plugin.id"), "").trim();
@@ -138,7 +138,7 @@ public final class PluginRegistrationResolver {
      * @param definition input definition
      * @return result of to descriptor
      */
-    private static PluginDescriptor toDescriptor(final PluginDefinition definition) {
+    private static PluginDescriptor toDescriptor(PluginDefinition definition) {
         return new PluginDescriptor(
                 definition.id(),
                 definition.displayName(),
@@ -153,7 +153,7 @@ public final class PluginRegistrationResolver {
      *
      * @param className requested class name
      */
-    private void validateImplementation(final String className) {
+    private void validateImplementation(String className) {
         try {
             var implementation = Class.forName(
                     className,
