@@ -56,6 +56,7 @@ is tracked in [031](031-module-boundaries-4.1-review.md).
 | [029](029-octopus-adjustment-architecture.md) | Octopus Adjustment Architecture |
 | [030](030-first-run-initialisation.md) | First-run SQL Server and AES Setup |
 | [031](031-module-boundaries-4.1-review.md) | Version 4.1.0 Dependency Refactor |
+| [032](032-parameter-immutability-convention.md) | Java Method Parameter Immutability Convention |
 
 :::
 
