@@ -20,7 +20,8 @@ import java.util.Properties;
 /**
  * Reads one plugin definition from an external UTF-8 properties file.
  *
- * <p>The file uses the same unprefixed format as the packaged
+ * <p>
+ * The file uses the same unprefixed format as the packaged
  * {@code config/plugins/<id>.properties} resources.</p>
  *
  * @author Terry Curran
@@ -73,8 +74,8 @@ public final class PropertiesFileConfigurationPropertiesSource
         properties.stringPropertyNames().stream()
                 .sorted()
                 .forEach(name -> values.put(
-                normalise(name),
-                Objects.toString(properties.getProperty(name), "").trim()));
+                        normalise(name),
+                        Objects.toString(properties.getProperty(name), "").trim()));
         return Map.copyOf(values);
     }
 

@@ -24,10 +24,10 @@ import java.util.Objects;
  * {@code src/main/resources/config/plugins} directory and the consolidated
  * {@code opendata-plugins/src/main/resources/config/plugins} directory beneath
  * the working directory and its parent. Legacy provider directories remain
- * supported during migration. This
- * lets GUI registration discover definitions from a development checkout. The
- * classpath index file is deliberately ignored: GUI registration discovers
- * complete {@code *.properties} definitions directly.</p>
+ * supported during migration. This lets GUI registration discover definitions
+ * from a development checkout. The classpath index file is deliberately
+ * ignored: GUI registration discovers complete {@code *.properties} definitions
+ * directly.</p>
  *
  * @author Terry Curran
  * @since 3.0.0

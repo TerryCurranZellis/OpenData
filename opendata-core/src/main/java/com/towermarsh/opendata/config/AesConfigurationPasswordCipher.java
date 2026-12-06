@@ -7,6 +7,7 @@ package com.towermarsh.opendata.config;
 
 import com.towermarsh.opendata.exception.ConfigurationException;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -66,6 +67,7 @@ public class AesConfigurationPasswordCipher implements ConfigurationPasswordCiph
 
     /**
      * Encrypt password
+     *
      * @param plainText plain text password
      * @return encrypted password
      */
@@ -95,6 +97,7 @@ public class AesConfigurationPasswordCipher implements ConfigurationPasswordCiph
 
     /**
      * decrypt password
+     *
      * @param storedValue encrypted or plain stored value
      * @return decrypted plain-text password
      */
@@ -127,6 +130,7 @@ public class AesConfigurationPasswordCipher implements ConfigurationPasswordCiph
 
     /**
      * checks if a password is encrypted
+     *
      * @param storedValue encrypted or plain stored value
      * @return decrypted plain-text password
      */
@@ -187,8 +191,9 @@ public class AesConfigurationPasswordCipher implements ConfigurationPasswordCiph
         if (!Files.isRegularFile(file)) {
             return null;
         }
-        try (var input = Files.newInputStream(file);
-                var reader = new java.io.InputStreamReader(input, StandardCharsets.UTF_8)) {
+        try (var input
+                = Files.newInputStream(file); var reader
+                = new InputStreamReader(input, StandardCharsets.UTF_8)) {
             var values = new java.util.Properties();
             values.load(reader);
             var value = values.getProperty(KEY_FILE_SETTING, "").trim();
@@ -210,7 +215,7 @@ public class AesConfigurationPasswordCipher implements ConfigurationPasswordCiph
                 return null;
             }
             var values = new java.util.Properties();
-            try (var reader = new java.io.InputStreamReader(input, StandardCharsets.UTF_8)) {
+            try (var reader = new InputStreamReader(input, StandardCharsets.UTF_8)) {
                 values.load(reader);
             }
             var value = values.getProperty(KEY_FILE_SETTING, "").trim();
