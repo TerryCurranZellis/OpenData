@@ -27,6 +27,19 @@ public class ReflectionPluginFactory implements PluginFactory {
     @Override
     public OpenDataPlugin create(final ResolvedPlugin plugin) {
         var className = plugin.descriptor().implementationClass();
+ //       // debugging code
+        System.out.println("Classpath:");
+System.out.println(System.getProperty("java.class.path"));
+
+System.out.println("Module path:");
+System.out.println(System.getProperty("jdk.module.path"));
+
+System.out.println("Resolved modules:");
+ModuleLayer.boot().modules().stream()
+        .map(Module::getName)
+        .sorted()
+        .forEach(System.out::println);
+//        // debugging code
         try {
             var implementation = Class.forName(
                     className, true, Thread.currentThread().getContextClassLoader());
