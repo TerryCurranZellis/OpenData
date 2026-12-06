@@ -9,8 +9,8 @@
  *
  * <h2>Classes</h2>
  * <ul>
- * <li>{@link PluginPropertyValues} &mdash; Provides consistent typed access to resolved plugin property values.</li>
- * <li>{@link SqlIdentifiers} &mdash; Validates and quotes SQL Server identifiers supplied through configuration.</li>
+ * <li>{@link PluginPropertyValues} &mdash; Provides typed required, defaulted and optional plugin property conversion using API property parsers.</li>
+ * <li>{@link SqlIdentifiers} &mdash; Compatibility facade for API SQL identifier validation; existing plugin consumers remain until migration.</li>
  * </ul>
  *
  * <h2>Interfaces</h2>
@@ -19,6 +19,6 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 package com.towermarsh.opendata.validation;

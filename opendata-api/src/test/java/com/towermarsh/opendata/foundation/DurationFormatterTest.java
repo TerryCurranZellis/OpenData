@@ -2,16 +2,15 @@
  * Copyright © 2026 Terry Curran
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.util;
+package com.towermarsh.opendata.foundation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
-import com.towermarsh.opendata.foundation.DurationFormatter;
 
-/** Tests shared elapsed-duration formatting. @version 4.4.0
+/** Tests shared elapsed-duration formatting. @version 4.5.0
  * @author Terry Curran
  */
 class DurationFormatterTest {

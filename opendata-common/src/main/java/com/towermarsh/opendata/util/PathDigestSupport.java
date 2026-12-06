@@ -6,9 +6,11 @@
 package com.towermarsh.opendata.util;
 
 import java.io.IOException;
+import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
+import java.security.DigestInputStream;
 import java.security.NoSuchAlgorithmException;
 import java.util.Comparator;
 import java.util.HexFormat;
@@ -20,10 +22,10 @@ import java.util.Objects;
  * Shared filename and SHA-256 helpers for filesystem-backed plugin sources.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  * @since 3.3.0
  */
-public class PathDigestSupport {
+public final class PathDigestSupport {
 
     /**
      * Creates a path digest support instance.
@@ -56,14 +58,8 @@ public class PathDigestSupport {
     public static String sha256(Path path) throws IOException {
         try {
             var digest = MessageDigest.getInstance("SHA-256");
-            try (var input = Files.newInputStream(path)) {
-                var buffer = new byte[8192];
-                int count;
-                while ((count = input.read(buffer)) >= 0) {
-                    if (count > 0) {
-                        digest.update(buffer, 0, count);
-                    }
-                }
+            try (var input = new DigestInputStream(Files.newInputStream(path), digest)) {
+                input.transferTo(OutputStream.nullOutputStream());
             }
             return HexFormat.of().formatHex(digest.digest());
         } catch (NoSuchAlgorithmException exception) {

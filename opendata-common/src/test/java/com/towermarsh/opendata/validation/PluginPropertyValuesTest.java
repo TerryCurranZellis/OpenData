@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
  * Tests shared typed plugin-property parsing.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 class PluginPropertyValuesTest {
 
@@ -32,7 +32,7 @@ class PluginPropertyValuesTest {
      */
     @Test
     void parsesSupportedCommonTypes() {
-        PluginPropertyValues values = new PluginPropertyValues(definition(Map.of(
+        var values = new PluginPropertyValues(definition(Map.of(
                 "count", property("count", "42", PluginPropertyType.INTEGER),
                 "enabled", property("enabled", "yes", PluginPropertyType.BOOLEAN),
                 "timeout", property("timeout", "PT30S", PluginPropertyType.DURATION),
@@ -50,7 +50,7 @@ class PluginPropertyValuesTest {
      */
     @Test
     void reportsPluginAndPropertyWithoutExposingInvalidValue() {
-        PluginPropertyValues values = new PluginPropertyValues(definition(Map.of(
+        var values = new PluginPropertyValues(definition(Map.of(
                 "enabled", property("enabled", "secret-invalid-value", PluginPropertyType.BOOLEAN))));
 
         IllegalArgumentException exception = assertThrows(
@@ -69,7 +69,7 @@ class PluginPropertyValuesTest {
      * @return result of definition
      */
     private static PluginDefinition definition(
-            final Map<String, PluginPropertyDefinition> properties) {
+            Map<String, PluginPropertyDefinition> properties) {
         return new PluginDefinition(
                 "example",
                 "Example",
@@ -92,9 +92,37 @@ class PluginPropertyValuesTest {
      * @return result of property
      */
     private static PluginPropertyDefinition property(
-            final String name,
-            final String value,
-            final PluginPropertyType type) {
+            String name,
+            String value,
+            PluginPropertyType type) {
         return new PluginPropertyDefinition(name, value, type, false, "");
+    }
+
+    /** Verifies optional typed conversion and checked parser exceptions. */
+    @Test
+    void parsesOptionalValuesAndPreservesCheckedCauses() {
+        var values = new PluginPropertyValues(definition(Map.of(
+                "count", property("count", " 42 ", PluginPropertyType.INTEGER),
+                "blank", property("blank", " ", PluginPropertyType.STRING))));
+        assertEquals(java.util.Optional.of(42),
+                values.parseOptional("count", Integer::parseInt, "an integer"));
+        assertTrue(values.parseOptional("missing", Integer::parseInt, "an integer").isEmpty());
+        assertTrue(values.parseOptional("blank", Integer::parseInt, "an integer").isEmpty());
+        var cause = new java.io.IOException("checked failure");
+        var error = assertThrows(IllegalArgumentException.class,
+                () -> values.parseRequired("count", value -> { throw cause; }, "a value"));
+        org.junit.jupiter.api.Assertions.assertSame(cause, error.getCause());
+    }
+
+    /** Verifies textual default conversion retains existing decimal semantics. */
+    @Test
+    void preservesDecimalDefaultsAndBooleanAliases() {
+        var values = new PluginPropertyValues(definition(Map.of(
+                "enabled", property("enabled", " OFF ", PluginPropertyType.BOOLEAN))));
+        assertFalse(values.booleanValue("enabled", true));
+        assertEquals(new java.math.BigDecimal("1.2300"),
+                values.decimal("missing", new java.math.BigDecimal("1.2300")));
+        assertEquals(new java.math.BigDecimal("1000"),
+                values.decimal("missing", new java.math.BigDecimal("1E+3")));
     }
 }

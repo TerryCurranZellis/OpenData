@@ -7,7 +7,7 @@ package com.towermarsh.opendata.common.database.jdbc;
 
 import com.towermarsh.opendata.database.DatabaseAccessException;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
-import com.towermarsh.opendata.validation.SqlIdentifiers;
+import com.towermarsh.opendata.foundation.SqlNames;
 import java.sql.SQLException;
 import java.util.HashSet;
 import java.util.Locale;
@@ -22,7 +22,7 @@ import java.util.Set;
  *
  * @author Terry Curran
  * @since 4.2.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class JdbcCompletedFileKeys {
 
@@ -49,7 +49,7 @@ public final class JdbcCompletedFileKeys {
         Objects.requireNonNull(database, "database");
         Objects.requireNonNull(errorMessage, "errorMessage");
         var sql = "SELECT [file_name], [sha256] FROM "
-                + SqlIdentifiers.qualify(schema, table)
+                + SqlNames.qualify(schema, table)
                 + " WHERE [status] = 'COMPLETED'";
         try (var connection = database.getConnection();
                 var statement = connection.prepareStatement(sql);

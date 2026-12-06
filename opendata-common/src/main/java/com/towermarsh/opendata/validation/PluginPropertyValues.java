@@ -6,6 +6,7 @@
 package com.towermarsh.opendata.validation;
 
 import com.towermarsh.opendata.foundation.ValidationRules;
+import com.towermarsh.opendata.foundation.PropertyParsers;
 
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.config.model.PluginPropertyDefinition;
@@ -14,7 +15,6 @@ import java.net.URI;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.LocalDate;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -25,7 +25,7 @@ import java.util.Optional;
  * property value so that sensitive configuration is not accidentally logged.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class PluginPropertyValues {
 
@@ -128,7 +128,7 @@ public final class PluginPropertyValues {
         return parse(
                 name,
                 Boolean.toString(defaultValue),
-                PluginPropertyValues::parseBoolean,
+                PropertyParsers::parseBoolean,
                 "a boolean");
     }
 
@@ -161,11 +161,7 @@ public final class PluginPropertyValues {
      * @return optional parsed date
      */
     public Optional<LocalDate> optionalDate(String name) {
-        return raw(name).map(value -> parseValue(
-                name,
-                value,
-                LocalDate::parse,
-                "an ISO date in yyyy-MM-dd form"));
+        return parseOptional(name, LocalDate::parse, "an ISO date in yyyy-MM-dd form");
     }
 
     /**
@@ -207,6 +203,21 @@ public final class PluginPropertyValues {
     }
 
     /**
+     * Parses a property only when a non-empty value is present.
+     *
+     * @param <T> result type
+     * @param name property name
+     * @param parser type-specific parser
+     * @param expectedDescription expected format
+     * @return optional parsed value
+     * @since 4.5.0
+     */
+    public <T> Optional<T> parseOptional(String name, ValueParser<T> parser,
+            String expectedDescription) {
+        return raw(name).map(value -> parseValue(name, value, parser, expectedDescription));
+    }
+
+    /**
      * Parses one optional property, applying a textual default when absent.
      *
      * @param name property name
@@ -236,8 +247,7 @@ public final class PluginPropertyValues {
         ValidationRules.requireText(name, "property name");
         return definition.findProperty(name)
                 .map(PluginPropertyDefinition::value)
-                .map(String::trim)
-                .filter(value -> !value.isEmpty());
+                .flatMap(PropertyParsers::trimmedNonEmpty);
     }
 
     /**
@@ -258,8 +268,6 @@ public final class PluginPropertyValues {
         ValidationRules.requireText(expectedDescription, "expectedDescription");
         try {
             return parser.parse(value);
-        } catch (RuntimeException exception) {
-            throw invalid(name, expectedDescription, exception);
         } catch (Exception exception) {
             throw invalid(name, expectedDescription, exception);
         }
@@ -294,17 +302,4 @@ public final class PluginPropertyValues {
                 cause);
     }
 
-    /**
-     * Parses or formats boolean.
-     *
-     * @param value value of value
-     * @return result of parse boolean
-     */
-    private static boolean parseBoolean(String value) {
-        return switch (value.toLowerCase(Locale.ROOT)) {
-            case "true", "yes", "1", "on" -> true;
-            case "false", "no", "0", "off" -> false;
-            default -> throw new IllegalArgumentException("Unsupported boolean value");
-        };
-    }
 }

@@ -7,6 +7,7 @@ package com.towermarsh.opendata.common.database.jdbc;
 
 import com.towermarsh.opendata.database.DatabaseAccessException;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
+import com.towermarsh.opendata.foundation.ValidationRules;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Objects;
@@ -16,7 +17,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class JdbcTransactionTemplate {
 
@@ -63,7 +64,10 @@ public final class JdbcTransactionTemplate {
             String failureMessage,
             JdbcTransaction<T> transaction,
             JdbcConnectionCleanup cleanup) {
-        Validation.requireArguments(failureMessage, transaction, cleanup);
+        ValidationRules.require(failureMessage, value -> !value.isBlank(),
+                "failureMessage must not be blank");
+        Objects.requireNonNull(transaction, "transaction");
+        Objects.requireNonNull(cleanup, "cleanup");
         try (var connection = database.getConnection()) {
             return execute(connection, transaction, cleanup);
         } catch (RuntimeException exception) {
@@ -156,30 +160,4 @@ public final class JdbcTransactionTemplate {
         return failure;
     }
 
-    private static final class Validation {
-
-        /**
-         * Creates a validation instance.
-         */
-        private Validation() {
-        }
-
-        /**
-         * Validates arguments.
-         *
-         * @param failureMessage input failure message
-         * @param transaction input transaction
-         * @param cleanup input cleanup
-         */
-        private static void requireArguments(
-                String failureMessage,
-                JdbcTransaction<?> transaction,
-                JdbcConnectionCleanup cleanup) {
-            if (failureMessage == null || failureMessage.isBlank()) {
-                throw new IllegalArgumentException("failureMessage must not be blank");
-            }
-            Objects.requireNonNull(transaction, "transaction");
-            Objects.requireNonNull(cleanup, "cleanup");
-        }
-    }
 }

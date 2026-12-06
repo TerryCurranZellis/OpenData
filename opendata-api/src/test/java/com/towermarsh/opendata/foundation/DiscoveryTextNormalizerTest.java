@@ -3,20 +3,19 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.util;
+package com.towermarsh.opendata.foundation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
-import com.towermarsh.opendata.foundation.DiscoveryTextNormalizer;
 
 /**
  * Tests shared discovery-text normalization helpers.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 class DiscoveryTextNormalizerTest {
 

@@ -3,9 +3,8 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.validation;
+package com.towermarsh.opendata.foundation;
 
-import com.towermarsh.opendata.foundation.ValidationRules;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -18,7 +17,7 @@ import org.junit.jupiter.api.Test;
  * Tests reusable validation rules.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 class ValidationRulesTest {
 
@@ -56,10 +55,10 @@ class ValidationRulesTest {
     @Test
     void validatesAndQualifiesSqlIdentifiers() {
         assertEquals("[openmeteo].[DailyWeather]",
-                SqlIdentifiers.qualify("openmeteo", "DailyWeather"));
+                SqlNames.qualify("openmeteo", "DailyWeather"));
         assertThrows(
                 IllegalArgumentException.class,
-                () -> SqlIdentifiers.requireSafe("core;drop table", "schema"));
+                () -> SqlNames.requireSafe("core;drop table", "schema"));
     }
 
     /** Verifies generic validation preserves values and reports duplicate keys. */
