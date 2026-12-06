@@ -20,7 +20,7 @@ import org.apache.commons.csv.CSVRecord;
  *
  * @author Terry Curran
  * @since 4.4.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class NesoResourceReader {
 
@@ -47,13 +47,13 @@ public final class NesoResourceReader {
      * @throws IOException if a resource cannot be parsed
      */
     public static <T> List<T> read( NesoExtraction extraction, NesoSettings settings,
-            final Function<CSVRecord, T> mapper, Function<? super T, LocalDate> dateOf)
+            Function<CSVRecord, T> mapper, Function<? super T, LocalDate> dateOf)
             throws IOException {
         Objects.requireNonNull(extraction, "extraction");
         Objects.requireNonNull(settings, "settings");
         Objects.requireNonNull(mapper, "mapper");
         Objects.requireNonNull(dateOf, "dateOf");
-        List<T> records = new ArrayList<>();
+        var records = new ArrayList<T>();
         for (var resource : extraction.resources()) {
             records.addAll(CsvRecordReader.read(resource.file(), FORMAT, mapper, record -> {
                 var date = dateOf.apply(record);

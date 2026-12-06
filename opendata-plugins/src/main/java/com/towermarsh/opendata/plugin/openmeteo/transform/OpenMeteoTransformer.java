@@ -19,7 +19,7 @@ import com.towermarsh.opendata.foundation.ValidationRules;
 
 /** Converts a validated Open-Meteo API response into domain records.  *
 * @author Terry Curran
-* @version 4.4.0
+* @version 4.5.0
 */
 public class OpenMeteoTransformer {
 
@@ -32,8 +32,8 @@ public class OpenMeteoTransformer {
      * @throws IllegalArgumentException if required values or dates are invalid
      */
     public List<DailyWeatherRecord> transform(
-            final OpenMeteoResponse response,
-            final OpenMeteoConfiguration configuration) throws IllegalArgumentException {
+            OpenMeteoResponse response,
+            OpenMeteoConfiguration configuration) throws IllegalArgumentException {
         Objects.requireNonNull(response, "response");
         Objects.requireNonNull(configuration, "configuration");
         var daily = ValidationRules.requireValue(response.daily(), "response.daily");
@@ -55,7 +55,7 @@ public class OpenMeteoTransformer {
         var sunsetTimes = ValidationRules.requireValue(daily.sunset(), "daily.sunset");
         try {
             return IntStream.range(0, dates.size()).mapToObj(index -> {
-                int weatherCode = ValidationRules.requireValue(
+                var weatherCode = ValidationRules.requireValue(
                         weatherCodes.get(index),
                         "daily.weatherCodes[%d]".formatted(index));
                 var daylightMinutes =
@@ -99,17 +99,4 @@ public class OpenMeteoTransformer {
         }
     }
 
-    /**
-     * Validates value.
-     *
-     * @param <T> value type
-     * @param value candidate field value
-     * @param description input description
-     * @return validated value
-     * @deprecated Since 4.3.0, use {@link ValidationRules#requireValue(Object, String)}.
-     */
-    @Deprecated(since = "4.3.0", forRemoval = true)
-    private static <T> T requireValue( T value, String description) {
-        return ValidationRules.requireValue(value, description);
-    }
 }

@@ -14,7 +14,7 @@ import org.apache.commons.csv.CSVRecord;
  * @author Terry Curran
  * @version 4.5.0
  */
-public class NesoCsv {
+public final class NesoCsv {
 
     /**
      * Creates a neso csv instance.
