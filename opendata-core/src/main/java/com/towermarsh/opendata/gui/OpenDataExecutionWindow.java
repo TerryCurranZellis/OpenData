@@ -35,7 +35,7 @@ final class OpenDataExecutionWindow {
 
     private final Stage stage = new Stage();
     private final TextArea logArea = new TextArea();
-    private final Label statusLabel = new Label("Starting...");
+    private final Label statusLabel = new Label("Executing...");
     private final Button closeButton = new Button("Close");
     private boolean running = true;
 
