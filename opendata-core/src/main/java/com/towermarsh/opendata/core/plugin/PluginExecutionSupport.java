@@ -34,8 +34,8 @@ public final class PluginExecutionSupport {
      * @param summary execution summary to log
      */
     public static void logSummary(
-            final Logger logger,
-            final PluginExecutionSummary summary) {
+            Logger logger,
+            PluginExecutionSummary summary) {
         summary.results().forEach(result -> logger.log(
                 result.successful() ? Level.INFO : Level.SEVERE,
                 "Plugin summary: id={0}, status={1}, duration={2}, read={3}, inserted={4}, "
@@ -62,8 +62,8 @@ public final class PluginExecutionSupport {
      * @param database database resource to close
      */
     public static void closeDatabase(
-            final Logger logger,
-            final DatabaseResourceManager database) {
+            Logger logger,
+            DatabaseResourceManager database) {
         if (database == null) {
             return;
         }
