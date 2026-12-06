@@ -82,8 +82,9 @@
 | [ADR-0060](ADR-0060-module-local-build-verification.md) | Apply build-environment and quality verification in every module POM | Accepted | Keeps module checks aligned after the split |
 | [ADR-0061](ADR-0061-module-owned-tests.md) | Keep tests with the module that owns the production code | Accepted | Shared tests moved out of `opendata-core` |
 | [ADR-0062](ADR-0062-independent-provider-plugin-projects.md) | Build each provider plugin as an independent Maven project | Superseded | ADR-0064 consolidates provider JARs |
-
 | [ADR-0063](ADR-0063-first-run-gui-initialisation.md) | GUI first-run SQL Server and disabled plugin registration | Accepted | Version 4.0.0 |
 | [ADR-0064](ADR-0064-consolidated-plugin-module.md) | Consolidate the six provider implementations into one JAR | Accepted | Build acceptance pending |
-
+| [ADR-0065](ADR-0065-generic-utilities-and-shared-functionality.md) | Generic utilities and shared functionality| Pending |Future development |
+| [ADR-0066](ADR-0066-uk-postcodes-and-population.md.md) | UK postcodes and population| Pending | Future development |
+| [ADR-0067](ADR-0067-executable-launcher-module.md) | Use an executable Java launcher module | Accepted | NetBeans execution validated; full acceptance pending |
 :::

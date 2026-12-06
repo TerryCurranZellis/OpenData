@@ -10,7 +10,7 @@
         <relativePath>../pom.xml</relativePath>
     </parent>
     <artifactId>opendata-launcher</artifactId>
-    <packaging>pom</packaging>
+    <packaging>jar</packaging>
     <name>OpenData Executable Launcher</name>
     <description>Distribution and integration assembly for Core, Common and provider plugins.</description>
     <dependencies>
