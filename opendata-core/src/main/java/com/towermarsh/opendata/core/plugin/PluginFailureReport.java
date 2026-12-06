@@ -5,18 +5,21 @@
  */
 package com.towermarsh.opendata.core.plugin;
 
+import java.net.http.HttpTimeoutException;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 /**
- * Builds the detailed failure text stored in {@code core.PluginRun.ErrorMessage}
- * and written to the log when a plugin fails.
+ * Builds the detailed failure text stored in
+ * {@code core.PluginRun.ErrorMessage} and written to the log when a plugin
+ * fails.
  *
- * <p>The report names the pipeline step that failed (initialise, extract,
+ * <p>
+ * The report names the pipeline step that failed (initialise, extract,
  * transform, load or finalise) when it can be determined from the stack trace,
  * the full cause chain with exception types, SQL state and error codes, and the
  * first plugin stack frames of the root cause.</p>
@@ -27,7 +30,9 @@ import java.util.Set;
  */
 public final class PluginFailureReport {
 
-    /** Maximum length written to the audit table. */
+    /**
+     * Maximum length written to the audit table.
+     */
     public static final int MAX_LENGTH = 4000;
 
     private static final Set<String> STEPS
@@ -43,16 +48,33 @@ public final class PluginFailureReport {
     }
 
     /**
+     * Determines whether a failure requires detailed stack trace reporting.
+     *
+     * @param failure the reported failure
+     * @return true if detailed stack trace reporting is required
+     */
+    public static boolean requiresStackTrace(Throwable failure) {
+        var cause = failure;
+        for (var depth = 0; cause != null && depth < MAX_CAUSES; depth++) {
+            if (cause instanceof HttpTimeoutException) {
+                return false;
+            }
+            cause = cause.getCause();
+        }
+        return true;
+    }
+
+    /**
      * Describes a plugin failure.
      *
      * @param failure the failure
      * @return multi-line description, at most {@link #MAX_LENGTH} characters
      */
-    public static String describe(final Throwable failure) {
+    @SuppressWarnings("ThrowableResultIgnored")
+    public static String describe(Throwable failure) {
         Objects.requireNonNull(failure, "failure");
         var text = new StringBuilder();
         step(failure).ifPresent(step -> text.append("Step: ").append(step).append('\n'));
-
         var chain = new ArrayList<Throwable>();
         for (Throwable t = failure; t != null && chain.size() < MAX_CAUSES && !chain.contains(t); t = t.getCause()) {
             chain.add(t);
@@ -60,13 +82,15 @@ public final class PluginFailureReport {
         for (var i = 0; i < chain.size(); i++) {
             text.append(i == 0 ? "Error: " : "Caused by: ").append(summary(chain.get(i))).append('\n');
         }
-        var root = chain.get(chain.size() - 1);
-        var frames = 0;
-        for (var frame : root.getStackTrace()) {
-            if (frame.getClassName().startsWith("com.towermarsh.opendata")) {
-                text.append("  at ").append(frame).append('\n');
-                if (++frames >= MAX_FRAMES) {
-                    break;
+        if (requiresStackTrace(failure)) {
+            var root = chain.get(chain.size() - 1);
+            var frames = 0;
+            for (var frame : root.getStackTrace()) {
+                if (frame.getClassName().startsWith("com.towermarsh.opendata")) {
+                    text.append("  at ").append(frame).append('\n');
+                    if (++frames >= MAX_FRAMES) {
+                        break;
+                    }
                 }
             }
         }
@@ -80,7 +104,7 @@ public final class PluginFailureReport {
      * @param failure input failure
      * @return result of step
      */
-    static java.util.Optional<String> step(final Throwable failure) {
+    static Optional<String> step(Throwable failure) {
         var chain = new ArrayList<Throwable>();
         for (Throwable t = failure; t != null && chain.size() < MAX_CAUSES && !chain.contains(t); t = t.getCause()) {
             chain.add(t);
@@ -93,12 +117,12 @@ public final class PluginFailureReport {
                 }
                 var parts = name.substring(PLUGIN_PACKAGE.length()).split("\\.");
                 if (parts.length >= 3 && STEPS.contains(parts[1].toLowerCase(Locale.ROOT))) {
-                    return java.util.Optional.of(parts[1].toLowerCase(Locale.ROOT)
+                    return Optional.of(parts[1].toLowerCase(Locale.ROOT)
                             + " (" + frame.getClassName() + "." + frame.getMethodName() + ")");
                 }
             }
         }
-        return java.util.Optional.empty();
+        return Optional.empty();
     }
 
     /**
@@ -107,7 +131,7 @@ public final class PluginFailureReport {
      * @param t input t
      * @return result of summary
      */
-    private static String summary(final Throwable t) {
+    private static String summary(Throwable t) {
         var message = t.getMessage();
         var text = new StringBuilder(t.getClass().getName());
         if (message != null && !message.isBlank()) {

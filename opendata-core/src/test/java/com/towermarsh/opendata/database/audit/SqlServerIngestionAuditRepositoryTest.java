@@ -27,12 +27,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
-@ExtendWith(MockitoExtension./**
-         * @author Terry Curran
-         * @since 1.0.0
+/**
+ * @author Terry Curran
  * @version 4.4.0
-         */
-        class)
+ */
+@ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class SqlServerIngestionAuditRepositoryTest {
 

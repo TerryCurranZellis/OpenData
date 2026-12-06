@@ -19,6 +19,11 @@ public class OpenDataLauncher {
     private OpenDataLauncher() {
     }
 
+    /**
+     * Launch OpenData application
+     * @param args no parameters on command line
+     * @throws Exception failed to launch application
+     */
     public static void main(String[] args) throws Exception {
         OpenData.main(args);
     }

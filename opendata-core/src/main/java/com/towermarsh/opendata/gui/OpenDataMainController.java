@@ -147,8 +147,8 @@ public final class OpenDataMainController {
      * @param pluginAdministration plugin administration adapter
      */
     OpenDataMainController(
-            final PluginTableDataLoader pluginDataLoader,
-            final PluginAdministrationGateway pluginAdministration) {
+            PluginTableDataLoader pluginDataLoader,
+            PluginAdministrationGateway pluginAdministration) {
         this(
                 pluginDataLoader,
                 pluginAdministration,
@@ -169,12 +169,12 @@ public final class OpenDataMainController {
      * @param pluginExecutionGateway plugin Execute/Dry-run adapter
      */
     OpenDataMainController(
-            final PluginTableDataLoader pluginDataLoader,
-            final PluginAdministrationGateway pluginAdministration,
-            final PluginDetailGateway pluginDetailGateway,
-            final ApplicationSettingsGateway settingsGateway,
-            final LogViewerService logViewerService,
-            final PluginExecutionGateway pluginExecutionGateway) {
+            PluginTableDataLoader pluginDataLoader,
+            PluginAdministrationGateway pluginAdministration,
+            PluginDetailGateway pluginDetailGateway,
+            ApplicationSettingsGateway settingsGateway,
+            LogViewerService logViewerService,
+            PluginExecutionGateway pluginExecutionGateway) {
         this.pluginDataLoader = Objects.requireNonNull(pluginDataLoader, "pluginDataLoader");
         this.pluginAdministration = Objects.requireNonNull(
                 pluginAdministration, "pluginAdministration");
@@ -192,9 +192,9 @@ public final class OpenDataMainController {
     @FXML
     private void initialize() {
         pluginTable.setEditable(true);
-        pluginTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        pluginTable.setColumnResizePolicy(
+        TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         configureSelectAllCheckBox();
-
         selectedColumn.setCellValueFactory(data -> data.getValue().selectedProperty());
         selectedColumn.setCellFactory(CheckBoxTableCell.forTableColumn(selectedColumn));
         pluginIdColumn.setCellValueFactory(data -> data.getValue().pluginIdProperty());

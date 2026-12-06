@@ -46,6 +46,17 @@ final class OpenDataInformationDialogs {
     private static final ButtonType CLOSE = new ButtonType(
             "Close", ButtonBar.ButtonData.OK_DONE);
 
+    //
+    private static final int TABLE_WIDTH = 920;
+    private static final int TABLE_HEIGHT = 560;
+    private static final int COLUMN_PREFERRED_WIDTH = 300;
+    private static final int COLUMN_MIN_WIDTH = 190;
+    private static final int VALUE_COLUMN_PREFERED_WIDTH = 600;
+    private static final int DIALOG_WIDTH = 960;
+    private static final int DIALOG_HEIGHT = 600;
+    private static final int IMAGE_WIDTH = 760;
+    private static final int IMAGE_HEIGHT = 400;
+
     /**
      * Creates a open data information dialogs instance.
      */
@@ -61,10 +72,10 @@ final class OpenDataInformationDialogs {
      * @param entries input entries
      */
     static void showProperties(
-            final Window owner,
-            final String title,
-            final String header,
-            final List<ConfigurationDisplayEntry> entries) {
+            Window owner,
+            String title,
+            String header,
+            List<ConfigurationDisplayEntry> entries) {
         Objects.requireNonNull(entries, "entries");
         var dialog = createDialog(owner, title, ButtonType.OK);
         dialog.setHeaderText(header);
@@ -73,25 +84,25 @@ final class OpenDataInformationDialogs {
         table.setEditable(false);
         table.setColumnResizePolicy(
                 TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
-        table.setPrefSize(920, 560);
+        table.setPrefSize(TABLE_WIDTH, TABLE_HEIGHT);
         table.setPlaceholder(new Label("No values are available."));
 
         var propertyColumn = new TableColumn<ConfigurationDisplayEntry, String>("Property");
         propertyColumn.setCellValueFactory(data
                 -> new ReadOnlyStringWrapper(data.getValue().property()));
-        propertyColumn.setPrefWidth(300);
-        propertyColumn.setMinWidth(190);
+        propertyColumn.setPrefWidth(COLUMN_PREFERRED_WIDTH);
+        propertyColumn.setMinWidth(COLUMN_MIN_WIDTH);
 
         var valueColumn = new TableColumn<ConfigurationDisplayEntry, String>("Value");
         valueColumn.setCellValueFactory(data
                 -> new ReadOnlyStringWrapper(data.getValue().value()));
-        valueColumn.setPrefWidth(600);
+        valueColumn.setPrefWidth(VALUE_COLUMN_PREFERED_WIDTH);
         valueColumn.setCellFactory(column -> wrappingCell(column));
 
-        table.getColumns().addAll(propertyColumn, valueColumn);
+        table.getColumns().addAll(List.of(propertyColumn, valueColumn));
         table.getItems().setAll(entries);
         dialog.getDialogPane().setContent(table);
-        dialog.getDialogPane().setPrefSize(960, 660);
+        dialog.getDialogPane().setPrefSize(DIALOG_WIDTH, DIALOG_HEIGHT);
         dialog.showAndWait();
     }
 
@@ -101,7 +112,7 @@ final class OpenDataInformationDialogs {
      * @param owner input owner
      * @param snapshot input snapshot
      */
-    static void showLog(final Window owner, final LogSnapshot snapshot) {
+    static void showLog(Window owner, LogSnapshot snapshot) {
         Objects.requireNonNull(snapshot, "snapshot");
         showText(
                 owner,
@@ -117,7 +128,7 @@ final class OpenDataInformationDialogs {
      *
      * @param owner input owner
      */
-    static void showHelp(final Window owner) {
+    static void showHelp(Window owner) {
         showText(
                 owner,
                 "OpenData Help",
@@ -133,7 +144,7 @@ final class OpenDataInformationDialogs {
      * @param owner input owner
      * @param information input information
      */
-    static void showAbout(final Window owner, final ApplicationInfo information) {
+    static void showAbout(Window owner, ApplicationInfo information) {
         Objects.requireNonNull(information, "information");
         var dialog = createDialog(owner, "About OpenData", ButtonType.OK);
         dialog.setHeaderText(null);
@@ -147,8 +158,8 @@ final class OpenDataInformationDialogs {
             var imageView = new ImageView(image);
             imageView.setPreserveRatio(true);
             imageView.setSmooth(true);
-            imageView.setFitWidth(760);
-            imageView.setFitHeight(400);
+            imageView.setFitWidth(IMAGE_WIDTH);
+            imageView.setFitHeight(IMAGE_HEIGHT);
             content.getChildren().add(imageView);
         }
 
@@ -189,12 +200,12 @@ final class OpenDataInformationDialogs {
      * @param logStyle input log style
      */
     private static void showText(
-            final Window owner,
-            final String title,
-            final String header,
-            final String content,
-            final boolean wrapText,
-            final boolean logStyle) {
+            Window owner,
+            String title,
+            String header,
+            String content,
+            boolean wrapText,
+            boolean logStyle) {
         var dialog = createDialog(owner, title, CLOSE);
         dialog.setHeaderText(header);
 
@@ -222,9 +233,9 @@ final class OpenDataInformationDialogs {
      * @return result of create dialog
      */
     private static Dialog<ButtonType> createDialog(
-            final Window owner,
-            final String title,
-            final ButtonType buttonType) {
+            Window owner,
+            String title,
+            ButtonType buttonType) {
         var dialog = new Dialog<ButtonType>();
         dialog.setTitle(title);
         if (owner != null) {
@@ -249,7 +260,7 @@ final class OpenDataInformationDialogs {
      * @return result of wrapping cell
      */
     private static TableCell<ConfigurationDisplayEntry, String> wrappingCell(
-            final TableColumn<ConfigurationDisplayEntry, String> column) {
+            TableColumn<ConfigurationDisplayEntry, String> column) {
         return new TableCell<>() {
             private final Text text = new Text();
 
@@ -265,7 +276,7 @@ final class OpenDataInformationDialogs {
              * @param empty input empty
              */
             @Override
-            protected void updateItem(final String item, final boolean empty) {
+            protected void updateItem(String item, boolean empty) {
                 super.updateItem(item, empty);
                 setGraphic(empty || item == null ? null : text);
                 setText(null);

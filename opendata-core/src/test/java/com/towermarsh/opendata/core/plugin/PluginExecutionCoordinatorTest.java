@@ -46,10 +46,13 @@ import org.junit.jupiter.api.Test;
  * @version 4.4.0
  */
 class PluginExecutionCoordinatorTest {
+
     /**
-     * Verifies that the implementation runs two plugins concurrently and preserves result order.
+     * Verifies that the implementation runs two plugins concurrently and
+     * preserves result order.
      *
-     * @throws Exception if runs two plugins concurrently and preserves result order fails
+     * @throws Exception if runs two plugins concurrently and preserves result
+     * order fails
      */
     @Test
     void runsTwoPluginsConcurrentlyAndPreservesResultOrder() throws Exception {
@@ -67,11 +70,8 @@ class PluginExecutionCoordinatorTest {
         };
         DatabaseResourceManager database = new DatabaseResourceManager() {
             @Override
-            /**
- * @author Terry Curran
- * @version 4.4.0
- */
-public Connection getConnection() throws SQLException {
+
+            public Connection getConnection() throws SQLException {
                 throw new SQLException("not used");
             }
 
@@ -96,9 +96,11 @@ public Connection getConnection() throws SQLException {
     }
 
     /**
-     * Verifies that the implementation isolates failure and allows other plugin to complete.
+     * Verifies that the implementation isolates failure and allows other plugin
+     * to complete.
      *
-     * @throws Exception if isolates failure and allows other plugin to complete fails
+     * @throws Exception if isolates failure and allows other plugin to complete
+     * fails
      */
     @Test
     void isolatesFailureAndAllowsOtherPluginToComplete() throws Exception {
@@ -134,7 +136,6 @@ public Connection getConnection() throws SQLException {
         assertEquals(1L, summary.failed());
     }
 
-
     /**
      * Interrupting the caller must also interrupt the active plugin worker,
      * rather than leaving it running after the coordinator exits.
@@ -156,8 +157,8 @@ public Connection getConnection() throws SQLException {
                 throw exception;
             }
         };
-        DatabaseResourceManager database =
-                org.mockito.Mockito.mock(DatabaseResourceManager.class);
+        DatabaseResourceManager database
+                = org.mockito.Mockito.mock(DatabaseResourceManager.class);
         var coordinator = new PluginExecutionCoordinator(
                 factory, new NoOpPluginRunAudit(), database,
                 Clock.systemUTC(), Duration.ofSeconds(2));
@@ -186,22 +187,25 @@ public Connection getConnection() throws SQLException {
         }
     }
 
-    /** Rejects a shutdown timeout that cannot be used for a meaningful wait. */
+    /**
+     * Rejects a shutdown timeout that cannot be used for a meaningful wait.
+     */
     @Test
     void rejectsNonPositiveShutdownTimeout() {
-        DatabaseResourceManager database =
-                org.mockito.Mockito.mock(DatabaseResourceManager.class);
+        DatabaseResourceManager database
+                = org.mockito.Mockito.mock(DatabaseResourceManager.class);
         PluginFactory factory = ignored -> context -> PluginMetrics.ZERO;
-        assertThrows(IllegalArgumentException.class, () ->
-                new PluginExecutionCoordinator(factory, new NoOpPluginRunAudit(),
+        assertThrows(IllegalArgumentException.class, ()
+                -> new PluginExecutionCoordinator(factory, new NoOpPluginRunAudit(),
                         database, Clock.systemUTC(), Duration.ZERO));
-        assertThrows(IllegalArgumentException.class, () ->
-                new PluginExecutionCoordinator(factory, new NoOpPluginRunAudit(),
+        assertThrows(IllegalArgumentException.class, ()
+                -> new PluginExecutionCoordinator(factory, new NoOpPluginRunAudit(),
                         database, Clock.systemUTC(), Duration.ofMillis(-1)));
     }
 
-
-    /** A normal execution records start and successful completion once. */
+    /**
+     * A normal execution records start and successful completion once.
+     */
     @Test
     void liveRunCreatesAndCompletesAudit() throws Exception {
         PluginRunAudit audit = mock(PluginRunAudit.class);
@@ -214,12 +218,14 @@ public Connection getConnection() throws SQLException {
 
         assertEquals(PluginRunStatus.SUCCESS, summary.results().get(0).status());
         verify(audit).started(any(UUID.class), eq("ofgem"), anyString(), any());
-        verify(audit).completed(argThat(result ->
-                result.status() == PluginRunStatus.SUCCESS
+        verify(audit).completed(argThat(result
+                -> result.status() == PluginRunStatus.SUCCESS
                 && result.metrics().inserted() == 3));
     }
 
-    /** Dry runs never create audit rows even when they complete successfully. */
+    /**
+     * Dry runs never create audit rows even when they complete successfully.
+     */
     @Test
     void dryRunDoesNotRecordAudit() throws Exception {
         PluginRunAudit audit = mock(PluginRunAudit.class);
@@ -235,7 +241,9 @@ public Connection getConnection() throws SQLException {
         verify(audit, never()).completed(any());
     }
 
-    /** An audit completion failure must not be reported as plugin success. */
+    /**
+     * An audit completion failure must not be reported as plugin success.
+     */
     @Test
     void reportsFailedAuditCompletionAsFailedRun() throws Exception {
         PluginRunAudit audit = mock(PluginRunAudit.class);

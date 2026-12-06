@@ -12,7 +12,6 @@ import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
 import java.time.Clock;
 import java.time.Duration;
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -20,7 +19,6 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
@@ -34,13 +32,14 @@ import java.util.logging.Logger;
  * @version 4.4.0
  */
 public final class PluginExecutionCoordinator {
+
     private static final Logger LOGGER = Logger.getLogger(PluginExecutionCoordinator.class.getName());
 
-    private PluginFactory pluginFactory;
-    private PluginRunAudit audit;
-    private DatabaseResourceManager database;
-    private Clock clock;
-    private Duration shutdownTimeout;
+    private final PluginFactory pluginFactory;
+    private final PluginRunAudit audit;
+    private final DatabaseResourceManager database;
+    private final Clock clock;
+    private final Duration shutdownTimeout;
     private final PluginExceptionHandler exceptionHandler;
 
     /**
@@ -53,11 +52,11 @@ public final class PluginExecutionCoordinator {
      * @param shutdownTimeout maximum wait for executor shutdown
      */
     public PluginExecutionCoordinator(
-            final PluginFactory pluginFactory,
-            final PluginRunAudit audit,
-            final DatabaseResourceManager database,
-            final Clock clock,
-            final Duration shutdownTimeout) {
+            PluginFactory pluginFactory,
+            PluginRunAudit audit,
+            DatabaseResourceManager database,
+            Clock clock,
+            Duration shutdownTimeout) {
         this.pluginFactory = Objects.requireNonNull(pluginFactory, "pluginFactory");
         this.audit = Objects.requireNonNull(audit, "audit");
         this.database = Objects.requireNonNull(database, "database");
@@ -80,9 +79,9 @@ public final class PluginExecutionCoordinator {
      * @throws InterruptedException if the calling thread is interrupted
      */
     public PluginExecutionSummary execute(
-            final List<ResolvedPlugin> plugins,
-            final int requestedParallelism,
-            final boolean dryRun) throws InterruptedException {
+            List<ResolvedPlugin> plugins,
+            int requestedParallelism,
+            boolean dryRun) throws InterruptedException {
         var immutablePlugins = List.copyOf(Objects.requireNonNull(plugins, "plugins"));
         if (immutablePlugins.isEmpty()) {
             return new PluginExecutionSummary(List.of());
@@ -143,15 +142,15 @@ public final class PluginExecutionCoordinator {
      * @return the plugin's execution result
      */
     @SuppressWarnings("try")
-    private PluginRunResult executeOne(final ResolvedPlugin resolved, final boolean dryRun) {
+    private PluginRunResult executeOne(ResolvedPlugin resolved, boolean dryRun) {
         var pluginId = resolved.descriptor().id();
         var runId = UUID.randomUUID();
         var startedAt = clock.instant();
-        PluginMetrics metrics = PluginMetrics.ZERO;
+        var metrics = PluginMetrics.ZERO;
         @SuppressWarnings("UnusedAssignment")
-        PluginRunStatus status = dryRun ? PluginRunStatus.DRY_RUN : PluginRunStatus.SUCCESS;
+        var status = dryRun ? PluginRunStatus.DRY_RUN : PluginRunStatus.SUCCESS;
         Optional<String> error = Optional.empty();
-        boolean auditStarted = false;
+        var auditStarted = false;
 
         try (var ignored = PluginLogContext.open(pluginId, runId)) {
             if (!dryRun) {
@@ -159,7 +158,7 @@ public final class PluginExecutionCoordinator {
                 auditStarted = true;
             }
             LOGGER.log(Level.INFO, "Starting plugin {0}.", pluginId);
-            OpenDataPlugin plugin = pluginFactory.create(resolved);
+            var plugin = pluginFactory.create(resolved);
             metrics = exceptionHandler.execute(pluginId, plugin, new PluginExecutionContext(
                     runId,
                     resolved.descriptor(),
@@ -178,14 +177,24 @@ public final class PluginExecutionCoordinator {
             LOGGER.log(Level.WARNING, "Plugin execution was interrupted: " + pluginId, exception);
         } catch (Exception exception) {
             var interrupted = Thread.currentThread().isInterrupted();
-            status = interrupted ? PluginRunStatus.CANCELLED : PluginRunStatus.FAILED;
+            status = interrupted
+                    ? PluginRunStatus.CANCELLED
+                    : PluginRunStatus.FAILED;
             var failureMessage = PluginFailureReport.describe(exception);
             error = Optional.of(failureMessage);
-            LOGGER.log(
-                    interrupted ? Level.WARNING : Level.SEVERE,
-                    (interrupted ? "Plugin execution was cancelled: plugin=" : "Plugin execution failed: plugin=")
-                    + pluginId + ", runId=" + runId + "\n" + failureMessage,
-                    exception);
+            var level = interrupted ? Level.WARNING : Level.SEVERE;
+            var message = (interrupted
+                    ? "Plugin execution was cancelled: plugin="
+                    : "Plugin execution failed: plugin=")
+                    + pluginId
+                    + ", runId=" + runId
+                    + "\n" + failureMessage;
+            if (PluginFailureReport.requiresStackTrace(exception)) {
+                LOGGER.log(level, message, exception);
+            } else {
+                LOGGER.log(level, message);
+                LOGGER.log(Level.FINE, "Detailed plugin failure", exception);
+            }
         }
 
         var result = new PluginRunResult(
