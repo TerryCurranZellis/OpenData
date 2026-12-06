@@ -22,7 +22,7 @@ The existing `DateTimeParsers` utility in `opendata-common` is a candidate for t
 - Prefer standard Java functionality over custom equivalents.
 - Use generics to provide compile-time type safety and reusable algorithms.
 - Preserve established module dependency rules and avoid circular dependencies.
-- Maintain Java 26 compatibility for non-GUI utility code.
+- Prefer JDK 27 for development and verification; retain JavaFX 26.x and the existing Maven release configuration until explicitly revised.
 - Preserve existing processing behaviour and exception contracts.
 - Improve testability, maintainability and consistency across plugins.
 - Avoid unnecessary abstractions and additional third-party dependencies.
@@ -203,7 +203,7 @@ Use `var` for suitable local variables, avoid unnecessary `final` on parameters 
 
 - Every relocated utility has a documented owner and permitted dependency path.
 - No circular dependencies or unintended plugin-to-Core dependencies are introduced.
-- Non-GUI utility code remains compatible with Java 17.
+- Java 17 or another available older JDK may be used for limited compatible non-GUI checks only; it is not an architectural compatibility requirement.
 - Existing callers preserve their expected behaviour, including exception types and diagnostic context.
 - Unit tests cover successful parsing, formatter fallback, invalid input, null/blank values, locale and case handling, ambiguous dates, two-digit years, leap dates and temporal offsets where applicable.
 - Validation tests cover valid values, nulls, empty and blank strings, range boundaries, invalid range definitions and predicate failures.
@@ -223,3 +223,9 @@ Use `var` for suitable local variables, avoid unnecessary `final` on parameters 
 ## 9. Status and scope of approval
 
 This ADR records a proposed architectural direction only. It does not authorise immediate code changes, dependency changes, package moves or bulk plugin migration. Concrete implementation decisions remain subject to repository inspection and approval of this ADR.
+
+## 10. Implementation progress (4.5.0)
+
+Phase 1: generic temporal queries in Common, predicate validation in API, and removal of the NESO date wrappers. Phase 1 was locally validated by the project owner before Phase 2 began.
+
+Phase 2: shared property boolean conversion and trimmed non-empty text in the existing API foundation package; Core configuration exception adaptation; consolidation of duplicate boolean parsing in application properties, plugin definitions and classpath registration. Missing versus blank policies and caller-specific exception messages remain local. The Common property reader will migrate in Phase 3. No dependency or module export changes are needed. Full reactor verification of Phase 2 remains pending.

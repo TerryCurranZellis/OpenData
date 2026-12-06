@@ -6,7 +6,6 @@
 package com.towermarsh.opendata.config;
 
 import com.towermarsh.opendata.exception.ConfigurationException;
-import com.towermarsh.opendata.foundation.ValidationRules;
 import java.time.Duration;
 import java.util.Objects;
 
@@ -25,7 +24,7 @@ import java.util.Objects;
   *
  * @author Terry Curran
  * @since 2.1.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public record DatabasePoolConfiguration(
         String driverClass,
@@ -43,13 +42,13 @@ public record DatabasePoolConfiguration(
      * Validates and normalises record components. 
      */
     public DatabasePoolConfiguration {
-        driverClass = requireText(driverClass, "driverClass");
-        jdbcUrl = requireText(jdbcUrl, "jdbcUrl");
-        user = requireText(user, "user");
+        driverClass = ConfigurationValidation.requireText(driverClass, "driverClass");
+        jdbcUrl = ConfigurationValidation.requireText(jdbcUrl, "jdbcUrl");
+        user = ConfigurationValidation.requireText(user, "user");
         Objects.requireNonNull(password, "password");
-        poolName = requireText(poolName, "poolName");
+        poolName = ConfigurationValidation.requireText(poolName, "poolName");
         Objects.requireNonNull(maxWait, "maxWait");
-        validationQuery = requireText(validationQuery, "validationQuery");
+        validationQuery = ConfigurationValidation.requireText(validationQuery, "validationQuery");
         if (maxTotal < 1 || maxIdle < 0 || minIdle < 0 || maxIdle > maxTotal || minIdle > maxIdle) {
             throw new ConfigurationException("Invalid database pool size configuration.");
         }
@@ -58,18 +57,4 @@ public record DatabasePoolConfiguration(
         }
     }
 
-    /**
-     * Returns a required non-blank text value.
-     *
-     * @param value value to validate
-     * @param name field name for error reporting
-     * @return trimmed text value
-     */
-    private static String requireText(String value, String name) {
-        try {
-            return ValidationRules.requireText(value, name);
-        } catch (IllegalArgumentException exception) {
-            throw new ConfigurationException(name + " must not be blank.", exception);
-        }
-    }
 }

@@ -6,6 +6,7 @@
 package com.towermarsh.opendata.config;
 
 import com.towermarsh.opendata.exception.ConfigurationException;
+import com.towermarsh.opendata.foundation.PropertyParsers;
 import java.net.URI;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -44,7 +45,7 @@ import com.towermarsh.opendata.config.model.PluginPropertyType;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class PropertiesPluginDefinitionLoader
         implements PluginDefinitionLoader {
@@ -323,9 +324,7 @@ public final class PropertiesPluginDefinitionLoader
             Map<String, String> values,
             String key) {
 
-        return Optional.ofNullable(values.get(normalise(key)))
-                .map(String::trim)
-                .filter(value -> !value.isEmpty())
+        return optional(values, key)
                 .orElseThrow(() -> new ConfigurationException(
                 "Required plugin property is missing: " + key));
     }
@@ -341,9 +340,7 @@ public final class PropertiesPluginDefinitionLoader
             Map<String, String> values,
             String key) {
 
-        return Optional.ofNullable(values.get(normalise(key)))
-                .map(String::trim)
-                .filter(value -> !value.isEmpty());
+        return PropertyParsers.trimmedNonEmpty(values.get(normalise(key)));
     }
 
     /**
@@ -364,15 +361,8 @@ public final class PropertiesPluginDefinitionLoader
             return defaultValue;
         }
 
-        return switch (value.trim().toLowerCase(Locale.ROOT)) {
-            case "true", "yes", "1", "on" ->
-                true;
-            case "false", "no", "0", "off" ->
-                false;
-            default ->
-                throw new ConfigurationException(
-                        "Invalid boolean value for " + key + ": " + value);
-        };
+        return PropertyParsers.booleanValue(value).orElseThrow(
+                () -> new ConfigurationException("Invalid boolean value for " + key + ": " + value));
     }
 
     /**

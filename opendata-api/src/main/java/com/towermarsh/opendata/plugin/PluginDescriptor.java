@@ -6,6 +6,7 @@
 package com.towermarsh.opendata.plugin;
 
 import java.util.Objects;
+import com.towermarsh.opendata.foundation.ValidationRules;
 
 /**
  * Immutable metadata describing an installed properties-based plugin.
@@ -19,7 +20,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public record PluginDescriptor(
         String id,
@@ -42,7 +43,7 @@ public record PluginDescriptor(
     public PluginDescriptor {
         id = requireText(id, "id");
         displayName = requireText(displayName, "displayName");
-        description = description == null ? "" : description.trim();
+        description = Objects.requireNonNullElse(description, "").trim();
         implementationClass = requireText(
                 implementationClass,
                 "implementationClass");
@@ -65,11 +66,7 @@ public record PluginDescriptor(
             String fieldName) {
 
         Objects.requireNonNull(value, fieldName);
-        var result = value.trim();
-        if (result.isEmpty()) {
-            throw new IllegalArgumentException(
-                    fieldName + " must not be blank.");
-        }
-        return result;
+        return ValidationRules.require(value.trim(), text -> !text.isEmpty(),
+                fieldName + " must not be blank.");
     }
 }

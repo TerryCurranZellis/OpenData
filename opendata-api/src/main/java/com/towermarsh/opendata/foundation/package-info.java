@@ -17,6 +17,8 @@
  * &mdash; formats elapsed execution durations.</li>
  * <li>{@link com.towermarsh.opendata.foundation.ExceptionMessages}
  * &mdash; obtains stable exception cause messages.</li>
+ * <li>{@link com.towermarsh.opendata.foundation.PropertyParsers}
+ * &mdash; converts shared property text and boolean aliases.</li>
  * <li>{@link com.towermarsh.opendata.foundation.SqlNames}
  * &mdash; validates and quotes SQL Server identifiers.</li>
  * <li>{@link com.towermarsh.opendata.foundation.ValidationRules}
@@ -25,6 +27,6 @@
  *
  * @author Terry Curran
  * @since 4.1.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 package com.towermarsh.opendata.foundation;

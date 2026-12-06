@@ -13,6 +13,7 @@
  * <li>{@link ApplicationConfigurationService} &mdash; Creates the Phase 1 {@link ApplicationConfig}.</li>
  * <li>{@link ApplicationPropertyValues} &mdash; Typed, case-insensitive access to application configuration properties.</li>
  * <li>{@link ClasspathConfigurationPropertiesSource} &mdash; Loads configuration properties from packaged classpath resources.</li>
+ * <li>{@link ConfigurationValidation} &mdash; Adapts shared validation to core configuration exceptions.</li>
  * <li>{@link ConfigurationLoader} &mdash; Loads and merges framework, application and packaged plugin properties.</li>
  * <li>{@link ConfigurationRegistrationService} &mdash; Registers application configuration and validated plugin definitions in SQL Server, then updates the bootstrap file for database-backed operation.</li>
  * <li>{@link ConfigurationService} &mdash; Coordinates configuration loading and validation.</li>
@@ -52,7 +53,7 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
 
  * <p><b>Version 4 bootstrap:</b> {@link ApplicationBootstrapPropertiesLoader} reads the
  * init switch; {@link AesConfigurationPasswordCipher} uses security.aes-key-file.</p>

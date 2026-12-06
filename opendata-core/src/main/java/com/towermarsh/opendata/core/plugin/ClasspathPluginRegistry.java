@@ -6,6 +6,7 @@
 package com.towermarsh.opendata.core.plugin;
 
 import com.towermarsh.opendata.plugin.PluginDescriptor;
+import com.towermarsh.opendata.foundation.PropertyParsers;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -30,13 +31,13 @@ import java.util.Properties;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class ClasspathPluginRegistry implements PluginRegistry {
 
-    private static final String INDEX_RESOURCE
+    private static String INDEX_RESOURCE
             = "config/plugins/index.properties";
-    private static final String PLUGIN_RESOURCE_PATTERN
+    private static String PLUGIN_RESOURCE_PATTERN
             = "config/plugins/%s.properties";
 
     private final Map<String, PluginDescriptor> plugins;
@@ -108,7 +109,7 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
      * @return result of load plugins
      */
     private static Map<String, PluginDescriptor> loadPlugins(
-            final ClassLoader classLoader) {
+            ClassLoader classLoader) {
         var result = new LinkedHashMap<String, PluginDescriptor>();
         var indexes = loadRequiredIndexes(classLoader);
 
@@ -131,10 +132,10 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
      * @param indexResource input index resource
      */
     private static void addDescriptor(
-            final ClassLoader classLoader,
-            final Map<String, PluginDescriptor> result,
-            final String id,
-            final String indexResource) {
+            ClassLoader classLoader,
+            Map<String, PluginDescriptor> result,
+            String id,
+            String indexResource) {
         var resource = PLUGIN_RESOURCE_PATTERN.formatted(id);
         var descriptor = readDescriptor(
                 id,
@@ -169,7 +170,7 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
         while (resources.hasMoreElements()) {
             var resource = resources.nextElement();
             var resourceName = resource.toExternalForm();
-            indexes.put(resourceName, loadRequiredProperties(classLoader, resourceName, resource));
+            indexes.put(resourceName, loadRequiredProperties(resourceName, resource));
         }
 
         if (indexes.isEmpty()) {
@@ -189,9 +190,9 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
      * @return result of read descriptor
      */
     private static PluginDescriptor readDescriptor(
-            final String indexedId,
-            final Properties properties,
-            final String resource) {
+            String indexedId,
+            Properties properties,
+            String resource) {
 
         var declaredId = normaliseId(required(properties, "plugin.id"));
 
@@ -221,8 +222,8 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
      * @return result of load required properties
      */
     private static Properties loadRequiredProperties(
-            final ClassLoader classLoader,
-            final String resourceName) {
+            ClassLoader classLoader,
+            String resourceName) {
         try (var input = classLoader.getResourceAsStream(resourceName)) {
             if (input == null) {
                 throw new PluginRegistryException(
@@ -251,9 +252,8 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
      * @return result of load required properties
      */
     private static Properties loadRequiredProperties(
-            final ClassLoader classLoader,
-            final String resourceName,
-            final java.net.URL resource) {
+            String resourceName,
+            java.net.URL resource) {
         try (var input = resource.openStream()) {
             var properties = new Properties();
             try (var reader = new InputStreamReader(input, StandardCharsets.UTF_8)) {
@@ -276,12 +276,10 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
      * @return result of required
      */
     private static String required(
-            final Properties properties,
-            final String key) {
+            Properties properties,
+            String key) {
 
-        return Optional.ofNullable(properties.getProperty(key))
-                .map(String::trim)
-                .filter(value -> !value.isEmpty())
+        return PropertyParsers.trimmedNonEmpty(properties.getProperty(key))
                 .orElseThrow(() -> new PluginRegistryException(
                 "Required registry property is missing: " + key));
     }
@@ -295,25 +293,18 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
      * @return result of boolean value
      */
     private static boolean booleanValue(
-            final Properties properties,
-            final String key,
-            final boolean defaultValue) {
+            Properties properties,
+            String key,
+            boolean defaultValue) {
 
-        String value = properties.getProperty(key);
+        var value = properties.getProperty(key);
         if (value == null) {
             return defaultValue;
         }
 
-        return switch (value.trim().toLowerCase(Locale.ROOT)) {
-            case "true", "yes", "1", "on" ->
-                true;
-            case "false", "no", "0", "off" ->
-                false;
-            default ->
-                throw new PluginRegistryException(
-                        "Invalid boolean value for '%s': %s"
-                                .formatted(key, value));
-        };
+        return PropertyParsers.booleanValue(value).orElseThrow(
+                () -> new PluginRegistryException(
+                        "Invalid boolean value for '%s': %s".formatted(key, value)));
     }
 
     /**
@@ -325,9 +316,9 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
      * @return result of integer value
      */
     private static int integerValue(
-            final Properties properties,
-            final String key,
-            final int defaultValue) {
+            Properties properties,
+            String key,
+            int defaultValue) {
 
         var value = properties.getProperty(key);
         if (value == null) {

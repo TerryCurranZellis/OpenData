@@ -5,8 +5,6 @@
  */
 package com.towermarsh.opendata.config;
 
-import com.towermarsh.opendata.exception.ConfigurationException;
-import com.towermarsh.opendata.foundation.ValidationRules;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -24,7 +22,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 2.1.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public record ApplicationBootstrapProperties(
         String applicationVersion,
@@ -62,9 +60,9 @@ public record ApplicationBootstrapProperties(
      * the database
      */
     public ApplicationBootstrapProperties {
-        applicationVersion = requireText(applicationVersion, "applicationVersion");
-        databaseUrl = requireText(databaseUrl, "databaseUrl");
-        databaseUser = requireText(databaseUser, "databaseUser");
+        applicationVersion = ConfigurationValidation.requireText(applicationVersion, "applicationVersion");
+        databaseUrl = ConfigurationValidation.requireText(databaseUrl, "databaseUrl");
+        databaseUser = ConfigurationValidation.requireText(databaseUser, "databaseUser");
         Objects.requireNonNull(databasePassword, "databasePassword");
     }
 
@@ -95,7 +93,7 @@ public record ApplicationBootstrapProperties(
      * @return ordered file values
      */
     public Map<String, String> toFileValues(String encryptedPassword) {
-        Map<String, String> values = new LinkedHashMap<>();
+        var values = new LinkedHashMap<String, String>();
         values.put("application.version", applicationVersion);
         values.put("application.use-database-properties", Boolean.toString(useDatabaseProperties));
         values.put("database.url", databaseUrl);
@@ -150,18 +148,4 @@ public record ApplicationBootstrapProperties(
                 properties.bool("use-database-properties", useDatabaseProperties));
     }
 
-    /**
-     * Requires one non-blank text field.
-     *
-     * @param value source value
-     * @param fieldName field name
-     * @return trimmed value
-     */
-    private static String requireText(String value, String fieldName) {
-        try {
-            return ValidationRules.requireText(value, fieldName);
-        } catch (IllegalArgumentException exception) {
-            throw new ConfigurationException(fieldName + " must not be blank.", exception);
-        }
-    }
 }

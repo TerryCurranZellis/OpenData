@@ -7,6 +7,7 @@ package com.towermarsh.opendata.config;
 
 import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.foundation.ValidationRules;
+import com.towermarsh.opendata.foundation.PropertyParsers;
 import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -19,11 +20,11 @@ import java.util.function.Function;
  *
  * @author Terry Curran
  * @since 2.1.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class ApplicationPropertyValues {
 
-    private Map<String, String> values;
+    private final Map<String, String> values;
 
     /**
      * Creates a property reader from raw application values.
@@ -65,7 +66,7 @@ public final class ApplicationPropertyValues {
 
     /** Returns a Boolean or the supplied default when absent or blank. */
     public boolean bool(String name, boolean defaultValue) {
-        return parse(name, defaultValue, ApplicationPropertyValues::parseBoolean, "a boolean");
+        return parse(name, defaultValue, PropertyParsers::parseBoolean, "a boolean");
     }
 
     /** Returns an ISO-8601 duration or the supplied default when absent. */
@@ -99,15 +100,6 @@ public final class ApplicationPropertyValues {
             throw new ConfigurationException(
                     "Application property must be " + expectedDescription + ": " + name, exception);
         }
-    }
-
-    /** @return strictly parsed boolean property value */
-    private static boolean parseBoolean(String value) {
-        return switch (value.toLowerCase(Locale.ROOT)) {
-            case "true", "yes", "1", "on" -> true;
-            case "false", "no", "0", "off" -> false;
-            default -> throw new IllegalArgumentException("Unsupported boolean value");
-        };
     }
 
     /** Returns whether a non-blank property is present. */
