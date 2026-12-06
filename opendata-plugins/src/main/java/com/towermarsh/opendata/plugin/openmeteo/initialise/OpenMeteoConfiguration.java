@@ -7,7 +7,7 @@ package com.towermarsh.opendata.plugin.openmeteo.initialise;
 
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.validation.PluginPropertyValues;
-import com.towermarsh.opendata.validation.SqlIdentifiers;
+import com.towermarsh.opendata.foundation.SqlNames;
 import com.towermarsh.opendata.foundation.ValidationRules;
 import java.net.URI;
 import java.time.Duration;
@@ -39,7 +39,7 @@ import java.util.Optional;
  * @param databaseLockTimeout SQL Server application-lock timeout
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  * @since 2.0.0
  */
 public record OpenMeteoConfiguration(
@@ -95,13 +95,13 @@ public record OpenMeteoConfiguration(
                 defaultStartDaysAgo,
                 "default-start-days-ago");
 
-        targetSchema = SqlIdentifiers.requireSafe(
+        targetSchema = SqlNames.requireSafe(
                 targetSchema,
                 "database.target-schema");
-        locationTable = SqlIdentifiers.requireSafe(
+        locationTable = SqlNames.requireSafe(
                 locationTable,
                 "database.location-table");
-        dailyTable = SqlIdentifiers.requireSafe(
+        dailyTable = SqlNames.requireSafe(
                 dailyTable,
                 "database.daily-table");
         databaseBatchSize = ValidationRules.requireRange(

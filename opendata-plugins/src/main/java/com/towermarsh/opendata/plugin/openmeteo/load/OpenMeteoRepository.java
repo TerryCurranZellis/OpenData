@@ -10,7 +10,7 @@ import com.towermarsh.opendata.common.database.jdbc.JdbcBatchExecutor;
 import com.towermarsh.opendata.common.database.jdbc.JdbcTransactionTemplate;
 import com.towermarsh.opendata.plugin.openmeteo.initialise.OpenMeteoConfiguration;
 import com.towermarsh.opendata.plugin.openmeteo.transform.model.DailyWeatherRecord;
-import com.towermarsh.opendata.validation.SqlIdentifiers;
+import com.towermarsh.opendata.foundation.SqlNames;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.SQLException;
@@ -23,7 +23,7 @@ import java.util.UUID;
  * Transactional and idempotent SQL Server writer for Open-Meteo daily data.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  * @since 2.0.0
  */
 public final class OpenMeteoRepository {
@@ -53,9 +53,9 @@ public final class OpenMeteoRepository {
      * @since 2.0.0
      */
     public OpenMeteoPersistenceResult save(
-            final OpenMeteoConfiguration configuration,
-            final List<DailyWeatherRecord> records,
-            final UUID runId) {
+            OpenMeteoConfiguration configuration,
+            List<DailyWeatherRecord> records,
+            UUID runId) {
         Objects.requireNonNull(configuration, "configuration");
         Objects.requireNonNull(records, "records");
         Objects.requireNonNull(runId, "runId");
@@ -80,10 +80,10 @@ public final class OpenMeteoRepository {
      * @throws SQLException if save fails
      */
     private static OpenMeteoPersistenceResult save(
-            final Connection connection,
-            final OpenMeteoConfiguration configuration,
-            final List<DailyWeatherRecord> records,
-            final UUID runId) throws SQLException {
+            Connection connection,
+            OpenMeteoConfiguration configuration,
+            List<DailyWeatherRecord> records,
+            UUID runId) throws SQLException {
         execute(connection, "DROP TABLE IF EXISTS " + STAGE_TABLE);
         execute(connection, "SET XACT_ABORT ON");
         acquireApplicationLock(connection, configuration);
@@ -126,8 +126,8 @@ public final class OpenMeteoRepository {
      * @throws SQLException if acquire application lock fails
      */
     private static void acquireApplicationLock(
-            final Connection connection,
-            final OpenMeteoConfiguration configuration) throws SQLException {
+            Connection connection,
+            OpenMeteoConfiguration configuration) throws SQLException {
         var sql = """
                 DECLARE @result int;
                 EXEC @result = sys.sp_getapplock
@@ -161,9 +161,9 @@ public final class OpenMeteoRepository {
      * @throws SQLException if upsert location fails
      */
     private static long upsertLocation(
-            final Connection connection,
-            final OpenMeteoConfiguration configuration) throws SQLException {
-        var table = SqlIdentifiers.qualify(
+            Connection connection,
+            OpenMeteoConfiguration configuration) throws SQLException {
+        var table = SqlNames.qualify(
                 configuration.targetSchema(),
                 configuration.locationTable());
         var update = (
@@ -206,9 +206,9 @@ public final class OpenMeteoRepository {
      * @throws SQLException if insert location fails
      */
     private static void insertLocation(
-            final Connection connection,
-            final OpenMeteoConfiguration configuration,
-            final String table) throws SQLException {
+            Connection connection,
+            OpenMeteoConfiguration configuration,
+            String table) throws SQLException {
         var insert = (
                 "INSERT INTO %s "
                         + "([LocationKey], [LocationName], [Latitude], [Longitude], [TimeZone]) "
@@ -256,9 +256,9 @@ public final class OpenMeteoRepository {
      * @throws SQLException if stage fails
      */
     private static int stage(
-            final Connection connection,
-            final List<DailyWeatherRecord> records,
-            final int batchSize) throws SQLException {
+            Connection connection,
+            List<DailyWeatherRecord> records,
+            int batchSize) throws SQLException {
         var sql = """
                 INSERT INTO #OpenMeteoDaily
                     ([ObservationDate], [MinimumTemperatureC], [MaximumTemperatureC],
@@ -295,11 +295,11 @@ public final class OpenMeteoRepository {
      * @throws SQLException if update existing fails
      */
     private static long updateExisting(
-            final Connection connection,
-            final OpenMeteoConfiguration configuration,
-            final long locationId,
-            final UUID runId) throws SQLException {
-        var table = SqlIdentifiers.qualify(
+            Connection connection,
+            OpenMeteoConfiguration configuration,
+            long locationId,
+            UUID runId) throws SQLException {
+        var table = SqlNames.qualify(
                 configuration.targetSchema(),
                 configuration.dailyTable());
         var sql = (
@@ -345,11 +345,11 @@ public final class OpenMeteoRepository {
      * @throws SQLException if insert missing fails
      */
     private static long insertMissing(
-            final Connection connection,
-            final OpenMeteoConfiguration configuration,
-            final long locationId,
-            final UUID runId) throws SQLException {
-        var table = SqlIdentifiers.qualify(
+            Connection connection,
+            OpenMeteoConfiguration configuration,
+            long locationId,
+            UUID runId) throws SQLException {
+        var table = SqlNames.qualify(
                 configuration.targetSchema(),
                 configuration.dailyTable());
         var sql = (
@@ -383,8 +383,8 @@ public final class OpenMeteoRepository {
      * @throws SQLException if execute fails
      */
     private static void execute(
-            final Connection connection,
-            final String sql) throws SQLException {
+            Connection connection,
+            String sql) throws SQLException {
         try (var statement = connection.createStatement()) {
             statement.execute(sql);
         }
@@ -429,8 +429,8 @@ public final class OpenMeteoRepository {
      * @return result of combine
      */
     private static SQLException combine(
-            final SQLException existing,
-            final SQLException additional) {
+            SQLException existing,
+            SQLException additional) {
         if (existing == null) {
             return additional;
         }

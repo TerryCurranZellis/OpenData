@@ -44,4 +44,17 @@ class NesoCsvTest {
             assertThrows(IllegalArgumentException.class, () -> NesoCsv.field(record, "MISSING"));
         }
     }
+
+    /** Verifies nullable measures and header alias precedence. */
+    @Test
+    void preservesNullableMeasuresAndAliasOrder() throws Exception {
+        try (var parser = CSVFormat.DEFAULT.builder().setHeader().setSkipHeaderRecord(true).get()
+                .parse(new StringReader("first,second,empty,missingToken\n 12 ,34,,NULL\n"))) {
+            var row = parser.iterator().next();
+            assertEquals("12", NesoCsv.field(row, "first", "second"));
+            assertEquals("34", NesoCsv.field(row, "unknown", "second"));
+            assertNull(NesoCsv.number(row, "empty"));
+            assertNull(NesoCsv.number(row, "missingToken"));
+        }
+    }
 }

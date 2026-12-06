@@ -19,7 +19,7 @@ import java.util.logging.Logger;
  * in one transaction. A dry run reports the records as skipped and writes nothing.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public class ElectricSupplyLoad {
 
@@ -53,18 +53,4 @@ public class ElectricSupplyLoad {
                 }, LOG, "electric-supply");
     }
 
-    /**
-     * Binds decimal measures to a prepared statement.
-     *
-     * @param statement destination statement
-     * @param first first parameter position
-     * @param values nullable measures
-     * @throws SQLException when binding fails
-     * @deprecated Since 4.3.0, use {@link JdbcUpsertExecutor#bindNullableDecimals}.
-     */
-    @Deprecated(since = "4.3.0", forRemoval = true)
-    private static void bind( java.sql.PreparedStatement statement, int first,
-            final List<Double> values) throws SQLException {
-        JdbcUpsertExecutor.bindNullableDecimals(statement, first, values);
-    }
 }
