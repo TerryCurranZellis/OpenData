@@ -10,13 +10,14 @@ import java.time.LocalDate;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * Reusable validation rules for configuration and transformed records.
  *
  * @author Terry Curran
  * @since 4.1.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class ValidationRules {
 
@@ -51,10 +52,8 @@ public final class ValidationRules {
         if (maximumLength < 1) {
             throw new IllegalArgumentException("maximumLength must be positive");
         }
-        if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException(name + " must not be blank");
-        }
-        var result = value.trim();
+        var result = require(value, text -> !text.isBlank(),
+                name + " must not be blank").trim();
         if (result.length() > maximumLength) {
             throw new IllegalArgumentException(
                     name + " must not exceed " + maximumLength + " characters");
@@ -172,8 +171,25 @@ public final class ValidationRules {
      * @since 4.4.0
      */
     public static <T> T requireValue(T value, String description) {
-        if (value == null) {
-            throw new IllegalArgumentException(description + " must not be null");
+        return require(value, candidate -> true, description + " must not be null");
+    }
+
+    /**
+     * Requires a non-null value satisfying a predicate without normalising it.
+     *
+     * @param <T> value type
+     * @param value candidate value
+     * @param predicate validation condition
+     * @param message validation failure message
+     * @return original validated value
+     * @throws IllegalArgumentException when the value is null or fails the predicate
+     * @throws NullPointerException when the predicate is null
+     * @since 4.5.0
+     */
+    public static <T> T require(T value, Predicate<? super T> predicate, String message) {
+        Objects.requireNonNull(predicate, "predicate");
+        if (value == null || !predicate.test(value)) {
+            throw new IllegalArgumentException(message);
         }
         return value;
     }

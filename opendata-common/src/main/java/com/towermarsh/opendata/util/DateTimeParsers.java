@@ -14,6 +14,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
+import java.time.temporal.TemporalQuery;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -34,9 +35,9 @@ import java.util.Objects;
  * dates are rejected rather than silently corrected.</p>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
-public class DateTimeParsers {
+public final class DateTimeParsers {
 
     private static final List<DateTimeFormatter> DEFAULT_DATE_FORMATTERS = List.of(
             DateTimeFormatter.ISO_LOCAL_DATE,
@@ -84,21 +85,44 @@ public class DateTimeParsers {
      */
     public static LocalDate parseDate(
             String text, List<DateTimeFormatter> formatters) {
+        return parse(text, LocalDate::from, formatters, "Unsupported or invalid date: ");
+    }
+
+    /**
+     * Parses text with the first formatter that satisfies the temporal query.
+     *
+     * @param <T> result type
+     * @param text temporal text; surrounding whitespace is ignored
+     * @param query temporal result query
+     * @param formatters non-empty ordered list of formatters
+     * @return first successfully parsed result
+     * @throws DateTimeParseException when no formatter succeeds
+     * @throws IllegalArgumentException when the formatter list is empty
+     * @throws NullPointerException when a required argument or attempted formatter is null
+     * @since 4.5.0
+     */
+    public static <T> T parse(String text, TemporalQuery<T> query,
+            List<DateTimeFormatter> formatters) {
+        return parse(text, query, formatters, "Unsupported or invalid temporal value: ");
+    }
+
+    private static <T> T parse(String text, TemporalQuery<T> query,
+            List<DateTimeFormatter> formatters, String errorPrefix) {
         var value = Objects.requireNonNull(text, "text").trim();
         Objects.requireNonNull(formatters, "formatters");
+        Objects.requireNonNull(query, "query");
         if (formatters.isEmpty()) {
             throw new IllegalArgumentException("formatters must not be empty");
         }
         DateTimeParseException lastFailure = null;
         for (var formatter : formatters) {
             try {
-                return LocalDate.parse(value, Objects.requireNonNull(formatter, "formatter"));
+                return Objects.requireNonNull(formatter, "formatter").parse(value, query);
             } catch (DateTimeParseException exception) {
                 lastFailure = exception;
             }
         }
-        throw new DateTimeParseException(
-                "Unsupported or invalid date: " + value, value, 0, lastFailure);
+        throw new DateTimeParseException(errorPrefix + value, value, 0, lastFailure);
     }
 
     /**

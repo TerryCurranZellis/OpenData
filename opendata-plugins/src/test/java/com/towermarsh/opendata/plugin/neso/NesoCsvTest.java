@@ -15,29 +15,9 @@ import org.junit.jupiter.api.Test;
  * Regression tests for NesoCsv behaviour.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 class NesoCsvTest {
-
-    /**
-     * Verifies that the implementation date formats.
-     */
-//    @Test
-//    void dateFormats() {
-//        assertEquals(LocalDate.of(2025, 1, 1), NesoCsv.parseDate("01/01/2025"));
-//        assertEquals(LocalDate.of(2025, 1, 1), NesoCsv.parseDate("2025-01-01"));
-//        assertEquals(LocalDate.of(2009, 1, 1), NesoCsv.parseDate("01-JAN-2009"));
-//        assertEquals(LocalDate.of(2023, 1, 1), NesoCsv.parseDate("01-Jan-23"));
-//    }
-
-    /**
-     * Verifies that the implementation timestamp utc.
-     */
-//    @Test
-//    void timestampUtc() {
-//        assertEquals(Instant.parse("2025-01-01T00:30:00Z"), NesoCsv.parseInstant("2025-01-01T00:30:00+00:00"));
-//        assertEquals(Instant.parse("2025-01-01T00:30:00Z"), NesoCsv.parseInstant("2025-01-01 00:30:00"));
-//    }
 
     /**
      * Verifies that the implementation year selection.

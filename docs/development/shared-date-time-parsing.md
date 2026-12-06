@@ -36,7 +36,7 @@ LocalDate special = DateTimeParsers.parseDate("12/31/2023", List.of(us));
 
 `parseInstant` accepts an ISO instant, an ISO offset timestamp, or a local ISO timestamp (space or `T` separator). **Local timestamps with no offset are interpreted as UTC**, matching existing NESO behaviour. Use explicit offset timestamps for sources in local time zones.
 
-`NesoCsv.parseDate` and `NesoCsv.parseInstant` remain as compatibility wrappers and now call `DateTimeParsers`; the Electricity Demand/Supply transform code is unchanged. Other plugins can migrate incrementally once their specific date conventions are verified.
+The deprecated `NesoCsv.parseDate` and `NesoCsv.parseInstant` wrappers are removed in 4.5.0; Electricity Demand/Supply transforms already call `DateTimeParsers` directly. Generic parsing is available through `DateTimeParsers.parse(text, query, formatters)`, for example `DateTimeParsers.parse("12:30", java.time.LocalTime::from, List.of(DateTimeFormatter.ISO_LOCAL_TIME))`. The existing date and instant convenience methods retain their contracts. Other plugins can migrate incrementally once their specific date conventions are verified.
 
 ## Maven dependency and rebuild
 
@@ -45,7 +45,7 @@ The electricity support module adds the already-managed `opendata-common` depend
 From the OpenData repository root:
 
 ```powershell
-mvn -pl opendata-core -am clean install
+mvn clean verify
 ```
 
 If using a packaged application, replace/rebuild all runtime JARs together so `opendata-common` and `opendata-plugins` are from the same build. Run the unit tests and a demand-plugin dry run after deploying.

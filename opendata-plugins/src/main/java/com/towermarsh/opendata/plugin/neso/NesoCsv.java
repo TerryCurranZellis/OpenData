@@ -5,8 +5,6 @@
  */
 package com.towermarsh.opendata.plugin.neso;
 
-import com.towermarsh.opendata.util.DateTimeParsers;
-import java.time.Instant;
 import java.time.LocalDate;
 import org.apache.commons.csv.CSVRecord;
 
@@ -14,7 +12,7 @@ import org.apache.commons.csv.CSVRecord;
  * Parsing helpers for NESO CSV files, which use several header and date styles.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public class NesoCsv {
 
@@ -50,31 +48,6 @@ public class NesoCsv {
     public static Double number( CSVRecord r, String... aliases) {
         var value = field(r, aliases);
         return value.isBlank() || value.equalsIgnoreCase("null") ? null : Double.valueOf(value.replace(",", ""));
-    }
-
-    /**
-     * Parses a NESO date with the shared OpenData date utility.
-     *
-     * @param s date text
-     * @return parsed date
-     * @deprecated Since 4.3.0, use {@link DateTimeParsers#parseDate(String)}.
-     */
-    @Deprecated(since = "4.3.0", forRemoval = true)
-    public static LocalDate parseDate( String s) {
-        return DateTimeParsers.parseDate(s);
-    }
-
-    /**
-     * Parses a timestamp with the shared OpenData date utility. Local
-     * date/times without a zone are interpreted as UTC.
-     *
-     * @param s timestamp text
-     * @return parsed instant
-     * @deprecated Since 4.3.0, use {@link DateTimeParsers#parseInstant(String)}.
-     */
-    @Deprecated(since = "4.3.0", forRemoval = true)
-    public static Instant parseInstant( String s) {
-        return DateTimeParsers.parseInstant(s);
     }
 
     /**

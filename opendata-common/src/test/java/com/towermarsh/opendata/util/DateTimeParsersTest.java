@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies shared date/time conversions across providers.
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 class DateTimeParsersTest {
 
@@ -80,5 +80,34 @@ class DateTimeParsersTest {
         assertEquals("2023-01-01", DateTimeParsers.formatDate(date));
         assertEquals("01/01/2023", DateTimeParsers.formatDate(date,
                 DateTimeFormatter.ofPattern("dd/MM/uuuu")));
+    }
+
+    /** Verifies generic queries, formatter priority and fallback. */
+    @Test
+    void parsesGenericTemporalValues() {
+        var formats = List.of(DateTimeFormatter.ISO_LOCAL_DATE,
+                DateTimeFormatter.ISO_LOCAL_TIME);
+        assertEquals(java.time.LocalTime.of(12, 30),
+                DateTimeParsers.parse(" 12:30 ", java.time.LocalTime::from, formats));
+        assertEquals(java.time.OffsetDateTime.parse("2025-01-01T12:30:00+02:00"),
+                DateTimeParsers.parse("2025-01-01T12:30:00+02:00",
+                        java.time.OffsetDateTime::from, List.of(DateTimeFormatter.ISO_OFFSET_DATE_TIME)));
+        assertEquals(LocalDate.of(2025, 2, 1), DateTimeParsers.parse("01/02/2025",
+                LocalDate::from, List.of(DateTimeFormatter.ofPattern("dd/MM/uuuu"),
+                        DateTimeFormatter.ofPattern("MM/dd/uuuu"))));
+    }
+
+    /** Verifies generic failure contracts. */
+    @Test
+    void rejectsInvalidGenericInputs() {
+        var formats = List.of(DateTimeFormatter.ISO_LOCAL_DATE);
+        assertThrows(DateTimeParseException.class,
+                () -> DateTimeParsers.parse("2025-02-29", LocalDate::from, formats));
+        assertThrows(NullPointerException.class,
+                () -> DateTimeParsers.parse(null, LocalDate::from, formats));
+        assertThrows(NullPointerException.class,
+                () -> DateTimeParsers.parse("2025-01-01", null, formats));
+        assertThrows(IllegalArgumentException.class,
+                () -> DateTimeParsers.parse("2025-01-01", LocalDate::from, List.of()));
     }
 }
