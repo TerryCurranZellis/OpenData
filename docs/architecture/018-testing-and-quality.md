@@ -55,3 +55,13 @@ produce a successful result. JDBC audit tests verify one-row INSERT/UPDATE
 expectations, UTC timestamps, persisted metrics, error-length limits and
 missing-row failure handling. These are isolated mock-JDBC tests; real SQL
 Server behaviour still needs integration verification.
+
+## Code Quality Conventions
+
+Java code style conventions are established through:
+- **Checkstyle configuration** (config/quality/checkstyle.xml)
+- **Individual ADRs** documenting specific coding decisions
+- **Modern Java best practices** aligned with Google Java Style Guide
+
+Specific coding conventions are documented in related ADRs:
+- [ADR-032: Java Method Parameter Immutability Convention](032-parameter-immutability-convention.md) - Method parameters must not be declared with the `final` keyword
