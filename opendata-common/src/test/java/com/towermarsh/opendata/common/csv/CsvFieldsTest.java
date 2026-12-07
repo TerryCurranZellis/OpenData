@@ -29,7 +29,8 @@ class CsvFieldsTest {
             var row = parser.iterator().next();
             assertEquals(new BigDecimal("1.2300"),
                     CsvFields.nullable(row, String::isBlank, BigDecimal::new, "first", "second"));
-            assertEquals(2, CsvFields.nullable(row, String::isBlank, Integer::valueOf, "missing", "second"));
+            var result = CsvFields.nullable(row, String::isBlank, Integer::valueOf, "missing", "second");
+            assertEquals(Integer.valueOf(2), result);
             assertNull(CsvFields.nullable(row, String::isBlank, Integer::valueOf, "empty"));
             assertThrows(IllegalArgumentException.class, () -> CsvFields.field(row, "missing"));
         }
