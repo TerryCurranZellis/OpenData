@@ -49,3 +49,7 @@ mvn clean verify
 ```
 
 If using a packaged application, replace/rebuild all runtime JARs together so `opendata-common` and `opendata-plugins` are from the same build. Run the unit tests and a demand-plugin dry run after deploying.
+
+## Octopus bill dates (4.5.0)
+
+The Octopus parser normalises ordinal suffixes and provider month abbreviations before calling the shared strict date parser with cached English full and abbreviated month formatters. Invalid dates and trailing text are rejected; the existing empty-string fallback and warning are retained. This intentionally removes the legacy SimpleDateFormat partial-input acceptance.

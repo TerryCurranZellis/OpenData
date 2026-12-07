@@ -6,6 +6,7 @@
 package com.towermarsh.opendata.plugin.neso;
 
 import java.time.LocalDate;
+import com.towermarsh.opendata.common.csv.CsvFields;
 import org.apache.commons.csv.CSVRecord;
 
 /**
@@ -30,12 +31,7 @@ public final class NesoCsv {
      * @return trimmed value
      */
     public static String field( CSVRecord r, String... aliases) {
-        for (var s : aliases) {
-            if (r.isMapped(s)) {
-                return r.get(s).trim();
-            }
-        }
-        throw new IllegalArgumentException("Missing source column: " + String.join(" / ", aliases));
+        return CsvFields.field(r, aliases);
     }
 
     /**
@@ -46,8 +42,8 @@ public final class NesoCsv {
      * @return number, or {@code null} when blank
      */
     public static Double number( CSVRecord r, String... aliases) {
-        var value = field(r, aliases);
-        return value.isBlank() || value.equalsIgnoreCase("null") ? null : Double.valueOf(value.replace(",", ""));
+        return CsvFields.nullable(r, value -> value.isBlank() || value.equalsIgnoreCase("null"),
+                value -> Double.valueOf(value.replace(",", "")), aliases);
     }
 
     /**

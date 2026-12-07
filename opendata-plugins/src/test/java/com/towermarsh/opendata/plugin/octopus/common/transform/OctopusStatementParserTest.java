@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
  * Tests typed Octopus statement parsing helpers.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 class OctopusStatementParserTest {
 
@@ -66,5 +66,24 @@ class OctopusStatementParserTest {
                 "2022-01-05",
                 "2021-12-07",
                 "2022-01-05"));
+    }
+
+    /** Verifies ordinal dates and English month variants. */
+    @Test
+    void parsesBillDateVariants() {
+        assertEquals("2024-02-29", OctopusStatementParser.convertOctopusDate("29th February 2024"));
+        assertEquals("2026-09-01", OctopusStatementParser.convertOctopusDate("1st Sept. 2026"));
+        assertEquals("2026-09-02", OctopusStatementParser.convertOctopusDate("2nd Sept 2026"));
+        assertEquals("2026-12-03", OctopusStatementParser.convertOctopusDate(" 3rd DEC 2026 "));
+    }
+
+    /** Verifies invalid or incomplete dates are not silently accepted. */
+    @Test
+    void rejectsInvalidBillDates() {
+        assertEquals("", OctopusStatementParser.convertOctopusDate("29th Feb. 2023"));
+        assertEquals("", OctopusStatementParser.convertOctopusDate("31st April 2026"));
+        assertEquals("", OctopusStatementParser.convertOctopusDate("1st Jan. 2026 trailing"));
+        assertEquals("", OctopusStatementParser.convertOctopusDate(null));
+        assertEquals("", OctopusStatementParser.convertOctopusDate(" "));
     }
 }

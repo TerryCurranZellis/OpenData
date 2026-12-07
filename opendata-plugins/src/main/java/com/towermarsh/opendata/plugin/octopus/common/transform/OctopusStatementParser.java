@@ -12,8 +12,11 @@ import com.towermarsh.opendata.plugin.octopus.common.transform.model.Electricity
 import com.towermarsh.opendata.plugin.octopus.common.transform.model.GasRecord;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
+import com.towermarsh.opendata.util.DateTimeParsers;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -57,6 +60,14 @@ import java.util.regex.Pattern;
  *
  */
 public class OctopusStatementParser {
+
+    private static final List<DateTimeFormatter> BILL_DATE_FORMATTERS = List.of(
+            new DateTimeFormatterBuilder().parseCaseInsensitive()
+                    .appendPattern("d MMMM uuuu").toFormatter(Locale.ENGLISH)
+                    .withResolverStyle(ResolverStyle.STRICT),
+            new DateTimeFormatterBuilder().parseCaseInsensitive()
+                    .appendPattern("d MMM uuuu").toFormatter(Locale.ENGLISH)
+                    .withResolverStyle(ResolverStyle.STRICT));
 
     // ── Date patterns ────────────────────────────────────────────────────────
     /**
@@ -522,23 +533,9 @@ public class OctopusStatementParser {
             clean = clean.replaceAll(
                     "\\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\.", "$1");
 
-            // Try parsing with multiple format patterns; use Locale.ENGLISH because
-            // Java Locale.UK (en_GB) uses "Sept" for September while bills use "Sep"
-            String[] patterns = {"d MMMM yyyy", "d MMM yyyy"};
-            for (var fmt : patterns) {
-                try {
-                    var sdf = new SimpleDateFormat(fmt, Locale.ENGLISH);
-                    sdf.setLenient(false);
-                    var dt = sdf.parse(clean);
-                    SimpleDateFormat out = new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH);
-                    return out.format(dt);
-                } catch (ParseException ignored) {
-                    // try next pattern
-                }
-            }
-            logger.log(Level.WARNING, "  Could not parse date string: ''{0}''", dateStr);
-            return "";
-        } catch (Exception e) {
+            return DateTimeParsers.formatDate(
+                    DateTimeParsers.parseDate(clean, BILL_DATE_FORMATTERS));
+        } catch (DateTimeParseException exception) {
             logger.log(Level.WARNING, "  Could not parse date string: ''{0}''", dateStr);
             return "";
         }

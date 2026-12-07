@@ -22,6 +22,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.OptionalInt;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -283,11 +284,9 @@ public class OfgemPriceCapWorkbookExtractor {
             String expectedText,
             DataFormatter formatter,
             FormulaEvaluator evaluator) throws ImportException {
-        for (var rowIndex = afterRow + 1; rowIndex <= sheet.getLastRowNum(); rowIndex++) {
-            if (value(sheet.getRow(rowIndex), 1, formatter, evaluator)
-                    .trim().equalsIgnoreCase(expectedText)) {
-                return rowIndex;
-            }
+        var match = findLabel(sheet, afterRow + 1, expectedText, formatter, evaluator);
+        if (match.isPresent()) {
+            return match.getAsInt();
         }
         throw new ImportException(
                 "Unable to locate '" + expectedText + "' after row " + (afterRow + 1));
@@ -308,13 +307,32 @@ public class OfgemPriceCapWorkbookExtractor {
             String expectedText,
             DataFormatter formatter,
             FormulaEvaluator evaluator) throws ImportException {
-        for (var rowIndex = 0; rowIndex <= sheet.getLastRowNum(); rowIndex++) {
-            if (value(sheet.getRow(rowIndex), 1, formatter, evaluator)
-                    .trim().equalsIgnoreCase(expectedText)) {
-                return rowIndex;
-            }
+        var match = findLabel(sheet, 0, expectedText, formatter, evaluator);
+        if (match.isPresent()) {
+            return match.getAsInt();
         }
         throw new ImportException("Unable to locate Ofgem label: " + expectedText);
+    }
+
+    /**
+     * Searches the label column from the supplied starting row.
+     *
+     * @param sheet worksheet
+     * @param firstRow inclusive starting row
+     * @param expectedText label
+     * @param formatter cell formatter
+     * @param evaluator formula evaluator
+     * @return matching row, or empty if not found
+     */
+    private static OptionalInt findLabel(Sheet sheet, int firstRow, String expectedText,
+            DataFormatter formatter, FormulaEvaluator evaluator) {
+        for (var rowIndex = firstRow; rowIndex <= sheet.getLastRowNum(); rowIndex++) {
+            if (value(sheet.getRow(rowIndex), 1, formatter, evaluator)
+                    .trim().equalsIgnoreCase(expectedText)) {
+                return OptionalInt.of(rowIndex);
+            }
+        }
+        return OptionalInt.empty();
     }
 
     /**
