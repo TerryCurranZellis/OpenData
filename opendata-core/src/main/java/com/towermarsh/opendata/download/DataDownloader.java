@@ -8,6 +8,7 @@ package com.towermarsh.opendata.download;
 import com.towermarsh.opendata.exception.DownloadException;
 import com.towermarsh.opendata.model.DataFile;
 import java.net.URI;
+import java.nio.file.Path;
 
 /**
  * Defines the contract for downloading OpenData files.
@@ -27,6 +28,6 @@ public interface DataDownloader {
      */
     DataFile download(
             URI sourceUri,
-            final java.nio.file.Path destination)
+            Path destination)
             throws DownloadException;
 }

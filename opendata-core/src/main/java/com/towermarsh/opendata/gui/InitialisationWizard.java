@@ -6,7 +6,6 @@ package com.towermarsh.opendata.gui;
 
 import com.towermarsh.opendata.setup.InitialisationRequest;
 import com.towermarsh.opendata.setup.InitialisationService;
-import java.io.File;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
@@ -87,8 +86,7 @@ public final class InitialisationWizard {
      * @param completed main-application action
      * @param service setup service
      */
-    InitialisationWizard(
-            final Stage stage,Runnable completed,InitialisationService service) {
+    InitialisationWizard(Stage stage,Runnable completed,InitialisationService service) {
         this.stage = Objects.requireNonNull(stage, "stage");
         this.completed = Objects.requireNonNull(completed, "completed");
         this.service = Objects.requireNonNull(service, "service");
@@ -365,8 +363,7 @@ public final class InitialisationWizard {
      * @param label field label
      * @param input form control
      */
-    private static void line(GridPane grid,int row,
-            final String label,Node input) {
+    private static void line(GridPane grid,int row,String label,Node input) {
         grid.add(new Label(label), 0, row);
         grid.add(input, 1, row);
         GridPane.setHgrow(input, Priority.ALWAYS);

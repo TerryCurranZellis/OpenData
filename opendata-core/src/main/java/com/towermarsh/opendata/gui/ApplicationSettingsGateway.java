@@ -63,8 +63,8 @@ public final class ApplicationSettingsGateway {
      * @return result of entries
      */
     private static List<ConfigurationDisplayEntry> entries(
-            final boolean databaseBacked,
-            final ApplicationRuntimeConfiguration runtime) {
+            boolean databaseBacked,
+            ApplicationRuntimeConfiguration runtime) {
         var result = new ArrayList<ConfigurationDisplayEntry>();
         result.add(new ConfigurationDisplayEntry(
                 "Application version", ApplicationInfo.current().version()));

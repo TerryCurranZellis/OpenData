@@ -64,8 +64,8 @@ public final class PluginSelectionSupport {
      * @param selected selection state to apply
      */
     public static void setAllSelected(
-            final List<PluginRow> rows,
-            final boolean selected) {
+            List<PluginRow> rows,
+            boolean selected) {
         snapshot(rows).forEach(row -> row.setSelected(selected));
     }
 

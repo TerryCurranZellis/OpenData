@@ -67,8 +67,8 @@ public final class PluginExecutionGateway {
      * @throws InterruptedException when plugin execution is interrupted
      */
     public PluginExecutionSummary execute(
-            final List<String> pluginIds,
-            final boolean dryRun) throws IOException, InterruptedException {
+            List<String> pluginIds,
+            boolean dryRun) throws IOException, InterruptedException {
         var requested = List.copyOf(Objects.requireNonNull(pluginIds, "pluginIds"));
         if (requested.isEmpty()) {
             throw new IllegalArgumentException("At least one plugin must be selected.");

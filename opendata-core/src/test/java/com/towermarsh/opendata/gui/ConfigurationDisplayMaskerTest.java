@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.gui;
 
+import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -61,7 +62,7 @@ class ConfigurationDisplayMaskerTest {
      * @return result of value
      */
     private static String value(
-            final java.util.List<ConfigurationDisplayEntry> entries,
+            List<ConfigurationDisplayEntry> entries,
             String property) {
         return entries.stream()
                 .filter(entry -> entry.property().equals(property))

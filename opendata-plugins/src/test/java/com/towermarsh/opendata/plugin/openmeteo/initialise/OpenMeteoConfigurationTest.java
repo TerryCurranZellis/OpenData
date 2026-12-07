@@ -171,10 +171,10 @@ class OpenMeteoConfigurationTest {
      * @return result of configuration
      */
     private static OpenMeteoConfiguration configuration(
-            final String schema,
-            final String locationKey,
-            final Optional<LocalDate> startDate,
-            final Optional<LocalDate> endDate) {
+            String schema,
+            String locationKey,
+            Optional<LocalDate> startDate,
+            Optional<LocalDate> endDate) {
         return new OpenMeteoConfiguration(
                 URI.create("https://archive-api.open-meteo.com/v1/archive"),
                 locationKey,
@@ -220,9 +220,9 @@ class OpenMeteoConfigurationTest {
      * @param value value
      */
     private static void property(
-            final PluginDefinition definition,
-            final String name,
-            final String value) {
+            PluginDefinition definition,
+            String name,
+            String value) {
         when(definition.findProperty(name)).thenReturn(Optional.of(
                 new PluginPropertyDefinition(
                         name,

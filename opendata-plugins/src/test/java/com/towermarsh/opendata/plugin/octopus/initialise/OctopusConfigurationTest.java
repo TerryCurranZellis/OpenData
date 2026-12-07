@@ -26,7 +26,8 @@ import org.junit.jupiter.api.Test;
 class OctopusConfigurationTest {
 
     /**
-     * Verifies that the implementation builds paths using shared property reader.
+     * Verifies that the implementation builds paths using shared property
+     * reader.
      */
     @Test
     void buildsPathsUsingSharedPropertyReader() {
@@ -52,6 +53,7 @@ class OctopusConfigurationTest {
      * Verifies that the implementation rejects wrong plugin id.
      */
     @Test
+    @SuppressWarnings("ThrowableResultIgnored")
     void rejectsWrongPluginId() {
         assertThrows(IllegalArgumentException.class, () -> OctopusConfiguration.from(
                 definition("openmeteo", validProperties())));
@@ -61,6 +63,7 @@ class OctopusConfigurationTest {
      * Verifies that the implementation rejects missing required path.
      */
     @Test
+    @SuppressWarnings("ThrowableResultIgnored")
     void rejectsMissingRequiredPath() {
         var properties = Map.of(
                 OctopusConfiguration.PROP_INPUT_DIRECTORY,
@@ -76,6 +79,7 @@ class OctopusConfigurationTest {
      * Verifies that the implementation rejects blank required path.
      */
     @Test
+    @SuppressWarnings("ThrowableResultIgnored")
     void rejectsBlankRequiredPath() {
         var properties = Map.of(
                 OctopusConfiguration.PROP_INPUT_DIRECTORY,
@@ -112,8 +116,8 @@ class OctopusConfigurationTest {
      * @return result of property
      */
     private static PluginPropertyDefinition property(
-            final String name,
-            final String value) {
+            String name,
+            String value) {
         return new PluginPropertyDefinition(
                 name,
                 value,
@@ -130,8 +134,8 @@ class OctopusConfigurationTest {
      * @return result of definition
      */
     private static PluginDefinition definition(
-            final String id,
-            final Map<String, PluginPropertyDefinition> properties) {
+            String id,
+            Map<String, PluginPropertyDefinition> properties) {
         return new PluginDefinition(
                 id,
                 "Octopus Energy",

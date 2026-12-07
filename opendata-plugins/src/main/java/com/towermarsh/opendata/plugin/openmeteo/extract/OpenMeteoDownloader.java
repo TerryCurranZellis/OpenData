@@ -64,8 +64,8 @@ public final class OpenMeteoDownloader {
      * @param httpClient http client
      */
     OpenMeteoDownloader(
-            final OpenMeteoConfiguration configuration,
-            final HttpClient httpClient) {
+            OpenMeteoConfiguration configuration,
+            HttpClient httpClient) {
         this.configuration = Objects.requireNonNull(configuration, "configuration");
         this.httpClient = Objects.requireNonNull(httpClient, "httpClient");
     }

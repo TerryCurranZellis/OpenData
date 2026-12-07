@@ -9,6 +9,7 @@ import com.towermarsh.opendata.database.DatabaseAccessException;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.plugin.PluginDescriptor;
 import java.sql.Connection;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -177,8 +178,8 @@ public final class JdbcPluginRegistry implements PluginRegistry {
      * @param properties complete plugin definition properties
      */
     public void register(
-            final PluginDescriptor descriptor,
-            final Map<String, String> properties) {
+            PluginDescriptor descriptor,
+            Map<String, String> properties) {
         Objects.requireNonNull(descriptor, "descriptor");
         Objects.requireNonNull(properties, "properties");
         try (var connection = database.getConnection()) {
@@ -265,7 +266,7 @@ public final class JdbcPluginRegistry implements PluginRegistry {
      * @return result of read descriptor
      * @throws SQLException if read descriptor fails
      */
-    private static PluginDescriptor readDescriptor(java.sql.ResultSet resultSet)
+    private static PluginDescriptor readDescriptor(ResultSet resultSet)
             throws SQLException {
         return new PluginDescriptor(
                 resultSet.getString("plugin_id"),
@@ -285,8 +286,8 @@ public final class JdbcPluginRegistry implements PluginRegistry {
      * @throws SQLException if read enabled fails
      */
     private static boolean readEnabled(
-            final Connection connection,
-            final String pluginId) throws SQLException {
+            Connection connection,
+            String pluginId) throws SQLException {
         try (var statement = connection.prepareStatement(SELECT_ENABLED_SQL)) {
             statement.setString(1, pluginId);
             try (var resultSet = statement.executeQuery()) {
@@ -309,10 +310,10 @@ public final class JdbcPluginRegistry implements PluginRegistry {
      * @throws SQLException if upsert enabled property fails
      */
     private static void upsertEnabledProperty(
-            final Connection connection,
-            final String pluginId,
-            final boolean enabled,
-            final LocalDateTime updatedAt) throws SQLException {
+            Connection connection,
+            String pluginId,
+            boolean enabled,
+            LocalDateTime updatedAt) throws SQLException {
         try (var statement = connection.prepareStatement(UPSERT_ENABLED_PROPERTY_SQL)) {
             statement.setString(1, pluginId);
             statement.setString(2, Boolean.toString(enabled));
@@ -329,8 +330,8 @@ public final class JdbcPluginRegistry implements PluginRegistry {
      * @throws SQLException if upsert descriptor fails
      */
     private static void upsertDescriptor(
-            final Connection connection,
-            final PluginDescriptor descriptor) throws SQLException {
+            Connection connection,
+            PluginDescriptor descriptor) throws SQLException {
         try (var statement = connection.prepareStatement(UPSERT_REGISTRY_SQL)) {
             var updatedAt = LocalDateTime.now();
             statement.setString(1, descriptor.id());
@@ -353,9 +354,9 @@ public final class JdbcPluginRegistry implements PluginRegistry {
      * @throws SQLException if replace properties fails
      */
     private static void replaceProperties(
-            final Connection connection,
-            final String pluginId,
-            final Map<String, String> properties) throws SQLException {
+            Connection connection,
+            String pluginId,
+            Map<String, String> properties) throws SQLException {
         try (var delete = connection.prepareStatement(DELETE_PROPERTIES_SQL)) {
             delete.setString(1, pluginId);
             delete.executeUpdate();
@@ -381,8 +382,8 @@ public final class JdbcPluginRegistry implements PluginRegistry {
      * @throws SQLException if in transaction fails
      */
     private static void inTransaction(
-            final Connection connection,
-            final SqlWork work) throws SQLException {
+            Connection connection,
+            SqlWork work) throws SQLException {
         var originalAutoCommit = connection.getAutoCommit();
         connection.setAutoCommit(false);
         try {

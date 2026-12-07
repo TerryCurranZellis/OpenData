@@ -196,7 +196,7 @@ public final class NesoCkanClient {
      * @throws InterruptedException if interrupted
      */
     public NesoResource download(
-            final NesoResource resource, Path directory, int index)
+            NesoResource resource, Path directory, int index)
             throws IOException, InterruptedException {
         Objects.requireNonNull(resource, "resource");
         var uri = create(resource.url());

@@ -38,7 +38,7 @@ public final class ElectricSupplyInitialise {
      *
      * @param settings validated plugin settings
      */
-    public ElectricSupplyInitialise( NesoSettings settings) {
+    public ElectricSupplyInitialise(NesoSettings settings) {
         this(settings, new ElectricSupplyExtract(), new ElectricSupplyTransform(), new ElectricSupplyLoad(), new ElectricSupplyFinalise());
     }
 
@@ -52,11 +52,11 @@ public final class ElectricSupplyInitialise {
      * @param finaliser finaliser
      */
     ElectricSupplyInitialise(
-            final NesoSettings settings,
-            final ElectricSupplyExtract extractor,
-            final ElectricSupplyTransform transformer,
-            final ElectricSupplyLoad loader,
-            final ElectricSupplyFinalise finaliser) {
+            NesoSettings settings,
+            ElectricSupplyExtract extractor,
+            ElectricSupplyTransform transformer,
+            ElectricSupplyLoad loader,
+            ElectricSupplyFinalise finaliser) {
         this.settings = Objects.requireNonNull(settings, "settings");
         this.extractor = Objects.requireNonNull(extractor, "extractor");
         this.transformer = Objects.requireNonNull(transformer, "transformer");
@@ -71,7 +71,7 @@ public final class ElectricSupplyInitialise {
      * @return run metrics
      * @throws Exception when a step fails
      */
-    public PluginMetrics execute( PluginExecutionContext context) throws Exception {
+    public PluginMetrics execute(PluginExecutionContext context) throws Exception {
         Objects.requireNonNull(context, "context");
         LOG.info(() -> "electric-supply initialise: starting pipeline (dryRun=%s, %s to %s)"
                 .formatted(context.dryRun(), settings.startDate(), settings.endDate()));

@@ -52,11 +52,11 @@ public final class ElectricDemandInitialise {
      * @param finaliser finaliser
      */
     ElectricDemandInitialise(
-            final NesoSettings settings,
-            final ElectricDemandExtract extractor,
-            final ElectricDemandTransform transformer,
-            final ElectricDemandLoad loader,
-            final ElectricDemandFinalise finaliser) {
+            NesoSettings settings,
+            ElectricDemandExtract extractor,
+            ElectricDemandTransform transformer,
+            ElectricDemandLoad loader,
+            ElectricDemandFinalise finaliser) {
         this.settings = Objects.requireNonNull(settings, "settings");
         this.extractor = Objects.requireNonNull(extractor, "extractor");
         this.transformer = Objects.requireNonNull(transformer, "transformer");

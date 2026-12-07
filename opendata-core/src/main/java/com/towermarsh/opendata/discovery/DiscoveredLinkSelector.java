@@ -25,6 +25,6 @@ public interface DiscoveredLinkSelector {
      * @throws DiscoveryException if selection is unsafe or impossible
      */
     DiscoveredLink select(
-            final List<DiscoveredLink> candidates,
-            final List<String> preferredTerms) throws DiscoveryException;
+            List<DiscoveredLink> candidates,
+            List<String> preferredTerms) throws DiscoveryException;
 }

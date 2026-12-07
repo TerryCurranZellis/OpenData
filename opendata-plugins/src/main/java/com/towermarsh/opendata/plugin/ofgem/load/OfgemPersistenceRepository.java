@@ -15,12 +15,10 @@ import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapPeriod;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapWorkbookData;
 import java.io.IOException;
 import com.towermarsh.opendata.util.PathDigestSupport;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Types;
@@ -48,7 +46,7 @@ public final class OfgemPersistenceRepository {
      * @param database database resource manager
      * @since 2.0.0
      */
-    public OfgemPersistenceRepository( DatabaseResourceManager database) {
+    public OfgemPersistenceRepository(DatabaseResourceManager database) {
         transactions = new JdbcTransactionTemplate(
                 Objects.requireNonNull(database, "database"));
     }
@@ -63,9 +61,9 @@ public final class OfgemPersistenceRepository {
      * @since 2.0.0
      */
     public OfgemPersistenceResult persist(
-            final PluginDefinition definition,
-            final ResolvedDownload download,
-            final OfgemPriceCapWorkbookData data) {
+            PluginDefinition definition,
+            ResolvedDownload download,
+            OfgemPriceCapWorkbookData data) {
         Objects.requireNonNull(definition, "definition");
         Objects.requireNonNull(download, "download");
         Objects.requireNonNull(data, "data");
@@ -87,10 +85,10 @@ public final class OfgemPersistenceRepository {
      * @throws IOException if persist fails
      */
     private static OfgemPersistenceResult persist(
-            final Connection connection,
-            final PluginDefinition definition,
-            final ResolvedDownload download,
-            final OfgemPriceCapWorkbookData data)
+            Connection connection,
+            PluginDefinition definition,
+            ResolvedDownload download,
+            OfgemPriceCapWorkbookData data)
             throws SQLException, IOException {
         var datasetId = requireDatasetId(
                 connection,
@@ -136,10 +134,11 @@ public final class OfgemPersistenceRepository {
      * @throws SQLException if require dataset id fails
      */
     private static long requireDatasetId(
-            final Connection connection,
-            final String datasetCode,
-            final String pluginCode) throws SQLException {
-        var sql = """
+            Connection connection,
+            String datasetCode,
+            String pluginCode) throws SQLException {
+        var sql
+                = """
                 SELECT TOP (2) dataset_id
                 FROM core.dataset
                 WHERE dataset_code = ?
@@ -181,10 +180,11 @@ public final class OfgemPersistenceRepository {
      * @throws SQLException if insert run fails
      */
     private static long insertRun(
-            final Connection connection,
-            final long datasetId,
-            final ResolvedDownload download) throws SQLException {
-        var sql = """
+            Connection connection,
+            long datasetId,
+            ResolvedDownload download) throws SQLException {
+        var sql
+                = """
                 INSERT INTO core.ingestion_run
                     (dataset_id, status, source_page_url)
                 VALUES (?, 'STARTED', ?)
@@ -210,11 +210,12 @@ public final class OfgemPersistenceRepository {
      * @throws IOException if insert source file fails
      */
     private static long insertSourceFile(
-            final Connection connection,
-            final long ingestionRunId,
-            final ResolvedDownload download)
+            Connection connection,
+            long ingestionRunId,
+            ResolvedDownload download)
             throws SQLException, IOException {
-        var sql = """
+        var sql
+                = """
                 INSERT INTO core.source_file
                     (ingestion_run_id, source_uri, original_file_name,
                      content_type, size_bytes, sha256, downloaded_at)
@@ -243,7 +244,7 @@ public final class OfgemPersistenceRepository {
      * @param localFile target local file
      * @return result of local file name
      */
-    private static String localFileName( Path localFile) {
+    private static String localFileName(Path localFile) {
         var fileName = Objects.requireNonNull(localFile, "localFile").getFileName();
         if (fileName == null) {
             throw new IllegalArgumentException("Path must include a file name: " + localFile);
@@ -260,9 +261,10 @@ public final class OfgemPersistenceRepository {
      * @throws SQLException if find period id fails
      */
     private static Long findPeriodId(
-            final Connection connection,
-            final OfgemPriceCapPeriod period) throws SQLException {
-        var sql = """
+            Connection connection,
+            OfgemPriceCapPeriod period) throws SQLException {
+        var sql
+                = """
                 SELECT price_cap_period_id
                 FROM ofgem.price_cap_period
                 WHERE effective_from = ?
@@ -287,10 +289,11 @@ public final class OfgemPersistenceRepository {
      * @throws SQLException if insert period fails
      */
     private static long insertPeriod(
-            final Connection connection,
-            final OfgemPriceCapPeriod period,
-            final long sourceFileId) throws SQLException {
-        var sql = """
+            Connection connection,
+            OfgemPriceCapPeriod period,
+            long sourceFileId) throws SQLException {
+        var sql 
+                = """
                 INSERT INTO ofgem.price_cap_period
                     (period_name, effective_from, effective_to,
                      source_column_reference, source_file_id, is_current)
@@ -315,11 +318,12 @@ public final class OfgemPersistenceRepository {
      * @throws SQLException if update period fails
      */
     private static void updatePeriod(
-            final Connection connection,
-            final long periodId,
-            final OfgemPriceCapPeriod period,
-            final long sourceFileId) throws SQLException {
-        var sql = """
+            Connection connection,
+            long periodId,
+            OfgemPriceCapPeriod period,
+            long sourceFileId) throws SQLException {
+        var sql 
+                = """
                 UPDATE ofgem.price_cap_period
                    SET period_name = ?, effective_from = ?, effective_to = ?,
                        source_column_reference = ?, source_file_id = ?,
@@ -342,9 +346,9 @@ public final class OfgemPersistenceRepository {
      * @throws SQLException if set period fails
      */
     private static void setPeriod(
-            final PreparedStatement statement,
-            final OfgemPriceCapPeriod period,
-            final long sourceFileId) throws SQLException {
+            PreparedStatement statement,
+            OfgemPriceCapPeriod period,
+            long sourceFileId) throws SQLException {
         statement.setString(1, period.periodName());
         statement.setDate(2, Date.valueOf(period.effectiveFrom()));
         statement.setDate(3, Date.valueOf(period.effectiveTo()));
@@ -362,8 +366,9 @@ public final class OfgemPersistenceRepository {
      * @param connection input connection
      * @throws SQLException if clear current flag fails
      */
-    private static void clearCurrentFlag( Connection connection) throws SQLException {
-        var sql = """
+    private static void clearCurrentFlag(Connection connection) throws SQLException {
+        var sql
+                = """
                 UPDATE ofgem.price_cap_period
                    SET is_current = 0,
                        updated_at = SYSUTCDATETIME()
@@ -382,9 +387,10 @@ public final class OfgemPersistenceRepository {
      * @throws SQLException if delete levels fails
      */
     private static void deleteLevels(
-            final Connection connection,
-            final long periodId) throws SQLException {
-        var sql = """
+            Connection connection,
+            long periodId) throws SQLException {
+        var sql 
+                = """
                 DELETE FROM ofgem.price_cap_level
                 WHERE price_cap_period_id = ?
                 """;
@@ -405,11 +411,12 @@ public final class OfgemPersistenceRepository {
      * @throws SQLException if insert levels fails
      */
     private static int insertLevels(
-            final Connection connection,
-            final long periodId,
-            final long ingestionRunId,
-            final List<OfgemPriceCapLevel> levels) throws SQLException {
-        var sql = """
+            Connection connection,
+            long periodId,
+            long ingestionRunId,
+            List<OfgemPriceCapLevel> levels) throws SQLException {
+        var sql 
+                = """
                 INSERT INTO ofgem.price_cap_level
                     (price_cap_period_id, region_code, payment_method_code,
                      tariff_type_code, consumption_basis_code, amount_gbp,
@@ -445,11 +452,12 @@ public final class OfgemPersistenceRepository {
      * @throws SQLException if complete run fails
      */
     private static void completeRun(
-            final Connection connection,
-            final long ingestionRunId,
-            final int extracted,
-            final int loaded) throws SQLException {
-        var sql = """
+            Connection connection,
+            long ingestionRunId,
+            int extracted,
+            int loaded) throws SQLException {
+        var sql 
+                = """
                 UPDATE core.ingestion_run
                    SET status = 'SUCCEEDED', finished_at = SYSUTCDATETIME(),
                        rows_extracted = ?, rows_loaded = ?, rows_rejected = 0,
@@ -474,8 +482,8 @@ public final class OfgemPersistenceRepository {
      * @throws SQLException if generated key fails
      */
     private static long generatedKey(
-            final PreparedStatement statement,
-            final String description) throws SQLException {
+            PreparedStatement statement,
+            String description) throws SQLException {
         try (var keys = statement.getGeneratedKeys()) {
             if (!keys.next()) {
                 throw new SQLException("No generated key returned for " + description);

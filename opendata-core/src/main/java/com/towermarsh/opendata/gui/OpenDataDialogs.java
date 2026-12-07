@@ -40,9 +40,9 @@ final class OpenDataDialogs {
      * @param message input message
      */
     static void warning(
-            final Window owner,
-            final String header,
-            final String message) {
+            Window owner,
+            String header,
+            String message) {
         showAlert(Alert.AlertType.WARNING, owner, "Warning", header, message);
     }
 
@@ -54,9 +54,9 @@ final class OpenDataDialogs {
      * @param message input message
      */
     static void error(
-            final Window owner,
-            final String header,
-            final String message) {
+            Window owner,
+            String header,
+            String message) {
         showAlert(Alert.AlertType.ERROR, owner, "Error", header, message);
     }
 
@@ -68,9 +68,9 @@ final class OpenDataDialogs {
      * @param message input message
      */
     static void information(
-            final Window owner,
-            final String header,
-            final String message) {
+            Window owner,
+            String header,
+            String message) {
         showAlert(Alert.AlertType.INFORMATION, owner, APPLICATION_TITLE, header, message);
     }
 
@@ -84,10 +84,10 @@ final class OpenDataDialogs {
      * @return result of confirm
      */
     static boolean confirm(
-            final Window owner,
-            final String title,
-            final String header,
-            final String message) {
+            Window owner,
+            String title,
+            String header,
+            String message) {
         var alert = new Alert(
                 Alert.AlertType.CONFIRMATION,
                 message,
@@ -107,8 +107,8 @@ final class OpenDataDialogs {
      * @return selected file, or empty when cancelled
      */
     static Optional<Path> choosePluginDefinitionFile(
-            final Window owner,
-            final List<Path> preferredDirectories) {
+            Window owner,
+            List<Path> preferredDirectories) {
         var chooser = new FileChooser();
         chooser.setTitle("Register Plugin from File");
         chooser.getExtensionFilters().addAll(
@@ -140,11 +140,11 @@ final class OpenDataDialogs {
      * @param message input message
      */
     private static void showAlert(
-            final Alert.AlertType type,
-            final Window owner,
-            final String title,
-            final String header,
-            final String message) {
+            Alert.AlertType type,
+            Window owner,
+            String title,
+            String header,
+            String message) {
         var alert = new Alert(type);
         alert.setTitle(title);
         alert.setHeaderText(header);

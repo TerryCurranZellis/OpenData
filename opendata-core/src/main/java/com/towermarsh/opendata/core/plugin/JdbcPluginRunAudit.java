@@ -24,12 +24,15 @@ import java.util.UUID;
  * @version 4.4.0
  */
 public final class JdbcPluginRunAudit implements PluginRunAudit {
-    private static final String INSERT_SQL = """
+
+    private static final String INSERT_SQL
+            = """
             INSERT INTO [core].[PluginRun]
                 ([RunId], [PluginId], [Status], [StartedAt], [ThreadName], [HostName])
             VALUES (?, ?, 'RUNNING', ?, ?, ?)
             """;
-    private static final String UPDATE_SQL = """
+    private static final String UPDATE_SQL
+            = """
             UPDATE [core].[PluginRun]
                SET [Status] = ?,
                    [CompletedAt] = ?,
@@ -64,12 +67,13 @@ public final class JdbcPluginRunAudit implements PluginRunAudit {
      */
     @Override
     public void started(
-            final UUID runId,
-            final String pluginId,
-            final String threadName,
-            final Instant startedAt) {
-        try (var connection = database.getConnection();
-                var statement = connection.prepareStatement(INSERT_SQL)) {
+            UUID runId,
+            String pluginId,
+            String threadName,
+            Instant startedAt) {
+        try (var connection
+                = database.getConnection(); var statement
+                = connection.prepareStatement(INSERT_SQL)) {
             statement.setObject(1, runId);
             statement.setString(2, pluginId);
             statement.setObject(3, utcDateTime(startedAt));
@@ -91,8 +95,9 @@ public final class JdbcPluginRunAudit implements PluginRunAudit {
      */
     @Override
     public void completed(PluginRunResult result) {
-        try (var connection = database.getConnection();
-                var statement = connection.prepareStatement(UPDATE_SQL)) {
+        try (var connection
+                = database.getConnection(); var statement
+                = connection.prepareStatement(UPDATE_SQL)) {
             statement.setString(1, result.status().name());
             statement.setObject(2, utcDateTime(result.completedAt()));
             statement.setLong(3, result.metrics().read());
@@ -139,7 +144,7 @@ public final class JdbcPluginRunAudit implements PluginRunAudit {
      * @param maxLength input max length
      * @return result of truncate
      */
-    private static String truncate(String value,int maxLength) {
+    private static String truncate(String value, int maxLength) {
         if (value == null || value.length() <= maxLength) {
             return value;
         }

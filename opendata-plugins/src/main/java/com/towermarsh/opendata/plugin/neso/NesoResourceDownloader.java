@@ -39,8 +39,11 @@ public final class NesoResourceDownloader {
      * @throws IOException if discovery or download fails
      * @throws InterruptedException if interrupted
      */
-    public static NesoExtraction download( NesoSettings settings, String pluginId,
-            final Predicate<String> filter, Logger logger) throws IOException, InterruptedException {
+    public static NesoExtraction download( 
+            NesoSettings settings, 
+            String pluginId,
+            Predicate<String> filter, 
+            Logger logger) throws IOException, InterruptedException {
         Objects.requireNonNull(settings, "settings");
         var client = new NesoCkanClient(settings);
         var resources = client.listCsvResources(filter);

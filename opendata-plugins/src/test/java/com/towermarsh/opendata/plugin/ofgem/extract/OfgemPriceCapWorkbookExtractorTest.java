@@ -87,10 +87,10 @@ class OfgemPriceCapWorkbookExtractorTest {
      * @return result of add section
      */
     private static int addSection(
-            final Sheet sheet,
-            final int startRow,
-            final String title,
-            final double baseValue) {
+            Sheet sheet,
+            int startRow,
+            String title,
+            double baseValue) {
         sheet.createRow(startRow).createCell(1).setCellValue(title);
         sheet.createRow(startRow + 1);
         Row header = sheet.createRow(startRow + 2);

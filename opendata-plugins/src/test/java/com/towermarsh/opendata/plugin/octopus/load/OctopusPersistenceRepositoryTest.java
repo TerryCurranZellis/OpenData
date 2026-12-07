@@ -81,6 +81,7 @@ class OctopusPersistenceRepositoryTest {
      * Verifies that the implementation rolls back and wraps sql failure.
      */
     @Test
+    @SuppressWarnings("ThrowableResultIgnored")
     void rollsBackAndWrapsSqlFailure() {
         var jdbc = new FakeJdbc(false, false, true);
         var repository = new OctopusPersistenceRepository(jdbc.database());
@@ -190,9 +191,9 @@ class OctopusPersistenceRepositoryTest {
          * @param fail fail
          */
         FakeJdbc(
-                final boolean electricityExists,
-                final boolean gasExists,
-                final boolean fail) {
+                boolean electricityExists,
+                boolean gasExists,
+                boolean fail) {
             this.electricityExists = electricityExists;
             this.gasExists = gasExists;
             this.fail = fail;
@@ -236,9 +237,9 @@ class OctopusPersistenceRepositoryTest {
          * @throws SQLException if invoke connection fails
          */
         private Object invokeConnection(
-                final Object proxy,
-                final Method method,
-                final Object[] arguments) throws SQLException {
+                Object proxy,
+                Method method,
+                Object[] arguments) throws SQLException {
             return switch (method.getName()) {
                 case "getAutoCommit" -> autoCommit;
                 case "setAutoCommit" -> {
@@ -405,8 +406,8 @@ class OctopusPersistenceRepositoryTest {
          */
         @SuppressWarnings("unchecked")
         private static <T> T proxy(
-                final Class<T> type,
-                final InvocationHandler handler) {
+                Class<T> type,
+                InvocationHandler handler) {
             return (T) Proxy.newProxyInstance(
                     type.getClassLoader(),
                     new Class<?>[]{type},

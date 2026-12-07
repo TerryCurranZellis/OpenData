@@ -35,25 +35,25 @@ class JdbcUpsertExecutorTest {
         JdbcUpsertAdapter<String, String> adapter = new JdbcUpsertAdapter<>() {
             @Override
             public boolean exists(
-                    final Connection current,
-                    final String record,
-                    final String context) {
+                    Connection current,
+                    String record,
+                    String context) {
                 return record.startsWith("existing");
             }
 
             @Override
             public void insert(
-                    final Connection current,
-                    final String record,
-                    final String context) {
+                    Connection current,
+                    String record,
+                    String context) {
                 operations.add("insert:" + record + ':' + context);
             }
 
             @Override
             public void update(
-                    final Connection current,
-                    final String record,
-                    final String context) {
+                    Connection current,
+                    String record,
+                    String context) {
                 operations.add("update:" + record + ':' + context);
             }
         };

@@ -28,8 +28,8 @@ public class OfgemLoad {
      * @return read, inserted, updated and skipped row counts
      */
     public PluginMetrics load( PluginExecutionContext context,
-            final ResolvedDownload download,
-            final OfgemPriceCapWorkbookData data) {
+            ResolvedDownload download,
+            OfgemPriceCapWorkbookData data) {
         Objects.requireNonNull(context, "context");
         Objects.requireNonNull(download, "download");
         Objects.requireNonNull(data, "data");

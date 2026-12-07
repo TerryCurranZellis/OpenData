@@ -51,9 +51,9 @@ public class OpenMeteoResponseValidator {
      * @throws IllegalArgumentException if validate length fails
      */
     private static void validateLength(
-            final String name,
-            final List<?> values,
-            final int expected) throws IllegalArgumentException {
+            String name,
+            List<?> values,
+            int expected) throws IllegalArgumentException {
         if (values == null || values.size() != expected) {
             throw new IllegalArgumentException(
                     "Open-Meteo daily array '%s' has an unexpected length".formatted(name));

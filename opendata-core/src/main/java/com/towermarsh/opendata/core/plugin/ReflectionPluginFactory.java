@@ -27,19 +27,6 @@ public class ReflectionPluginFactory implements PluginFactory {
     @Override
     public OpenDataPlugin create(ResolvedPlugin plugin) {
         var className = plugin.descriptor().implementationClass();
- //       // debugging code
-        System.out.println("Classpath:");
-System.out.println(System.getProperty("java.class.path"));
-
-System.out.println("Module path:");
-System.out.println(System.getProperty("jdk.module.path"));
-
-System.out.println("Resolved modules:");
-ModuleLayer.boot().modules().stream()
-        .map(Module::getName)
-        .sorted()
-        .forEach(System.out::println);
-//        // debugging code
         try {
             var implementation = Class.forName(
                     className, true, Thread.currentThread().getContextClassLoader());
@@ -50,6 +37,7 @@ ModuleLayer.boot().modules().stream()
         } catch (ClassNotFoundException exception) {
             throw new PluginRegistryException("Plugin implementation class was not found: " + className, exception);
         } catch (ReflectiveOperationException exception) {
+            @SuppressWarnings("ThrowableResultIgnored")
             var cause = exception instanceof InvocationTargetException invocation
                     && invocation.getCause() != null ? invocation.getCause() : exception;
             throw new PluginRegistryException("Unable to create plugin implementation: " + className, cause);
@@ -66,8 +54,8 @@ ModuleLayer.boot().modules().stream()
      * @throws ReflectiveOperationException if instantiate fails
      */
     private static OpenDataPlugin instantiate(
-            final Class<? extends OpenDataPlugin> implementation,
-            final PluginDefinition definition) throws ReflectiveOperationException {
+            Class<? extends OpenDataPlugin> implementation,
+            PluginDefinition definition) throws ReflectiveOperationException {
         try {
             return implementation.getConstructor(PluginDefinition.class).newInstance(definition);
         } catch (NoSuchMethodException missingConfiguredConstructor) {

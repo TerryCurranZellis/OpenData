@@ -27,8 +27,8 @@ public class PluginRegistryException extends RuntimeException {
      * @param cause cause
      */
     public PluginRegistryException(
-            final String message,
-            final Throwable cause) {
+            String message,
+            Throwable cause) {
 
         super(message, cause);
     }

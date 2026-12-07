@@ -39,6 +39,7 @@ class OctopusAdjustmentConfigurationTest {
      * Verifies that the implementation rejects wrong plugin id.
      */
     @Test
+    @SuppressWarnings("ThrowableResultIgnored")
     void rejectsWrongPluginId() {
         assertThrows(IllegalArgumentException.class,
                 () -> OctopusAdjustmentConfiguration.from(
@@ -49,6 +50,7 @@ class OctopusAdjustmentConfigurationTest {
      * Verifies that the implementation rejects unsafe account number.
      */
     @Test
+    @SuppressWarnings("ThrowableResultIgnored")
     void rejectsUnsafeAccountNumber() {
         assertThrows(IllegalArgumentException.class,
                 () -> OctopusAdjustmentConfiguration.from(
@@ -63,8 +65,8 @@ class OctopusAdjustmentConfigurationTest {
      * @return result of definition
      */
     private static PluginDefinition definition(
-            final String pluginId,
-            final String accountNumber) {
+            String pluginId,
+            String accountNumber) {
         Map<String, PluginPropertyDefinition> properties = Map.of(
                 "account.number", property("account.number", accountNumber, PluginPropertyType.STRING),
                 "input.directory", property("input.directory", "input", PluginPropertyType.PATH),
@@ -92,9 +94,9 @@ class OctopusAdjustmentConfigurationTest {
      * @return result of property
      */
     private static PluginPropertyDefinition property(
-            final String name,
-            final String value,
-            final PluginPropertyType type) {
+            String name,
+            String value,
+            PluginPropertyType type) {
         return new PluginPropertyDefinition(name, value, type, false, "");
     }
 }

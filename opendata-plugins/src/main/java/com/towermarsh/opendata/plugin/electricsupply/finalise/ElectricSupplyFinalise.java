@@ -29,10 +29,10 @@ public class ElectricSupplyFinalise {
      * @param completed whether all previous steps completed
      */
     public void finalise(
-            final NesoExtraction extraction,
-            final PluginMetrics metrics,
-            final boolean dryRun,
-            final boolean completed) {
+            NesoExtraction extraction,
+            PluginMetrics metrics,
+            boolean dryRun,
+            boolean completed) {
         Objects.requireNonNull(extraction, "extraction");
         Objects.requireNonNull(metrics, "metrics");
         extraction.cleanUp();

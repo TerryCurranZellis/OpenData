@@ -93,6 +93,7 @@ class OfgemConfigurationTest {
      * Verifies that the implementation rejects non positive timeouts through shared validation rules.
      */
     @Test
+    @SuppressWarnings("ThrowableResultIgnored")
     void rejectsNonPositiveTimeoutsThroughSharedValidationRules() {
         PluginEndpointDefinition endpoint = mock(PluginEndpointDefinition.class);
 
@@ -130,9 +131,9 @@ class OfgemConfigurationTest {
      * @param value value
      */
     private static void property(
-            final PluginDefinition definition,
-            final String name,
-            final String value) {
+            PluginDefinition definition,
+            String name,
+            String value) {
         when(definition.findProperty(name)).thenReturn(Optional.of(
                 new PluginPropertyDefinition(
                         name,

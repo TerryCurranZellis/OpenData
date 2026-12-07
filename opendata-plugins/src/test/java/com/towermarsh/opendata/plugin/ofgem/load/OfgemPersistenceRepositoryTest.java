@@ -151,8 +151,8 @@ class OfgemPersistenceRepositoryTest {
      * @throws Exception if generated key fails
      */
     private static void generatedKey(
-            final PreparedStatement statement,
-            final long value) throws Exception {
+            PreparedStatement statement,
+            long value) throws Exception {
         ResultSet keys = mock(ResultSet.class);
         when(statement.getGeneratedKeys()).thenReturn(keys);
         when(keys.next()).thenReturn(true);
