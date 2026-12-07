@@ -17,8 +17,9 @@ import java.util.Set;
 /**
  * Queries completed source identities from plugin-owned SQL Server tables.
  *
- * <p>Schema and table names are validated before substitution into the query.
- * The shared implementation avoids duplication of JDBC lookup loops.</p>
+ * <p>
+ * Schema and table names are validated before substitution into the query. The
+ * shared implementation avoids duplication of JDBC lookup loops.</p>
  *
  * @author Terry Curran
  * @since 4.2.0
@@ -51,9 +52,9 @@ public final class JdbcCompletedFileKeys {
         var sql = "SELECT [file_name], [sha256] FROM "
                 + SqlNames.qualify(schema, table)
                 + " WHERE [status] = 'COMPLETED'";
-        try (var connection = database.getConnection();
-                var statement = connection.prepareStatement(sql);
-                var results = statement.executeQuery()) {
+        try (var connection
+                = database.getConnection(); var statement
+                = connection.prepareStatement(sql); var results = statement.executeQuery()) {
             var keys = new HashSet<String>();
             while (results.next()) {
                 keys.add(key(results.getString(1), results.getString(2)));

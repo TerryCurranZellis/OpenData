@@ -14,7 +14,8 @@ import java.util.Objects;
 /**
  * Shared JDBC existence-query, insert and update control flow.
  *
- * <p>Subclasses provide only their SQL text and record-specific parameter
+ * <p>
+ * Subclasses provide only their SQL text and record-specific parameter
  * bindings. Connection, statement, existence-query, insert, and update control
  * flow is implemented once here.
  *
