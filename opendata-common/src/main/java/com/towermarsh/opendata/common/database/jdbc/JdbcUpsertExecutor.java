@@ -20,9 +20,9 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.4.0
+ * @version 4.5.0
  */
-public class JdbcUpsertExecutor {
+public final class JdbcUpsertExecutor {
 
     /**
      * Creates a jdbc upsert executor instance.
@@ -100,56 +100,58 @@ public class JdbcUpsertExecutor {
             logger.info(() -> pluginId + " load (dry run): records=" + records.size());
             return new PluginMetrics(records.size(), 0, 0, records.size());
         }
+        JdbcUpsertResult result;
+        try (var connection = context.database().getConnection()) {
+            result = JdbcTransactions.execute(connection,
+                    current -> executeStatements(current, records, updateSql, insertSql,
+                            updateBinder, insertBinder),
+                    current -> {
+                        // No connection-scoped state to remove.
+                    });
+        } catch (SQLException | RuntimeException exception) {
+            throw exception;
+        } catch (Exception exception) {
+            throw new SQLException("Unable to execute prepared upsert", exception);
+        }
+        logger.info("%s load: read=%d, inserted=%d, updated=%d"
+                .formatted(pluginId, records.size(), result.inserted(), result.updated()));
+        return new PluginMetrics(records.size(), result.inserted(), result.updated(), 0);
+    }
+
+    /**
+     * Executes update/insert statements without owning the transaction.
+     *
+     * @param <T> record type
+     * @param connection transaction connection
+     * @param records records to persist
+     * @param updateSql prepared update SQL
+     * @param insertSql prepared insert SQL
+     * @param updateBinder update parameter binding
+     * @param insertBinder insert parameter binding
+     * @return counts
+     * @throws SQLException if binding, execution or statement closure fails
+     */
+    private static <T> JdbcUpsertResult executeStatements(Connection connection,
+            Iterable<? extends T> records, String updateSql, String insertSql,
+            JdbcStatementBinder<? super T> updateBinder,
+            JdbcStatementBinder<? super T> insertBinder) throws SQLException {
         var inserted = 0L;
         var updated = 0L;
-        try (var connection = context.database().getConnection()) {
-            var original = connection.getAutoCommit();
-            connection.setAutoCommit(false);
-            Throwable failure = null;
-            try {
-                // Close both statements before committing so that a close failure
-                // cannot report a failed load after its data has been committed.
-                try (var update
-                        = connection.prepareStatement(updateSql); var insert
-                        = connection.prepareStatement(insertSql)) {
-                    for (var record : records) {
-                        updateBinder.bind(update, record);
-                        if (update.executeUpdate() > 0) {
-                            updated++;
-                        } else {
-                            insertBinder.bind(insert, record);
-                            insert.executeUpdate();
-                            inserted++;
-                        }
-                    }
-                }
-                connection.commit();
-            } catch (SQLException | RuntimeException | Error exception) {
-                failure = exception;
-                try {
-                    connection.rollback();
-                } catch (SQLException | RuntimeException | Error rollbackFailure) {
-                    if (rollbackFailure != exception) {
-                        exception.addSuppressed(rollbackFailure);
-                    }
-                }
-                throw exception;
-            } finally {
-                try {
-                    connection.setAutoCommit(original);
-                } catch (SQLException | RuntimeException | Error restoreFailure) {
-                    if (failure == null) {
-                        throw restoreFailure;
-                    }
-                    if (restoreFailure != failure) {
-                        failure.addSuppressed(restoreFailure);
-                    }
+        // Both statements are closed before transaction commit.
+        try (var update = connection.prepareStatement(updateSql);
+                var insert = connection.prepareStatement(insertSql)) {
+            for (var record : records) {
+                updateBinder.bind(update, record);
+                if (update.executeUpdate() > 0) {
+                    updated++;
+                } else {
+                    insertBinder.bind(insert, record);
+                    insert.executeUpdate();
+                    inserted++;
                 }
             }
         }
-        logger.info("%s load: read=%d, inserted=%d, updated=%d"
-                .formatted(pluginId, records.size(), inserted, updated));
-        return new PluginMetrics(records.size(), inserted, updated, 0);
+        return new JdbcUpsertResult(inserted, updated);
     }
 
     /**

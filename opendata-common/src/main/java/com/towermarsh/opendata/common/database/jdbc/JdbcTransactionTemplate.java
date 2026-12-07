@@ -8,8 +8,6 @@ package com.towermarsh.opendata.common.database.jdbc;
 import com.towermarsh.opendata.database.DatabaseAccessException;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.foundation.ValidationRules;
-import java.sql.Connection;
-import java.sql.SQLException;
 import java.util.Objects;
 
 /**
@@ -69,95 +67,12 @@ public final class JdbcTransactionTemplate {
         Objects.requireNonNull(transaction, "transaction");
         Objects.requireNonNull(cleanup, "cleanup");
         try (var connection = database.getConnection()) {
-            return execute(connection, transaction, cleanup);
+            return JdbcTransactions.execute(connection, transaction, cleanup);
         } catch (RuntimeException exception) {
             throw exception;
         } catch (Exception exception) {
             throw new DatabaseAccessException(failureMessage, exception);
         }
-    }
-
-    /**
-     * Executes one transaction and ensures cleanup on both success and failure.
-     *
-     * @param <T> result type
-     * @param connection borrowed connection
-     * @param transaction transactional work
-     * @param cleanup cleanup action for the borrowed connection
-     * @return result returned by the work
-     * @throws Exception if the work or connection cleanup fails
-     */
-    @SuppressWarnings("ThrowFromFinallyBlock")
-    private static <T> T execute(
-            Connection connection,
-            JdbcTransaction<T> transaction,
-            JdbcConnectionCleanup cleanup) throws Exception {
-        var originalAutoCommit = connection.getAutoCommit();
-        connection.setAutoCommit(false);
-        Throwable primaryFailure = null;
-        try {
-            var result = transaction.execute(connection);
-            connection.commit();
-            return result;
-        } catch (Exception | Error exception) {
-            primaryFailure = exception;
-            rollback(connection, exception);
-            throw exception;
-        } finally {
-            var cleanupFailure = cleanup(connection, cleanup, originalAutoCommit);
-            if (cleanupFailure != null) {
-                if (primaryFailure == null) {
-                    throw cleanupFailure;
-                }
-                primaryFailure.addSuppressed(cleanupFailure);
-            }
-        }
-    }
-
-    /**
-     * Attempts rollback and suppresses rollback errors on the original failure.
-     *
-     * @param connection borrowed connection
-     * @param originalFailure original transaction failure
-     */
-    private static void rollback(
-            Connection connection,
-            Throwable originalFailure) {
-        try {
-            connection.rollback();
-        } catch (SQLException rollbackFailure) {
-            originalFailure.addSuppressed(rollbackFailure);
-        }
-    }
-
-    /**
-     * Restores the pooled connection state and reports cleanup failure.
-     *
-     * @param connection borrowed connection
-     * @param cleanup connection-scoped cleanup action
-     * @param originalAutoCommit auto-commit state before the transaction
-     * @return checked or unchecked cleanup failure, or null
-     */
-    private static Exception cleanup(
-            Connection connection,
-            JdbcConnectionCleanup cleanup,
-            boolean originalAutoCommit) {
-        Exception failure = null;
-        try {
-            cleanup.cleanup(connection);
-        } catch (SQLException | RuntimeException exception) {
-            failure = exception;
-        }
-        try {
-            connection.setAutoCommit(originalAutoCommit);
-        } catch (SQLException | RuntimeException exception) {
-            if (failure == null) {
-                failure = exception;
-            } else {
-                failure.addSuppressed(exception);
-            }
-        }
-        return failure;
     }
 
 }

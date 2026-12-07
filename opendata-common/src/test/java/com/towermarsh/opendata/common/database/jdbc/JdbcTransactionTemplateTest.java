@@ -27,7 +27,7 @@ import org.mockito.InOrder;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 class JdbcTransactionTemplateTest {
 
@@ -174,4 +174,27 @@ class JdbcTransactionTemplateTest {
     }
 
 
+
+    /** Ensures rollback errors do not replace the original failure. */
+    @Test
+    void preservesPrimaryWhenRollbackThrowsUncheckedException() throws SQLException {
+        var database = mock(DatabaseResourceManager.class);
+        var connection = mock(Connection.class);
+        when(database.getConnection()).thenReturn(connection);
+        when(connection.getAutoCommit()).thenReturn(true);
+        var original = new SQLException("write failed");
+        var rollbackFailure = new IllegalStateException("rollback failed");
+        org.mockito.Mockito.doThrow(rollbackFailure).when(connection).rollback();
+
+        var thrown = assertThrows(DatabaseAccessException.class,
+                () -> new JdbcTransactionTemplate(database).execute("Unable to save data",
+                        current -> {
+                            throw original;
+                        }));
+
+        assertSame(original, thrown.getCause());
+        assertSame(rollbackFailure, original.getSuppressed()[0]);
+        verify(connection).setAutoCommit(true);
+        verify(connection).close();
+    }
 }

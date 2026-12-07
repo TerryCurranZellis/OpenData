@@ -14,6 +14,7 @@
  * <li>{@link AbstractJdbcUpsertAdapter} &mdash; Generic prepared-statement upsert control flow.</li>
  * <li>{@link JdbcCompletedFileKeys} &mdash; Reads completed file identities from provider tables.</li>
  * <li>{@link JdbcBatchExecutor} &mdash; Executes generic batches with subtype records and supertype binders.</li>
+ * <li>{@link JdbcTransactions} &mdash; Internal shared transaction lifecycle.</li>
  * <li>{@link JdbcTransactionTemplate} &mdash; Provides consistent JDBC transaction, rollback, and pooled-session cleanup.</li>
  * <li>{@link JdbcUpsertExecutor} &mdash; Runs typed upserts with adapters or prepared update/insert binders; supports nullable decimals.</li>
  * </ul>
