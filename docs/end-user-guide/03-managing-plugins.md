@@ -96,6 +96,8 @@ Enable the first public-data plugin only after inspecting its settings.
 
 ![Confirm a plugin administration action](../screenshots/gui-plugin-administration-confirm.png)
 
+![Main window after enabling the first public-data plugin](../screenshots/gui-plugin-enabled.png)
+
 Enabling a plugin does not run it or collect any data. You must choose a separate Execute or Dry-run operation.
 
 ## Disable or unregister a plugin

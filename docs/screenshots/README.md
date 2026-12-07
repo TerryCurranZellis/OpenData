@@ -2,7 +2,7 @@
 
 **These files are placeholders, not authentic OpenData screenshots.** They allow the generated user and administrator manuals to embed referenced images while actual Windows JavaFX captures are pending. Replace each PNG *in place* with the reviewed screen capture; keep filenames unchanged. See the [screenshot capture plan](../development/gui-screenshot-plan.md).
 
-Before release, replace all mandatory placeholders; review every capture for credentials, keys, personal data and sensitive paths. `gui-dry-run-confirm.png` is optional if visually identical to the regular execution confirmation.
+Before release, replace all mandatory placeholders; review every capture for credentials, keys, personal data and sensitive paths. Capture both Execute and Dry-run confirmations: their explanatory text differs. The four additional novice-guide states below are also required for the complete walkthrough.
 
 - [gui-splash-screen.png](gui-splash-screen.png)
 - [gui-init-database-server.png](gui-init-database-server.png)
@@ -25,3 +25,12 @@ Before release, replace all mandatory placeholders; review every capture for cre
 - [gui-log-viewer.png](gui-log-viewer.png)
 - [gui-help.png](gui-help.png)
 - [gui-dry-run-confirm.png](gui-dry-run-confirm.png)
+
+## Additional User Guide screenshots (4.5.0)
+
+- [gui-main-window-first-run.png](gui-main-window-first-run.png)
+- [gui-plugin-enabled.png](gui-plugin-enabled.png)
+- [gui-main-window-after-execute.png](gui-main-window-after-execute.png)
+- [gui-execution-log-failure.png](gui-execution-log-failure.png)
+
+All 25 PNGs are placeholders until replaced with reviewed actual captures. Use the same public-data demonstration and approved 4.5.0 build throughout.

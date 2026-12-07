@@ -7,6 +7,7 @@ Historical reviews and release records retain their original release references.
 ## Start here
 
 - [Project README](../README.md)
+- [User Guide — first-time and everyday users](end-user-guide/README.md)
 - [Quick start](guides/quick-start.md)
 - [Technical user guide](user-guide/README.md)
 - [Administrator operations](operations/README.md)
@@ -23,7 +24,7 @@ Historical reviews and release records retain their original release references.
 - [First-run architecture and failure boundaries](architecture/030-first-run-initialisation.md)
 - [ADR-0063: Configured GUI initialization](decisions/ADR-0063-first-run-gui-initialisation.md)
 - [First-run sequence diagram source](diagrams/source/first-run-initialisation-sequence.puml)
-- [GUI screenshot capture plan for 4.0.0](development/gui-screenshot-plan.md)
+- [GUI screenshot capture plan for 4.5.0](development/gui-screenshot-plan.md)
 - [4.1.0 dependency-boundary review and acceptance criteria](architecture/031-module-boundaries-4.1-review.md)
 
 ## Generated manuals
@@ -35,6 +36,7 @@ and [screenshot placeholders](screenshots/README.md).
 
 | Manifest | Audience |
 |---|---|
+| `manifests/UserGuide.json` | First-time and everyday users |
 | `manifests/TechnicalUserGuide.json` | Operators and technical users |
 | `manifests/AdministratorGuide.json` | Database/platform administrators |
 | `manifests/DeveloperGuide.json` | Maintainers and plugin developers |

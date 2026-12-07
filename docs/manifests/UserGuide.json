@@ -17,5 +17,6 @@
     "end-user-guide/05-help-and-troubleshooting.md",
     "end-user-guide/appendix-a-plugins.md",
     "end-user-guide/appendix-b-glossary.md"
-  ]
+  ],
+  "includeInventory": false
 }

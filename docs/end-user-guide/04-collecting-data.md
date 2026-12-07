@@ -76,11 +76,14 @@ Proceed only if the Dry-run succeeded, the settings are correct and you have per
 2. Choose **Execute > Execute**.
 3. Read the confirmation. It warns that persistent data may be inserted or updated.
 4. Select **OK** if you intend to store the data.
+
+![Confirm a normal Execute](../screenshots/gui-execute-confirm.png)
+
 5. Observe the execution log until processing has completed.
 6. Review the final result and select **Close**.
 7. Check the refreshed plugin table. The normal run status and date should reflect the completed operation.
 
-![Confirm a normal Execute](../screenshots/gui-execute-confirm.png)
+![Main window after a successful normal Execute — last run status and date updated](../screenshots/gui-main-window-after-execute.png)
 
 A successful run stores data according to the plugin's load rules. Ofgem replaces the corresponding price-cap period in a transaction. The other public providers have their own insertion/update rules. Repeating a run can update previously loaded data, not simply append a new copy.
 

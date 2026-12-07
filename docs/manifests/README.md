@@ -13,7 +13,7 @@ To add a guide, add its Markdown sources, copy an existing manifest, assign a un
 Invoke-Documentation -Action All
 ```
 
-The maintained repository has four manifests. To build all four manuals in
+The maintained repository has five manifests. To build all five manuals in
 every supported format, run from the repository root:
 
 ```powershell

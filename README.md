@@ -95,7 +95,9 @@ The current Maven reactor includes `opendata-launcher` and isolates Core from Co
 and provider implementations. The checked-in Core POM selects JavaFX 27; verify
 runtime support and GUI acceptance with the actual release JDK before distribution.
 
-To generate all four maintained manuals, use
+For first-time users, see the [OpenData User Guide](docs/end-user-guide/README.md).
+
+To generate all five maintained manuals, use
 `./scripts/Build-Documentation.ps1 -Document All -Format All -RenderDiagrams`.
 HTML and DOCX need Pandoc, PDF also needs the configured XeLaTeX/SVG tools,
 and CHM needs Microsoft HTML Help Workshop on Windows.

@@ -14,7 +14,7 @@
 | Dependency/licence inventory | `<path-or-link>` | Not run | |
 | Package Javadoc/type-link validation | `<path-or-link>` | Not run | |
 | JavaFX GUI acceptance checklist | `<path-or-link>` | Not run | |
-| GUI screenshot set (13 images) | `<path-or-link>` | Not run | |
+| GUI screenshot set (25 images) | `<path-or-link>` | Not run | |
 | Windows CHM and JavaFX Help fallback | `<path-or-link>` | Not run | |
 | Clean SQL install/reinstall | `<path-or-link>` | Not run | |
 | Registration, registry lifecycle and encrypted restart | `<path-or-link>` | Not run | |
@@ -23,6 +23,7 @@
 | OpenMeteo acceptance | `<path-or-link>` | Not run | |
 | Octopus write/idempotency/archive | `<path-or-link>` | Not run | |
 | All-plugin dry-run and Octopus isolation | `<path-or-link>` | Not run | |
+| Novice User Guide walkthrough (first-run to successful public-data Execute) | `<path-or-link>` | Not run | |
 | Documentation validation/manual build | `<path-or-link>` | Not run | |
 | PlantUML render/visual inspection | `<path-or-link>` | Not run | |
 | Archive secret/privacy review | `<path-or-link>` | Not run | |

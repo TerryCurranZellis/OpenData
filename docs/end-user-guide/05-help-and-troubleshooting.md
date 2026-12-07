@@ -38,6 +38,8 @@ Logs can contain local paths, configuration information or provider details. Sha
 | Close is unavailable in the execution window | Work is still active. Allow it to complete; contact support if the log stops progressing for an unusually long period. |
 | One plugin fails in a multi-plugin run | Identify the unsuccessful plugin in the summary and logs. Review other outcomes separately; retry only after correcting the failure. |
 
+![Representative unsuccessful public-data execution — completion status and error log](../screenshots/gui-execution-log-failure.png)
+
 ## Ask for assistance
 
 Provide your support contact with:

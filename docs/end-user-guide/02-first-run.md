@@ -83,6 +83,8 @@ When setup succeeds, the log reports the number of registered disabled plugins. 
 3. Allow the ordinary main window to load.
 4. Check that the six supplied plugins appear and that each is disabled. Do not enable every plugin automatically.
 
+![Main window immediately after initialisation — supplied plugins disabled](../screenshots/gui-main-window-first-run.png)
+
 OpenData now uses its normal application account and the saved encrypted configuration. The next start should open the ordinary interface rather than repeating initialisation.
 
 ## If installation fails

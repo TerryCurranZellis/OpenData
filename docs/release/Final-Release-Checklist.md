@@ -45,16 +45,15 @@ only on expectation or documentation review.
 - [ ] About dialog reports the final release version.
 - [ ] [GUI 3.0 final acceptance checklist](../development/gui-v3.0-final-acceptance-checklist.md)
       is complete.
-- [ ] All 13 release screenshots listed in the
+- [ ] All 25 release screenshots listed in the
       [GUI screenshot plan](../development/gui-screenshot-plan.md) are captured,
-      reviewed and present in `docs/diagrams/source` (and copied/rendered as the
-      documentation build expects).
+      reviewed and present in `docs/screenshots`, replacing the labelled placeholders.
 
 ## Documentation
 
 - [ ] Documentation validation completes without errors.
 - [ ] All PlantUML sources render and generated SVG files are inspected.
-- [ ] Technical, Administrator, Developer and API manuals build in required
+- [ ] User, Technical User, Administrator, Developer and API manuals build in required
       formats.
 - [ ] README, release notes, GUI guide, migration/operations material, notices
       and security policy agree with the tested release.
