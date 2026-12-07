@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Terry Curran
  * @since 4.3.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 class SqlNamesTest {
 
@@ -37,5 +37,15 @@ class SqlNamesTest {
                 () -> SqlNames.quoteQualifiedTable("dbo..readings"));
         assertThrows(IllegalArgumentException.class,
                 () -> SqlNames.quoteQualifiedTable("[dbo].[readings]"));
+    }
+
+    /** Verifies the operations formerly exposed by the Common facade. */
+    @Test
+    void validatesAndQuotesSingleIdentifiers() {
+        assertEquals("table_1", SqlNames.requireSafe(" table_1 ", "table"));
+        assertEquals("[table_1]", SqlNames.quote("table_1", "table"));
+        assertEquals("[dbo].[table_1]", SqlNames.qualify("dbo", "table_1"));
+        assertThrows(IllegalArgumentException.class,
+                () -> SqlNames.requireSafe("table;drop", "table"));
     }
 }

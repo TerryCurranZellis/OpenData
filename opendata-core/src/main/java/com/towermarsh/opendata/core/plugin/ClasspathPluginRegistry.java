@@ -246,7 +246,6 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
     /**
      * Returns load required properties.
      *
-     * @param classLoader input class loader
      * @param resourceName requested resource name
      * @param resource input resource
      * @return result of load required properties

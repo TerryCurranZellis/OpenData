@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 /**
- * Open-Meteo response extraction models
+ * Open-Meteo raw JSON acquisition.
  *
  * <h2>Classes</h2>
  * <ul>
@@ -12,12 +12,7 @@
  * <li>{@link OpenMeteoExtract} &mdash; Downloads Open-Meteo source data and performs no transformation.</li>
  * </ul>
  *
- * <h2>Records</h2>
- * <ul>
- * <li>{@link OpenMeteoResponse} &mdash; Jackson response model for the Open-Meteo historical weather API.</li>
- * </ul>
- *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 package com.towermarsh.opendata.plugin.openmeteo.extract;

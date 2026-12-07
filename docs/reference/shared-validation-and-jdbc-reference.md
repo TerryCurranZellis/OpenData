@@ -65,13 +65,13 @@ API-owned `com.towermarsh.opendata.foundation.ValidationRules` is available to C
 Use these methods after conversion to express domain constraints. Do not add a
 plugin-local copy of a rule already represented here.
 
-## `SqlIdentifiers`
+## `SqlNames`
 
 Configured schema and table names cannot be passed as prepared-statement
 parameters. Validate them before SQL composition:
 
 ```java
-var table = SqlIdentifiers.qualify(schema, tableName);
+var table = SqlNames.qualify(schema, tableName);
 ```
 
 | Method | Result |

@@ -10,7 +10,6 @@
  * <h2>Classes</h2>
  * <ul>
  * <li>{@link PluginPropertyValues} &mdash; Provides typed required, defaulted and optional plugin property conversion using API property parsers.</li>
- * <li>{@link SqlIdentifiers} &mdash; Legacy facade for API SQL identifier validation; production consumers migrated in Phase 4a.</li>
  * </ul>
  *
  * <h2>Interfaces</h2>
