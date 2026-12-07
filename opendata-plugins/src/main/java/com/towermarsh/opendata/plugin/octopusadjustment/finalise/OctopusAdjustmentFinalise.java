@@ -25,7 +25,7 @@ import java.util.logging.Logger;
  * transaction as rolled back.</p>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  * @since 3.1.0
  */
 public class OctopusAdjustmentFinalise {
@@ -44,12 +44,12 @@ public class OctopusAdjustmentFinalise {
      * @since 3.1.0
      */
     public void finalise(
-            final OctopusAdjustmentConfiguration configuration,
-            final List<ExtractedOctopusAdjustment> sources,
-            final OctopusAdjustmentParseResult parseResult,
-            final PluginMetrics metrics,
-            final boolean dryRun,
-            final boolean completed) {
+            OctopusAdjustmentConfiguration configuration,
+            List<ExtractedOctopusAdjustment> sources,
+            OctopusAdjustmentParseResult parseResult,
+            PluginMetrics metrics,
+            boolean dryRun,
+            boolean completed) {
         Objects.requireNonNull(configuration, "configuration");
         Objects.requireNonNull(sources, "sources");
         Objects.requireNonNull(parseResult, "parseResult");

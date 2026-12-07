@@ -16,7 +16,7 @@ import java.util.logging.Logger;
  * Load boundary for Octopus adjustment records.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  * @since 3.1.0
  */
 public class OctopusAdjustmentLoad {
@@ -33,9 +33,9 @@ public class OctopusAdjustmentLoad {
      * @since 3.1.0
      */
     public PluginMetrics load(
-            final OctopusAdjustmentParseResult result,
-            final OctopusAdjustmentConfiguration configuration,
-            final PluginExecutionContext context) {
+            OctopusAdjustmentParseResult result,
+            OctopusAdjustmentConfiguration configuration,
+            PluginExecutionContext context) {
         Objects.requireNonNull(result, "result");
         Objects.requireNonNull(configuration, "configuration");
         Objects.requireNonNull(context, "context");

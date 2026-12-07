@@ -24,7 +24,7 @@ import java.util.logging.Logger;
  * Octopus plugin.</p>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  * @since 3.1.0
  */
 public class OctopusAdjustmentTransform {
@@ -40,7 +40,7 @@ public class OctopusAdjustmentTransform {
      * @since 3.1.0
      */
     public OctopusAdjustmentParseResult transform(
-            final List<ExtractedOctopusAdjustment> sources) throws IOException {
+            List<ExtractedOctopusAdjustment> sources) throws IOException {
         Objects.requireNonNull(sources, "sources");
 
         List<ElectricityRecord> electricity = new ArrayList<>();

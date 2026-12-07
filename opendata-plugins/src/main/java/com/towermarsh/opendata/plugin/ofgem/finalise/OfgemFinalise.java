@@ -14,7 +14,7 @@ import java.util.logging.Logger;
 /**
  * Performs Ofgem post-step cleanup and successful-download archiving.
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class OfgemFinalise {
     private static final Logger LOGGER = Logger.getLogger(OfgemFinalise.class.getName());
@@ -39,7 +39,7 @@ public final class OfgemFinalise {
      * @throws IOException if archiving the workbook fails
      */
     public void complete( PluginExecutionContext context, ResolvedDownload download,
-            final OfgemPriceCapWorkbookData data, PluginMetrics metrics) throws IOException {
+            OfgemPriceCapWorkbookData data, PluginMetrics metrics) throws IOException {
         if (context.dryRun() || download == null || data == null) return;
         downloader.archive(download.localFile(), data.period().effectiveFrom());
         LOGGER.log(Level.INFO, "Ofgem finalise complete; read={0}, inserted={1}, updated={2}, skipped={3}",

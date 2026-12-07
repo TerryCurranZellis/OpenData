@@ -21,7 +21,7 @@ import java.util.logging.Logger;
  * Coordinates the five-stage Octopus adjustment ETL pipeline.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  * @since 3.1.0
  */
 public final class OctopusAdjustmentInitialise {
@@ -59,11 +59,11 @@ public final class OctopusAdjustmentInitialise {
      * @param finaliser finaliser
      */
     OctopusAdjustmentInitialise(
-            final OctopusAdjustmentConfiguration configuration,
-            final OctopusAdjustmentExtract extractor,
-            final OctopusAdjustmentTransform transformer,
-            final OctopusAdjustmentLoad loader,
-            final OctopusAdjustmentFinalise finaliser) {
+            OctopusAdjustmentConfiguration configuration,
+            OctopusAdjustmentExtract extractor,
+            OctopusAdjustmentTransform transformer,
+            OctopusAdjustmentLoad loader,
+            OctopusAdjustmentFinalise finaliser) {
         this.configuration = Objects.requireNonNull(configuration, "configuration");
         this.extractor = Objects.requireNonNull(extractor, "extractor");
         this.transformer = Objects.requireNonNull(transformer, "transformer");
