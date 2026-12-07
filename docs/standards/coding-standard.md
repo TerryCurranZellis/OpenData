@@ -10,7 +10,9 @@
 
 ## Java language and structure
 
-- Code MUST compile with Java release 17.
+- Code MUST compile with the Java release configured in the parent Maven POM (currently 24).
+- Method, constructor and lambda parameters MUST NOT be explicitly declared `final`.
+- Prefer effectively final local variables; retain `final` fields, constants and classes where justified.
 - Packages MUST remain below `com.towermarsh.opendata`.
 - Immutable data SHOULD use records or final fields with defensive copies.
 - Dependencies MUST be passed through constructors or explicit execution

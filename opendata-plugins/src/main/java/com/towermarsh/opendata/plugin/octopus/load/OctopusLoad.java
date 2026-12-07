@@ -18,7 +18,7 @@ import java.util.logging.Logger;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public class OctopusLoad {
 
@@ -33,9 +33,9 @@ public class OctopusLoad {
      * @return metrics for the load
      */
     public PluginMetrics load(
-            final OctopusParseResult result,
-            final OctopusConfiguration configuration,
-            final PluginExecutionContext context) {
+            OctopusParseResult result,
+            OctopusConfiguration configuration,
+            PluginExecutionContext context) {
         Objects.requireNonNull(result);
         Objects.requireNonNull(configuration);
         Objects.requireNonNull(context);

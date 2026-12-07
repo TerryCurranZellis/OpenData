@@ -60,8 +60,8 @@ public final class OctopusPersistenceRepository {
      * @since 2.0.0
      */
     public OctopusPersistenceResult save(
-            final OctopusParseResult batch,
-            final UUID runId) {
+            OctopusParseResult batch,
+            UUID runId) {
         Objects.requireNonNull(batch, "batch");
         Objects.requireNonNull(runId, "runId");
 
@@ -80,9 +80,9 @@ public final class OctopusPersistenceRepository {
      * @throws SQLException if persist batch fails
      */
     private static OctopusPersistenceResult persistBatch(
-            final Connection connection,
-            final OctopusParseResult batch,
-            final UUID runId) throws SQLException {
+            Connection connection,
+            OctopusParseResult batch,
+            UUID runId) throws SQLException {
          var electricity = JdbcUpsertExecutor.execute(
                 connection,
                 batch.electricityRecords(),
@@ -111,9 +111,9 @@ public final class OctopusPersistenceRepository {
      * @throws SQLException if mark completed fails
      */
     private static void markCompleted(
-            final Connection connection,
-            final ExtractedOctopusStatement statement,
-            final UUID runId) throws SQLException {
+            Connection connection,
+            ExtractedOctopusStatement statement,
+            UUID runId) throws SQLException {
         var sql = """
                 MERGE octopus.statement_file WITH (HOLDLOCK) AS target
                 USING (SELECT ? AS file_name, ? AS sha256) AS source

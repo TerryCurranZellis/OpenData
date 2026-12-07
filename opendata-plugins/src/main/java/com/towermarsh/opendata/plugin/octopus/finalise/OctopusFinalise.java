@@ -20,7 +20,7 @@ import java.util.logging.Logger;
  * Archives successfully loaded source statements and reports batch statistics. 
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public class OctopusFinalise {
     private static final Logger LOGGER = Logger.getLogger(OctopusFinalise.class.getName());
@@ -35,12 +35,12 @@ public class OctopusFinalise {
      * @param completed completed
      */
     public void finalise(
-            final OctopusConfiguration configuration,
-            final List<ExtractedOctopusStatement> statements,
-            final OctopusParseResult parseResult,
-            final PluginMetrics metrics,
-            final boolean dryRun,
-            final boolean completed) {
+            OctopusConfiguration configuration,
+            List<ExtractedOctopusStatement> statements,
+            OctopusParseResult parseResult,
+            PluginMetrics metrics,
+            boolean dryRun,
+            boolean completed) {
         Objects.requireNonNull(configuration, "configuration");
         Objects.requireNonNull(statements, "statements");
         Objects.requireNonNull(parseResult, "parseResult");

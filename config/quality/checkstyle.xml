@@ -15,6 +15,11 @@
         <property name="ignorePattern" value="^package.*|^import.*|https?://|@see|@link"/>
     </module>
     <module name="TreeWalker">
+        <module name="MatchXpath">
+            <property name="query" value="//PARAMETER_DEF[MODIFIERS/FINAL]"/>
+            <property name="severity" value="error"/>
+            <message key="matchxpath.match" value="Parameters must not be declared final."/>
+        </module>
         <module name="AvoidStarImport"/>
         <module name="EmptyStatement"/>
         <module name="EqualsHashCode"/>

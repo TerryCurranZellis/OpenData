@@ -255,9 +255,9 @@ public class OctopusStatementParser {
      * @return electricity and gas records from the statement
      */
     public static OctopusParseResult parseExtracted(
-            final String rawText,
-            final String sourceName,
-            final LocalDate statementDate) {
+            String rawText,
+            String sourceName,
+            LocalDate statementDate) {
         Objects.requireNonNull(rawText, "rawText");
         Objects.requireNonNull(sourceName, "sourceName");
         Objects.requireNonNull(statementDate, "statementDate");
@@ -739,7 +739,7 @@ public class OctopusStatementParser {
      * the end marker to capture the total charge amount)
      */
     private static List<String> extractSections(
-            final String fullText, Pattern start, Pattern end) {
+            String fullText, Pattern start, Pattern end) {
         List<String> sections = new ArrayList<>();
         var startM = start.matcher(fullText);
         while (startM.find()) {
@@ -773,8 +773,8 @@ public class OctopusStatementParser {
      * be parsed are empty strings
      */
     static ElectricityRecord newElectricityRecord(
-            final String sectionText, String billDate,
-            final String billPeriodStart, String billPeriodEnd) {
+            String sectionText, String billDate,
+            String billPeriodStart, String billPeriodEnd) {
 
         // MPAN (13-digit supply point identifier)
         var mpan = "";
@@ -889,8 +889,8 @@ public class OctopusStatementParser {
      * are empty strings
      */
     static GasRecord newGasRecord(
-            final String sectionText, String billDate,
-            final String billPeriodStart, String billPeriodEnd) {
+            String sectionText, String billDate,
+            String billPeriodStart, String billPeriodEnd) {
 
         // MPRN (gas supply point identifier)
         var mprn = "";

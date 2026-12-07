@@ -33,7 +33,7 @@ import java.util.logging.Logger;
  * central PluginExceptionHandler adds the plugin identity for logging and audit.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class OctopusInitialise {
 
@@ -69,11 +69,11 @@ public final class OctopusInitialise {
      * @param finaliser finaliser
      */
     OctopusInitialise(
-            final OctopusConfiguration configuration,
-            final OctopusExtract extractor,
-            final OctopusTransform transformer,
-            final OctopusLoad loader,
-            final OctopusFinalise finaliser) {
+            OctopusConfiguration configuration,
+            OctopusExtract extractor,
+            OctopusTransform transformer,
+            OctopusLoad loader,
+            OctopusFinalise finaliser) {
         this.configuration = Objects.requireNonNull(configuration, "configuration");
         this.extractor = Objects.requireNonNull(extractor, "extractor");
         this.transformer = Objects.requireNonNull(transformer, "transformer");
