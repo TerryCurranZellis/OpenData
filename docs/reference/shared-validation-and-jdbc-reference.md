@@ -196,3 +196,7 @@ set and checked exception factory. `JdbcUpsertExecutor.executePrepared` preserve
 update-then-insert semantics, one transaction and dry-run isolation;
 `bindNullableDecimals` binds numeric measures without converting missing values
 to zero. Provider-specific SQL and date/business-key mappings remain local.
+
+### Shared transaction lifecycle (4.5.0)
+
+`JdbcTransactionTemplate` and `JdbcUpsertExecutor.executePrepared` delegate to the package-private `JdbcTransactions` utility. It owns commit, rollback, connection cleanup and restoration of auto-commit on the borrowed connection. The public entry points retain connection ownership and their existing exception contracts. Prepared statements close before commit; dry runs do not borrow a connection. `AbstractJdbcUpsertAdapter<T,C>` is available to other providers with compatible existence/insert/update SQL and typed parameter bindings.
