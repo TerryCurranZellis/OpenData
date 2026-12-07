@@ -1,0 +1,21 @@
+{
+  "id": "UserGuide",
+  "order": 5,
+  "title": "OpenData User Guide",
+  "output": "OpenData-User-Guide.docx",
+  "metadata": {
+    "documentType": "User guide",
+    "audience": "First-time and everyday users",
+    "revisionSummary": "Beginner-oriented graphical walkthrough for OpenData 4.5.0; documentation version 4.0.0"
+  },
+  "sections": [
+    "end-user-guide/README.md",
+    "end-user-guide/01-getting-started.md",
+    "end-user-guide/02-first-run.md",
+    "end-user-guide/03-managing-plugins.md",
+    "end-user-guide/04-collecting-data.md",
+    "end-user-guide/05-help-and-troubleshooting.md",
+    "end-user-guide/appendix-a-plugins.md",
+    "end-user-guide/appendix-b-glossary.md"
+  ]
+}
