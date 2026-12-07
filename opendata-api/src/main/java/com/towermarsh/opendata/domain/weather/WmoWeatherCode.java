@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.plugin.openmeteo.transform.model;
+package com.towermarsh.opendata.domain.weather;
 
 import java.util.Arrays;
 import java.util.Map;
@@ -11,14 +11,14 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * WMO weather interpretation codes returned by Open-Meteo.
+ * WMO weather interpretation codes for the simplified weather-code subset used by OpenData.
  *
- * <p>Each recognised provider code has a typed constant. Unrecognised numeric
+ * <p>Each recognised interpretation code has a typed constant. Unrecognised numeric
  * values resolve to {@link #UNKNOWN}; the original code stays on the record.</p>
  *
  * @author Terry Curran
  * @since 4.2.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public enum WmoWeatherCode {
     CLEAR_SKY(0, "Clear sky"),

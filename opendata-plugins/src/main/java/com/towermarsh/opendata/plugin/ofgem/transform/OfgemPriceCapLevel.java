@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.ofgem.transform;
 
+import com.towermarsh.opendata.foundation.ValidationRules;
 import java.math.BigDecimal;
 import java.util.Objects;
 
@@ -20,7 +21,7 @@ import java.util.Objects;
  * @param sourceCell source cell reference
   *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public record OfgemPriceCapLevel(
         String regionCode,
@@ -56,9 +57,7 @@ public record OfgemPriceCapLevel(
      * @return result of require text
      */
     private static String requireText( String value, String name) {
-        if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException(name + " cannot be blank");
-        }
-        return value.trim();
+        return ValidationRules.require(value, text -> !text.isBlank(),
+                name + " cannot be blank").trim();
     }
 }

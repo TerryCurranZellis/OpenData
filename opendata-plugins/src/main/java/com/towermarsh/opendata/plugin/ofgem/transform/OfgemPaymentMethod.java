@@ -5,6 +5,8 @@
  */
 package com.towermarsh.opendata.plugin.ofgem.transform;
 
+import com.towermarsh.opendata.domain.energy.PaymentMethod;
+
 /**
  * Workbook payment-method headings and their persisted database codes.
  *
@@ -12,25 +14,25 @@ package com.towermarsh.opendata.plugin.ofgem.transform;
  *
  * @author Terry Curran
  * @since 4.2.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public enum OfgemPaymentMethod {
-    OTHER("Other Payment Method", "OTHER"),
-    STANDARD_CREDIT("Standard Credit", "STANDARD_CREDIT"),
-    PPM("PPM", "PPM");
+    OTHER("Other Payment Method", PaymentMethod.OTHER),
+    STANDARD_CREDIT("Standard Credit", PaymentMethod.STANDARD_CREDIT),
+    PPM("PPM", PaymentMethod.PPM);
 
     private final String heading;
-    private final String code;
+    private final PaymentMethod paymentMethod;
 
     /**
      * Creates a ofgem payment method instance.
      *
      * @param heading heading
-     * @param code code
+     * @param paymentMethod shared payment category
      */
-    OfgemPaymentMethod( String heading, String code) {
+    OfgemPaymentMethod( String heading, PaymentMethod paymentMethod) {
         this.heading = heading;
-        this.code = code;
+        this.paymentMethod = paymentMethod;
     }
 
     /**
@@ -48,6 +50,6 @@ public enum OfgemPaymentMethod {
      * @return persisted payment-method code
      */
     public String code() {
-        return code;
+        return paymentMethod.code();
     }
 }

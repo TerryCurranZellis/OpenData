@@ -14,11 +14,9 @@ import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapLevel;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapPeriod;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapWorkbookData;
 import java.io.IOException;
-import java.io.InputStream;
+import com.towermarsh.opendata.util.PathDigestSupport;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -28,7 +26,6 @@ import java.sql.Statement;
 import java.sql.Types;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Objects;
 
@@ -36,7 +33,7 @@ import java.util.Objects;
  * Transactional SQL Server persistence for one Ofgem workbook.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  * @since 2.0.0
  */
 public final class OfgemPersistenceRepository {
@@ -88,14 +85,13 @@ public final class OfgemPersistenceRepository {
      * @return result of persist
      * @throws SQLException if persist fails
      * @throws IOException if persist fails
-     * @throws NoSuchAlgorithmException if persist fails
      */
     private static OfgemPersistenceResult persist(
             final Connection connection,
             final PluginDefinition definition,
             final ResolvedDownload download,
             final OfgemPriceCapWorkbookData data)
-            throws SQLException, IOException, NoSuchAlgorithmException {
+            throws SQLException, IOException {
         var datasetId = requireDatasetId(
                 connection,
                 definition.datasetId(),
@@ -212,13 +208,12 @@ public final class OfgemPersistenceRepository {
      * @return result of insert source file
      * @throws SQLException if insert source file fails
      * @throws IOException if insert source file fails
-     * @throws NoSuchAlgorithmException if insert source file fails
      */
     private static long insertSourceFile(
             final Connection connection,
             final long ingestionRunId,
             final ResolvedDownload download)
-            throws SQLException, IOException, NoSuchAlgorithmException {
+            throws SQLException, IOException {
         var sql = """
                 INSERT INTO core.source_file
                     (ingestion_run_id, source_uri, original_file_name,
@@ -233,7 +228,7 @@ public final class OfgemPersistenceRepository {
             statement.setString(3, localFileName(download.localFile()));
             statement.setString(4, download.contentType().orElse(null));
             statement.setLong(5, download.byteCount());
-            statement.setString(6, sha256(download.localFile()));
+            statement.setString(6, PathDigestSupport.sha256(download.localFile()));
             statement.setObject(
                     7,
                     LocalDateTime.ofInstant(download.completedAtUtc(), ZoneOffset.UTC));
@@ -489,26 +484,4 @@ public final class OfgemPersistenceRepository {
         }
     }
 
-    /**
-     * Sha256.
-     *
-     * @param file target file
-     * @return result of sha256
-     * @throws IOException if sha256 fails
-     * @throws NoSuchAlgorithmException if sha256 fails
-     */
-    private static String sha256( Path file)
-            throws IOException, NoSuchAlgorithmException {
-        var digest = MessageDigest.getInstance("SHA-256");
-        try (var input = Files.newInputStream(file)) {
-            var buffer = new byte[8192];
-            int read;
-            while ((read = input.read(buffer)) >= 0) {
-                if (read > 0) {
-                    digest.update(buffer, 0, read);
-                }
-            }
-        }
-        return HexFormat.of().formatHex(digest.digest());
-    }
 }

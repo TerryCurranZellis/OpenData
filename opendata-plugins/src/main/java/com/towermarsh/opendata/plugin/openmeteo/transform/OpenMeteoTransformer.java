@@ -7,7 +7,7 @@ package com.towermarsh.opendata.plugin.openmeteo.transform;
 
 import com.towermarsh.opendata.plugin.openmeteo.initialise.OpenMeteoConfiguration;
 import com.towermarsh.opendata.plugin.openmeteo.transform.model.DailyWeatherRecord;
-import com.towermarsh.opendata.plugin.openmeteo.transform.model.WmoWeatherCode;
+import com.towermarsh.opendata.domain.weather.WmoWeatherCode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;

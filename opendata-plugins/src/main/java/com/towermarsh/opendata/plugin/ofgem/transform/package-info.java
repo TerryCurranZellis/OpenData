@@ -6,13 +6,11 @@
 /**
  * Transformation support for Ofgem price-cap datasets.
  *
- * <p>This package currently declares no top-level types.</p>
  *
  * <h2>Enums</h2>
  * <ul>
- * <li>{@link OfgemPaymentMethod} &mdash; Payment method sections.</li>
+ * <li>{@link OfgemPaymentMethod} &mdash; Workbook payment headings mapped to shared energy payment categories.</li>
  * <li>{@link OfgemRegion} &mdash; Charge-restriction regions.</li>
- * <li>{@link OfgemTariffType} &mdash; Tariff categories.</li>
  * <li>{@link OfgemConsumptionBasis} &mdash; Consumption bases.</li>
  * </ul>
  *
@@ -24,6 +22,6 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 package com.towermarsh.opendata.plugin.ofgem.transform;

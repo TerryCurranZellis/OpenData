@@ -10,15 +10,13 @@ import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapLevel;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapPeriod;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPaymentMethod;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemRegion;
-import com.towermarsh.opendata.plugin.ofgem.transform.OfgemTariffType;
+import com.towermarsh.opendata.domain.energy.TariffType;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemConsumptionBasis;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapWorkbookData;
 import java.io.IOException;
-import java.io.InputStream;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
@@ -43,7 +41,7 @@ import org.apache.poi.ss.util.CellReference;
  * row numbers, while retaining the known C:J output-column meanings.</p>
   *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public class OfgemPriceCapWorkbookExtractor {
 
@@ -59,14 +57,14 @@ public class OfgemPriceCapWorkbookExtractor {
                     .toFormatter(Locale.UK);
 
     private static final List<ColumnMeaning> OUTPUT_COLUMNS = List.of(
-            new ColumnMeaning(2, OfgemTariffType.ELECTRICITY_SINGLE_RATE, OfgemConsumptionBasis.NIL),
-            new ColumnMeaning(3, OfgemTariffType.ELECTRICITY_SINGLE_RATE, OfgemConsumptionBasis.BENCHMARK),
-            new ColumnMeaning(4, OfgemTariffType.ELECTRICITY_MULTI_REGISTER, OfgemConsumptionBasis.NIL),
-            new ColumnMeaning(5, OfgemTariffType.ELECTRICITY_MULTI_REGISTER, OfgemConsumptionBasis.BENCHMARK),
-            new ColumnMeaning(6, OfgemTariffType.GAS, OfgemConsumptionBasis.NIL),
-            new ColumnMeaning(7, OfgemTariffType.GAS, OfgemConsumptionBasis.BENCHMARK),
-            new ColumnMeaning(8, OfgemTariffType.DUAL_FUEL, OfgemConsumptionBasis.NIL),
-            new ColumnMeaning(9, OfgemTariffType.DUAL_FUEL, OfgemConsumptionBasis.BENCHMARK));
+            new ColumnMeaning(2, TariffType.ELECTRICITY_SINGLE_RATE, OfgemConsumptionBasis.NIL),
+            new ColumnMeaning(3, TariffType.ELECTRICITY_SINGLE_RATE, OfgemConsumptionBasis.BENCHMARK),
+            new ColumnMeaning(4, TariffType.ELECTRICITY_MULTI_REGISTER, OfgemConsumptionBasis.NIL),
+            new ColumnMeaning(5, TariffType.ELECTRICITY_MULTI_REGISTER, OfgemConsumptionBasis.BENCHMARK),
+            new ColumnMeaning(6, TariffType.GAS, OfgemConsumptionBasis.NIL),
+            new ColumnMeaning(7, TariffType.GAS, OfgemConsumptionBasis.BENCHMARK),
+            new ColumnMeaning(8, TariffType.DUAL_FUEL, OfgemConsumptionBasis.NIL),
+            new ColumnMeaning(9, TariffType.DUAL_FUEL, OfgemConsumptionBasis.BENCHMARK));
 
     /**
      * Extracts a typed period and all price-cap-level cells.
@@ -137,12 +135,12 @@ public class OfgemPriceCapWorkbookExtractor {
      * @throws ImportException if extract section fails
      */
     private static void extractSection(
-            final Sheet sheet,
-            final int firstDataRow,
-            final String paymentMethodCode,
-            final DataFormatter formatter,
-            final FormulaEvaluator evaluator,
-            final List<OfgemPriceCapLevel> destination) throws ImportException {
+            Sheet sheet,
+            int firstDataRow,
+            String paymentMethodCode,
+            DataFormatter formatter,
+            FormulaEvaluator evaluator,
+            List<OfgemPriceCapLevel> destination) throws ImportException {
         for (var rowIndex = firstDataRow; rowIndex <= sheet.getLastRowNum(); rowIndex++) {
             var row = sheet.getRow(rowIndex);
             var regionText = value(row, 1, formatter, evaluator).trim();
@@ -184,9 +182,9 @@ public class OfgemPriceCapWorkbookExtractor {
      * @throws ImportException if find period name fails
      */
     private static String findPeriodName(
-            final Sheet sheet,
-            final DataFormatter formatter,
-            final FormulaEvaluator evaluator) throws ImportException {
+            Sheet sheet,
+            DataFormatter formatter,
+            FormulaEvaluator evaluator) throws ImportException {
         var rowIndex = findRow(
                 sheet,
                 "28AD Charge Restriction Period:",
@@ -208,8 +206,8 @@ public class OfgemPriceCapWorkbookExtractor {
      * @throws ImportException if parse period fails
      */
     private static OfgemPriceCapPeriod parsePeriod(
-            final String periodName,
-            final Integer sourceColumnReference) throws ImportException {
+            String periodName,
+            Integer sourceColumnReference) throws ImportException {
         var parts = periodName.split("\\s+-\\s+", 2);
         if (parts.length != 2) {
             throw new ImportException("Unrecognised Ofgem period: " + periodName);
@@ -236,9 +234,9 @@ public class OfgemPriceCapWorkbookExtractor {
      * @throws ImportException if find source column reference fails
      */
     private static Integer findSourceColumnReference(
-            final Sheet sheet,
-            final DataFormatter formatter,
-            final FormulaEvaluator evaluator) throws ImportException {
+            Sheet sheet,
+            DataFormatter formatter,
+            FormulaEvaluator evaluator) throws ImportException {
         var marker = "Column reference, current charging period:";
         for (var rowIndex = 0; rowIndex <= sheet.getLastRowNum(); rowIndex++) {
             var row = sheet.getRow(rowIndex);
@@ -280,11 +278,11 @@ public class OfgemPriceCapWorkbookExtractor {
      * @throws ImportException if find following row fails
      */
     private static int findFollowingRow(
-            final Sheet sheet,
-            final int afterRow,
-            final String expectedText,
-            final DataFormatter formatter,
-            final FormulaEvaluator evaluator) throws ImportException {
+            Sheet sheet,
+            int afterRow,
+            String expectedText,
+            DataFormatter formatter,
+            FormulaEvaluator evaluator) throws ImportException {
         for (var rowIndex = afterRow + 1; rowIndex <= sheet.getLastRowNum(); rowIndex++) {
             if (value(sheet.getRow(rowIndex), 1, formatter, evaluator)
                     .trim().equalsIgnoreCase(expectedText)) {
@@ -306,10 +304,10 @@ public class OfgemPriceCapWorkbookExtractor {
      * @throws ImportException if find row fails
      */
     private static int findRow(
-            final Sheet sheet,
-            final String expectedText,
-            final DataFormatter formatter,
-            final FormulaEvaluator evaluator) throws ImportException {
+            Sheet sheet,
+            String expectedText,
+            DataFormatter formatter,
+            FormulaEvaluator evaluator) throws ImportException {
         for (var rowIndex = 0; rowIndex <= sheet.getLastRowNum(); rowIndex++) {
             if (value(sheet.getRow(rowIndex), 1, formatter, evaluator)
                     .trim().equalsIgnoreCase(expectedText)) {
@@ -329,10 +327,10 @@ public class OfgemPriceCapWorkbookExtractor {
      * @return result of value
      */
     private static String value(
-            final Row row,
-            final int columnIndex,
-            final DataFormatter formatter,
-            final FormulaEvaluator evaluator) {
+            Row row,
+            int columnIndex,
+            DataFormatter formatter,
+            FormulaEvaluator evaluator) {
         return format(row == null ? null : row.getCell(columnIndex), formatter, evaluator);
     }
 
@@ -345,9 +343,9 @@ public class OfgemPriceCapWorkbookExtractor {
      * @return result of format
      */
     private static String format(
-            final Cell cell,
-            final DataFormatter formatter,
-            final FormulaEvaluator evaluator) {
+            Cell cell,
+            DataFormatter formatter,
+            FormulaEvaluator evaluator) {
         return cell == null ? "" : formatter.formatCellValue(cell, evaluator);
     }
 
@@ -386,7 +384,7 @@ public class OfgemPriceCapWorkbookExtractor {
      */
     private record ColumnMeaning(
             int columnIndex,
-            OfgemTariffType tariffType,
+            TariffType tariffType,
             OfgemConsumptionBasis consumptionBasis) {
     }
 }
