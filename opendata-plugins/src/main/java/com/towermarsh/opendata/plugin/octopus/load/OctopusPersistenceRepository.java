@@ -5,6 +5,10 @@
  */
 package com.towermarsh.opendata.plugin.octopus.load;
 
+import com.towermarsh.opendata.plugin.octopus.common.load.ElectricityRecordUpsertAdapter;
+import com.towermarsh.opendata.plugin.octopus.common.load.GasRecordUpsertAdapter;
+import com.towermarsh.opendata.plugin.octopus.common.load.OctopusBillingTarget;
+
 import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.common.database.jdbc.JdbcTransactionTemplate;
 import com.towermarsh.opendata.common.database.jdbc.JdbcUpsertExecutor;
@@ -24,15 +28,15 @@ import java.util.UUID;
  * retaining separate typed SQL adapters for their different columns.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  * @since 2.0.0
  */
 public final class OctopusPersistenceRepository {
 
     private static final ElectricityRecordUpsertAdapter ELECTRICITY_ADAPTER
-            = new ElectricityRecordUpsertAdapter();
+            = new ElectricityRecordUpsertAdapter(OctopusBillingTarget.STATEMENT);
     private static final GasRecordUpsertAdapter GAS_ADAPTER
-            = new GasRecordUpsertAdapter();
+            = new GasRecordUpsertAdapter(OctopusBillingTarget.STATEMENT);
 
     private final JdbcTransactionTemplate transactionTemplate;
 

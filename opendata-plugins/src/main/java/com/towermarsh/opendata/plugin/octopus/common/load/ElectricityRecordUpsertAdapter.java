@@ -3,8 +3,9 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.plugin.octopus.load;
+package com.towermarsh.opendata.plugin.octopus.common.load;
 
+import com.towermarsh.opendata.common.database.jdbc.AbstractJdbcUpsertAdapter;
 import com.towermarsh.opendata.plugin.octopus.common.transform.model.ElectricityRecord;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -16,15 +17,15 @@ import java.util.UUID;
  * SQL Server bindings for Octopus electricity billing records.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  * @since 2.0.0
  */
-class ElectricityRecordUpsertAdapter
-        extends AbstractOctopusUpsertAdapter<ElectricityRecord> {
+public final class ElectricityRecordUpsertAdapter
+        extends AbstractJdbcUpsertAdapter<ElectricityRecord, UUID> {
 
     private static final String EXISTS_SQL = """
             SELECT 1
-              FROM octopus.electric_data
+              FROM %s
              WHERE bill_date = ?
                AND tariff_period_start = ?
                AND tariff_period_end = ?
@@ -36,7 +37,7 @@ class ElectricityRecordUpsertAdapter
             """;
 
     private static final String INSERT_SQL = """
-            INSERT INTO octopus.electric_data
+            INSERT INTO %s
                 (bill_date, bill_period_start, bill_period_end, tariff_name,
                  tariff_period_start, tariff_period_end, mpan, meter_id,
                  start_reading_date, start_reading_value, start_reading_type,
@@ -47,7 +48,7 @@ class ElectricityRecordUpsertAdapter
             """;
 
     private static final String UPDATE_SQL = """
-            UPDATE octopus.electric_data
+            UPDATE %s
                SET bill_period_start = ?,
                    bill_period_end = ?,
                    start_reading_value = ?,
@@ -71,17 +72,23 @@ class ElectricityRecordUpsertAdapter
                AND end_reading_date = ?
             """;
 
-    /** Creates the electricity adapter. */
-    ElectricityRecordUpsertAdapter() {
-        super(EXISTS_SQL, INSERT_SQL, UPDATE_SQL);
+    /**
+     * Creates a binding adapter for one of the two supported ledger targets.
+     *
+     * @param target statement or adjustment table family
+     */
+    public ElectricityRecordUpsertAdapter(OctopusBillingTarget target) {
+        super(EXISTS_SQL.formatted(target.electricityTable()),
+                INSERT_SQL.formatted(target.electricityTable()),
+                UPDATE_SQL.formatted(target.electricityTable()));
     }
 
     /** {@inheritDoc} */
     @Override
     protected int bindKey(
-            final PreparedStatement statement,
-            final ElectricityRecord record,
-            final int index) throws SQLException {
+            PreparedStatement statement,
+            ElectricityRecord record,
+            int index) throws SQLException {
         var parameter = index;
         statement.setDate(parameter++, Date.valueOf(record.billDate()));
         statement.setDate(parameter++, Date.valueOf(record.tariffPeriodStart()));
@@ -97,9 +104,9 @@ class ElectricityRecordUpsertAdapter
     /** {@inheritDoc} */
     @Override
     protected void bindInsert(
-            final PreparedStatement statement,
-            final ElectricityRecord record,
-            final UUID runId) throws SQLException {
+            PreparedStatement statement,
+            ElectricityRecord record,
+            UUID runId) throws SQLException {
         var parameter = 1;
         statement.setDate(parameter++, Date.valueOf(record.billDate()));
         statement.setDate(parameter++, Date.valueOf(record.billPeriodStart()));
@@ -126,9 +133,9 @@ class ElectricityRecordUpsertAdapter
     /** {@inheritDoc} */
     @Override
     protected void bindUpdate(
-            final PreparedStatement statement,
-            final ElectricityRecord record,
-            final UUID runId) throws SQLException {
+            PreparedStatement statement,
+            ElectricityRecord record,
+            UUID runId) throws SQLException {
         var parameter = 1;
         statement.setDate(parameter++, Date.valueOf(record.billPeriodStart()));
         statement.setDate(parameter++, Date.valueOf(record.billPeriodEnd()));

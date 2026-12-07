@@ -14,7 +14,7 @@ import java.util.Set;
  * Reads completed Octopus adjustment source identities.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  * @since 3.1.0
  */
 public final class OctopusAdjustmentProcessedFileRepository {
@@ -45,17 +45,5 @@ public final class OctopusAdjustmentProcessedFileRepository {
                         + "Re-register the octopus-adjustment plugin to create its tables.");
     }
 
-    /**
-     * Builds the normalised completion key.
-     *
-     * @param fileName source filename
-     * @param sha256 source hash
-     * @return normalised key
-     * @since 3.1.0
-     * @deprecated Since 4.3.0, use {@link JdbcCompletedFileKeys#key(String, String)}.
-     */
-    @Deprecated(since = "4.3.0", forRemoval = true)
-    public static String key( String fileName, String sha256) {
-        return JdbcCompletedFileKeys.key(fileName, sha256);
-    }
+
 }

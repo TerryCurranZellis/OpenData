@@ -3,31 +3,30 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.plugin.octopus.load;
+package com.towermarsh.opendata.common.database.jdbc;
 
-import com.towermarsh.opendata.common.database.jdbc.JdbcUpsertAdapter;
 import com.towermarsh.opendata.foundation.ValidationRules;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.Objects;
-import java.util.UUID;
 
 /**
- * Common JDBC implementation for Octopus electricity and gas record upserts.
+ * Shared JDBC existence-query, insert and update control flow.
  *
  * <p>Subclasses provide only their SQL text and record-specific parameter
  * bindings. Connection, statement, existence-query, insert, and update control
  * flow is implemented once here.
  *
- * @param <T> Octopus billing record type
+ * @param <T> record type
+ * @param <C> operation context type
  *
  * @author Terry Curran
- * @version 4.4.0
- * @since 2.0.0
+ * @version 4.5.0
+ * @since 4.5.0
  */
-abstract class AbstractOctopusUpsertAdapter<T>
-        implements JdbcUpsertAdapter<T, UUID> {
+public abstract class AbstractJdbcUpsertAdapter<T, C>
+        implements JdbcUpsertAdapter<T, C> {
 
     private final String existsSql;
     private final String insertSql;
@@ -41,10 +40,10 @@ abstract class AbstractOctopusUpsertAdapter<T>
      * @param updateSql row update statement
      * @since 2.0.0
      */
-    AbstractOctopusUpsertAdapter(
-            final String existsSql,
-            final String insertSql,
-            final String updateSql) {
+    protected AbstractJdbcUpsertAdapter(
+            String existsSql,
+            String insertSql,
+            String updateSql) {
         this.existsSql = ValidationRules.requireText(existsSql, "existsSql");
         this.insertSql = ValidationRules.requireText(insertSql, "insertSql");
         this.updateSql = ValidationRules.requireText(updateSql, "updateSql");
@@ -57,12 +56,12 @@ abstract class AbstractOctopusUpsertAdapter<T>
      */
     @Override
     public final boolean exists(
-            final Connection connection,
-            final T record,
-            final UUID runId) throws SQLException {
+            Connection connection,
+            T record,
+            C context) throws SQLException {
         Objects.requireNonNull(connection, "connection");
         Objects.requireNonNull(record, "record");
-        Objects.requireNonNull(runId, "runId");
+        Objects.requireNonNull(context, "context");
         try (var statement = connection.prepareStatement(existsSql)) {
             bindKey(statement, record, 1);
             try (var result = statement.executeQuery()) {
@@ -78,14 +77,14 @@ abstract class AbstractOctopusUpsertAdapter<T>
      */
     @Override
     public final void insert(
-            final Connection connection,
-            final T record,
-            final UUID runId) throws SQLException {
+            Connection connection,
+            T record,
+            C context) throws SQLException {
         Objects.requireNonNull(connection, "connection");
         Objects.requireNonNull(record, "record");
-        Objects.requireNonNull(runId, "runId");
+        Objects.requireNonNull(context, "context");
         try (var statement = connection.prepareStatement(insertSql)) {
-            bindInsert(statement, record, runId);
+            bindInsert(statement, record, context);
             statement.executeUpdate();
         }
     }
@@ -97,14 +96,14 @@ abstract class AbstractOctopusUpsertAdapter<T>
      */
     @Override
     public final void update(
-            final Connection connection,
-            final T record,
-            final UUID runId) throws SQLException {
+            Connection connection,
+            T record,
+            C context) throws SQLException {
         Objects.requireNonNull(connection, "connection");
         Objects.requireNonNull(record, "record");
-        Objects.requireNonNull(runId, "runId");
+        Objects.requireNonNull(context, "context");
         try (var statement = connection.prepareStatement(updateSql)) {
-            bindUpdate(statement, record, runId);
+            bindUpdate(statement, record, context);
             statement.executeUpdate();
         }
     }
@@ -120,35 +119,35 @@ abstract class AbstractOctopusUpsertAdapter<T>
      * @since 2.0.0
      */
     protected abstract int bindKey(
-            final PreparedStatement statement,
-            final T record,
-            final int index) throws SQLException;
+            PreparedStatement statement,
+            T record,
+            int index) throws SQLException;
 
     /**
      * Binds one insert operation.
      *
      * @param statement prepared insert statement
      * @param record record to insert
-     * @param runId plugin execution identifier
+     * @param context operation context
      * @throws SQLException when binding fails
      * @since 2.0.0
      */
     protected abstract void bindInsert(
-            final PreparedStatement statement,
-            final T record,
-            final UUID runId) throws SQLException;
+            PreparedStatement statement,
+            T record,
+            C context) throws SQLException;
 
     /**
      * Binds one update operation.
      *
      * @param statement prepared update statement
      * @param record record to update
-     * @param runId plugin execution identifier
+     * @param context plugin execution identifier
      * @throws SQLException when binding fails
      * @since 2.0.0
      */
     protected abstract void bindUpdate(
-            final PreparedStatement statement,
-            final T record,
-            final UUID runId) throws SQLException;
+            PreparedStatement statement,
+            T record,
+            C context) throws SQLException;
 }

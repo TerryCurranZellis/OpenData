@@ -5,6 +5,10 @@
  */
 package com.towermarsh.opendata.plugin.octopusadjustment.load;
 
+import com.towermarsh.opendata.plugin.octopus.common.load.ElectricityRecordUpsertAdapter;
+import com.towermarsh.opendata.plugin.octopus.common.load.GasRecordUpsertAdapter;
+import com.towermarsh.opendata.plugin.octopus.common.load.OctopusBillingTarget;
+
 import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.common.database.jdbc.JdbcTransactionTemplate;
 import com.towermarsh.opendata.common.database.jdbc.JdbcUpsertExecutor;
@@ -23,15 +27,15 @@ import java.util.UUID;
  * upserts and file-ledger completion share one transaction.</p>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  * @since 3.1.0
  */
 public final class OctopusAdjustmentPersistenceRepository {
 
-    private static final AdjustmentElectricityRecordUpsertAdapter ELECTRICITY_ADAPTER
-            = new AdjustmentElectricityRecordUpsertAdapter();
-    private static final AdjustmentGasRecordUpsertAdapter GAS_ADAPTER
-            = new AdjustmentGasRecordUpsertAdapter();
+    private static final ElectricityRecordUpsertAdapter ELECTRICITY_ADAPTER
+            = new ElectricityRecordUpsertAdapter(OctopusBillingTarget.ADJUSTMENT);
+    private static final GasRecordUpsertAdapter GAS_ADAPTER
+            = new GasRecordUpsertAdapter(OctopusBillingTarget.ADJUSTMENT);
 
     private final JdbcTransactionTemplate transactionTemplate;
 

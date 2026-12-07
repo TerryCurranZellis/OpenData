@@ -8,12 +8,6 @@
  *
  * <h2>Classes</h2>
  * <ul>
- * <li>{@link com.towermarsh.opendata.plugin.octopusadjustment.load.AbstractAdjustmentUpsertAdapter}
- * &mdash; Common JDBC upsert control flow.</li>
- * <li>{@link com.towermarsh.opendata.plugin.octopusadjustment.load.AdjustmentElectricityRecordUpsertAdapter}
- * &mdash; Electricity bindings targeting only the adjustment table.</li>
- * <li>{@link com.towermarsh.opendata.plugin.octopusadjustment.load.AdjustmentGasRecordUpsertAdapter}
- * &mdash; Gas bindings targeting only the adjustment table.</li>
  * <li>{@link com.towermarsh.opendata.plugin.octopusadjustment.load.OctopusAdjustmentLoad}
  * &mdash; Dry-run and write-mode load boundary.</li>
  * <li>{@link com.towermarsh.opendata.plugin.octopusadjustment.load.OctopusAdjustmentPersistenceRepository}
@@ -27,7 +21,7 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  * @since 3.1.0
  */
 package com.towermarsh.opendata.plugin.octopusadjustment.load;

@@ -27,7 +27,7 @@ import java.util.regex.Pattern;
  * Discovers, filters and reads local Octopus Energy statement PDFs.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public class OctopusExtract {
 
@@ -51,8 +51,8 @@ public class OctopusExtract {
      * @throws java.io.IOException if the operation fails
      */
     public List<ExtractedOctopusStatement> extract(
-            final OctopusConfiguration configuration,
-            final PluginExecutionContext context) throws IOException {
+            OctopusConfiguration configuration,
+            PluginExecutionContext context) throws IOException {
         Objects.requireNonNull(configuration, "configuration");
         Objects.requireNonNull(context, "context");
         var inputDirectory = configuration.inputDirectory();
@@ -67,7 +67,7 @@ public class OctopusExtract {
                 path -> FILE_PATTERN.matcher(PathDigestSupport.fileName(path)).matches(),
                 Comparator.comparing(OctopusExtract::statementDate).thenComparing(PathDigestSupport::fileName));
 
-        List<ExtractedOctopusStatement> extracted = new ArrayList<>();
+        var extracted = new ArrayList<ExtractedOctopusStatement>();
         var skipped = 0;
         for (var path : candidates) {
             var candidateFileName = PathDigestSupport.fileName(path);
@@ -94,17 +94,7 @@ public class OctopusExtract {
         return List.copyOf(extracted);
     }
 
-    /**
-     * Count files.
-     *
-     * @param directory target directory
-     * @return result of count files
-     * @deprecated Since 4.3.0, use {@link PathDigestSupport#countFiles(java.nio.file.Path)}.
-     */
-    @Deprecated(since = "4.3.0", forRemoval = true)
-    private static long countFiles( java.nio.file.Path directory) {
-        return PathDigestSupport.countFiles(directory);
-    }
+
 
     /**
      * Find the statement date

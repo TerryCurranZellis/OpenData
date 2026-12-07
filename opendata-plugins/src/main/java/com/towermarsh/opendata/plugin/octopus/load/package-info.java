@@ -11,9 +11,6 @@
  *
  * <h2>Classes</h2>
  * <ul>
- * <li>{@link AbstractOctopusUpsertAdapter} &mdash; Common JDBC implementation for Octopus electricity and gas record upserts.</li>
- * <li>{@link ElectricityRecordUpsertAdapter} &mdash; SQL Server bindings for Octopus electricity billing records.</li>
- * <li>{@link GasRecordUpsertAdapter} &mdash; SQL Server bindings for Octopus gas billing records.</li>
  * <li>{@link OctopusLoad} &mdash; Load the octopus data</li>
  * <li>{@link OctopusPersistenceRepository} &mdash; Transactionally persists an Octopus statement batch and its file ledger.</li>
  * </ul>
@@ -24,6 +21,6 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 package com.towermarsh.opendata.plugin.octopus.load;

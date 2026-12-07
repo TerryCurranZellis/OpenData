@@ -29,7 +29,7 @@ import java.util.regex.Pattern;
  * opaque source identity and no date is parsed from it.</p>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  * @since 3.1.0
  */
 public class OctopusAdjustmentExtract {
@@ -47,8 +47,8 @@ public class OctopusAdjustmentExtract {
      * @since 3.1.0
      */
     public List<ExtractedOctopusAdjustment> extract(
-            final OctopusAdjustmentConfiguration configuration,
-            final PluginExecutionContext context) throws IOException {
+            OctopusAdjustmentConfiguration configuration,
+            PluginExecutionContext context) throws IOException {
         Objects.requireNonNull(configuration, "configuration");
         Objects.requireNonNull(context, "context");
 
@@ -69,7 +69,7 @@ public class OctopusAdjustmentExtract {
                 path -> candidatePattern.matcher(PathDigestSupport.fileName(path)).matches(),
                 Comparator.comparing(PathDigestSupport::fileName, String.CASE_INSENSITIVE_ORDER));
 
-        List<ExtractedOctopusAdjustment> extracted = new ArrayList<>();
+        var extracted = new ArrayList<ExtractedOctopusAdjustment>();
         var skipped = 0;
         for (var path : candidates) {
             var name = PathDigestSupport.fileName(path);
@@ -85,7 +85,7 @@ public class OctopusAdjustmentExtract {
                     Files.size(path)));
         }
 
-        int skippedCount = skipped;
+        var skippedCount = skipped;
         LOGGER.log(Level.INFO,
                 "Octopus adjustment extract: discovered {0} matching PDF(s), selected {1} "
                 + "new/changed file(s), skipped {2} completed file(s)",
@@ -98,17 +98,7 @@ public class OctopusAdjustmentExtract {
         return List.copyOf(extracted);
     }
 
-    /**
-     * Count ignored.
-     *
-     * @param directory target directory
-     * @return result of count ignored
-     * @deprecated Since 4.3.0, use {@link PathDigestSupport#countFiles(java.nio.file.Path)}.
-     */
-    @Deprecated(since = "4.3.0", forRemoval = true)
-    private static long countIgnored( java.nio.file.Path directory) {
-        return PathDigestSupport.countFiles(directory);
-    }
+
 
     /**
      * Matches candidate.

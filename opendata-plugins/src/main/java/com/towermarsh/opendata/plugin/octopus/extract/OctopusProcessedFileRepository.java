@@ -13,7 +13,7 @@ import java.util.Set;
  * Reads the names and hashes of successfully processed Octopus statements.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class OctopusProcessedFileRepository {
 
@@ -42,15 +42,5 @@ public final class OctopusProcessedFileRepository {
                         + "Re-register the octopus plugin to create its tables.");
     }
 
-    /**
-     * get the key hash
-     * @param fileName filename for statement
-     * @param sha256 the hash
-     * @return the key has
-     * @deprecated Since 4.3.0, use {@link JdbcCompletedFileKeys#key(String, String)}.
-     */
-    @Deprecated(since = "4.3.0", forRemoval = true)
-    public static String key( String fileName, String sha256) {
-        return JdbcCompletedFileKeys.key(fileName, sha256);
-    }
+
 }
