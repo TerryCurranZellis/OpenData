@@ -25,7 +25,7 @@ public final class ElectricityRecordUpsertAdapter
 
     private static final String EXISTS_SQL = """
             SELECT 1
-              FROM %s
+              FROM ${table}
              WHERE bill_date = ?
                AND tariff_period_start = ?
                AND tariff_period_end = ?
@@ -37,7 +37,7 @@ public final class ElectricityRecordUpsertAdapter
             """;
 
     private static final String INSERT_SQL = """
-            INSERT INTO %s
+            INSERT INTO ${table}
                 (bill_date, bill_period_start, bill_period_end, tariff_name,
                  tariff_period_start, tariff_period_end, mpan, meter_id,
                  start_reading_date, start_reading_value, start_reading_type,
@@ -48,7 +48,7 @@ public final class ElectricityRecordUpsertAdapter
             """;
 
     private static final String UPDATE_SQL = """
-            UPDATE %s
+            UPDATE ${table}
                SET bill_period_start = ?,
                    bill_period_end = ?,
                    start_reading_value = ?,
@@ -78,9 +78,9 @@ public final class ElectricityRecordUpsertAdapter
      * @param target statement or adjustment table family
      */
     public ElectricityRecordUpsertAdapter(OctopusBillingTarget target) {
-        super(EXISTS_SQL.formatted(target.electricityTable()),
-                INSERT_SQL.formatted(target.electricityTable()),
-                UPDATE_SQL.formatted(target.electricityTable()));
+        super(EXISTS_SQL.replace("${table}", target.electricityTable()),
+                INSERT_SQL.replace("${table}", target.electricityTable()),
+                UPDATE_SQL.replace("${table}", target.electricityTable()));
     }
 
     /** {@inheritDoc} */
