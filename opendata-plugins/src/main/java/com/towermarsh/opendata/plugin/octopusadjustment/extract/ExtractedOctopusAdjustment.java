@@ -6,6 +6,7 @@
 package com.towermarsh.opendata.plugin.octopusadjustment.extract;
 
 import java.nio.file.Path;
+import com.towermarsh.opendata.foundation.ValidationRules;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -21,7 +22,7 @@ import java.util.Objects;
  * @param sizeBytes source size in bytes
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  * @since 3.1.0
  */
 public record ExtractedOctopusAdjustment(
@@ -38,9 +39,7 @@ public record ExtractedOctopusAdjustment(
         if (!sha256.matches("[0-9a-f]{64}")) {
             throw new IllegalArgumentException("sha256 must contain exactly 64 hexadecimal characters");
         }
-        if (sizeBytes < 0) {
-            throw new IllegalArgumentException("sizeBytes must not be negative");
-        }
+        ValidationRules.require(sizeBytes, size -> size >= 0, "sizeBytes must not be negative");
     }
 
     /**
@@ -51,11 +50,7 @@ public record ExtractedOctopusAdjustment(
      * @return result of require text
      */
     private static String requireText( String value, String name) {
-        Objects.requireNonNull(value, name);
-        var result = value.trim();
-        if (result.isEmpty()) {
-            throw new IllegalArgumentException(name + " must not be blank");
-        }
-        return result;
+        return ValidationRules.require(Objects.requireNonNull(value, name).trim(),
+                text -> !text.isEmpty(), name + " must not be blank");
     }
 }

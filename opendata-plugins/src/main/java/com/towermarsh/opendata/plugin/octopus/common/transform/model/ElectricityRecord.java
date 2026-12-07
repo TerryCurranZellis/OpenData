@@ -6,6 +6,7 @@
 package com.towermarsh.opendata.plugin.octopus.common.transform.model;
 
 import java.math.BigDecimal;
+import com.towermarsh.opendata.foundation.ValidationRules;
 import java.time.LocalDate;
 import java.util.Objects;
 
@@ -48,7 +49,7 @@ import java.util.Objects;
  * 
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public record ElectricityRecord(
         LocalDate billDate,
@@ -78,53 +79,31 @@ public record ElectricityRecord(
         Objects.requireNonNull(billDate, "billDate");
         Objects.requireNonNull(billPeriodStart, "billPeriodStart");
         Objects.requireNonNull(billPeriodEnd, "billPeriodEnd");
-        tariffName = normaliseText(tariffName, "tariffName", false);
+        tariffName = BillingRecordValidation.normaliseText(tariffName, "tariffName", false);
         Objects.requireNonNull(tariffPeriodStart, "tariffPeriodStart");
         Objects.requireNonNull(tariffPeriodEnd, "tariffPeriodEnd");
-        mpan = normaliseText(mpan, "mpan", true);
-        meterId = normaliseText(meterId, "meterId", true);
+        mpan = BillingRecordValidation.normaliseText(mpan, "mpan", true);
+        meterId = BillingRecordValidation.normaliseText(meterId, "meterId", true);
         Objects.requireNonNull(startReadingDate, "startReadingDate");
         Objects.requireNonNull(startReadingValue, "startReadingValue");
-        startReadingType = normaliseText(startReadingType, "startReadingType", false);
+        startReadingType = BillingRecordValidation.normaliseText(startReadingType, "startReadingType", false);
         Objects.requireNonNull(endReadingDate, "endReadingDate");
         Objects.requireNonNull(endReadingValue, "endReadingValue");
-        endReadingType = normaliseText(endReadingType, "endReadingType", false);
+        endReadingType = BillingRecordValidation.normaliseText(endReadingType, "endReadingType", false);
         Objects.requireNonNull(energyUsedKwh, "energyUsedKwh");
         Objects.requireNonNull(unitRatePKwh, "unitRatePKwh");
         Objects.requireNonNull(standingChargeRatePDay, "standingChargeRatePDay");
         Objects.requireNonNull(standingChargeTotalGbp, "standingChargeTotalGbp");
         Objects.requireNonNull(totalCostGbp, "totalCostGbp");
-        if (billPeriodStart.isAfter(billPeriodEnd)) {
-            throw new IllegalArgumentException("billPeriodStart must not be after billPeriodEnd");
-        }
-        if (tariffPeriodStart.isAfter(tariffPeriodEnd)) {
-            throw new IllegalArgumentException("tariffPeriodStart must not be after tariffPeriodEnd");
-        }
-        if (startReadingDate.isAfter(endReadingDate)) {
-            throw new IllegalArgumentException("startReadingDate must not be after endReadingDate");
-        }
+        ValidationRules.require(billPeriodStart, date -> !date.isAfter(billPeriodEnd),
+                "billPeriodStart must not be after billPeriodEnd");
+        ValidationRules.require(tariffPeriodStart, date -> !date.isAfter(tariffPeriodEnd),
+                "tariffPeriodStart must not be after tariffPeriodEnd");
+        ValidationRules.require(startReadingDate, date -> !date.isAfter(endReadingDate),
+                "startReadingDate must not be after endReadingDate");
         if (!mpan.isBlank() && !mpan.matches("\\d{13}")) {
             throw new IllegalArgumentException("mpan must be blank or 13 digits");
         }
     }
 
-    /**
-     * Normalises one textual value.
-     *
-     * @param value source value
-     * @param fieldName field name for error reporting
-     * @param blankAllowed whether blank values are allowed
-     * @return normalised value
-     */
-    private static String normaliseText(
-            final String value,
-            final String fieldName,
-            final boolean blankAllowed) {
-        Objects.requireNonNull(value, fieldName);
-        var result = value.trim();
-        if (!blankAllowed && result.isBlank()) {
-            throw new IllegalArgumentException(fieldName + " must not be blank");
-        }
-        return result;
-    }
 }

@@ -5,6 +5,7 @@
 package com.towermarsh.opendata.plugin.octopus.common.extract;
 
 import java.nio.file.Path;
+import com.towermarsh.opendata.foundation.ValidationRules;
 import java.time.LocalDate;
 import java.util.Objects;
 
@@ -19,7 +20,7 @@ import java.util.Objects;
  * @param text text extracted from the file
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public record ExtractedOctopusStatement(
         Path path,
@@ -45,9 +46,7 @@ public record ExtractedOctopusStatement(
         Objects.requireNonNull(statementDate, "statementDate");
         sha256 = requireText(sha256, "sha256");
         text = Objects.requireNonNull(text, "text");
-        if (sizeBytes < 0) {
-            throw new IllegalArgumentException("sizeBytes must not be negative");
-        }
+        ValidationRules.require(sizeBytes, size -> size >= 0, "sizeBytes must not be negative");
     }
 
     /**
@@ -57,11 +56,7 @@ public record ExtractedOctopusStatement(
      * @return a valid string
      */
     private static String requireText( String value, String name) {
-        Objects.requireNonNull(value, name);
-        var result = value.trim();
-        if (result.isEmpty()) {
-            throw new IllegalArgumentException(name + " must not be blank");
-        }
-        return result;
+        return ValidationRules.require(Objects.requireNonNull(value, name).trim(),
+                text -> !text.isEmpty(), name + " must not be blank");
     }
 }

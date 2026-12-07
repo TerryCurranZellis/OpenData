@@ -20,7 +20,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
-import java.util.Optional;
+import com.towermarsh.opendata.foundation.ValidationRules;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Pattern;
@@ -53,7 +53,7 @@ import java.util.regex.Pattern;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.4.0
+ * @version 4.5.0
  *
  */
 public class OctopusStatementParser {
@@ -663,12 +663,7 @@ public class OctopusStatementParser {
      * @return parsed local date
      */
     private static LocalDate requiredDate( String value, String fieldName) {
-        return Optional.ofNullable(value)
-                .map(String::trim)
-                .filter(text -> !text.isBlank())
-                .map(LocalDate::parse)
-                .orElseThrow(() -> new IllegalArgumentException(
-                "Octopus field '%s' is required.".formatted(fieldName)));
+        return LocalDate.parse(requiredText(value, fieldName));
     }
 
     /**
@@ -697,12 +692,9 @@ public class OctopusStatementParser {
      * @return trimmed non-blank text
      */
     private static String requiredText( String value, String fieldName) {
-        var result = Optional.ofNullable(value).map(String::trim).orElse("");
-        if (result.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Octopus field '%s' is required.".formatted(fieldName));
-        }
-        return result;
+        var result = value == null ? "" : value.trim();
+        return ValidationRules.require(result, text -> !text.isBlank(),
+                "Octopus field '%s' is required.".formatted(fieldName));
     }
 
     // ── Section extraction ───────────────────────────────────────────────────
