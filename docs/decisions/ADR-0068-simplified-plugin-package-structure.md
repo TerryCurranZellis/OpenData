@@ -21,7 +21,7 @@ plugin.<id>             # entry point, registrar, configuration, initialise, fin
 `-- load                # persistence
 ```
 
-Move existing initialisation and finalisation classes into the root, including typed configuration. Preserve all existing transform subpackages and their contents. Keep `plugin.neso` and `plugin.octopus.common` hierarchies unchanged. Tests mirror production packages; remove verified duplicate tests. Apply the same convention to the maintained template.
+Move existing initialisation and finalisation classes into the root, including typed configuration. Preserve all existing transform subpackages and their contents. Keep `plugin.electric` and `plugin.octopus.common` hierarchies unchanged. Tests mirror production packages; remove verified duplicate tests. Apply the same convention to the maintained template.
 
 This supersedes the package-layout portion of ADR-0043. Do not change execution order, public entry points, plugin IDs, database schema, SQL, configuration keys or module dependencies as part of this structural refactor.
 

@@ -1,0 +1,38 @@
+# ADR-0069: Centralised application metadata, configuration defaults and shared constants
+
+- **Status:** Accepted; phased implementation in progress
+- **Date:** 8 December 2026
+- **Target application version:** 4.5.0
+- **Decision owners:** OpenData maintainers
+
+## Context
+
+HTTP requests currently advertise several obsolete OpenData versions and different repository URLs. Application metadata, pool defaults and configuration fallbacks are repeated across modules. Plugin timeout keys and types are inconsistent. These values can drift independently. ADR-0050 establishes application metadata; ADR-0065 addresses shared functionality. This decision extends both without changing the module dependency rules.
+
+## Decision
+
+- API owns immutable application identity accessible to Core, Common and Plugins. Maven supplies the running release version through filtered metadata, with manifest support and an explicit development fallback. Core retains its presentation-oriented ApplicationInfo facade.
+- Generate the standard HTTP User-Agent from application identity. Apply it to all application-owned HTTP requests, including discovery and resource downloads. Replace obsolete registered User-Agent headers case-insensitively; preserve unrelated headers. Do not send credentials or host-specific data in the identity.
+- Define each shared default at its owning boundary once. Distinguish framework defaults from intentional provider overrides. Keep operational settings configurable through existing configuration sources; do not add environment-variable or JVM-property configuration paths.
+- Standardise equivalent plugin property keys and types (in particular HTTP timeouts as Duration). Before renaming persisted keys, define deterministic precedence and a tested migration preserving existing user values and units. Do not silently change operational behaviour.
+- Keep provider-specific endpoints, dataset IDs, source formats, table names and business rules local. Use enums for finite classifications where meaningful; do not create a global Constants class or replace every literal mechanically.
+- Preserve API/Common/Core/Plugins dependency boundaries and the shared electric and octopus.common package hierarchies. Do not add Core dependencies to Common or Plugins.
+- Update Javadoc, package inventories, relevant documentation, templates and regression tests for each phase. New or materially changed APIs use version 4.5.0 metadata.
+
+## Implementation plan
+
+| Phase | Scope |
+|---|---|
+| 1 | Inventory confirmed duplicates and candidates; establish ownership |
+| 2 | Maven-derived application identity and Core presentation delegation |
+| 3 | Uniform HTTP User-Agent, request headers and defaults |
+| 4 | Single ownership of runtime configuration and database pool defaults |
+| 5 | Canonical plugin configuration keys and types, with migration |
+| 6 | Review remaining literals, enums, logging, file/date utilities and build metadata |
+| 7 | Migration, documentation, full build and regression acceptance |
+
+See [shared values inventory](../development/shared-values-inventory-4.5.0.md) for evidence and progress. The project version is not independently bumped by individual implementation phases.
+
+## Consequences and acceptance
+
+All clients use one running application identity. Changes to registered configuration require explicit compatibility decisions. Tests must exercise IDE/classpath and packaged metadata, case-insensitive header replacement, preservation of other headers, bootstrap/runtime default parity and migration precedence. A clean Maven verification and documentation/Javadoc generation are required before merging. Historical release documentation remains historical.

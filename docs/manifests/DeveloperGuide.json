@@ -52,6 +52,8 @@
     "decisions/ADR-REGISTER.md",
     "decisions/ADR-0064-consolidated-plugin-module.md",
     "decisions/ADR-0068-simplified-plugin-package-structure.md",
+    "decisions/ADR-0069-centralised-metadata-defaults-and-constants.md",
+    "development/shared-values-inventory-4.5.0.md",
     "governance/README.md",
     "governance/data-and-privacy-governance.md",
     "governance/dependency-and-attribution-management.md",

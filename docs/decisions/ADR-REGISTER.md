@@ -88,4 +88,5 @@
 | [ADR-0066](ADR-0066-uk-postcodes-and-population.md) | UK postcodes and population| Pending | Future development |
 | [ADR-0067](ADR-0067-executable-launcher-module.md) | Use an executable Java launcher module | Accepted | NetBeans execution validated; full acceptance pending |
 | [ADR-0068](ADR-0068-simplified-plugin-package-structure.md) | Simplify provider implementation package structure | Accepted | Five runtime stages unchanged; family sharing retained |
+| [ADR-0069](ADR-0069-centralised-metadata-defaults-and-constants.md) | Centralise application metadata, configuration defaults and shared constants | Accepted; in progress | Target 4.5.0; phased implementation |
 :::
