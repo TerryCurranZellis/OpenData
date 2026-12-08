@@ -85,6 +85,6 @@
 | [ADR-0063](ADR-0063-first-run-gui-initialisation.md) | GUI first-run SQL Server and disabled plugin registration | Accepted | Version 4.0.0 |
 | [ADR-0064](ADR-0064-consolidated-plugin-module.md) | Consolidate the six provider implementations into one JAR | Accepted | Build acceptance pending |
 | [ADR-0065](ADR-0065-generic-utilities-and-shared-functionality.md) | Generic utilities and shared functionality| Pending |Future development |
-| [ADR-0066](ADR-0066-uk-postcodes-and-population.md.md) | UK postcodes and population| Pending | Future development |
+| [ADR-0066](ADR-0066-uk-postcodes-and-population.md) | UK postcodes and population| Pending | Future development |
 | [ADR-0067](ADR-0067-executable-launcher-module.md) | Use an executable Java launcher module | Accepted | NetBeans execution validated; full acceptance pending |
 :::

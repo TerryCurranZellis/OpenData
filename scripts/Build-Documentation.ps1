@@ -27,6 +27,7 @@ $parameters = @{
     Document      = $Document
     Format        = $Format
     FailOnWarning = $FailOnWarning
+    RenderDiagrams = $True
 }
 if ($PSBoundParameters.ContainsKey('ReferenceDoc')) {
     $parameters.ReferenceDoc = $ReferenceDoc
