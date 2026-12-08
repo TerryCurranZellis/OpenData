@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.openmeteo.extract;
 
+import com.towermarsh.opendata.foundation.ApplicationIdentity;
 import com.towermarsh.opendata.plugin.openmeteo.OpenMeteoConfiguration;
 import java.io.IOException;
 import java.net.URI;
@@ -21,7 +22,7 @@ import java.util.logging.Logger;
  * Downloads raw JSON from the Open-Meteo archive API.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class OpenMeteoDownloader {
 
@@ -137,7 +138,7 @@ public final class OpenMeteoDownloader {
                 .GET()
                 .timeout(configuration.requestTimeout())
                 .header("Accept", "application/json")
-                .header("User-Agent", "OpenData-OpenMeteo/1.0")
+                .header("User-Agent", ApplicationIdentity.current().userAgent())
                 .build();
     }
 

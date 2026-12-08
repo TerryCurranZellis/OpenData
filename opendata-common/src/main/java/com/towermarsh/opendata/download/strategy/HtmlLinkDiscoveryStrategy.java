@@ -24,7 +24,7 @@ import com.towermarsh.opendata.exception.DownloadException;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class HtmlLinkDiscoveryStrategy {
 
@@ -102,7 +102,7 @@ public final class HtmlLinkDiscoveryStrategy {
                 = HttpRequest.newBuilder(uri)
                         .GET()
                         .timeout(timeout);
-        headers.forEach(builder::header);
+        HttpRequestHeaders.apply(builder, headers);
 
         try {
             var response = httpClient.send(

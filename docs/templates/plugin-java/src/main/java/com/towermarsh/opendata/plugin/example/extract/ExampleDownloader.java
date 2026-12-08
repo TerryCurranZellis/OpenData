@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.example.extract;
 
+import com.towermarsh.opendata.foundation.ApplicationIdentity;
 import com.towermarsh.opendata.download.HttpDataDownloader;
 import com.towermarsh.opendata.download.HttpDownloadOptions;
 import com.towermarsh.opendata.exception.DownloadException;
@@ -17,7 +18,7 @@ import java.util.Objects;
  * Provider acquisition helper used by the extract stage.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class ExampleDownloader {
 
@@ -35,7 +36,7 @@ public final class ExampleDownloader {
         this.downloader = new HttpDataDownloader(new HttpDownloadOptions(
                 Duration.ofSeconds(20),
                 configuration.requestTimeout(),
-                "OpenData-Example/2.0",
+                ApplicationIdentity.current().userAgent(),
                 true,
                 configuration.maximumBytes()));
     }

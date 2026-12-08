@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.download;
 
+import com.towermarsh.opendata.foundation.ApplicationIdentity;
 import java.time.Duration;
 import java.util.Objects;
 
@@ -18,7 +19,7 @@ import java.util.Objects;
  * @param maximumBytes maximum accepted response size, or zero for unlimited
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public record HttpDownloadOptions(
         Duration connectTimeout,
@@ -63,7 +64,7 @@ public record HttpDownloadOptions(
         return new HttpDownloadOptions(
                 Duration.ofSeconds(20),
                 Duration.ofMinutes(3),
-                "OpenData/1.0 (+https://github.com/TerryCurranZellis/OpenData)",
+                ApplicationIdentity.current().userAgent(),
                 true,
                 250L * 1024L * 1024L);
     }

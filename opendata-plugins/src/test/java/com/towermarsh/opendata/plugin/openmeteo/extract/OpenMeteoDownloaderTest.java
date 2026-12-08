@@ -8,6 +8,7 @@ package com.towermarsh.opendata.plugin.openmeteo.extract;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.towermarsh.opendata.foundation.ApplicationIdentity;
 import com.towermarsh.opendata.plugin.openmeteo.OpenMeteoConfiguration;
 import java.net.URI;
 import java.time.Duration;
@@ -18,7 +19,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 class OpenMeteoDownloaderTest {
 
@@ -33,7 +34,7 @@ class OpenMeteoDownloaderTest {
                 LocalDate.of(2026, 1, 2));
 
         assertEquals(
-                "OpenData-OpenMeteo/1.0",
+                ApplicationIdentity.current().userAgent(),
                 request.headers().firstValue("User-Agent").orElseThrow());
         assertTrue(request.uri().toString().contains("start_date=2026-01-01"));
         assertTrue(request.uri().toString().contains("end_date=2026-01-02"));

@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.discovery;
 
+import com.towermarsh.opendata.foundation.ApplicationIdentity;
 import com.towermarsh.opendata.exception.DiscoveryException;
 import java.io.IOException;
 import java.net.URI;
@@ -23,14 +24,12 @@ import org.jsoup.nodes.Document;
  * Jsoup implementation of HTML link discovery.
   *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer {
 
     private static final Logger LOGGER = Logger.getLogger(
             JsoupHtmlLinkDiscoverer.class.getName());
-    private static final String DEFAULT_USER_AGENT =
-            "OpenData/3.0 (+https://github.com/TerryCurranTowermarsh/OpenData)";
 
     private final Duration timeout;
     private final String userAgent;
@@ -39,7 +38,7 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer {
      * Creates a discoverer with a 30-second timeout.
      */
     public JsoupHtmlLinkDiscoverer() {
-        this(Duration.ofSeconds(30), DEFAULT_USER_AGENT);
+        this(Duration.ofSeconds(30), ApplicationIdentity.current().userAgent());
     }
 
     /**

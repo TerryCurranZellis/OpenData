@@ -31,7 +31,7 @@ import com.towermarsh.opendata.exception.DownloadException;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class DirectHttpDownloadStrategy {
 
@@ -88,7 +88,7 @@ public final class DirectHttpDownloadStrategy {
                             .GET()
                             .timeout(requestTimeout);
 
-            headers.forEach(requestBuilder::header);
+            HttpRequestHeaders.apply(requestBuilder, headers);
 
             var response = httpClient.send(
                     requestBuilder.build(),

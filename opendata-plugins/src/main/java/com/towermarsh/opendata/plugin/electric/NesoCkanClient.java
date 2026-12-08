@@ -6,6 +6,7 @@
  */
 package com.towermarsh.opendata.plugin.electric;
 
+import com.towermarsh.opendata.foundation.ApplicationIdentity;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
@@ -33,13 +34,12 @@ import java.util.logging.Logger;
  * Handles CKAN's relative, HTTP and DataStore resource URL variants.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class NesoCkanClient {
 
     private static final Logger LOG = Logger.getLogger(NesoCkanClient.class.getName());
     private static final ObjectMapper JSON = new ObjectMapper();
-    private static final String USER_AGENT = "OpenData/3.1";
 
     private final NesoSettings settings;
     private final HttpClient http;
@@ -230,7 +230,7 @@ public final class NesoCkanClient {
     private HttpRequest request( URI uri) {
         return newBuilder(uri)
                 .timeout(settings.requestTimeout())
-                .header("User-Agent", USER_AGENT)
+                .header("User-Agent", ApplicationIdentity.current().userAgent())
                 .GET()
                 .build();
     }

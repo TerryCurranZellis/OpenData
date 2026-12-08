@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.example;
 
+import com.towermarsh.opendata.foundation.ApplicationIdentity;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -14,7 +15,7 @@ import java.util.Objects;
  * Minimal HTTP extraction example; production code needs source-specific limits.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class ExampleSourceClient {
 
@@ -36,6 +37,7 @@ public final class ExampleSourceClient {
         var request = HttpRequest.newBuilder(
                 configuration.endpoint())
                 .timeout(configuration.requestTimeout())
+                .header("User-Agent", ApplicationIdentity.current().userAgent())
                 .GET()
                 .build();
 

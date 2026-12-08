@@ -10,6 +10,7 @@
  * <ul>
  * <li>{@link DirectHttpDownloadStrategy} &mdash; Streams a remote HTTP resource to a local file.</li>
  * <li>{@link HtmlLinkDiscoveryStrategy} &mdash; Downloads an HTML landing page, discovers a matching file link and streams the resolved resource to disk.</li>
+ * <li>{@link HttpRequestHeaders} &mdash; Applies the standard User-Agent and preserves other endpoint headers.</li>
  * <li>{@link HtmlLinkResolver} &mdash; Resolves a downloadable link from an already-downloaded HTML document.</li>
  * </ul>
  *
@@ -19,6 +20,6 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 package com.towermarsh.opendata.download.strategy;
