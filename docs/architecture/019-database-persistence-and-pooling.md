@@ -37,6 +37,8 @@ repeated connection, transaction, batch and typed upsert mechanics.
 | maximum wait | 30 seconds | Fail rather than wait indefinitely |
 | validation query | `SELECT 1` | Verify a borrowed SQL Server connection |
 
+`DatabasePoolConfiguration` defines these defaults once for bootstrap and runtime configuration. The obsolete `DatabasePoolConfig` and its separate millisecond-based property reader have been removed; the active wait property remains `database.pool.max-wait-seconds`.
+
 These are conservative application defaults, not universal production values.
 Pool sizing must account for plugin parallelism, SQL Server capacity and the
 number of application processes.

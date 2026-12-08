@@ -51,6 +51,25 @@ class ApplicationRuntimeConfigurationTest {
         assertEquals(4, runtime.execution().maxParallelPlugins());
     }
 
+    /** Checks the active pool accepts configured overrides and rejects invalid limits. */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void validatesPoolOverrides() {
+        var overrides = Map.of(
+                "database.url", "jdbc:sqlserver://localhost;databaseName=OpenData",
+                "database.user", "OpenData",
+                "database.password", "",
+                "database.pool.max-total", "20",
+                "database.pool.max-wait-seconds", "45");
+        var runtime = ApplicationRuntimeConfiguration.load(overrides);
+        assertEquals(20, runtime.database().maxTotal());
+        assertEquals(java.time.Duration.ofSeconds(45), runtime.database().maxWait());
+        assertThrows(ConfigurationException.class, () -> new DatabasePoolConfiguration(
+                runtime.database().driverClass(), runtime.database().jdbcUrl(),
+                runtime.database().user(), "", runtime.database().poolName(),
+                5, 10, 1, java.time.Duration.ofSeconds(10), runtime.database().validationQuery()));
+    }
+
     /**
      * Verifies that the implementation rejects invalid typed application value.
      */

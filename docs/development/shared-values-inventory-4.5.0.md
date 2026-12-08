@@ -18,4 +18,12 @@
 
 ## Progress
 
-Phase 1: initial evidence recorded. Further inventory and tests remain necessary. Phase 2 onward: implementation in progress on the refactoring branch. Do not migrate database property names until a compatibility design and regression tests exist.
+| Phase | Status |
+|---|---|
+| 1 | Initial evidence recorded; wider inventory pending |
+| 2 | Implemented: API ApplicationIdentity, Maven-filtered metadata, Core delegation; obsolete Core metadata loader and bootstrap version removed |
+| 3 | Implemented: standard application User-Agent on known request paths, obsolete Ofgem header removed and stale registered headers ignored; timeout policy remains pending |
+| 4 | Implemented: active pool defaults shared by bootstrap and runtime; logging/execution defaults reused for seeding; unused legacy DatabasePoolConfig and its tests removed |
+| 5–7 | Pending: persisted property migration, remaining values audit, clean Maven/Javadoc/documentation acceptance |
+
+No active timeout, pool-size or property-name changes have been made. Explicitly supplied user-agent overrides remain supported by the generic Core HTTP clients; the application defaults use the shared identity. Existing SQL-backed Ofgem endpoint headers are ignored at the request boundary, not deleted from the database. Do not migrate database property names until a compatibility design and regression tests exist. Maven execution and documentation generation have not been verified in this environment.

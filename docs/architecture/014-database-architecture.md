@@ -38,8 +38,8 @@ receive their own schema unless a genuinely shared framework concept belongs in
 - `JdbcConfigurationPropertiesSource` owns configuration-store SQL;
 - `JdbcPluginRunAudit` owns `core.PluginRun` lifecycle SQL;
 - provider-local repositories own business SQL and transactions;
-- older `DatabaseConnectionManager`, `DatabasePoolConfig` and generic repository
-  classes remain in the source but are not the active application composition.
+- `DatabasePoolConfiguration` owns active bootstrap and runtime pool defaults;
+- older `DatabaseConnectionManager` and generic repository classes are not the active application composition. The unused `DatabasePoolConfig` was removed by ADR-0069.
 
 Closing a borrowed connection returns it to the pool. Provider repositories use
 try-with-resources and restore relevant connection/session state before return.

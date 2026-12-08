@@ -27,6 +27,10 @@ requested/resolved URI, local path, size, content type and completion time.
 `HtmlLinkDiscoveryStrategy` resolves a file URI from a static landing page and
 then uses the direct strategy.
 
+## HTTP application identity
+
+The standard User-Agent is produced by API `ApplicationIdentity.current().userAgent()` from Maven-filtered product name, running version and project URL. Core default download and discovery options, OpenMeteo and Electric requests use that identity. The shared strategies replace any case-insensitive configured User-Agent (including previously registered Ofgem values) and preserve all other headers. Explicit overrides remain possible through generic Core client constructors. HTTP timeouts and provider-specific settings are unchanged. See [ADR-0069](../decisions/ADR-0069-centralised-metadata-defaults-and-constants.md).
+
 ## Security constraints
 
 - Use HTTPS for production endpoints.
