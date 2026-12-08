@@ -17,6 +17,8 @@
     "revisionHistory": "shared/revision-history.md",
     "generateToc": true,
     "tocDepth": 3,
+    "tocStartNewPage": true,
+    "contentStartNewPage": true,
     "numberHeadings": true,
     "includeInventory": true
   },

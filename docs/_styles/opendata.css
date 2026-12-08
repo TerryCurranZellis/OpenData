@@ -27,7 +27,14 @@ pre {
 pre code { background-color: transparent; border: 0; padding: 0; }
 div.sourceCode { background-color: #F2F2F2; }
 img { max-width: 100%; height: auto; }
+.document-page-break { display: none; }
 @media print {
+    .document-page-break {
+        display: block;
+        height: 0;
+        page-break-before: always;
+        break-before: page;
+    }
     thead { display: table-header-group; }
     tr { page-break-inside: avoid; }
 }

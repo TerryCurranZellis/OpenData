@@ -377,6 +377,8 @@ Install HTML Help Workshop or add hhc.exe to PATH.
       RevisionHistory = [string](Get-ManifestSetting -Manifest $raw -Defaults $defaults -Name 'revisionHistory' -Fallback '')
       GenerateToc = [bool](Get-ManifestSetting -Manifest $raw -Defaults $defaults -Name 'generateToc' -Fallback $true)
       TocDepth = [int](Get-ManifestSetting -Manifest $raw -Defaults $defaults -Name 'tocDepth' -Fallback 3)
+      TocStartNewPage = [bool](Get-ManifestSetting -Manifest $raw -Defaults $defaults -Name 'tocStartNewPage' -Fallback $true)
+      ContentStartNewPage = [bool](Get-ManifestSetting -Manifest $raw -Defaults $defaults -Name 'contentStartNewPage' -Fallback $true)
       NumberHeadings = [bool](Get-ManifestSetting -Manifest $raw -Defaults $defaults -Name 'numberHeadings' -Fallback $true)
       IncludeInventory = [bool](Get-ManifestSetting -Manifest $raw -Defaults $defaults -Name 'includeInventory' -Fallback $true)
       Sections = $sections
@@ -907,6 +909,8 @@ Install HTML Help Workshop or add hhc.exe to PATH.
       $writer.WriteLine('lang: {0}' -f $language)
       $writer.WriteLine('opendata-generate-toc: {0}' -f $Manifest.GenerateToc.ToString().ToLowerInvariant())
       $writer.WriteLine('opendata-toc-depth: {0}' -f $Manifest.TocDepth)
+      $writer.WriteLine('opendata-toc-start-new-page: {0}' -f $Manifest.TocStartNewPage.ToString().ToLowerInvariant())
+      $writer.WriteLine('opendata-content-start-new-page: {0}' -f $Manifest.ContentStartNewPage.ToString().ToLowerInvariant())
       $writer.WriteLine('---')
       $writer.WriteLine()
 
@@ -924,6 +928,10 @@ Install HTML Help Workshop or add hhc.exe to PATH.
         $writer.WriteLine(':::')
         $writer.WriteLine()
       }
+
+      $writer.WriteLine('::: {.document-content-start}')
+      $writer.WriteLine(':::')
+      $writer.WriteLine()
 
       $files = @(Get-DocumentationFiles -Root $Root -Manifest $Manifest)
       for ($index = 0; $index -lt $files.Count; $index++) {
@@ -1790,19 +1798,44 @@ Install HTML Help Workshop or add hhc.exe to PATH.
           }
           'Pdf' {
             Convert-SvgAssetsForPdf -Root $Root
-            $arguments = $baseArgs + @(
-              ('--include-in-header={0}' -f $latexHeader),
-              ('--include-in-header={0}' -f $formattingHeader),
-              ('--pdf-engine={0}' -f $config.pdfEngine),
-			  '--pdf-engine-opt=-interaction=nonstopmode',
-              '--pdf-engine-opt=-halt-on-error'
-              '--output', $output
-            )
-            Invoke-DocumentationNativeCommand -Executable 'pandoc' `
-            -Arguments $arguments `
-            -Context ('Build {0} PDF output' -f $Manifest.Id)
+            # Generate beside the destination, with a unique PDF filename.
+            # Keep the last successful output until a replacement is complete.
+            $temporaryPdf = Join-Path -Path $build -ChildPath (
+              '.{0}.{1}.partial.pdf' -f (Get-OutputBaseName -Manifest $Manifest), [guid]::NewGuid().ToString('N'))
+            try {
+              $arguments = $baseArgs + @(
+                ('--include-in-header={0}' -f $latexHeader),
+                ('--include-in-header={0}' -f $formattingHeader),
+                ('--pdf-engine={0}' -f $config.pdfEngine),
+                '--pdf-engine-opt=-interaction=nonstopmode',
+                '--pdf-engine-opt=-halt-on-error',
+                '--output', $temporaryPdf
+              )
+              Invoke-DocumentationNativeCommand -Executable 'pandoc' `
+                -Arguments $arguments `
+                -Context ('Build {0} PDF output' -f $Manifest.Id)
+              if (-not (Test-Path -LiteralPath $temporaryPdf -PathType Leaf) -or
+                  (Get-Item -LiteralPath $temporaryPdf).Length -eq 0) {
+                throw ('PDF output was not created or is empty: {0}' -f $output)
+              }
+              # Both files reside in the same directory. Replace an existing
+              # successful output atomically, or move into a new destination.
+              if (Test-Path -LiteralPath $output -PathType Leaf) {
+                [IO.File]::Replace($temporaryPdf, $output, $null)
+              } else {
+                [IO.File]::Move($temporaryPdf, $output)
+              }
+            } finally {
+              if (Test-Path -LiteralPath $temporaryPdf -PathType Leaf) {
+                try {
+                  Remove-Item -LiteralPath $temporaryPdf -Force -ErrorAction Stop
+                } catch {
+                  Write-Warning ('Unable to remove incomplete PDF {0}: {1}' -f $temporaryPdf, $_.Exception.Message)
+                }
+              }
+            }
           }
-		
+
           'Chm' {
             Publish-CompiledHtmlHelp `
             -Root $Root `

@@ -4,6 +4,8 @@
 local toc_headers = {}
 local toc_depth = 3
 local generate_toc = true
+local toc_start_new_page = true
+local content_start_new_page = true
 
 local docx_toc = [[
 <w:sdt>
@@ -80,6 +82,18 @@ local function html_toc_blocks()
   }
 end
 
+-- A print-only break for HTML, a native page break for paginated formats.
+local function page_break()
+  if FORMAT:match('docx') then
+    return pandoc.RawBlock('openxml', docx_page_break)
+  elseif FORMAT:match('latex') then
+    return pandoc.RawBlock('latex', '\\clearpage')
+  elseif FORMAT:match('html') then
+    return pandoc.Div({}, pandoc.Attr('', { 'document-page-break' }))
+  end
+  return nil
+end
+
 local function suppress_automatic_title_block(document)
   if FORMAT:match('html') then
     if document.meta.title ~= nil and document.meta.pagetitle == nil then
@@ -105,6 +119,8 @@ function Pandoc(document)
   suppress_automatic_title_block(document)
   generate_toc = metadata_boolean(document.meta['opendata-generate-toc'], true)
   toc_depth = metadata_number(document.meta['opendata-toc-depth'], 3)
+  toc_start_new_page = metadata_boolean(document.meta['opendata-toc-start-new-page'], true)
+  content_start_new_page = metadata_boolean(document.meta['opendata-content-start-new-page'], true)
   toc_headers = {}
 
   document.blocks = document.blocks:walk({
@@ -118,6 +134,10 @@ function Pandoc(document)
 
   document.blocks = document.blocks:walk({
     Div = function(div)
+      if div.classes:includes('document-content-start') then
+        local break_block = content_start_new_page and page_break() or nil
+        return break_block and { break_block } or {}
+      end
       if not div.classes:includes('document-toc') then
         return nil
       end
@@ -125,22 +145,22 @@ function Pandoc(document)
         return {}
       end
 
+      local blocks = {}
+      local break_block = toc_start_new_page and page_break() or nil
+      if break_block then table.insert(blocks, break_block) end
+
       if FORMAT:match('docx') then
         local xml = docx_toc:gsub('1%-3', '1-' .. tostring(toc_depth))
-        return {
-          pandoc.RawBlock('openxml', xml),
-          pandoc.RawBlock('openxml', docx_page_break)
-        }
+        table.insert(blocks, pandoc.RawBlock('openxml', xml))
+      elseif FORMAT:match('latex') then
+        table.insert(blocks, pandoc.RawBlock('latex', '\\tableofcontents'))
+      else
+        for _, block in ipairs(html_toc_blocks()) do
+          table.insert(blocks, block)
+        end
       end
 
-      if FORMAT:match('latex') then
-        return {
-          pandoc.RawBlock('latex', '\\tableofcontents'),
-          pandoc.RawBlock('latex', '\\clearpage')
-        }
-      end
-
-      return html_toc_blocks()
+      return blocks
     end
   })
 

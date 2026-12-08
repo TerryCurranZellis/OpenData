@@ -98,3 +98,11 @@ Do not require an environment variable or JVM property for this setting.
 
 Protect the key file using NTFS ACLs; never commit it. For migration and
 startup instructions see `docs/guides/database-configuration-and-security.md`.
+
+## PDF output and front-matter pagination
+
+PDF generation writes to a unique `.partial.pdf` file in `docs/build`. A successful non-empty result replaces the destination PDF; a failed conversion removes the temporary output and preserves any previously successful destination. Cleanup failures produce a warning. The existing per-format error handler continues other formats and manuals. Previously generated output may therefore be older than a failed build; check the final build status before publishing. Abrupt process termination may leave a temporary file; use the existing Clean action when no build is running.
+
+The `defaultDocument` options `tocStartNewPage` and `contentStartNewPage` independently control native DOCX/PDF page breaks and HTML print breaks. Both default to `true` and may be overridden at the top level of each JSON manifest. The main-content boundary works even if the TOC is disabled. CHM is not paginated. The existing front-matter page breaks and chapter boundaries are unchanged.
+
+The configured timeout values require enforcement by the native-command runner; JSON values alone do not stop external processes.
