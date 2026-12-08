@@ -20,15 +20,19 @@ import java.util.Objects;
   *
  * @author Terry Curran
  * @since 4.0.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public record ApplicationRuntimeConfiguration(
         DatabasePoolConfiguration database,
         ExecutionConfiguration execution,
         LoggingConfiguration logging) {
 
-    private static final String DEFAULT_DRIVER_CLASS = "com.microsoft.sqlserver.jdbc.SQLServerDriver";
-    private static final String DEFAULT_POOL_NAME = "OpenData";
+    private static final int DEFAULT_MAX_PARALLEL_PLUGINS = 4;
+    private static final int DEFAULT_SHUTDOWN_TIMEOUT_SECONDS = 30;
+    private static final String DEFAULT_LOG_DIRECTORY = "logs";
+    private static final int DEFAULT_LOG_FILE_LIMIT_BYTES = 10_485_760;
+    private static final int DEFAULT_LOG_FILE_COUNT = 10;
+    private static final boolean DEFAULT_LOG_APPEND = true;
 
     /** 
      * Validates and normalises record components. 
@@ -66,24 +70,24 @@ public record ApplicationRuntimeConfiguration(
         values.putAll(Objects.requireNonNull(overrides, "overrides"));
         var properties = new ApplicationPropertyValues(values);
         var database = new DatabasePoolConfiguration(
-                properties.text("database.driver-class", DEFAULT_DRIVER_CLASS),
+                properties.text("database.driver-class", DatabasePoolConfiguration.DEFAULT_DRIVER_CLASS),
                 properties.requiredText("database.url"),
                 properties.requiredText("database.user"),
                 new AesConfigurationPasswordCipher().decrypt(properties.text("database.password", "")),
-                properties.text("database.pool.name", DEFAULT_POOL_NAME),
-                properties.integer("database.pool.max-total", 8),
-                properties.integer("database.pool.max-idle", 8),
-                properties.integer("database.pool.min-idle", 1),
-                Duration.ofSeconds(properties.integer("database.pool.max-wait-seconds", 30)),
-                properties.text("database.pool.validation-query", "SELECT 1"));
+                properties.text("database.pool.name", DatabasePoolConfiguration.DEFAULT_POOL_NAME),
+                properties.integer("database.pool.max-total", DatabasePoolConfiguration.DEFAULT_MAX_TOTAL),
+                properties.integer("database.pool.max-idle", DatabasePoolConfiguration.DEFAULT_MAX_IDLE),
+                properties.integer("database.pool.min-idle", DatabasePoolConfiguration.DEFAULT_MIN_IDLE),
+                Duration.ofSeconds(properties.integer("database.pool.max-wait-seconds", DatabasePoolConfiguration.DEFAULT_MAX_WAIT_SECONDS)),
+                properties.text("database.pool.validation-query", DatabasePoolConfiguration.DEFAULT_VALIDATION_QUERY));
         var execution = new ExecutionConfiguration(
-                properties.integer("execution.max-parallel-plugins", 4),
-                Duration.ofSeconds(properties.integer("execution.shutdown-timeout-seconds", 30)));
+                properties.integer("execution.max-parallel-plugins", DEFAULT_MAX_PARALLEL_PLUGINS),
+                Duration.ofSeconds(properties.integer("execution.shutdown-timeout-seconds", DEFAULT_SHUTDOWN_TIMEOUT_SECONDS)));
         var logging = new LoggingConfiguration(
-                Path.of(properties.text("logging.directory", "logs")),
-                properties.integer("logging.file-limit-bytes", 10_485_760),
-                properties.integer("logging.file-count", 10),
-                properties.bool("logging.append", true));
+                Path.of(properties.text("logging.directory", DEFAULT_LOG_DIRECTORY)),
+                properties.integer("logging.file-limit-bytes", DEFAULT_LOG_FILE_LIMIT_BYTES),
+                properties.integer("logging.file-count", DEFAULT_LOG_FILE_COUNT),
+                properties.bool("logging.append", DEFAULT_LOG_APPEND));
         return new ApplicationRuntimeConfiguration(database, execution, logging);
     }
 
@@ -95,19 +99,19 @@ public record ApplicationRuntimeConfiguration(
      */
     public static Map<String, String> defaultPropertyValues() {
         var result = new LinkedHashMap<String, String>();
-        result.put("database.driver-class", DEFAULT_DRIVER_CLASS);
-        result.put("database.pool.name", DEFAULT_POOL_NAME);
-        result.put("database.pool.max-total", "8");
-        result.put("database.pool.max-idle", "8");
-        result.put("database.pool.min-idle", "1");
-        result.put("database.pool.max-wait-seconds", "30");
-        result.put("database.pool.validation-query", "SELECT 1");
-        result.put("execution.max-parallel-plugins", "4");
-        result.put("execution.shutdown-timeout-seconds", "30");
-        result.put("logging.directory", "logs");
-        result.put("logging.file-limit-bytes", "10485760");
-        result.put("logging.file-count", "10");
-        result.put("logging.append", "true");
+        result.put("database.driver-class", DatabasePoolConfiguration.DEFAULT_DRIVER_CLASS);
+        result.put("database.pool.name", DatabasePoolConfiguration.DEFAULT_POOL_NAME);
+        result.put("database.pool.max-total", Integer.toString(DatabasePoolConfiguration.DEFAULT_MAX_TOTAL));
+        result.put("database.pool.max-idle", Integer.toString(DatabasePoolConfiguration.DEFAULT_MAX_IDLE));
+        result.put("database.pool.min-idle", Integer.toString(DatabasePoolConfiguration.DEFAULT_MIN_IDLE));
+        result.put("database.pool.max-wait-seconds", Integer.toString(DatabasePoolConfiguration.DEFAULT_MAX_WAIT_SECONDS));
+        result.put("database.pool.validation-query", DatabasePoolConfiguration.DEFAULT_VALIDATION_QUERY);
+        result.put("execution.max-parallel-plugins", Integer.toString(DEFAULT_MAX_PARALLEL_PLUGINS));
+        result.put("execution.shutdown-timeout-seconds", Integer.toString(DEFAULT_SHUTDOWN_TIMEOUT_SECONDS));
+        result.put("logging.directory", DEFAULT_LOG_DIRECTORY);
+        result.put("logging.file-limit-bytes", Integer.toString(DEFAULT_LOG_FILE_LIMIT_BYTES));
+        result.put("logging.file-count", Integer.toString(DEFAULT_LOG_FILE_COUNT));
+        result.put("logging.append", Boolean.toString(DEFAULT_LOG_APPEND));
         return result;
     }
 

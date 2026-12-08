@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
  * Tests runtime configuration loading from abstract property sources.
  *
  * @author Terry Curran
- * @version 2.1
+ * @version 4.5.0
  */
 class ApplicationRuntimeConfigurationTest {
 
@@ -43,6 +43,9 @@ class ApplicationRuntimeConfigurationTest {
 
         var runtime = ApplicationRuntimeConfiguration.load(source, Map.of());
 
+        var bootstrap = new ApplicationBootstrapProperties("development",
+                "jdbc:sqlserver://localhost;databaseName=OpenData", "OpenData", "", false);
+        assertEquals(bootstrap.toDatabasePoolConfiguration(), runtime.database());
         assertEquals("OpenData", runtime.database().poolName());
         assertEquals(Path.of("logs"), runtime.logging().directory());
         assertEquals(4, runtime.execution().maxParallelPlugins());

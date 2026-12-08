@@ -32,23 +32,6 @@ public record ApplicationBootstrapProperties(
         boolean useDatabaseProperties) {
 
     /**
-     * settings for SQL Server JDBC
-     */
-    private static final String DRIVER_CLASS = "com.microsoft.sqlserver.jdbc.SQLServerDriver";
-    /**
-     * Settings for database pool
-     */
-    private static final String POOL_NAME = "OpenData";
-    private static final int MAX_TOTAL = 8;
-    private static final int MAX_IDLE = 8;
-    private static final int MIN_IDLE = 1;
-    private static final int MAX_WAIT_SECONDS = 30;
-    /**
-     * test query to validate database access
-     */
-    private static final String VALIDATION_QUERY = "SELECT 1";
-
-    /**
      * Validates and normalises record components.
      *
      * @param applicationVersion configured application version string
@@ -74,16 +57,16 @@ public record ApplicationBootstrapProperties(
      */
     public DatabasePoolConfiguration toDatabasePoolConfiguration() {
         return new DatabasePoolConfiguration(
-                DRIVER_CLASS,
+                DatabasePoolConfiguration.DEFAULT_DRIVER_CLASS,
                 databaseUrl,
                 databaseUser,
                 databasePassword,
-                POOL_NAME,
-                MAX_TOTAL,
-                MAX_IDLE,
-                MIN_IDLE,
-                java.time.Duration.ofSeconds(MAX_WAIT_SECONDS),
-                VALIDATION_QUERY);
+                DatabasePoolConfiguration.DEFAULT_POOL_NAME,
+                DatabasePoolConfiguration.DEFAULT_MAX_TOTAL,
+                DatabasePoolConfiguration.DEFAULT_MAX_IDLE,
+                DatabasePoolConfiguration.DEFAULT_MIN_IDLE,
+                java.time.Duration.ofSeconds(DatabasePoolConfiguration.DEFAULT_MAX_WAIT_SECONDS),
+                DatabasePoolConfiguration.DEFAULT_VALIDATION_QUERY);
     }
 
     /**

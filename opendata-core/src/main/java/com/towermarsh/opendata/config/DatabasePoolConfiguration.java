@@ -6,6 +6,7 @@
 package com.towermarsh.opendata.config;
 
 import com.towermarsh.opendata.exception.ConfigurationException;
+import com.towermarsh.opendata.foundation.ApplicationIdentity;
 import java.time.Duration;
 import java.util.Objects;
 
@@ -37,6 +38,14 @@ public record DatabasePoolConfiguration(
         int minIdle,
         Duration maxWait,
         String validationQuery) {
+
+    static final String DEFAULT_DRIVER_CLASS = "com.microsoft.sqlserver.jdbc.SQLServerDriver";
+    static final String DEFAULT_POOL_NAME = ApplicationIdentity.current().productName();
+    static final int DEFAULT_MAX_TOTAL = 8;
+    static final int DEFAULT_MAX_IDLE = 8;
+    static final int DEFAULT_MIN_IDLE = 1;
+    static final int DEFAULT_MAX_WAIT_SECONDS = 30;
+    static final String DEFAULT_VALIDATION_QUERY = "SELECT 1";
 
     /** 
      * Validates and normalises record components. 
