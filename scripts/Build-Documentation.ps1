@@ -4,10 +4,10 @@
 #Requires -Version 5.1
 [CmdletBinding()]
 param(
-    [string[]] $Document = @('docx','chm'),
+    [string[]] $Document = @('All'),
 
     [ValidateSet('All', 'Html', 'Docx', 'Pdf', 'Chm', 'None')]
-    [string] $Format = 'All',
+    [string] $Format = 'pdf',
 
     [AllowNull()]
     [string] $ReferenceDoc,
@@ -18,22 +18,19 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$projectRoot = Split-Path -Parent $PSScriptRoot
-. (Join-Path $PSScriptRoot 'Invoke-Documentation.ps1')
+$projectRoot = Split-Path -Parent -Path $PSScriptRoot
+. (Join-Path -Path $PSScriptRoot -ChildPath 'Invoke-Documentation.ps1')
+
+$ReferenceDoc = Join-path -Path $projectRoot -ChildPath '\docs\_templates\template.docx'
 
 $parameters = @{
-    Action        = 'Build'
-    ProjectRoot   = $projectRoot
-    Document      = $Document
-    Format        = $Format
-    FailOnWarning = $FailOnWarning
-    RenderDiagrams = $True
-}
-if ($PSBoundParameters.ContainsKey('ReferenceDoc')) {
-    $parameters.ReferenceDoc = $ReferenceDoc
-}
-if ($RenderDiagrams) {
-    $parameters.RenderDiagrams = $true
+    Action         = 'Build'
+    ProjectRoot    = $projectRoot
+    Document       = $Document
+    Format         = $Format
+    FailOnWarning  = $FailOnWarning
+    RenderDiagrams = $false
+    ReferenceDoc   = $ReferenceDoc
 }
 
 Invoke-Documentation @parameters
