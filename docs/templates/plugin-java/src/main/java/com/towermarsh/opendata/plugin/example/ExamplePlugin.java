@@ -9,8 +9,6 @@ import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.plugin.OpenDataPlugin;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
-import com.towermarsh.opendata.plugin.example.config.ExampleConfiguration;
-import com.towermarsh.opendata.plugin.example.initialise.ExampleInitialise;
 import java.util.Objects;
 
 /**

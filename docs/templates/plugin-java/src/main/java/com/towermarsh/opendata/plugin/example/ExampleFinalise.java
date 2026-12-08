@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.plugin.example.finalise;
+package com.towermarsh.opendata.plugin.example;
 
 import com.towermarsh.opendata.model.DataFile;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;

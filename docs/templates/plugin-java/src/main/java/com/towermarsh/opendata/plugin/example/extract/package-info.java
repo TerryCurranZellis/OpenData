@@ -9,6 +9,7 @@
  * <h2>Classes</h2>
  * <ul>
  * <li>{@link ExampleExtractor} &mdash; Converts downloaded content into source observations.</li>
+ * <li>{@link ExampleDownloader} &mdash; Downloads the provider source.</li>
  * </ul>
  *
  * @author Terry Curran

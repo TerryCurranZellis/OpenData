@@ -3,15 +3,13 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.plugin.example.initialise;
+package com.towermarsh.opendata.plugin.example;
 
 import com.towermarsh.opendata.model.DataFile;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
-import com.towermarsh.opendata.plugin.example.config.ExampleConfiguration;
-import com.towermarsh.opendata.plugin.example.download.ExampleDownloader;
+import com.towermarsh.opendata.plugin.example.extract.ExampleDownloader;
 import com.towermarsh.opendata.plugin.example.extract.ExampleExtractor;
-import com.towermarsh.opendata.plugin.example.finalise.ExampleFinalise;
 import com.towermarsh.opendata.plugin.example.load.ExampleLoad;
 import com.towermarsh.opendata.plugin.example.transform.ExampleTransformer;
 import com.towermarsh.opendata.plugin.example.transform.model.ExampleRecord;

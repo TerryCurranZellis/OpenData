@@ -3,13 +3,13 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.plugin.example.download;
+package com.towermarsh.opendata.plugin.example.extract;
 
 import com.towermarsh.opendata.download.HttpDataDownloader;
 import com.towermarsh.opendata.download.HttpDownloadOptions;
 import com.towermarsh.opendata.exception.DownloadException;
 import com.towermarsh.opendata.model.DataFile;
-import com.towermarsh.opendata.plugin.example.config.ExampleConfiguration;
+import com.towermarsh.opendata.plugin.example.ExampleConfiguration;
 import java.time.Duration;
 import java.util.Objects;
 

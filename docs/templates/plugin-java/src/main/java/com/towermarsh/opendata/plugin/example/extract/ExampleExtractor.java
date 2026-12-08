@@ -7,7 +7,6 @@ package com.towermarsh.opendata.plugin.example.extract;
 
 import com.towermarsh.opendata.exception.DownloadException;
 import com.towermarsh.opendata.model.DataFile;
-import com.towermarsh.opendata.plugin.example.download.ExampleDownloader;
 import java.util.Objects;
 
 /**
