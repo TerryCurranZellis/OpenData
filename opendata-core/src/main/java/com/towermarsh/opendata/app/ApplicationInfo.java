@@ -5,19 +5,14 @@
  */
 package com.towermarsh.opendata.app;
 
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
-import java.util.Optional;
-import java.util.Properties;
+import com.towermarsh.opendata.foundation.ApplicationIdentity;
 
 /**
  * Supplies application identity and run-time metadata shared by CLI and GUI
  * code.
  *
  * <p>
- * The implementation version is normally written into the JAR manifest by the
- * build. When the application is run from an IDE, the version falls back
+ * Application name and version are supplied by the shared API identity.
  *
  * @param productName product name in this case OpenData
  * @param slogan slogan for application
@@ -28,7 +23,7 @@ import java.util.Properties;
  * @param copyright copyright info
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public record ApplicationInfo(
         String productName,
@@ -45,18 +40,13 @@ public record ApplicationInfo(
      * @return the current application details
      */
     public static ApplicationInfo current() {
-        var applicationPackage = ApplicationInfo.class.getPackage();
-        var metadata = loadMetadata(ApplicationInfo.class.getClassLoader());
-        var implementationVersion = Optional
-                .ofNullable(applicationPackage.getImplementationVersion())
-                .filter(value -> !value.isBlank())
-                .orElseGet(() -> metadata.getProperty("application.version", "development"));
+        var identity = ApplicationIdentity.current();
         var javaVersion = System.getProperty("java.version", "unknown");
 
         return new ApplicationInfo(
-                metadata.getProperty("application.name", "OpenData"),
+                identity.productName(),
                 "Transforming data for innovation",
-                implementationVersion,
+                identity.version(),
                 "Downloads and transforms internet and file-based data, then loads it "
                 + "into a local database for use by other projects.",
                 "Java " + javaVersion,
@@ -64,24 +54,5 @@ public record ApplicationInfo(
                 "Copyright © 2026 Terry Curran");
     }
 
-    /**
-     * Loads the metadata describing the produce
-     *
-     * @param classLoader load Java class
-     * @return Java properties
-     */
-    private static Properties loadMetadata(ClassLoader classLoader) {
-        var properties = new Properties();
-        try (var input = classLoader.getResourceAsStream("application-metadata.properties")) {
-            if (input != null) {
-                try (var reader = new InputStreamReader(input, StandardCharsets.UTF_8)) {
-                    properties.load(reader);
-                }
-            }
-        } catch (IOException ignored) {
-            // Metadata is optional; manifest and development fallbacks remain available.
-        }
-        return properties;
-    }
 
 }

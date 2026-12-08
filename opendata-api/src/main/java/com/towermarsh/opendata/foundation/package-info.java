@@ -7,6 +7,11 @@
  * Stable, dependency-free validation and formatting helpers shared across the
  * OpenData application and provider implementations.
  *
+ * <h2>Records</h2>
+ * <ul>
+ * <li>{@link ApplicationIdentity} &mdash; shared application name, version and HTTP identity.</li>
+ * </ul>
+ *
  * <h2>Utility classes</h2>
  * <ul>
  * <li>{@link com.towermarsh.opendata.foundation.CollectionCopies}
