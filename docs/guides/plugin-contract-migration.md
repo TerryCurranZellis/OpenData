@@ -25,7 +25,7 @@ constructor.
 1. Move provider code below
    `com.towermarsh.opendata.plugin.<plugin-id>`.
 2. Create a thin root `OpenDataPlugin` facade.
-3. Move typed configuration and orchestration into `initialise`.
+3. Move typed configuration, orchestration and finalisation into the provider root (current convention, ADR-0068).
 4. Separate source acquisition/decoding, transformation/validation, load and
    finalise responsibilities.
 5. Replace shared mutable run state with method-local or execution-confined

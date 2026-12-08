@@ -48,7 +48,7 @@ The split source tree keeps one logical package namespace below
 - `opendata-api`: `config.model`, `database`, `exception`, `foundation`, `plugin`
 - `opendata-common`: `common.database`, `common.database.jdbc`, `common.logging`, `download.strategy`, `util`, `validation` (legacy or provider-oriented)
 - `opendata-core`: root/app entry points, runtime `config`, `database.audit`, `discovery`, `download`, `etl`, `gui`, `logging`, `model`, `parser`, and provider-neutral plugin-registry/orchestration classes
-- `opendata-plugins`: provider packages below `plugin.<plugin-id>`, each with `initialise`, `extract`, `transform`, `load`, `finalise` sub-packages and a `RegisterPlugin` class
+- `opendata-plugins`: provider packages below `plugin.<plugin-id>`, each with a root containing the entry point, `RegisterPlugin`, configuration, initialisation and finalisation, plus `extract`, `transform` and `load` subpackages (optional `transform.model` and `transform.validate`)
 - shared NESO/electricity and Octopus implementation helpers live in shared Java packages `plugin.neso` and `plugin.octopus.common` in `opendata-plugins`
 
 Provider-specific code remains below:

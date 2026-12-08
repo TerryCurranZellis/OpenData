@@ -43,9 +43,10 @@ New or updated dependencies require a licence/security review and an update to
 
 ## Plugin structure
 
-Plugins reside below `com.towermarsh.opendata.plugin.<id>` and use the common
-lifecycle packages `initialise`, `extract`, `transform`, `load` and `finalise`.
-The plugin root remains a thin framework entry point. Use shared exception and
+Plugins reside below `com.towermarsh.opendata.plugin.<id>` and use the provider root
+for the entry point, registration, configuration, initialisation and finalisation.
+The `extract`, `transform` and `load` subpackages own their respective stages;
+optional `model` and `validate` packages belong beneath `transform`. Use shared exception and
 logging boundaries and transactional persistence where file completion depends
 on a successful database commit.
 

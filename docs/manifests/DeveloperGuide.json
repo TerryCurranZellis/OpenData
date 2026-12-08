@@ -51,6 +51,7 @@
     "decisions/README.md",
     "decisions/ADR-REGISTER.md",
     "decisions/ADR-0064-consolidated-plugin-module.md",
+    "decisions/ADR-0068-simplified-plugin-package-structure.md",
     "governance/README.md",
     "governance/data-and-privacy-governance.md",
     "governance/dependency-and-attribution-management.md",

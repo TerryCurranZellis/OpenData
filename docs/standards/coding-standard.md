@@ -26,9 +26,9 @@
 ## Plugin boundaries
 
 The root plugin class implements `OpenDataPlugin` and remains a thin facade.
-Provider orchestration belongs in `initialise`; acquisition in `extract`;
+Provider configuration and orchestration belong in the provider root; acquisition in `extract`;
 normalisation and validation in `transform`; SQL and transactions in `load`;
-cleanup and post-processing in `finalise`.
+cleanup and post-processing in the root finalisation class.
 
 A plugin execution object and its mutable working state are thread-confined.
 Plugins MUST NOT share a JDBC connection or mutable run state across tasks.

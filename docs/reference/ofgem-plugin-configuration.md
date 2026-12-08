@@ -36,7 +36,7 @@ endpoint name `price-cap-publication`.
 The properties `download.follow-redirects`, `excel.sheet-selection`,
 `excel.evaluate-formulas`, `database.target-schema` and
 `database.target-table` remain in the packaged definition, but the active
-`initialise.OfgemConfiguration` does not read them. Do not describe them as
+`OfgemConfiguration` in the provider root does not read them. Do not describe them as
 runtime controls until the implementation consumes them.
 
 ## Overrides
