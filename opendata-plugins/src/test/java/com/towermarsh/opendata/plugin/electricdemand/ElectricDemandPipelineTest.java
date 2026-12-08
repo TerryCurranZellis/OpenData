@@ -4,9 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.towermarsh.opendata.plugin.electricdemand.transform.ElectricDemandTransform;
-import com.towermarsh.opendata.plugin.neso.NesoExtraction;
-import com.towermarsh.opendata.plugin.neso.NesoResource;
-import com.towermarsh.opendata.plugin.neso.NesoSettings;
+import com.towermarsh.opendata.plugin.electric.NesoExtraction;
+import com.towermarsh.opendata.plugin.electric.NesoResource;
+import com.towermarsh.opendata.plugin.electric.NesoSettings;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;

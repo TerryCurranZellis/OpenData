@@ -6,7 +6,7 @@
 package com.towermarsh.opendata.plugin.electricdemand;
 
 import com.towermarsh.opendata.plugin.PluginMetrics;
-import com.towermarsh.opendata.plugin.neso.NesoExtraction;
+import com.towermarsh.opendata.plugin.electric.NesoExtraction;
 import java.util.Objects;
 import java.util.logging.Logger;
 

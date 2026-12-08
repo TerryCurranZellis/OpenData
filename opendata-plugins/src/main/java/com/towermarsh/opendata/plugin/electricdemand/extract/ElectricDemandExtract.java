@@ -5,10 +5,10 @@
  */
 package com.towermarsh.opendata.plugin.electricdemand.extract;
 
-import com.towermarsh.opendata.plugin.neso.NesoCsv;
-import com.towermarsh.opendata.plugin.neso.NesoExtraction;
-import com.towermarsh.opendata.plugin.neso.NesoResourceDownloader;
-import com.towermarsh.opendata.plugin.neso.NesoSettings;
+import com.towermarsh.opendata.plugin.electric.NesoCsv;
+import com.towermarsh.opendata.plugin.electric.NesoExtraction;
+import com.towermarsh.opendata.plugin.electric.NesoResourceDownloader;
+import com.towermarsh.opendata.plugin.electric.NesoSettings;
 import java.io.IOException;
 import java.util.logging.Logger;
 

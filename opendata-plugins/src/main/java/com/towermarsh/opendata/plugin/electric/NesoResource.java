@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.plugin.neso;
+package com.towermarsh.opendata.plugin.electric;
 
 import java.nio.file.Path;
 

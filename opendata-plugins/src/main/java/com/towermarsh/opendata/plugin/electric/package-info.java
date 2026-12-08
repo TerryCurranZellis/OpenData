@@ -25,4 +25,4 @@
  * @since 3.1.0
  * @version 4.4.0
  */
-package com.towermarsh.opendata.plugin.neso;
+package com.towermarsh.opendata.plugin.electric;

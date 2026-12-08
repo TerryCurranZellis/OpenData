@@ -1,5 +1,6 @@
-package com.towermarsh.opendata.plugin.neso;
+package com.towermarsh.opendata.plugin.electric;
 
+import com.towermarsh.opendata.plugin.electric.NesoCsv;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
