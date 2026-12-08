@@ -4,7 +4,7 @@
 #Requires -Version 5.1
 [CmdletBinding()]
 param(
-    [string[]] $Document = @('All'),
+    [string[]] $Document = @('docx','chm'),
 
     [ValidateSet('All', 'Html', 'Docx', 'Pdf', 'Chm', 'None')]
     [string] $Format = 'All',
