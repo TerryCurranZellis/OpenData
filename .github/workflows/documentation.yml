@@ -25,6 +25,22 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Parse PowerShell scripts
+        shell: pwsh
+        run: |
+          $failed = $false
+          Get-ChildItem scripts -Filter '*.ps1' -File | ForEach-Object {
+            $tokens = $null
+            $parseErrors = $null
+            $null = [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$parseErrors)
+            if ($parseErrors.Count -gt 0) {
+              $failed = $true
+              foreach ($parseError in $parseErrors) {
+                Write-Host ("{0}:{1}: {2}" -f $_.Name, $parseError.Extent.StartLineNumber, $parseError.Message)
+              }
+            }
+          }
+          if ($failed) { throw 'PowerShell syntax validation failed.' }
       - name: Set up Java for PlantUML
         uses: actions/setup-java@v4
         with:
