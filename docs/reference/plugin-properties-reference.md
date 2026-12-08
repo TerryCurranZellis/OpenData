@@ -88,10 +88,12 @@ endpoint.source.link-discovery.select-last=false
 ## Typed provider properties
 
 ```properties
-property.request-timeout-seconds.value=60
-property.request-timeout-seconds.type=INTEGER
-property.request-timeout-seconds.sensitive=false
-property.request-timeout-seconds.description=Complete request timeout.
+property.http.connect-timeout.value=PT30S
+property.http.connect-timeout.type=DURATION
+property.http.request-timeout.value=PT1M
+property.http.request-timeout.type=DURATION
+property.http.request-timeout.sensitive=false
+property.http.request-timeout.description=Complete request timeout.
 ```
 
 Declared types are `STRING`, `INTEGER`, `LONG`, `BOOLEAN`, `DECIMAL`,
@@ -102,11 +104,7 @@ Use `PluginPropertyValues` rather than plugin-local parsing helpers:
 
 ```java
 var properties = new PluginPropertyValues(definition);
-final int timeoutSeconds = ValidationRules.requireRange(
-        properties.integer("request-timeout-seconds", 60),
-        1,
-        600,
-        "request-timeout-seconds");
+var requestTimeout = properties.httpTimeout(HttpTimeoutProperty.REQUEST_TIMEOUT);
 ```
 
 Supported shared conversions include text, integer, long, double,
@@ -122,6 +120,8 @@ for lookup.
 
 For full method details see
 [Shared Validation and JDBC Reference](shared-validation-and-jdbc-reference.md).
+
+HTTP timeout aliases from existing registrations are accepted and converted in memory by the definition loader. New registrations persist canonical duration groups. See [Download and Discovery Reference](download-and-discovery-reference.md) for migration and precedence rules; do not re-register existing customised plugins using packaged defaults solely to rename properties.
 
 ## Inspecting stored values
 
@@ -170,4 +170,4 @@ The current status and stored `plugin.enabled` property can be inspected with
 
 ## Historic electricity plugins (NESO)
 
-Both plugins support `start-date`, `end-date`, `api.base-url`, `api.dataset-id`, `http.connect-timeout-seconds` and `http.request-timeout-seconds`. See [guide](../electricity-plugins.md).
+Both plugins support `start-date`, `end-date`, `api.base-url`, `api.dataset-id`, `http.connect-timeout` and `http.request-timeout`. See [guide](../electricity-plugins.md).

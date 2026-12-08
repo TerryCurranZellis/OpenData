@@ -23,7 +23,7 @@ import org.junit.jupiter.api.io.TempDir;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 class PluginRegistrationResolverTest {
 
@@ -73,6 +73,23 @@ class PluginRegistrationResolverTest {
 
         assertEquals("ofgem", registration.descriptor().id());
         assertTrue(registration.properties().containsKey("dataset.id"));
+    }
+
+    /** Verifies legacy external timeouts are persisted as canonical durations. */
+    @Test
+    void resolvesLegacyTimeoutsForRegistration() throws IOException {
+        var file = copyPackagedPlugin("openmeteo");
+        var legacy = Files.readString(file)
+                .replace("property.http.request-timeout.value=PT60S", "property.request-timeout-seconds.value=95")
+                .replace("property.http.request-timeout.type=DURATION", "property.request-timeout-seconds.type=INTEGER")
+                .replace("property.http.request-timeout.sensitive", "property.request-timeout-seconds.sensitive")
+                .replace("property.http.request-timeout.description", "property.request-timeout-seconds.description");
+        Files.writeString(file, legacy);
+        var registration = new PluginRegistrationResolver().resolveFile(file);
+        assertEquals("PT1M35S", registration.properties().get("property.http.request-timeout.value"));
+        assertEquals("DURATION", registration.properties().get("property.http.request-timeout.type"));
+        assertFalse(registration.properties().containsKey("property.request-timeout-seconds.value"));
+        assertEquals("Complete request timeout.", registration.properties().get("property.http.request-timeout.description"));
     }
 
     /**

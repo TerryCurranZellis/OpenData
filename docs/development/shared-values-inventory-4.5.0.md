@@ -28,3 +28,5 @@
 | 6–7 | Pending: remaining values audit, clean Maven/Javadoc/documentation acceptance |
 
 Active timeout values and pool sizes are unchanged. HTTP timeout property names are canonicalised at load and registration boundaries. Explicitly supplied user-agent overrides remain supported by the generic Core HTTP clients; the application defaults use the shared identity. Existing SQL-backed Ofgem endpoint headers are ignored at the request boundary, not deleted from the database. Existing SQL-backed properties remain unchanged; conversion is in memory. Regression tests cover units, aliases, precedence and invalid values. The maintainer verified the preceding implementation batches by compiling and running locally; this batch requires fresh verification. Maven execution and documentation generation have not been verified in this environment.
+
+The earlier `ConfigurationLoader` / `StandardConfigurationValidator` bootstrap configuration path still has its own unprefixed HTTP timeout settings (30/120 seconds). It is separate from flattened `property.*` plugin groups; review its callers before changing or removing that legacy path.
