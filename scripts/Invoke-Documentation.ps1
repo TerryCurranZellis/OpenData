@@ -1682,10 +1682,7 @@ Install HTML Help Workshop or add hhc.exe to PATH.
       $topicFile
     )
 
-    if ($Manifest.GenerateToc) {
-      $arguments += '--toc'
-      $arguments += ('--toc-depth={0}' -f $Manifest.TocDepth)
-    }
+    # The CHM Contents pane provides navigation; do not duplicate it in the topic.
 
     if ($Manifest.NumberHeadings) {
       $arguments += '--number-sections'
