@@ -81,10 +81,7 @@ public final class PropertiesPluginDefinitionLoader
             Map<String, String> overrides) {
 
         var normalisedPluginId = normalise(pluginId);
-        var values = new LinkedHashMap<>(source.loadPluginProperties(normalisedPluginId));
-        Objects.requireNonNull(overrides, "overrides")
-                .forEach((key, value)
-                        -> values.put(normalise(key), value == null ? "" : value.trim()));
+        var values = HttpTimeoutProperties.overlay(source.loadPluginProperties(normalisedPluginId), overrides);
 
         var definition = parse(values);
         if (!definition.id().equals(normalisedPluginId)) {
@@ -100,10 +97,11 @@ public final class PropertiesPluginDefinitionLoader
     /**
      * Parse the plugin definition
      *
-     * @param values map of keys and values
+     * @param rawValues map of keys and values
      * @return the plugin definition
      */
-    PluginDefinition parse(Map<String, String> values) {
+    PluginDefinition parse(Map<String, String> rawValues) {
+        var values = HttpTimeoutProperties.canonicalise(rawValues);
         var id = require(values, "plugin.id").toLowerCase(Locale.ROOT);
         var endpoints = parseEndpoints(values);
         var properties = parsePluginProperties(values);

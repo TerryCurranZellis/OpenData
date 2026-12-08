@@ -63,9 +63,7 @@ copy parsing helpers from another plugin.
 
 ```java
 var properties = new PluginPropertyValues(definition);
-var timeout = ValidationRules.requirePositive(
-        properties.duration("download.request-timeout", Duration.ofSeconds(60)),
-        "download.request-timeout");
+var timeout = properties.httpTimeout(HttpTimeoutProperty.REQUEST_TIMEOUT);
 ```
 
 Use:

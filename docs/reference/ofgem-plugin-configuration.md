@@ -27,8 +27,8 @@ endpoint name `price-cap-publication`.
 | Property | Default/packaged value | Meaning |
 |---|---|---|
 | `download.output-filename` | `ofgem-final-levelised-cap-rates.xlsx` | Local working filename |
-| `download.connect-timeout` | `PT30S` | ISO-8601 connection timeout |
-| `download.request-timeout` | `PT120S` | ISO-8601 request timeout |
+| `http.connect-timeout` | `PT30S` | ISO-8601 connection timeout |
+| `http.request-timeout` | `PT120S` | ISO-8601 request timeout |
 | `archive.original-file` | `true` | Archive a successfully processed workbook |
 | `download.working-directory` | `work/ofgem` | Active download directory |
 | `archive.directory` | `archive/ofgem` | Archive root |
@@ -46,7 +46,7 @@ Single-plugin file:
 ```properties
 property.download.working-directory.value=C:\OpenData\work\ofgem
 property.archive.directory.value=C:\OpenData\archive\ofgem
-property.download.request-timeout.value=PT180S
+property.http.request-timeout.value=PT180S
 ```
 
 Multi-plugin file:

@@ -8,6 +8,7 @@ package com.towermarsh.opendata.validation;
 import com.towermarsh.opendata.foundation.ValidationRules;
 import com.towermarsh.opendata.foundation.PropertyParsers;
 
+import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.config.model.PluginPropertyDefinition;
 import java.math.BigDecimal;
@@ -142,6 +143,36 @@ public final class PluginPropertyValues {
     public Duration duration(String name, Duration defaultValue) {
         Objects.requireNonNull(defaultValue, "defaultValue");
         return parse(name, defaultValue.toString(), Duration::parse, "an ISO-8601 duration");
+    }
+
+    /**
+     * Resolves an HTTP timeout using canonical and legacy property keys.
+     *
+     * @param property HTTP timeout definition
+     * @param defaultValue provider-specific fallback
+     * @return positive timeout
+     * @since 4.5.0
+     */
+    public Duration httpTimeout(HttpTimeoutProperty property, Duration defaultValue) {
+        Objects.requireNonNull(property, "property");
+        for (var key : property.keys()) {
+            var parsed = parseOptional(key, value -> property.parse(key, value), "a positive HTTP timeout");
+            if (parsed.isPresent()) {
+                return parsed.get();
+            }
+        }
+        return ValidationRules.requirePositive(defaultValue, property.key());
+    }
+
+    /**
+     * Resolves an HTTP timeout using the framework default.
+     *
+     * @param property HTTP timeout definition
+     * @return positive timeout
+     * @since 4.5.0
+     */
+    public Duration httpTimeout(HttpTimeoutProperty property) {
+        return httpTimeout(property, property.defaultValue());
     }
 
     /**

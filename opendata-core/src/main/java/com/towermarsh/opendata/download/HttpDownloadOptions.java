@@ -6,6 +6,7 @@
 package com.towermarsh.opendata.download;
 
 import com.towermarsh.opendata.foundation.ApplicationIdentity;
+import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
 import java.time.Duration;
 import java.util.Objects;
 
@@ -63,7 +64,7 @@ public record HttpDownloadOptions(
     public static HttpDownloadOptions defaults() {
         return new HttpDownloadOptions(
                 Duration.ofSeconds(20),
-                Duration.ofMinutes(3),
+                HttpTimeoutProperty.REQUEST_TIMEOUT.defaultValue(),
                 ApplicationIdentity.current().userAgent(),
                 true,
                 250L * 1024L * 1024L);

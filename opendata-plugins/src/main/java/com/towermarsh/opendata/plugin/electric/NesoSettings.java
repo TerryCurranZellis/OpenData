@@ -5,7 +5,10 @@
  */
 package com.towermarsh.opendata.plugin.electric;
 
+import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
 import com.towermarsh.opendata.config.model.PluginDefinition;
+import com.towermarsh.opendata.validation.PluginPropertyValues;
+import com.towermarsh.opendata.foundation.ValidationRules;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.Objects;
@@ -21,7 +24,7 @@ import java.util.Objects;
  * @param requestTimeout HTTP request timeout
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public record NesoSettings(
         LocalDate startDate,
@@ -39,8 +42,8 @@ public record NesoSettings(
         Objects.requireNonNull(endDate, "endDate");
         Objects.requireNonNull(baseUrl, "baseUrl");
         Objects.requireNonNull(datasetId, "datasetId");
-        Objects.requireNonNull(connectTimeout, "connectTimeout");
-        Objects.requireNonNull(requestTimeout, "requestTimeout");
+        connectTimeout = ValidationRules.requirePositive(connectTimeout, HttpTimeoutProperty.CONNECT_TIMEOUT.key());
+        requestTimeout = ValidationRules.requirePositive(requestTimeout, HttpTimeoutProperty.REQUEST_TIMEOUT.key());
         if (endDate.isBefore(startDate)) {
             throw new IllegalArgumentException("end-date precedes start-date");
         }
@@ -58,29 +61,15 @@ public record NesoSettings(
      */
     public static NesoSettings from(PluginDefinition definition, String defaultDatasetId) {
         Objects.requireNonNull(definition, "definition");
+        var properties = new PluginPropertyValues(definition);
         return new NesoSettings(
-                LocalDate.parse(property(definition, "start-date", "2009-01-01")),
-                LocalDate.parse(property(definition, "end-date", "2025-12-31")),
-                property(definition, "api.base-url",
+                properties.parse("start-date", "2009-01-01", LocalDate::parse, "an ISO date in yyyy-MM-dd form"),
+                properties.parse("end-date", "2025-12-31", LocalDate::parse, "an ISO date in yyyy-MM-dd form"),
+                properties.text("api.base-url",
                         "https://api.neso.energy/api/3/action/datapackage_show"),
-                property(definition, "api.dataset-id", defaultDatasetId),
-                Duration.ofSeconds(Long.parseLong(property(definition, "http.connect-timeout-seconds", "30"))),
-                Duration.ofSeconds(Long.parseLong(property(definition, "http.request-timeout-seconds", "180"))));
+                properties.text("api.dataset-id", defaultDatasetId),
+                properties.httpTimeout(HttpTimeoutProperty.CONNECT_TIMEOUT),
+                properties.httpTimeout(HttpTimeoutProperty.REQUEST_TIMEOUT));
     }
 
-    /**
-     * Property.
-     *
-     * @param definition input definition
-     * @param name requested name
-     * @param defaultValue value of default value
-     * @return result of property
-     */
-    private static String property(
-            PluginDefinition definition, String name, String defaultValue) {
-        return definition.findProperty(name)
-                .map(p -> p.value())
-                .filter(v -> !v.isBlank())
-                .orElse(defaultValue);
-    }
 }

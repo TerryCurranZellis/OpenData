@@ -22,8 +22,9 @@
 |---|---|
 | 1 | Initial evidence recorded; wider inventory pending |
 | 2 | Implemented: API ApplicationIdentity, Maven-filtered metadata, Core delegation; obsolete Core metadata loader and bootstrap version removed |
-| 3 | Implemented: standard application User-Agent on known request paths, obsolete Ofgem header removed and stale registered headers ignored; timeout policy remains pending |
+| 3 | Implemented: standard application User-Agent on known request paths, obsolete Ofgem header removed and stale registered headers ignored; shared timeout defaults and canonical HTTP timeout keys now implemented |
 | 4 | Implemented: active pool defaults shared by bootstrap and runtime; logging/execution defaults reused for seeding; unused legacy DatabasePoolConfig and its tests removed |
-| 5–7 | Pending: persisted property migration, remaining values audit, clean Maven/Javadoc/documentation acceptance |
+| 5 | HTTP timeout keys/types standardised; SQL-backed legacy names converted on read; new registrations canonical; other property categories and optional physical migration pending |
+| 6–7 | Pending: remaining values audit, clean Maven/Javadoc/documentation acceptance |
 
-No active timeout, pool-size or property-name changes have been made. Explicitly supplied user-agent overrides remain supported by the generic Core HTTP clients; the application defaults use the shared identity. Existing SQL-backed Ofgem endpoint headers are ignored at the request boundary, not deleted from the database. Do not migrate database property names until a compatibility design and regression tests exist. Maven execution and documentation generation have not been verified in this environment.
+Active timeout values and pool sizes are unchanged. HTTP timeout property names are canonicalised at load and registration boundaries. Explicitly supplied user-agent overrides remain supported by the generic Core HTTP clients; the application defaults use the shared identity. Existing SQL-backed Ofgem endpoint headers are ignored at the request boundary, not deleted from the database. Existing SQL-backed properties remain unchanged; conversion is in memory. Regression tests cover units, aliases, precedence and invalid values. The maintainer verified the preceding implementation batches by compiling and running locally; this batch requires fresh verification. Maven execution and documentation generation have not been verified in this environment.

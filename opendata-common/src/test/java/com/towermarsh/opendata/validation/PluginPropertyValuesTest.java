@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.config.model.PluginPropertyDefinition;
 import com.towermarsh.opendata.config.model.PluginPropertyType;
@@ -124,5 +125,24 @@ class PluginPropertyValuesTest {
                 values.decimal("missing", new java.math.BigDecimal("1.2300")));
         assertEquals(new java.math.BigDecimal("1000"),
                 values.decimal("missing", new java.math.BigDecimal("1E+3")));
+    }
+    /** Verifies canonical precedence, legacy conversion and provider fallback. */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void resolvesHttpTimeoutAliases() {
+        var connect = HttpTimeoutProperty.CONNECT_TIMEOUT;
+        var request = HttpTimeoutProperty.REQUEST_TIMEOUT;
+        var values = new PluginPropertyValues(definition(Map.of(
+                connect.key(), property(connect.key(), "PT45S", PluginPropertyType.DURATION),
+                "connect-timeout-seconds", property("connect-timeout-seconds", "99", PluginPropertyType.INTEGER),
+                "http.request-timeout-seconds", property("http.request-timeout-seconds", "90", PluginPropertyType.STRING))));
+        assertEquals(Duration.ofSeconds(45), values.httpTimeout(connect));
+        assertEquals(Duration.ofSeconds(90), values.httpTimeout(request));
+        var empty = new PluginPropertyValues(definition(Map.of()));
+        assertEquals(Duration.ofSeconds(30), empty.httpTimeout(connect));
+        assertEquals(Duration.ofMinutes(2), empty.httpTimeout(request, Duration.ofMinutes(2)));
+        var invalid = new PluginPropertyValues(definition(Map.of(
+                request.key(), property(request.key(), "PT0S", PluginPropertyType.DURATION))));
+        assertThrows(IllegalArgumentException.class, () -> invalid.httpTimeout(request));
     }
 }

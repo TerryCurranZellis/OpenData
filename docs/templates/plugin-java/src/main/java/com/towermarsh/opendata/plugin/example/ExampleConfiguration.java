@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.example;
 
+import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.validation.PluginPropertyValues;
 import com.towermarsh.opendata.validation.ValidationRules;
@@ -23,7 +24,7 @@ import java.util.Objects;
  * @since 2.0.0
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public record ExampleConfiguration(
         URI sourceUri,
@@ -56,7 +57,7 @@ public record ExampleConfiguration(
      * @since 2.0.0
      */
     public static ExampleConfiguration from(
-            final PluginDefinition definition) {
+            PluginDefinition definition) {
         Objects.requireNonNull(definition, "definition");
         if (!"example".equalsIgnoreCase(definition.id())) {
             throw new IllegalArgumentException(
@@ -68,8 +69,7 @@ public record ExampleConfiguration(
         return new ExampleConfiguration(
                 definition.requireEndpoint("source").uri(),
                 properties.requiredPath("download-path"),
-                Duration.ofSeconds(properties.integer(
-                        "request-timeout-seconds", 60)),
+                properties.httpTimeout(HttpTimeoutProperty.REQUEST_TIMEOUT, Duration.ofMinutes(1)),
                 properties.longValue("maximum-bytes", 10_000_000L));
     }
 }

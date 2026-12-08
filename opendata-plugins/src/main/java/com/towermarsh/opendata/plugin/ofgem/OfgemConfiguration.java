@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.ofgem;
 
+import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.config.model.PluginEndpointDefinition;
 import com.towermarsh.opendata.validation.PluginPropertyValues;
@@ -25,7 +26,7 @@ import java.util.Objects;
  * @param archiveDirectory directory containing archived workbooks
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  * @since 2.0.0
  */
 public record OfgemConfiguration(
@@ -56,10 +57,10 @@ public record OfgemConfiguration(
                 "download.output-filename");
         connectTimeout = ValidationRules.requirePositive(
                 connectTimeout,
-                "download.connect-timeout");
+                HttpTimeoutProperty.CONNECT_TIMEOUT.key());
         requestTimeout = ValidationRules.requirePositive(
                 requestTimeout,
-                "download.request-timeout");
+                HttpTimeoutProperty.REQUEST_TIMEOUT.key());
         Objects.requireNonNull(workingDirectory, "workingDirectory");
         Objects.requireNonNull(archiveDirectory, "archiveDirectory");
     }
@@ -84,12 +85,8 @@ public record OfgemConfiguration(
                 properties.text(
                         "download.output-filename",
                         "ofgem-final-levelised-cap-rates.xlsx"),
-                properties.duration(
-                        "download.connect-timeout",
-                        Duration.ofSeconds(30)),
-                properties.duration(
-                        "download.request-timeout",
-                        Duration.ofSeconds(120)),
+                properties.httpTimeout(HttpTimeoutProperty.CONNECT_TIMEOUT),
+                properties.httpTimeout(HttpTimeoutProperty.REQUEST_TIMEOUT, Duration.ofMinutes(2)),
                 properties.booleanValue("archive.original-file", true),
                 Path.of(properties.text(
                         "download.working-directory",

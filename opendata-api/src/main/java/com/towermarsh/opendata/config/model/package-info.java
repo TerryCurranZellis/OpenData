@@ -22,12 +22,13 @@
  * <li>{@link DatasetFormat} &mdash; Supported dataset formats.</li>
  * <li>{@link DownloadStrategyType} &mdash; Download strategy categories available to plugins.</li>
  * <li>{@link EndpointType} &mdash; Semantic purpose of a configured endpoint.</li>
+ * <li>{@link HttpTimeoutProperty} &mdash; Canonical HTTP timeout keys, defaults and legacy conversion.</li>
  * <li>{@link HttpMethod} &mdash; Supported HTTP request methods.</li>
  * <li>{@link PluginPropertyType} &mdash; Declared type of a plugin property value.</li>
  * </ul>
  *
  * @author Terry Curran
  * @since 3.1.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 package com.towermarsh.opendata.config.model;

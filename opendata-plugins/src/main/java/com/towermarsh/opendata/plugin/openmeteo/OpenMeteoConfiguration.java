@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.openmeteo;
 
+import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.validation.PluginPropertyValues;
 import com.towermarsh.opendata.foundation.SqlNames;
@@ -84,10 +85,10 @@ public record OpenMeteoConfiguration(
         ValidationRules.requireText(timezone.getId(), "timezone", 100);
         connectTimeout = ValidationRules.requirePositive(
                 connectTimeout,
-                "connect-timeout-seconds");
+                HttpTimeoutProperty.CONNECT_TIMEOUT.key());
         requestTimeout = ValidationRules.requirePositive(
                 requestTimeout,
-                "request-timeout-seconds");
+                HttpTimeoutProperty.REQUEST_TIMEOUT.key());
 
         startDate = startDate == null ? Optional.empty() : startDate;
         endDate = endDate == null ? Optional.empty() : endDate;
@@ -154,12 +155,8 @@ public record OpenMeteoConfiguration(
                         "timezone",
                         ZoneId::of,
                         "an IANA timezone id"),
-                Duration.ofSeconds(properties.integer(
-                        "connect-timeout-seconds",
-                        30)),
-                Duration.ofSeconds(properties.integer(
-                        "request-timeout-seconds",
-                        60)),
+                properties.httpTimeout(HttpTimeoutProperty.CONNECT_TIMEOUT),
+                properties.httpTimeout(HttpTimeoutProperty.REQUEST_TIMEOUT, Duration.ofMinutes(1)),
                 properties.optionalDate("start-date"),
                 properties.optionalDate("end-date"),
                 properties.integer("default-start-days-ago", 365),

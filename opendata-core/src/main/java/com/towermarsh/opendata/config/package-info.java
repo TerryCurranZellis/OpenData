@@ -17,6 +17,7 @@
  * <li>{@link ConfigurationLoader} &mdash; Loads and merges framework, application and packaged plugin properties.</li>
  * <li>{@link ConfigurationRegistrationService} &mdash; Registers application configuration and validated plugin definitions in SQL Server, then updates the bootstrap file for database-backed operation.</li>
  * <li>{@link ConfigurationService} &mdash; Coordinates configuration loading and validation.</li>
+ * <li>{@link HttpTimeoutProperties} &mdash; Normalises HTTP timeout aliases and configuration-layer precedence.</li>
  * <li>{@link JdbcConfigurationPropertiesSource} &mdash; Loads and stores configuration properties in SQL Server.</li>
  * <li>{@link PluginConfigurationDirectoryScanner} &mdash; Locates plugin definition property files in OpenData configuration folders.</li>
  * <li>{@link PluginDefinitionValidator} &mdash; Validates structural and cross-reference rules for plugin definitions.</li>

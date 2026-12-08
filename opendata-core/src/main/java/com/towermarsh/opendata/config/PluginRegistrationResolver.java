@@ -27,7 +27,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class PluginRegistrationResolver {
 
@@ -87,7 +87,7 @@ public final class PluginRegistrationResolver {
             var properties = source.loadPluginProperties(descriptor.id());
             var definition = loader.load(descriptor.id(), Map.of());
             validateImplementation(definition.implementationClass());
-            result.add(new PluginRegistration(toDescriptor(definition), properties));
+            result.add(new PluginRegistration(toDescriptor(definition), HttpTimeoutProperties.canonicalise(properties)));
         }
         return List.copyOf(result);
     }
@@ -108,7 +108,7 @@ public final class PluginRegistrationResolver {
         var definition = new PropertiesPluginDefinitionLoader(source)
                 .load(requestedPluginId, Map.of());
         validateImplementation(definition.implementationClass());
-        return new PluginRegistration(toDescriptor(definition), properties);
+        return new PluginRegistration(toDescriptor(definition), HttpTimeoutProperties.canonicalise(properties));
     }
 
     /**
@@ -129,7 +129,7 @@ public final class PluginRegistrationResolver {
         var definition = new PropertiesPluginDefinitionLoader(source)
                 .load(pluginId, Map.of());
         validateImplementation(definition.implementationClass());
-        return new PluginRegistration(toDescriptor(definition), properties);
+        return new PluginRegistration(toDescriptor(definition), HttpTimeoutProperties.canonicalise(properties));
     }
 
     /**

@@ -12,7 +12,7 @@ Two independent OpenData plugins, `electric-demand` and `electric-supply`, load 
 
 ## Configuration
 
-Both plugin `.properties` definitions include `start-date` and `end-date` (ISO yyyy-MM-dd, inclusive), `api.base-url`, `api.dataset-id`, and HTTP connection/request timeout seconds. All values are read from OpenData plugin definitions; no environment variables, JVM properties, secrets or API tokens are needed. Edit individual plugin properties to change ranges. Initial backfill defaults to **2009-01-01 through 2025-12-31**; extend end-date to import later years. NESO may revise older records: reruns update existing primary keys.
+Both plugin `.properties` definitions include `start-date` and `end-date` (ISO yyyy-MM-dd, inclusive), `api.base-url`, `api.dataset-id`, and ISO-8601 `http.connect-timeout` and `http.request-timeout` durations (30 seconds and 3 minutes by default). All values are read from OpenData plugin definitions; no environment variables, JVM properties, secrets or API tokens are needed. Edit individual plugin properties to change ranges. Initial backfill defaults to **2009-01-01 through 2025-12-31**; extend end-date to import later years. NESO may revise older records: reruns update existing primary keys.
 
 ## Data definitions
 

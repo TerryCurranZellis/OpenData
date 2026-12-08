@@ -36,3 +36,7 @@ See [shared values inventory](../development/shared-values-inventory-4.5.0.md) f
 ## Consequences and acceptance
 
 All clients use one running application identity. Changes to registered configuration require explicit compatibility decisions. Tests must exercise IDE/classpath and packaged metadata, case-insensitive header replacement, preservation of other headers, bootstrap/runtime default parity and migration precedence. A clean Maven verification and documentation/Javadoc generation are required before merging. Historical release documentation remains historical.
+
+## HTTP timeout implementation
+
+Phase 3/5 uses API `HttpTimeoutProperty` and the canonical `http.connect-timeout` / `http.request-timeout` DURATION keys. Legacy keys are converted when read, with caller overrides taking precedence across aliases. New registrations persist canonical timeout groups; existing SQL rows are not rewritten. The existing provider and Core timeout values remain unchanged. See the [download reference](../reference/download-and-discovery-reference.md) for precedence and migration precautions.

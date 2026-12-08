@@ -13,12 +13,13 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 import com.towermarsh.opendata.config.model.DatasetFormat;
+import com.towermarsh.opendata.config.model.PluginPropertyType;
 import com.towermarsh.opendata.config.model.DownloadStrategyType;
 
 /**
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 class PropertiesPluginDefinitionLoaderTest {
 
@@ -80,5 +81,18 @@ class PropertiesPluginDefinitionLoaderTest {
         assertEquals("octopus", definition.id());
         assertTrue(definition.endpoints().isEmpty());
         assertEquals("data/in", definition.requireProperty("input.directory"));
+    }
+    /** Checks packaged definitions and legacy runtime overrides resolve to canonical durations. */
+    @Test
+    void resolvesCanonicalHttpTimeouts() {
+        var loader = new PropertiesPluginDefinitionLoader();
+        for (var plugin : java.util.List.of("ofgem", "openmeteo", "electric-demand", "electric-supply")) {
+            var definition = loader.load(plugin, Map.of());
+            assertEquals("PT30S", definition.requireProperty("http.connect-timeout"));
+            assertEquals(PluginPropertyType.DURATION, definition.findProperty("http.request-timeout").orElseThrow().type());
+        }
+        var overridden = loader.load("openmeteo", Map.of("property.request-timeout-seconds.value", "95"));
+        assertEquals("PT1M35S", overridden.requireProperty("http.request-timeout"));
+        assertTrue(overridden.findProperty("request-timeout-seconds").isEmpty());
     }
 }
