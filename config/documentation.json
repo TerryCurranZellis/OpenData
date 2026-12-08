@@ -17,6 +17,7 @@
     "revisionHistory": "shared/revision-history.md",
     "generateToc": true,
     "tocDepth": 3,
+    "chmContentsDepth": 3,
     "tocStartNewPage": true,
     "contentStartNewPage": true,
     "numberHeadings": true,

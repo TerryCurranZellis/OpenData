@@ -112,3 +112,7 @@ The native-command runner enforces the configured timeouts (seconds): `processTi
 Generate the end-user Help with `.\scripts\Build-Documentation.ps1 -Document UserGuide -Format Chm`. OpenData looks for `OpenData-User-Guide.chm` in the installed `app/help` folder or the source checkout's `docs/build` directory (including `help/UserGuide`). Launching from a nested Maven module is supported. If Help is missing or cannot be launched, the built-in JavaFX Help viewer remains available.
 
 `Build-Windows-Package.ps1` builds the User Guide CHM before packaging by default, requiring Pandoc and Microsoft HTML Help Workshop. Use `-SkipHelpBuild` to reuse an existing published CHM or deliberately package without compiled Help when it is unavailable. A failed automatic Help build stops packaging rather than silently distributing stale Help. Other manuals are not packaged.
+
+## Hierarchical CHM navigation
+
+The CHM build uses `docs/_filters/chm-contents.lua` to create a nested `.hhc` sitemap directly from the same Pandoc document that generates `index.htm`. The Contents panel links to actual heading anchors, excludes `.unlisted` headings and supports `defaultDocument.chmContentsDepth` (default 3, range 1–6) with per-manifest overrides. The in-page TOC and full-text search remain unchanged. Rebuild a CHM to refresh its navigation; no Java rebuild is needed for an already updated Help launcher.
