@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.plugin.electricdemand.finalise;
+package com.towermarsh.opendata.plugin.electricdemand;
 
 import com.towermarsh.opendata.plugin.PluginMetrics;
 import com.towermarsh.opendata.plugin.neso.NesoExtraction;

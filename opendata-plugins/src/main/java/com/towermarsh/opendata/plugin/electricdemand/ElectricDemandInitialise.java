@@ -3,14 +3,13 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.plugin.electricdemand.initialise;
+package com.towermarsh.opendata.plugin.electricdemand;
 
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
 import com.towermarsh.opendata.plugin.neso.NesoExtraction;
 import com.towermarsh.opendata.plugin.neso.NesoSettings;
 import com.towermarsh.opendata.plugin.electricdemand.extract.ElectricDemandExtract;
-import com.towermarsh.opendata.plugin.electricdemand.finalise.ElectricDemandFinalise;
 import com.towermarsh.opendata.plugin.electricdemand.load.ElectricDemandLoad;
 import com.towermarsh.opendata.plugin.electricdemand.transform.ElectricDemandTransform;
 import java.util.Objects;
