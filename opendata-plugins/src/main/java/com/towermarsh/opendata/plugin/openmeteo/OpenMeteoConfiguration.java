@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.plugin.openmeteo.initialise;
+package com.towermarsh.opendata.plugin.openmeteo;
 
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.validation.PluginPropertyValues;

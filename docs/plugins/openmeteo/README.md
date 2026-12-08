@@ -62,3 +62,7 @@ application startup.
 See [architecture](../../architecture/026-openmeteo-historical-weather-architecture.md),
 [plugin reference](../../reference/openmeteo-plugin.md) and
 [schema reference](../../reference/openmeteo-schema.md).
+
+## Java package layout
+
+The root `com.towermarsh.opendata.plugin.openmeteo` package contains the plugin entry point, registration, typed configuration, initialisation/orchestration and finalisation classes. The `extract`, `transform` (including `model` and `validate`) and `load` subpackages retain their existing responsibilities. The five runtime stages and their execution order are unchanged.

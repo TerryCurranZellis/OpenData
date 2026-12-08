@@ -6,7 +6,7 @@ package com.towermarsh.opendata.plugin.openmeteo.load;
 
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
-import com.towermarsh.opendata.plugin.openmeteo.initialise.OpenMeteoConfiguration;
+import com.towermarsh.opendata.plugin.openmeteo.OpenMeteoConfiguration;
 import com.towermarsh.opendata.plugin.openmeteo.transform.model.DailyWeatherRecord;
 import java.util.List;
 import java.util.Objects;

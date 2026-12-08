@@ -4,7 +4,7 @@
  */
 package com.towermarsh.opendata.plugin.openmeteo.extract;
 
-import com.towermarsh.opendata.plugin.openmeteo.initialise.OpenMeteoConfiguration;
+import com.towermarsh.opendata.plugin.openmeteo.OpenMeteoConfiguration;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.Objects;

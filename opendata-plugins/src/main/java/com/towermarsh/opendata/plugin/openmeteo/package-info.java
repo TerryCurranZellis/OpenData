@@ -4,11 +4,20 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 /**
- * Open-Meteo plugin entry points.
+ * Open-Meteo plugin entry points, registration, typed configuration and lifecycle orchestration.
+ * Extraction, transformation and loading remain in their respective subpackages.
  *
  * <h2>Classes</h2>
  * <ul>
- * <li>{@link OpenMeteoPlugin} &mdash; Open-Meteo plugin entry point; delegates flow control to Initialise.</li>
+ * <li>{@link OpenMeteoPlugin} &mdash; Plugin entry point.</li>
+ * <li>{@link RegisterPlugin} &mdash; Plugin registration.</li>
+ * <li>{@link OpenMeteoInitialise} &mdash; Controls the plugin flow.</li>
+ * <li>{@link OpenMeteoFinalise} &mdash; Cleanup and final reporting.</li>
+ * </ul>
+ *
+ * <h2>Records</h2>
+ * <ul>
+ * <li>{@link OpenMeteoConfiguration} &mdash; Typed API and persistence configuration.</li>
  * </ul>
  *
  * @author Terry Curran

@@ -4,7 +4,7 @@
  */
 package com.towermarsh.opendata.plugin.openmeteo.transform;
 
-import com.towermarsh.opendata.plugin.openmeteo.initialise.OpenMeteoConfiguration;
+import com.towermarsh.opendata.plugin.openmeteo.OpenMeteoConfiguration;
 import com.towermarsh.opendata.plugin.openmeteo.transform.model.DailyWeatherRecord;
 import com.towermarsh.opendata.plugin.openmeteo.transform.validate.OpenMeteoResponseValidator;
 import java.util.List;

@@ -2,7 +2,7 @@
  * Copyright © 2026 Terry Curran; S
  * PDX-License-Identifier: Apache-2.0 
 */
-package com.towermarsh.opendata.plugin.openmeteo.initialise;
+package com.towermarsh.opendata.plugin.openmeteo;
 
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
@@ -10,7 +10,6 @@ import com.towermarsh.opendata.plugin.openmeteo.extract.OpenMeteoExtract;
 import com.towermarsh.opendata.plugin.openmeteo.transform.OpenMeteoTransform;
 import com.towermarsh.opendata.plugin.openmeteo.transform.model.DailyWeatherRecord;
 import com.towermarsh.opendata.plugin.openmeteo.load.OpenMeteoLoad;
-import com.towermarsh.opendata.plugin.openmeteo.finalise.OpenMeteoFinalise;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;

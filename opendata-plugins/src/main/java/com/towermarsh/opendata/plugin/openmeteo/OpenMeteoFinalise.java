@@ -2,7 +2,7 @@
  * Copyright © 2026 Terry Curran
  * SPDX-License-Identifier: Apache-2.0 
  */
-package com.towermarsh.opendata.plugin.openmeteo.finalise;
+package com.towermarsh.opendata.plugin.openmeteo;
 
 import com.towermarsh.opendata.plugin.PluginMetrics;
 import java.util.logging.Level;

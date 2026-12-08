@@ -8,8 +8,6 @@ import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.plugin.OpenDataPlugin;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
-import com.towermarsh.opendata.plugin.openmeteo.initialise.OpenMeteoConfiguration;
-import com.towermarsh.opendata.plugin.openmeteo.initialise.OpenMeteoInitialise;
 import com.towermarsh.opendata.plugin.openmeteo.transform.model.DailyWeatherRecord;
 import java.time.LocalDate;
 import java.util.List;
