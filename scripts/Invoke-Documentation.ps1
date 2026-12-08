@@ -213,6 +213,7 @@ function Invoke-Documentation {
   # Invoke-DocumentationNativeCommand
   #-------------------------------------------------------------------------------
   function Invoke-DocumentationNativeCommand {
+    [CmdletBinding()]
     param(
       [Parameter(Mandatory)]
       [string] $Executable,
@@ -221,32 +222,113 @@ function Invoke-Documentation {
       [string[]] $Arguments,
 
       [Parameter(Mandatory)]
-      [string] $Context
+      [string] $Context,
+
+      [ValidateRange(1, 2147483)]
+      [int] $TimeoutSeconds = 300
     )
 
     $command = Get-Command -Name $Executable -CommandType Application -ErrorAction Stop |
-    Select-Object -First 1
+      Select-Object -First 1
 
-    # Windows PowerShell 5.1 (including ISE) can turn native stderr into
-    # ErrorRecords. Pandoc and its PDF engine also use stderr for warnings.
-    # Scope these preferences to this function; retain strict error handling
-    # for PowerShell operations elsewhere in the build.
-    $ErrorActionPreference = 'Continue'
-    $PSNativeCommandUseErrorActionPreference = $false
+    $startInfo = New-Object System.Diagnostics.ProcessStartInfo
+    $startInfo.FileName = $command.Path
+    $startInfo.WorkingDirectory = (Get-Location -PSProvider FileSystem).ProviderPath
+    $startInfo.UseShellExecute = $false
+    $startInfo.CreateNoWindow = $true
+    $startInfo.RedirectStandardOutput = $true
+    $startInfo.RedirectStandardError = $true
+    $startInfo.RedirectStandardInput = $true
 
-    & $command.Path @Arguments 2>&1 |
-    ForEach-Object {
-      if ($_ -is [Management.Automation.ErrorRecord] -and
-      $_.FullyQualifiedErrorId -notmatch '^NativeCommandError(?:Message)?(?:,|$)') {
-        # A PowerShell invocation error is not ordinary native stderr.
-        throw $_
+    # ArgumentList is available in modern .NET, but not Windows PowerShell 5.1.
+    if ($null -ne $startInfo.PSObject.Properties['ArgumentList']) {
+      foreach ($argument in $Arguments) {
+        $startInfo.ArgumentList.Add($argument)
       }
-      Write-Verbose -Message $_.ToString()
+    } else {
+      $quotedArguments = foreach ($argument in $Arguments) {
+        $escaped = $argument -replace '(\\*)"', '$1$1\"'
+        $escaped = $escaped -replace '(\\+)$', '$1$1'
+        '"' + $escaped + '"'
+      }
+      $startInfo.Arguments = $quotedArguments -join ' '
     }
 
-    $exitCode = $LASTEXITCODE
-    if ($null -eq $exitCode -or $exitCode -ne 0) {
-      throw ('{0} failed (exit code {1}): {2}' -f $Executable, $exitCode, $Context)
+    $process = New-Object System.Diagnostics.Process
+    $process.StartInfo = $startInfo
+    $started = $false
+
+    try {
+      Write-Verbose -Message (
+        'Starting {0}: {1} (timeout: {2} seconds)' -f $Executable, $Context, $TimeoutSeconds)
+      $started = $process.Start()
+      if (-not $started) {
+        throw ('Unable to start {0}: {1}' -f $Executable, $Context)
+      }
+
+      # Close stdin and drain both streams concurrently to avoid pipe deadlocks.
+      $process.StandardInput.Close()
+      $stdoutTask = $process.StandardOutput.ReadToEndAsync()
+      $stderrTask = $process.StandardError.ReadToEndAsync()
+
+      if (-not $process.WaitForExit([int]($TimeoutSeconds * 1000))) {
+        throw ('{0} timed out after {1} seconds: {2}' -f $Executable, $TimeoutSeconds, $Context)
+      }
+
+      $streams = [System.Threading.Tasks.Task[]] @($stdoutTask, $stderrTask)
+      if (-not [System.Threading.Tasks.Task]::WaitAll($streams, 5000)) {
+        throw ('Process output streams did not close: {0}' -f $Context)
+      }
+
+      $stdout = $stdoutTask.Result
+      $stderr = $stderrTask.Result
+      if (-not [string]::IsNullOrWhiteSpace($stdout)) {
+        Write-Verbose -Message $stdout
+      }
+      if (-not [string]::IsNullOrWhiteSpace($stderr)) {
+        Write-Verbose -Message $stderr
+      }
+      if ($process.ExitCode -ne 0) {
+        throw ('{0} failed (exit code {1}): {2}{3}{4}' -f
+          $Executable, $process.ExitCode, $Context, [Environment]::NewLine, $stderr)
+      }
+    } finally {
+      try {
+        if ($started -and -not $process.HasExited) {
+          # Modern .NET supports killing the entire tree; on Windows PowerShell
+          # 5.1 use taskkill with a bounded wait, then fall back to Kill().
+          try {
+            if ($null -ne $process.GetType().GetMethod('Kill', [type[]] @([bool]))) {
+              $process.Kill($true)
+            } else {
+              $killer = New-Object System.Diagnostics.Process
+              try {
+                $killer.StartInfo.FileName = Join-Path $env:SystemRoot 'System32\taskkill.exe'
+                $killer.StartInfo.Arguments = '/PID {0} /T /F' -f $process.Id
+                $killer.StartInfo.UseShellExecute = $false
+                $killer.StartInfo.CreateNoWindow = $true
+                if ($killer.Start() -and -not $killer.WaitForExit(5000)) {
+                  $killer.Kill()
+                }
+              } finally {
+                $killer.Dispose()
+              }
+            }
+          } catch {
+            Write-Warning ('Unable to terminate the full process tree for {0}: {1}' -f $Context, $_.Exception.Message)
+          }
+          if (-not $process.HasExited) {
+            $process.Kill()
+          }
+          if (-not $process.WaitForExit(5000)) {
+            Write-Warning ('Process did not exit after termination: {0}' -f $Context)
+          }
+        }
+      } catch {
+        Write-Warning ('Process cleanup failed for {0}: {1}' -f $Context, $_.Exception.Message)
+      } finally {
+        $process.Dispose()
+      }
     }
   }
 
@@ -1176,18 +1258,39 @@ Install HTML Help Workshop or add hhc.exe to PATH.
       (Get-Item -LiteralPath $pdf).LastWriteTimeUtc -ge $svg.LastWriteTimeUtc) {
         continue
       }
-      if ($null -ne $rsvg) {
-        Invoke-DocumentationNativeCommand -Executable $rsvg.Path `
-        -Arguments @('-f', 'pdf', '-o', $pdf, $svg.FullName) `
-        -Context ('Convert SVG asset {0}' -f $svg.FullName)
-      } else {
-        Invoke-DocumentationNativeCommand -Executable $inkscape.Path `
-        -Arguments @($svg.FullName, '--export-type=pdf', ('--export-filename={0}' -f $pdf), '--export-area-drawing') `
-        -Context ('Convert SVG asset {0}' -f $svg.FullName)
-      }
-      if (-not (Test-Path -LiteralPath $pdf -PathType Leaf) -or
-      (Get-Item -LiteralPath $pdf).Length -eq 0) {
-        throw ('Unable to create the PDF diagram asset: {0}' -f $pdf)
+      # Never leave a failed conversion in the timestamp-based PDF cache.
+      $temporaryPdf = Join-Path -Path $diagramDirectory -ChildPath (
+        '.{0}.{1}.partial.pdf' -f $svg.BaseName, [guid]::NewGuid().ToString('N'))
+      try {
+        $timeout = [int](Get-ObjectProperty -Object $config -Name 'svgConversionTimeoutSeconds' -DefaultValue 120)
+        if ($null -ne $rsvg) {
+          Invoke-DocumentationNativeCommand -Executable $rsvg.Path `
+            -Arguments @('-f', 'pdf', '-o', $temporaryPdf, $svg.FullName) `
+            -Context ('Convert SVG asset {0}' -f $svg.FullName) `
+            -TimeoutSeconds $timeout
+        } else {
+          Invoke-DocumentationNativeCommand -Executable $inkscape.Path `
+            -Arguments @($svg.FullName, '--export-type=pdf', ('--export-filename={0}' -f $temporaryPdf), '--export-area-drawing') `
+            -Context ('Convert SVG asset {0}' -f $svg.FullName) `
+            -TimeoutSeconds $timeout
+        }
+        if (-not (Test-Path -LiteralPath $temporaryPdf -PathType Leaf) -or
+            (Get-Item -LiteralPath $temporaryPdf).Length -eq 0) {
+          throw ('Unable to create the PDF diagram asset: {0}' -f $pdf)
+        }
+        if (Test-Path -LiteralPath $pdf -PathType Leaf) {
+          [IO.File]::Replace($temporaryPdf, $pdf, $null)
+        } else {
+          [IO.File]::Move($temporaryPdf, $pdf)
+        }
+      } finally {
+        if (Test-Path -LiteralPath $temporaryPdf -PathType Leaf) {
+          try {
+            Remove-Item -LiteralPath $temporaryPdf -Force -ErrorAction Stop
+          } catch {
+            Write-Warning ('Unable to remove incomplete PDF asset {0}: {1}' -f $temporaryPdf, $_.Exception.Message)
+          }
+        }
       }
     }
   }
@@ -1580,7 +1683,8 @@ Install HTML Help Workshop or add hhc.exe to PATH.
 
     Invoke-DocumentationNativeCommand -Executable 'pandoc' `
     -Arguments $arguments `
-    -Context ('Generate HTML Help topic for {0}' -f $Manifest.Id)
+    -Context ('Generate HTML Help topic for {0}' -f $Manifest.Id) `
+            -TimeoutSeconds ([int](Get-ObjectProperty -Object $config -Name 'processTimeoutSeconds' -DefaultValue 300))
 
     if (-not (Test-Path -LiteralPath $topicFile -PathType Leaf)) {
       throw ('HTML Help topic was not created: {0}' -f $topicFile)
@@ -1768,7 +1872,8 @@ Install HTML Help Workshop or add hhc.exe to PATH.
           'Html' {
             Invoke-DocumentationNativeCommand -Executable 'pandoc' `
             -Arguments ($baseArgs + @('--embed-resources', ('--css={0}' -f $css), '--output', $output)) `
-            -Context ('Build {0} HTML output' -f $Manifest.Id)
+            -Context ('Build {0} HTML output' -f $Manifest.Id) `
+            -TimeoutSeconds ([int](Get-ObjectProperty -Object $config -Name 'processTimeoutSeconds' -DefaultValue 300))
           }
           'Docx' {
             $reference = $DocxReference
@@ -1786,7 +1891,8 @@ Install HTML Help Workshop or add hhc.exe to PATH.
             }
             Invoke-DocumentationNativeCommand -Executable 'pandoc' `
             -Arguments ($arguments + @('--output', $output)) `
-            -Context ('Build {0} DOCX output' -f $Manifest.Id)
+            -Context ('Build {0} DOCX output' -f $Manifest.Id) `
+            -TimeoutSeconds ([int](Get-ObjectProperty -Object $config -Name 'processTimeoutSeconds' -DefaultValue 300))
             Set-DocxPageLayout -Path $output `
             -PortraitWidthCm $config.portraitImageWidthCm `
             -PortraitHeightCm $config.portraitImageHeightCm `
@@ -1813,7 +1919,8 @@ Install HTML Help Workshop or add hhc.exe to PATH.
               )
               Invoke-DocumentationNativeCommand -Executable 'pandoc' `
                 -Arguments $arguments `
-                -Context ('Build {0} PDF output' -f $Manifest.Id)
+                -Context ('Build {0} PDF output' -f $Manifest.Id) `
+            -TimeoutSeconds ([int](Get-ObjectProperty -Object $config -Name 'pdfTimeoutSeconds' -DefaultValue 600))
               if (-not (Test-Path -LiteralPath $temporaryPdf -PathType Leaf) -or
                   (Get-Item -LiteralPath $temporaryPdf).Length -eq 0) {
                 throw ('PDF output was not created or is empty: {0}' -f $output)
