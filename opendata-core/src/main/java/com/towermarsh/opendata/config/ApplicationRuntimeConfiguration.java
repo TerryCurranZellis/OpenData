@@ -17,7 +17,7 @@ import java.util.Objects;
  * @param database database connection and pool settings
  * @param execution plugin execution settings
  * @param logging logging settings
-  *
+ *
  * @author Terry Curran
  * @since 4.0.0
  * @version 4.5.0
@@ -34,8 +34,8 @@ public record ApplicationRuntimeConfiguration(
     private static final int DEFAULT_LOG_FILE_COUNT = 10;
     private static final boolean DEFAULT_LOG_APPEND = true;
 
-    /** 
-     * Validates and normalises record components. 
+    /**
+     * Validates and normalises record components.
      */
     public ApplicationRuntimeConfiguration {
         Objects.requireNonNull(database, "database");
@@ -46,7 +46,8 @@ public record ApplicationRuntimeConfiguration(
     /**
      * Loads packaged runtime configuration and overlays caller-supplied values.
      *
-     * @param overrides application-level override values without the `application.` prefix
+     * @param overrides application-level override values without the
+     * `application.` prefix
      * @return resolved runtime configuration
      */
     public static ApplicationRuntimeConfiguration load(Map<String, String> overrides) {
@@ -78,7 +79,8 @@ public record ApplicationRuntimeConfiguration(
                 properties.integer("database.pool.max-total", DatabasePoolConfiguration.DEFAULT_MAX_TOTAL),
                 properties.integer("database.pool.max-idle", DatabasePoolConfiguration.DEFAULT_MAX_IDLE),
                 properties.integer("database.pool.min-idle", DatabasePoolConfiguration.DEFAULT_MIN_IDLE),
-                Duration.ofSeconds(properties.integer("database.pool.max-wait-seconds", DatabasePoolConfiguration.DEFAULT_MAX_WAIT_SECONDS)),
+                Duration.ofSeconds(properties.integer("database.pool.max-wait-seconds",
+                        DatabasePoolConfiguration.DEFAULT_MAX_WAIT_SECONDS)),
                 properties.text("database.pool.validation-query", DatabasePoolConfiguration.DEFAULT_VALIDATION_QUERY));
         var execution = new ExecutionConfiguration(
                 properties.integer("execution.max-parallel-plugins", DEFAULT_MAX_PARALLEL_PLUGINS),

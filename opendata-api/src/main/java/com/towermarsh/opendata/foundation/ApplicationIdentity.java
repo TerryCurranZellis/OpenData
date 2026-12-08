@@ -20,7 +20,10 @@ import java.util.Properties;
  * @since 4.5.0
  * @version 4.5.0
  */
-public record ApplicationIdentity(String productName, String version, String projectUrl) {
+public record ApplicationIdentity(
+        String productName, 
+        String version, 
+        String projectUrl) {
 
     private static final ApplicationIdentity CURRENT = load();
 
