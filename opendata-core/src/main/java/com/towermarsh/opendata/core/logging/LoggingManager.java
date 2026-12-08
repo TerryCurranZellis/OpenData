@@ -1,3 +1,4 @@
+
 /*
  * Copyright © 2026 Terry Curran
  *
@@ -11,32 +12,46 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Optional;
 import java.util.logging.ConsoleHandler;
 import java.util.logging.FileHandler;
 import java.util.logging.Level;
-import java.util.Optional;
 import java.util.logging.Logger;
 
 /**
  * Central java util logging configuration.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 @SuppressWarnings("ClassWithMultipleLoggers")
 public class LoggingManager {
 
     private static final String LOGGER_NAME = "com.towermarsh.opendata";
+
+    private static final String JAVAFX_CONFIGURATION_WARNING
+            = "Unsupported JavaFX configuration:";
+
     /**
-     * use to include in log file name
+     * Used to include the startup timestamp in the log file name.
      */
     private static final DateTimeFormatter STARTUP_TIMESTAMP_FORMAT
             = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+
     private static final String STARTUP_TIMESTAMP
             = LocalDateTime.now().format(STARTUP_TIMESTAMP_FORMAT);
+
     private static final Logger ROOT = Logger.getLogger("");
     private static final Logger LOGGER = Logger.getLogger(LOGGER_NAME);
+
+    private static final Logger JAVAFX_LOGGER
+            = Logger.getLogger("javafx");
+
+    private static final Logger PDFBOX_FONT_LOGGER
+            = Logger.getLogger("org.apache.fontbox.ttf.PostScriptTable");
+
     private static final Object LOCK = new Object();
+
     private static volatile Path activeLogDirectory;
 
     /**
@@ -52,36 +67,36 @@ public class LoggingManager {
      * @throws IOException if logging cannot be initialised
      */
     public static void initialise(Path logDirectory) throws IOException {
-        configure(new LoggingConfiguration(logDirectory, 10_485_760, 10, true), false);
+        configure(new LoggingConfiguration(
+                logDirectory, 10_485_760, 10, true), false);
     }
 
     /**
-     *
      * Configures console and file logging handlers.
      *
      * @param configuration logging configuration
-     * @param verbose whether `FINE` logging should be enabled
+     * @param verbose whether FINE logging should be enabled
      * @throws IOException if a file handler cannot be created
      */
     public static void configure(
-            LoggingConfiguration configuration, 
+            LoggingConfiguration configuration,
             boolean verbose) throws IOException {
         synchronized (LOCK) {
             Files.createDirectories(configuration.directory());
-            activeLogDirectory = configuration.directory().toAbsolutePath().normalize();
+            activeLogDirectory = configuration.directory()
+                    .toAbsolutePath()
+                    .normalize();
             for (var handler : ROOT.getHandlers()) {
                 ROOT.removeHandler(handler);
                 handler.close();
             }
             var level = verbose ? Level.FINE : Level.INFO;
             ROOT.setLevel(level);
-
             var formatter = new ContextualLogFormatter();
             var console = new ConsoleHandler();
             console.setLevel(level);
             console.setFormatter(formatter);
             ROOT.addHandler(console);
-
             var pattern = configuration.directory()
                     .resolve("opendata-" + STARTUP_TIMESTAMP + "-%g.log")
                     .toString();
@@ -94,10 +109,26 @@ public class LoggingManager {
             file.setFormatter(formatter);
             ROOT.addHandler(file);
             LOGGER.setLevel(level);
-            // Suppress non-critical PDFBox font metadata warnings.
-            Logger.getLogger("org.apache.fontbox.ttf.PostScriptTable")
-                    .setLevel(Level.SEVERE);
+            configureFilters();
         }
+    }
+
+    /**
+     * Configures third-party logging filters to suppress known non-critical
+     * warnings while retaining other diagnostic messages.
+     *
+     * @since 4.5.0
+     */
+    private static void configureFilters() {
+        // Suppress non-critical PDFBox font metadata warnings.
+        PDFBOX_FONT_LOGGER.setLevel(Level.SEVERE);
+        // Suppress the JavaFX unnamed module configuration warning.
+        JAVAFX_LOGGER.setFilter(record -> {
+            var message = record.getMessage();
+            return !(Level.WARNING.equals(record.getLevel())
+                    && message != null
+                    && message.startsWith(JAVAFX_CONFIGURATION_WARNING));
+        });
     }
 
     /**
