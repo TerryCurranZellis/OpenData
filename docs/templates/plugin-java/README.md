@@ -30,12 +30,12 @@ plugin.
 ## Template stages
 
 - `ExamplePlugin` is the thin framework entry point;
-- `initialise` owns typed configuration and orchestration;
-- `extract` obtains the source representation;
+- the root owns typed configuration, initialisation, orchestration and finalisation;
+- `extract` downloads and obtains the source representation;
 - `transform` creates immutable records;
 - `transform.validate` enforces provider and cross-record rules;
 - `load` applies dry-run policy and delegates to the repository;
-- `finalise` owns cleanup/archive/reporting.
+- root finalisation owns cleanup/archive/reporting.
 
 `ExampleConfiguration` demonstrates shared URI/path/duration/long parsing.
 `ExampleLoader` demonstrates a transaction and insert batch. Replace the example

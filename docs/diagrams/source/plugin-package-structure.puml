@@ -1,12 +1,10 @@
 @startwbs
 !include _opendata-style.iuml
 title Provider plugin package structure
-* plugin.<provider>
-** initialise
+* plugin.<provider>\n(entry point, registration, configuration,\ninitialisation and finalisation)
 ** extract
 ** transform
 *** model
 *** validate
 ** load
-** finalise
 @endwbs

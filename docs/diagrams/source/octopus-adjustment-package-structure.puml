@@ -1,10 +1,8 @@
 @startwbs
 !include _opendata-style.iuml
 title Octopus adjustment package structure
-* plugin.octopusadjustment
-** initialise
+* plugin.octopusadjustment\n(entry point, registration, configuration,\ninitialisation and finalisation)
 ** extract
 ** transform
 ** load
-** finalise
 @endwbs

@@ -34,6 +34,8 @@ Common and Plugins. Core itself depends on API only.
 Every plugin follows the same five steps: **initialise** (configuration and
 orchestration), **extract**, **transform**, **load** and **finalise**
 (always runs; archives or deletes working files and reports statistics).
+Initialisation, configuration and finalisation classes reside in the provider root, while `extract`, `transform` and `load` are separate packages. Optional model and validation packages remain beneath `transform`. The package layout does not change the five runtime stages.
+
 Every plugin also supplies a `RegisterPlugin` class (an implementation of
 `PluginRegistrar`) beside its `OpenDataPlugin`. When a plugin is registered,
 `JdbcPluginRegistry.installPluginSchema` locates it by convention and runs it so

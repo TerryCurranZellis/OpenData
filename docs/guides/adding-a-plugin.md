@@ -121,8 +121,7 @@ registered, from the CLI, the GUI **Register** and **Register from File**
 actions, so no separate installation script is needed. Grant the
 `opendata_app` role on the plugin schema in the script when that role exists.
 
-Implement the five steps in sub-packages `initialise`, `extract`, `transform`,
-`load` and `finalise` below `plugin.<id>`.
+Implement initialisation, typed configuration, orchestration and finalisation in the `plugin.<id>` root alongside the entry point and registrar. Use `extract`, `transform` and `load` for their respective stages; keep optional `model` and `validate` packages beneath `transform`. The five-stage runtime lifecycle is unchanged.
 
 ## 6. Select the persistence strategy
 

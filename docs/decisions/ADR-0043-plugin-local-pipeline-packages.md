@@ -1,6 +1,6 @@
 # ADR-0043: Organise provider code as plugin-local pipeline packages
 
-- **Status:** Accepted
+- **Status:** Superseded in part by [ADR-0068](ADR-0068-simplified-plugin-package-structure.md) (package layout only; provider ownership remains accepted)
 - **Date:** 26 July 2026
 - **Decision owners:** OpenData maintainers
 

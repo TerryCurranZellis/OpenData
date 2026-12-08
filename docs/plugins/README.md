@@ -32,13 +32,15 @@ opendata --plugin octopus --unregister
 
 ## Active pipeline pattern
 
+The five runtime stages use four principal Java packages. Optional model and validation subpackages remain under `transform`. Shared NESO and Octopus support packages are unchanged.
+
 | Step | Package | Responsibility |
 |---|---|---|
-| Initialise | `initialise` | Build typed configuration and control stage order |
+| Initialise | Provider root | Build typed configuration and control stage order |
 | Extract | `extract` | Acquire or read source data |
 | Transform | `transform` | Parse, validate and create typed records |
 | Load | `load` | Persist transactionally or return dry-run metrics |
-| Finalise | `finalise` | Archive/cleanup successful source artefacts and report completion |
+| Finalise | Provider root | Archive/cleanup successful source artefacts and report completion |
 
 Ofgem, OpenMeteo and Octopus support side-effect-free dry runs. Octopus dry run
 skips completion-ledger access, parses every matching input PDF and does not move

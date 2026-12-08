@@ -20,14 +20,12 @@ com.towermarsh.opendata.plugin.<plugin-id>
 
 | Location | Responsibility |
 |---|---|
-| plugin root | Thin `OpenDataPlugin` facade and stable plugin ID |
-| `initialise` | Typed configuration and complete stage orchestration |
+| plugin root | `OpenDataPlugin` facade, stable plugin ID, registration, typed configuration, initialisation, stage orchestration and finalisation |
 | `extract` | Obtain source files/responses and decode source representation |
 | `transform` | Convert extracted values into provider domain records |
 | `transform.model` | Immutable provider records |
 | `transform.validate` | Provider response and cross-record validation |
 | `load` | Provider SQL, natural keys, idempotency, locks and load counts |
-| `finalise` | Cleanup, archive/post-processing and final reporting |
 
 The root class exposes a public constructor accepting
 `com.towermarsh.opendata.config.model.PluginDefinition` because
@@ -56,13 +54,13 @@ patterns match the data. Set-based and replacement repositories remain explicit.
 
 ## Stage rules
 
-- `initialise` controls stage order and calls `finalise` from a `finally` block
+- The root initialisation class controls stage order and calls the root finalisation class from a `finally` block
   when cleanup must occur after both success and failure.
 - `extract` may use shared download and parser infrastructure but owns
   provider-specific source interpretation.
 - `transform` has no database side effects.
 - `load` is the only stage that writes provider data.
-- `finalise` must not conceal the primary failure. If archive movement follows a
+- Finalisation must not conceal the primary failure. If archive movement follows a
   committed database transaction, the operational consequence must be
   documented.
 - dry run returns accurate read/skipped metrics without invoking load or any
@@ -93,9 +91,6 @@ Plugins do not create an unrelated parallel exception hierarchy. Provider code
 may throw meaningful Java or shared OpenData exceptions; the framework
 `PluginExceptionHandler` adds plugin identity at the execution boundary.
 
-## Compatibility code
+## Package boundaries
 
-Provider-local helper packages such as `config` or `download` MAY be used when
-they have one clear owner and are called from the lifecycle. Do not maintain
-duplicate active implementations in both a helper package and a stage package.
-New work must not extend compatibility debt.
+Do not create separate `initialise`, `finalise`, `config` or `download` packages. Put configuration and lifecycle classes in the provider root, source acquisition in `extract`, data manipulation in `transform` (with optional `model` and `validate` subpackages), and persistence in `load`. Keep the existing shared `plugin.neso` and `plugin.octopus.common` package hierarchies intact. Tests mirror their production owners. See [ADR-0068](../decisions/ADR-0068-simplified-plugin-package-structure.md).

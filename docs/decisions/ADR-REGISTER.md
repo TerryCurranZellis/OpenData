@@ -62,7 +62,7 @@
 | [ADR-0040](ADR-0040-openmeteo-relational-storage.md) | Store OpenMeteo data in dedicated relational tables | Accepted | Implemented |
 | [ADR-0041](ADR-0041-contextual-jul-for-concurrent-plugins.md) | Add task context to `java.util.logging` | Accepted | Implemented |
 | [ADR-0042](ADR-0042-side-effect-free-dry-run.md) | Keep dry runs free of persistent side effects | Accepted | Implemented |
-| [ADR-0043](ADR-0043-plugin-local-pipeline-packages.md) | Organise provider code as plugin-local pipeline packages | Accepted | Implemented |
+| [ADR-0043](ADR-0043-plugin-local-pipeline-packages.md) | Organise provider code as plugin-local pipeline packages | Superseded in part | Package layout revised by ADR-0068; provider ownership retained |
 | [ADR-0044](ADR-0044-octopus-energy.md) | Process local Octopus Energy statement PDFs | Accepted | Write and dry-run paths implemented; live acceptance pending |
 | [ADR-0045](ADR-0045-documentation-delivery-baseline.md) | Standardise the documentation delivery baseline | Accepted | Implemented |
 | [ADR-0046](ADR-0046-manifest-driven-documentation-engine.md) | Use a manifest-driven documentation engine | Accepted | Implemented |
@@ -87,4 +87,5 @@
 | [ADR-0065](ADR-0065-generic-utilities-and-shared-functionality.md) | Generic utilities and shared functionality| Pending |Future development |
 | [ADR-0066](ADR-0066-uk-postcodes-and-population.md) | UK postcodes and population| Pending | Future development |
 | [ADR-0067](ADR-0067-executable-launcher-module.md) | Use an executable Java launcher module | Accepted | NetBeans execution validated; full acceptance pending |
+| [ADR-0068](ADR-0068-simplified-plugin-package-structure.md) | Simplify provider implementation package structure | Accepted | Five runtime stages unchanged; family sharing retained |
 :::
