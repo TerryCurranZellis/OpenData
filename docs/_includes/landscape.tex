@@ -1,2 +1,17 @@
 \usepackage{pdflscape}
 \usepackage{graphicx}
+
+% Reserve room for figure captions and float spacing. Use the current
+% text height so the limit also follows pdflscape's page orientation.
+\makeatletter
+\newcommand{\OpenDataMaxImageHeight}{%
+  \ifdim\Gin@nat@height>0.85\textheight
+    0.85\textheight
+  \else
+    \Gin@nat@height
+  \fi
+}
+\AtBeginDocument{%
+  \setkeys{Gin}{height=\OpenDataMaxImageHeight,keepaspectratio}%
+}
+\makeatother

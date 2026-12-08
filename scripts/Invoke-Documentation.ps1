@@ -209,6 +209,47 @@ Output format: All, Html, Docx, Pdf, Chm or None.
     }
   }
   #-------------------------------------------------------------------------------
+  # Invoke-DocumentationNativeCommand
+  #-------------------------------------------------------------------------------
+  function Invoke-DocumentationNativeCommand {
+    param(
+      [Parameter(Mandatory)]
+      [string] $Executable,
+
+      [Parameter(Mandatory)]
+      [string[]] $Arguments,
+
+      [Parameter(Mandatory)]
+      [string] $Context
+    )
+
+    $command = Get-Command -Name $Executable -CommandType Application -ErrorAction Stop |
+      Select-Object -First 1
+
+    # Windows PowerShell 5.1 (including ISE) can turn native stderr into
+    # ErrorRecords. Pandoc and its PDF engine also use stderr for warnings.
+    # Scope these preferences to this function; retain strict error handling
+    # for PowerShell operations elsewhere in the build.
+    $ErrorActionPreference = 'Continue'
+    $PSNativeCommandUseErrorActionPreference = $false
+
+    & $command.Path @Arguments 2>&1 |
+      ForEach-Object {
+        if ($_ -is [System.Management.Automation.ErrorRecord] -and
+            $_.FullyQualifiedErrorId -notmatch '^NativeCommandError(?:Message)?(?:,|$)') {
+          # A PowerShell invocation error is not ordinary native stderr.
+          throw $_
+        }
+        Write-Host $_.ToString()
+      }
+
+    $exitCode = $LASTEXITCODE
+    if ($null -eq $exitCode -or $exitCode -ne 0) {
+      throw ('{0} failed (exit code {1}): {2}' -f $Executable, $exitCode, $Context)
+    }
+  }
+
+  #-------------------------------------------------------------------------------
 # Get-HtmlHelpCompiler
 #-------------------------------------------------------------------------------
 function Get-HtmlHelpCompiler {
@@ -1078,13 +1119,15 @@ Install HTML Help Workshop or add hhc.exe to PATH.
         continue
       }
       if ($null -ne $rsvg) {
-        & $rsvg.Path -f pdf -o $pdf $svg.FullName
+        Invoke-DocumentationNativeCommand -Executable $rsvg.Path `
+          -Arguments @('-f', 'pdf', '-o', $pdf, $svg.FullName) `
+          -Context ('Convert SVG asset {0}' -f $svg.FullName)
       } else {
-        & $inkscape.Path $svg.FullName --export-type=pdf `
-        ('--export-filename={0}' -f $pdf) --export-area-drawing
+        Invoke-DocumentationNativeCommand -Executable $inkscape.Path `
+          -Arguments @($svg.FullName, '--export-type=pdf', ('--export-filename={0}' -f $pdf), '--export-area-drawing') `
+          -Context ('Convert SVG asset {0}' -f $svg.FullName)
       }
-      if ($LASTEXITCODE -ne 0 -or
-        -not (Test-Path -LiteralPath $pdf -PathType Leaf) -or
+      if (-not (Test-Path -LiteralPath $pdf -PathType Leaf) -or
       (Get-Item -LiteralPath $pdf).Length -eq 0) {
         throw ('Unable to create the PDF diagram asset: {0}' -f $pdf)
       }
@@ -1472,13 +1515,9 @@ function Publish-CompiledHtmlHelp {
     Write-Output -InputObject (
         'Generating HTML Help topic for {0}' -f $Manifest.Title)
 
-    & pandoc @arguments
-
-    if ($LASTEXITCODE -ne 0) {
-        throw (
-            'Pandoc failed while generating HTML Help for {0}.' -f
-            $Manifest.Id)
-    }
+    Invoke-DocumentationNativeCommand -Executable 'pandoc' `
+        -Arguments $arguments `
+        -Context ('Generate HTML Help topic for {0}' -f $Manifest.Id)
 
     if (-not (Test-Path -LiteralPath $topicFile -PathType Leaf)) {
         throw ('HTML Help topic was not created: {0}' -f $topicFile)
@@ -1656,7 +1695,9 @@ $formats = if ($OutputFormat -eq 'All') {
 
       switch ($item) {
         'Html' {
-          & pandoc @baseArgs --embed-resources --output $output
+          Invoke-DocumentationNativeCommand -Executable 'pandoc' `
+            -Arguments ($baseArgs + @('--embed-resources', '--output', $output)) `
+            -Context ('Build {0} HTML output' -f $Manifest.Id)
         }
         'Docx' {
           $reference = $DocxReference
@@ -1672,22 +1713,26 @@ $formats = if ($OutputFormat -eq 'All') {
           if (-not [string]::IsNullOrWhiteSpace($reference)) {
             $arguments += '--reference-doc=' + (Resolve-Path -LiteralPath $reference).Path
           }
-          & pandoc @arguments --output $output
-          if ($LASTEXITCODE -eq 0) {
-            Set-DocxPageLayout -Path $output `
+          Invoke-DocumentationNativeCommand -Executable 'pandoc' `
+            -Arguments ($arguments + @('--output', $output)) `
+            -Context ('Build {0} DOCX output' -f $Manifest.Id)
+          Set-DocxPageLayout -Path $output `
             -PortraitWidthCm $config.portraitImageWidthCm `
             -PortraitHeightCm $config.portraitImageHeightCm `
             -LandscapeWidthCm $config.landscapeImageWidthCm `
             -LandscapeHeightCm $config.landscapeImageHeightCm
-            Set-DocxFieldRefresh -Path $output
-          }
+          Set-DocxFieldRefresh -Path $output
         }
         'Pdf' {
           Convert-SvgAssetsForPdf -Root $Root
-          & pandoc @baseArgs `
-          ('--include-in-header={0}' -f $latexHeader) `
-          ('--pdf-engine={0}' -f $config.pdfEngine) `
-          --output $output
+          $arguments = $baseArgs + @(
+            ('--include-in-header={0}' -f $latexHeader),
+            ('--pdf-engine={0}' -f $config.pdfEngine),
+            '--output', $output
+          )
+          Invoke-DocumentationNativeCommand -Executable 'pandoc' `
+            -Arguments $arguments `
+            -Context ('Build {0} PDF output' -f $Manifest.Id)
         }
 		
 		'Chm' {
@@ -1700,13 +1745,13 @@ $formats = if ($OutputFormat -eq 'All') {
     }
       }
 
-if ($item -ne 'Chm' -and $LASTEXITCODE -ne 0) {
-    throw (
-        'Pandoc failed while building {0} {1} output.' -f
-        $Manifest.Id,
-        $item)
-}
-      $Size = (Get-item -path $Output).Length
+      if (-not (Test-Path -LiteralPath $output -PathType Leaf)) {
+        throw ('Document output was not created: {0}' -f $output)
+      }
+      $size = (Get-Item -LiteralPath $output).Length
+      if ($size -eq 0) {
+        throw ('Document output is empty: {0}' -f $output)
+      }
       Write-Output -InputObject ('Created {0}, {1} bytes' -f $output,$size)
       } catch {
         $message = ('{0} ({1}): {2}' -f $Manifest.Id, $item, $_.Exception.Message)
