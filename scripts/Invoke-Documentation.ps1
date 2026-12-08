@@ -1008,6 +1008,11 @@ Install HTML Help Workshop or add hhc.exe to PATH.
     $config = Read-DocumentationConfig -Root $Root
 
     try {
+      foreach ($asset in @($config.formattingFilter, $config.latexFormattingHeader, $config.htmlStylesheet, $config.highlightingTheme)) {
+        if ([string]::IsNullOrWhiteSpace($asset) -or -not (Test-Path -LiteralPath (Join-Path $Root $asset) -PathType Leaf)) {
+          throw ('Documentation presentation asset missing: {0}' -f $asset)
+        }
+      }
       $manifests = @(Get-DocumentationManifests -Root $Root)
       foreach ($manifest in $manifests) {
         $null = @(Get-ManifestFrontMatterFiles -Root $Root -Manifest $manifest)
@@ -1459,6 +1464,8 @@ function Publish-CompiledHtmlHelp {
     )
 
     $config = Read-DocumentationConfig -Root $Root
+    $css = Join-Path $Root $config.htmlStylesheet
+    $theme = Join-Path $Root $config.highlightingTheme
     $compiler = Get-HtmlHelpCompiler
 
     $build = Join-Path -Path $Root -ChildPath $config.buildDirectory
@@ -1496,6 +1503,8 @@ function Publish-CompiledHtmlHelp {
         '--to=html4',
         '--standalone',
         '--embed-resources',
+        ('--css={0}' -f $css),
+        ('--highlight-style={0}' -f $theme),
         ('--resource-path={0}' -f $ResourcePath),
         '--metadata',
         ('lang={0}' -f $config.language),
@@ -1659,10 +1668,15 @@ Get-Content -LiteralPath $contentsFile |
     $landscapeFilter = Join-Path -Path $Root -ChildPath $config.landscapeFilter
     $tocFilter = Join-Path -Path $Root -ChildPath $config.tocFilter
     $latexHeader = Join-Path -Path $Root -ChildPath $config.latexLandscapeHeader
+    $formattingFilter = Join-Path $Root $config.formattingFilter
+    $formattingHeader = Join-Path $Root $config.latexFormattingHeader
+    $css = Join-Path $Root $config.htmlStylesheet
+    $theme = Join-Path $Root $config.highlightingTheme
+    $docxFormatting = Join-Path $Root 'scripts/Set-DocumentationDocxFormatting.ps1'
 
-    foreach ($requiredFilter in @($tocFilter, $landscapeFilter)) {
+    foreach ($requiredFilter in @($tocFilter, $landscapeFilter, $formattingFilter, $formattingHeader, $css, $theme, $docxFormatting)) {
       if (-not (Test-Path -LiteralPath $requiredFilter -PathType Leaf)) {
-        throw ('Pandoc filter was not found: {0}' -f $requiredFilter)
+        throw ('Documentation presentation asset was not found: {0}' -f $requiredFilter)
       }
     }
 
@@ -1672,6 +1686,8 @@ Get-Content -LiteralPath $contentsFile |
       '--standalone',
       ('--lua-filter={0}' -f $tocFilter),
       ('--lua-filter={0}' -f $landscapeFilter),
+      ('--lua-filter={0}' -f $formattingFilter),
+      ('--highlight-style={0}' -f $theme),
       ('--resource-path={0}' -f $resourcePath),
       '--metadata', ('lang={0}' -f $config.language),
       '--metadata', 'papersize=a4'
@@ -1696,7 +1712,7 @@ $formats = if ($OutputFormat -eq 'All') {
       switch ($item) {
         'Html' {
           Invoke-DocumentationNativeCommand -Executable 'pandoc' `
-            -Arguments ($baseArgs + @('--embed-resources', '--output', $output)) `
+            -Arguments ($baseArgs + @('--embed-resources', ('--css={0}' -f $css), '--output', $output)) `
             -Context ('Build {0} HTML output' -f $Manifest.Id)
         }
         'Docx' {
@@ -1721,12 +1737,15 @@ $formats = if ($OutputFormat -eq 'All') {
             -PortraitHeightCm $config.portraitImageHeightCm `
             -LandscapeWidthCm $config.landscapeImageWidthCm `
             -LandscapeHeightCm $config.landscapeImageHeightCm
+          . $docxFormatting
+          Set-DocumentationDocxFormatting -Path $output -Presentation $config.presentation
           Set-DocxFieldRefresh -Path $output
         }
         'Pdf' {
           Convert-SvgAssetsForPdf -Root $Root
           $arguments = $baseArgs + @(
             ('--include-in-header={0}' -f $latexHeader),
+            ('--include-in-header={0}' -f $formattingHeader),
             ('--pdf-engine={0}' -f $config.pdfEngine),
             '--output', $output
           )

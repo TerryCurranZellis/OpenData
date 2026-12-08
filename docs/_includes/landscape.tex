@@ -1,17 +1,20 @@
 \usepackage{pdflscape}
 \usepackage{graphicx}
-
-% Reserve room for figure captions and float spacing. Use the current
-% text height so the limit also follows pdflscape's page orientation.
-\makeatletter
-\newcommand{\OpenDataMaxImageHeight}{%
-  \ifdim\Gin@nat@height>0.85\textheight
-    0.85\textheight
-  \else
-    \Gin@nat@height
-  \fi
-}
+% Cap the final image after explicit graphics options have been evaluated.
+% Width and height bounds follow the current page orientation. Never upscale.
+\newsavebox{\OpenDataImageBox}
+\newsavebox{\OpenDataWidthBox}
 \AtBeginDocument{%
-  \setkeys{Gin}{height=\OpenDataMaxImageHeight,keepaspectratio}%
+  \NewCommandCopy\OpenDataIncludeGraphics\includegraphics
+  \RenewDocumentCommand{\includegraphics}{s O{} m}{%
+    \begingroup
+    \sbox{\OpenDataImageBox}{\IfBooleanTF{#1}{\OpenDataIncludeGraphics*[#2]{#3}}{\OpenDataIncludeGraphics[#2]{#3}}}%
+    \sbox{\OpenDataWidthBox}{\ifdim\wd\OpenDataImageBox>\linewidth
+      \resizebox{\linewidth}{!}{\usebox{\OpenDataImageBox}}%
+      \else\usebox{\OpenDataImageBox}\fi}%
+    \ifdim\dimexpr\ht\OpenDataWidthBox+\dp\OpenDataWidthBox\relax>0.80\textheight
+      \resizebox*{!}{0.80\textheight}{\usebox{\OpenDataWidthBox}}%
+    \else\usebox{\OpenDataWidthBox}\fi
+    \endgroup
+  }%
 }
-\makeatother

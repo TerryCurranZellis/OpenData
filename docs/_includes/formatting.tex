@@ -1,0 +1,21 @@
+\usepackage{longtable,array,calc,booktabs,colortbl}
+\usepackage{xcolor}
+\definecolor{OpenDataNavy}{HTML}{00001E}
+\definecolor{OpenDataGrey}{HTML}{F2F2F2}
+\definecolor{OpenDataRule}{HTML}{808080}
+\arrayrulecolor{OpenDataRule}
+\setlength{\arrayrulewidth}{0.5pt}
+\renewcommand{\arraystretch}{1.15}
+\usepackage{fvextra}
+\usepackage{framed}
+\makeatletter
+\AtBeginDocument{%
+  \@ifpackageloaded{fontspec}{%
+    \IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{%
+      \IfFontExistsTF{DejaVu Sans Mono}{\setmonofont{DejaVu Sans Mono}}{}}%
+  }{}%
+  \DefineVerbatimEnvironment{verbatim}{Verbatim}{fontsize=\small,breaklines=true,breakanywhere=true,frame=single,rulecolor=\color{OpenDataRule},backgroundcolor=OpenDataGrey}%
+  \@ifundefined{Highlighting}{}{%
+    \RecustomVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\},fontsize=\small,breaklines=true,breakanywhere=true,frame=single,rulecolor=\color{OpenDataRule}}}%
+}
+\makeatother

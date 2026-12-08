@@ -38,5 +38,22 @@
   "landscapeImageHeightCm": 14.5,
   "templateDirectory": "docs/templates",
   "sharedDirectory": "docs/shared",
-  "generatedDirectory": "docs/generated"
+  "generatedDirectory": "docs/generated",
+  "formattingFilter": "docs/_filters/formatting.lua",
+  "latexFormattingHeader": "docs/_includes/formatting.tex",
+  "htmlStylesheet": "docs/_styles/opendata.css",
+  "highlightingTheme": "docs/_styles/opendata.theme",
+  "plantUmlVersion": "1.2026.10",
+  "presentation": {
+    "docxTableStyleId": "Table",
+    "tableBorderColor": "808080",
+    "tableBorderSize": 4,
+    "tableHeaderColor": "00001E",
+    "tableHeaderTextColor": "FFFFFF",
+    "tableAlternateColor": "F2F2F2",
+    "codeFont": "Consolas",
+    "codeSizePt": 9,
+    "codeBackground": "F2F2F2",
+    "codeBorderColor": "808080"
+  }
 }

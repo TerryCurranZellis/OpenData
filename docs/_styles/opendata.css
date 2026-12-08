@@ -1,0 +1,33 @@
+/* Shared HTML and HTML Help presentation. Keep core rules HTML4/IE compatible. */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.8em 0;
+    border: 1px solid #808080;
+}
+th, td {
+    border: 1px solid #808080;
+    padding: 6px;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: break-word;
+}
+th { background-color: #00001E; color: #FFFFFF; font-weight: bold; }
+tbody tr:nth-child(even), tbody tr.even { background-color: #F2F2F2; }
+th a { color: #FFFFFF; }
+pre, code { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 9pt; }
+pre {
+    background-color: #F2F2F2;
+    border: 1px solid #808080;
+    padding: 8px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+pre code { background-color: transparent; border: 0; padding: 0; }
+div.sourceCode { background-color: #F2F2F2; }
+img { max-width: 100%; height: auto; }
+@media print {
+    thead { display: table-header-group; }
+    tr { page-break-inside: avoid; }
+}
