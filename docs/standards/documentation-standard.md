@@ -84,8 +84,10 @@ canonical PlantUML WBS diagrams with generated SVG references.
 
 The Word reference document at `docs/_templates/template.docx` controls page
 settings, headings, body text, headers and footers. The generated DOCX applies
-the configured table style ID (default `Table`), explicit grid borders, and
-`Source Code` / `Verbatim Char` formatting. Change Word defaults in
+explicit grid borders and `Source Code` / `Verbatim Char` formatting. The
+`docxTableStyleId` setting is optional: `null` preserves the style selected by
+Pandoc; a non-empty value selects a table style by its internal Word style ID
+when that ID exists in the generated document. Change Word defaults in
 `config/documentation.json` under `presentation`; the template itself is
 not rewritten by the build. The custom syntax highlighting theme is shared by
 all formats. Use the existing reference template for other Word styles.

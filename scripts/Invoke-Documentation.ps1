@@ -1536,7 +1536,7 @@ function Publish-CompiledHtmlHelp {
         '--standalone',
         '--embed-resources',
         ('--css={0}' -f $css),
-        ('--highlight-style={0}' -f $theme),
+        ('--syntax-highlighting={0}' -f $theme),
         ('--resource-path={0}' -f $ResourcePath),
         '--metadata',
         ('lang={0}' -f $config.language),
@@ -1719,7 +1719,7 @@ Get-Content -LiteralPath $contentsFile |
       ('--lua-filter={0}' -f $tocFilter),
       ('--lua-filter={0}' -f $landscapeFilter),
       ('--lua-filter={0}' -f $formattingFilter),
-      ('--highlight-style={0}' -f $theme),
+      ('--syntax-highlighting={0}' -f $theme),
       ('--resource-path={0}' -f $resourcePath),
       '--metadata', ('lang={0}' -f $config.language),
       '--metadata', 'papersize=a4'

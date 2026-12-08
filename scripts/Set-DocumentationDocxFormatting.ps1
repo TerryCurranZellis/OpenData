@@ -111,11 +111,17 @@ function Set-DocumentationDocxFormatting {
     try {
         $styles = Read-WordPart $archive 'word/styles.xml'
         $styleNs = Get-WordNamespaces $styles
-        $tableStyle = @($styles.SelectNodes('//w:style[@w:type="table"]', $styleNs) | Where-Object {
-            $_.GetAttribute('styleId', $w) -eq [string]$Presentation.docxTableStyleId
-        } | Select-Object -First 1)
-        if ($tableStyle.Count -eq 0) {
-            Write-Warning ('Requested DOCX table style {0} is absent; retaining Pandoc table style and applying direct borders.' -f $Presentation.docxTableStyleId)
+        # A null or empty ID keeps the table style chosen by Pandoc.
+        # Direct grid formatting is applied regardless of the style selection.
+        $requestedStyleId = [string]$Presentation.docxTableStyleId
+        $tableStyle = @()
+        if (-not [string]::IsNullOrWhiteSpace($requestedStyleId)) {
+            $tableStyle = @($styles.SelectNodes('//w:style[@w:type="table"]', $styleNs) | Where-Object {
+                $_.GetAttribute('styleId', $w) -eq $requestedStyleId
+            } | Select-Object -First 1)
+            if ($tableStyle.Count -eq 0) {
+                Write-Warning ('Requested DOCX table style {0} is absent; retaining Pandoc table style and applying direct borders.' -f $requestedStyleId)
+            }
         }
 
         $halfPoints = [int][Math]::Round(2 * [double]$Presentation.codeSizePt)
@@ -144,7 +150,7 @@ function Set-DocumentationDocxFormatting {
         foreach ($table in $tables) {
             $p = Set-WordChild $table 'tblPr' @{} @('tblGrid','tr')
             if ($tableStyle.Count -gt 0) {
-                $null = Set-WordChild $p 'tblStyle' @{val=$Presentation.docxTableStyleId} @('tblpPr','tblW','jc','tblBorders','tblLook')
+                $null = Set-WordChild $p 'tblStyle' @{val=$requestedStyleId} @('tblpPr','tblW','jc','tblBorders','tblLook')
             }
             $b = Set-WordChild $p 'tblBorders' @{} @('shd','tblLayout','tblCellMar','tblLook','tblCaption','tblDescription','tblPrChange')
             Set-WordBorders $b @('top','left','bottom','right','insideH','insideV') $Presentation.tableBorderColor $Presentation.tableBorderSize

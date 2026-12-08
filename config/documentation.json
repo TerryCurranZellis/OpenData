@@ -45,7 +45,7 @@
   "highlightingTheme": "docs/_styles/opendata.theme",
   "plantUmlVersion": "1.2026.10",
   "presentation": {
-    "docxTableStyleId": "Table",
+    "docxTableStyleId": null,
     "tableBorderColor": "808080",
     "tableBorderSize": 4,
     "tableHeaderColor": "00001E",
