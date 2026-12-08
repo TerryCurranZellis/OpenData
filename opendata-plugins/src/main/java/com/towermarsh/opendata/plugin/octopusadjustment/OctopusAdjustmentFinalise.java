@@ -3,11 +3,10 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.plugin.octopusadjustment.finalise;
+package com.towermarsh.opendata.plugin.octopusadjustment;
 
 import com.towermarsh.opendata.plugin.PluginMetrics;
 import com.towermarsh.opendata.plugin.octopusadjustment.extract.ExtractedOctopusAdjustment;
-import com.towermarsh.opendata.plugin.octopusadjustment.initialise.OctopusAdjustmentConfiguration;
 import com.towermarsh.opendata.plugin.octopusadjustment.transform.OctopusAdjustmentParseResult;
 import java.io.IOException;
 import java.nio.file.Files;

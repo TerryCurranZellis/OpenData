@@ -7,7 +7,7 @@ package com.towermarsh.opendata.plugin.octopusadjustment.load;
 
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
-import com.towermarsh.opendata.plugin.octopusadjustment.initialise.OctopusAdjustmentConfiguration;
+import com.towermarsh.opendata.plugin.octopusadjustment.OctopusAdjustmentConfiguration;
 import com.towermarsh.opendata.plugin.octopusadjustment.transform.OctopusAdjustmentParseResult;
 import java.util.Objects;
 import java.util.logging.Logger;
