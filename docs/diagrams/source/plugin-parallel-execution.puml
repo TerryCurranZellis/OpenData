@@ -1,4 +1,6 @@
 @startuml
+!include _opendata-style.iuml
+title OpenData bounded parallel plugin execution
 skinparam monochrome true
 actor Operator
 participant Main

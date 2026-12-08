@@ -1,6 +1,7 @@
 @startuml
+!include _opendata-style.iuml
 !pragma layout smetana
-title OpenData 3.0.0 GUI Execution and Live Logging
+title OpenData GUI Execution and Live Logging
 actor Operator
 participant OpenDataMainController as Controller
 participant PluginExecutionGateway as Gateway

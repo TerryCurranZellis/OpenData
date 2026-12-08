@@ -1,0 +1,12 @@
+@startwbs
+!include _opendata-style.iuml
+title Provider plugin package structure
+* plugin.<provider>
+** initialise
+** extract
+** transform
+*** model
+*** validate
+** load
+** finalise
+@endwbs

@@ -1,25 +1,33 @@
 @startuml
+!include _opendata-style.iuml
 !pragma layout smetana
-title OpenData 3.0.0 Architecture Overview
+title OpenData Architecture Overview
 left to right direction
 skinparam componentStyle rectangle
-
 actor Operator
+component "OpenDataLauncher" as Launcher
 component "JavaFX GUI" as GUI
 component "Command-line Interface" as CLI
+component "First-run initialisation" as Setup
 component "Application Services" as App
 component "Plugin Registry and Factory" as Registry
 component "Bounded Execution Coordinator" as Coordinator
-component "Ofgem Plugin" as Ofgem
-component "OpenMeteo Plugin" as Meteo
-component "Octopus Plugin" as Octopus
+package "opendata-plugins" {
+  component "Ofgem" as Ofgem
+  component "OpenMeteo" as Meteo
+  component "Octopus" as Octopus
+  component "Octopus Adjustment" as Adj
+  component "Electric Demand" as Demand
+  component "Electric Supply" as Supply
+}
 component "JUL Logging and Audit" as Audit
-cloud "Public Data Providers" as Providers
-folder "Octopus Statement PDFs" as Statements
+cloud "Public Data Providers" as Sources
+folder "Octopus PDFs" as Statements
 database "SQL Server" as Database
-
-Operator --> GUI
-Operator --> CLI
+Operator --> Launcher
+Launcher --> GUI
+Launcher --> CLI
+GUI --> Setup : init=true
 GUI --> App
 CLI --> App
 App --> Registry
@@ -28,12 +36,21 @@ Registry --> Coordinator
 Coordinator --> Ofgem
 Coordinator --> Meteo
 Coordinator --> Octopus
-Ofgem --> Providers
-Meteo --> Providers
+Coordinator --> Adj
+Coordinator --> Demand
+Coordinator --> Supply
+Ofgem --> Sources
+Meteo --> Sources
+Demand --> Sources
+Supply --> Sources
 Octopus --> Statements
-Ofgem --> Database
-Meteo --> Database
-Octopus --> Database
+Adj --> Statements
 Coordinator --> Audit
 Audit --> Database
+Setup --> Database
+Registry --> Database
+note bottom of Coordinator
+Providers use shared API/Common contracts and JDBC support.
+Maven dependency direction is shown separately.
+end note
 @enduml

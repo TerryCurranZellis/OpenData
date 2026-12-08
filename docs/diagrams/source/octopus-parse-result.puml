@@ -1,0 +1,7 @@
+@startwbs
+!include _opendata-style.iuml
+title Logical Octopus parse result
+* OctopusParseResult
+** electricityRecords
+** gasRecords
+@endwbs

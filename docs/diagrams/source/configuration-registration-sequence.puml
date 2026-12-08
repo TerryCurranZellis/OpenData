@@ -1,9 +1,10 @@
 @startuml
+!include _opendata-style.iuml
 title Selected Plugin Registration
 actor Operator
 participant OpenDataApplication as Application
 participant ApplicationBootstrapPropertiesLoader as Bootstrap
-participant RsaConfigurationPasswordCipher as Cipher
+participant AesConfigurationPasswordCipher as Cipher
 participant ClasspathPluginRegistry as Catalogue
 participant PropertiesFileConfigurationPropertiesSource as ExternalFile
 participant ConfigurationRegistrationService as Register

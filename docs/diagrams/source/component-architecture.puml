@@ -1,15 +1,16 @@
 @startuml
+!include _opendata-style.iuml
 !pragma layout smetana
-title OpenData 4.0.0 — Component Architecture
+title OpenData Component Architecture
 skinparam componentStyle rectangle
 top to bottom direction
 
 package "Launcher / Distribution" {
-  [opendata-launcher (POM)] as Launcher
+  [OpenDataLauncher (JAR)] as Launcher
   [opendata-plugins (six providers)] as Providers
 }
 package "opendata-core" {
-  [OpenData entry point] as Main
+  [OpenData.main(args)] as Main
   [CommandLineArgumentsProcessor] as Cli
   [JavaFX GUI] as Gui
   [InitialisationWizard] as Wizard

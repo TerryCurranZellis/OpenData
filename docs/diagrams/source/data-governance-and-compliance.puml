@@ -1,5 +1,6 @@
 @startuml
 !theme plain
+!include _opendata-style.iuml
 title OpenData data governance and compliance
 left to right direction
 hide empty description

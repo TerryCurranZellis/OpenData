@@ -1,10 +1,11 @@
 @startuml
 !theme plain
-title OpenData Version 3.0.0 Operational Lifecycle
+!include _opendata-style.iuml
+title OpenData Operational Lifecycle
 start
 :Deploy compatible source/package, SQL schema and documentation;
 :Use Java 24 or later;
-:Replace bootstrap credential and certificate/private key;
+:Configure bootstrap credentials and AES key;
 :Verify registry migration, grants, directories and backup;
 if (Required plugins registered?) then (no)
   :Register from GUI discovery/file

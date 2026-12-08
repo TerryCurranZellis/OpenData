@@ -1,32 +1,22 @@
-# PlantUML and Screenshot Source Directory
+# PlantUML Source Directory
 
-**Document ID:** DIAG-SOURCE-001  
-**Version:** 4.0.0  
-**Status:** Current  
-**Baseline date:** 15 August 2026
-
----
-
-This is the canonical source location for OpenData documentation visuals.
-PlantUML sources are stored as flat `.puml` files so every generated filename is
-stable and unique. Version 3.0.0 GUI screenshots are also captured here as PNG
-files using the names defined in `../../development/gui-screenshot-plan.md`.
-
-Generated/rendered diagram assets are written to `../generated`. When the
-documentation pipeline copies or optimises screenshots for publication, the
-source PNG in this directory remains the canonical capture.
+This is the canonical source location for OpenData documentation diagrams.
+Store one diagram per flat `.puml` file with a unique stable basename.
+Supported diagram types include UML and WBS. The matching SVG is generated in
+`../generated`. Reusable presentation settings belong in the local
+[_opendata-style.iuml](_opendata-style.iuml) include, not a separately rendered
+`.puml` file.
 
 Every PlantUML source must:
 
-- contain one `@startuml`/`@enduml` document;
-- render without remote includes;
-- use a unique filename;
-- describe current or clearly labelled future behaviour; and
-- have a corresponding entry in the [diagram index](../README.md).
+- contain one matching start/end document pair, such as `@startuml` / `@enduml` or `@startwbs` / `@endwbs`;
+- use the local presentation include and no remote includes;
+- accurately describe current behaviour or clearly label historical/proposed behaviour;
+- use quoted labels with escaped line breaks rather than physical newlines;
+- have a matching generated SVG and an entry in the [diagram index](../README.md).
 
-Every release GUI screenshot must:
+Use WBS for directory/package trees and preserve code snippets as searchable text.
+Review each render at normal document scale and regenerate after modifying source
+or shared styles. Do not manually edit generated SVGs.
 
-- use the exact filename in the screenshot plan;
-- contain no private credentials, customer data or machine-specific secrets;
-- show the Version 3.0.0 interface state requested by the plan; and
-- be reviewed at normal documentation scale before release approval.
+GUI screenshots are separate authentic captures under [docs/screenshots](../../screenshots/README.md).

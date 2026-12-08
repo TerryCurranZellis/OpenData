@@ -1,22 +1,19 @@
 @startuml
+!include _opendata-style.iuml
 !pragma layout smetana
-
 title OpenData Version Evolution
-
-left to right direction
-
-skinparam shadowing false
-
-rectangle "Version 1.0.0\n\nFile-backed configuration\nInitial plugin framework\nOfgem and OpenMeteo\nSQL Server persistence\nDocumentation as code" as V1
-
-rectangle "Version 2.0.0\n\nDatabase-backed configuration\nPlugin registration\nCertificate-protected bootstrap\nFive-phase plugin lifecycle\nOctopus local PDF ingestion" as V2
-
-rectangle "Version 3.0.0\n\nIntegrated JavaFX desktop GUI\nShared GUI/service gateways\nLive scoped execution logging\nWindows Help integration\nJava 24 minimum" as V3
-
-rectangle "Future development\n\nAdditional reusable plugins\nPackaging refinements\nFurther administration and provider integrations" as Future
-
-V1 --> V2 : configuration/runtime refactor
-V2 --> V3 : desktop interface integration
-V3 --> Future : incremental development
-
+top to bottom direction
+rectangle "1.0.0\nInitial plugin framework and file configuration" as V1
+rectangle "2.x\nDatabase-backed configuration and registry" as V2
+rectangle "3.x\nJavaFX interface and Octopus adjustment processing" as V3
+rectangle "4.0.0\nFirst-run initialisation wizard" as V4
+rectangle "4.1–4.3\nModule ownership, dependency and provider consolidation reviews" as V43
+rectangle "4.4.0\nExecutable launcher (ADR-0067)" as V44
+rectangle "4.5.0 proposed\nShared functionality and generic utilities (ADR-0065)" as V45
+V1 --> V2
+V2 --> V3
+V3 --> V4
+V4 --> V43
+V43 --> V44
+V44 ..> V45 : proposed, not released
 @enduml

@@ -1,9 +1,10 @@
 @startuml
+!include _opendata-style.iuml
 !pragma layout smetana
-title OpenData 4.0.0 - Maven Dependencies
+title OpenData Maven Dependencies
 skinparam componentStyle rectangle
 top to bottom direction
-[opendata-launcher (POM)] as Launcher
+[OpenDataLauncher (JAR)] as Launcher
 [opendata-core (JAR)] as Core
 [opendata-plugins (JAR)] as Plugins
 [opendata-common (JAR)] as Common

@@ -1,9 +1,10 @@
 @startuml
+!include _opendata-style.iuml
 title Runtime Registry and Configuration Loading
 actor Operator
 participant CommandLineArgumentsProcessor as CLI
 participant ApplicationBootstrapPropertiesLoader as Bootstrap
-participant RsaConfigurationPasswordCipher as Cipher
+participant AesConfigurationPasswordCipher as Cipher
 participant SQLServerResource as SQL
 participant JdbcPluginRegistry as Registry
 participant JdbcConfigurationPropertiesSource as Properties

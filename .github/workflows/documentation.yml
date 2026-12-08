@@ -2,7 +2,7 @@ name: Documentation validation
 
 on:
   push:
-    branches: [ main, 'refactor/v4.1.0-review' ]
+    branches: [ main, 'refactor/v4.1.0-review', 'docs/**' ]
     paths:
       - 'docs/**'
       - 'scripts/**'
@@ -25,6 +25,30 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Set up Java for PlantUML
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install pinned PlantUML and Graphviz
+        shell: pwsh
+        run: |
+          $config = Get-Content config/documentation.json -Raw | ConvertFrom-Json
+          $version = $config.plantUmlVersion
+          $jar = Join-Path (Get-Location) $config.plantUmlJar
+          New-Item -ItemType Directory -Path (Split-Path $jar) -Force | Out-Null
+          Invoke-WebRequest "https://repo.maven.apache.org/maven2/net/sourceforge/plantuml/plantuml/$version/plantuml-$version.jar" -OutFile $jar
+          if (-not (Get-Command dot -ErrorAction SilentlyContinue)) {
+            choco install graphviz --no-progress -y
+            if ($LASTEXITCODE -ne 0) { throw 'Graphviz installation failed.' }
+            $graphviz = Join-Path $env:ProgramFiles 'Graphviz\bin'
+            $graphviz | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          }
+      - name: Render all diagrams
+        shell: pwsh
+        run: |
+          . ./scripts/Convert-PlantUml.ps1
+          Convert-PlantUml -ProjectRoot (Get-Location).Path -Format svg -Clean
       - name: Validate manifest, sources and links
         shell: pwsh
         run: ./scripts/Validate-Documentation.ps1 -FailOnWarning
@@ -34,10 +58,14 @@ jobs:
           pandoc-version: '3.8.3'
       - name: Build HTML manuals
         shell: pwsh
-        run: ./scripts/Build-Documentation.ps1 -Document All -Format Html
+        run: |
+          . ./scripts/Invoke-Documentation.ps1
+          Invoke-Documentation -Action Build -ProjectRoot (Get-Location).Path -Document All -Format Html
       - name: Build DOCX manuals
         shell: pwsh
-        run: ./scripts/Build-Documentation.ps1 -Document All -Format Docx
+        run: |
+          . ./scripts/Invoke-Documentation.ps1
+          Invoke-Documentation -Action Build -ProjectRoot (Get-Location).Path -Document All -Format Docx
       - name: Check one HTML and DOCX per manifest
         shell: pwsh
         run: |
@@ -54,6 +82,9 @@ jobs:
             }
           }
           Write-Host ("Verified {0} manifests in HTML and DOCX." -f $manifests.Count)
+      - name: Verify DOCX presentation
+        shell: pwsh
+        run: ./scripts/Test-DocumentationPresentation.ps1
       - name: Upload documentation
         uses: actions/upload-artifact@v4
         with:
@@ -61,3 +92,4 @@ jobs:
           path: |
             docs/build/*.html
             docs/build/*.docx
+            docs/diagrams/generated/*.svg

@@ -34,9 +34,8 @@ com.towermarsh.opendata.plugin.octopusadjustment
 
 ## Registration boundary
 
-The plugin definition is registered through the OpenData **GUI only**. New
-plugins are not registered through the CLI. The GUI registration workflow reads
-the new plugin definition and stores it in the existing plugin registry.
+The plugin definition is registered through the OpenData GUI or CLI. Both
+registration paths validate the definition and store it in the existing plugin registry.
 
 This is also an important isolation rule for Version 3.1.0: introducing
 `octopus-adjustment` does not require an amendment to existing application main
@@ -44,14 +43,7 @@ code or CLI registration logic.
 
 ## Package structure
 
-```text
-com.towermarsh.opendata.plugin.octopusadjustment
-├── initialise
-├── extract
-├── transform
-├── load
-└── finalise
-```
+![Octopus adjustment package structure](../diagrams/generated/octopus-adjustment-package-structure.svg)
 
 This follows the existing plugin-local staged pipeline.
 
@@ -102,11 +94,7 @@ logic because adjustment billing records have the same target record structure.
 
 The output remains logically equivalent to:
 
-```text
-OctopusParseResult
-├── electricityRecords
-└── gasRecords
-```
+![Logical Octopus parse result](../diagrams/generated/octopus-parse-result.svg)
 
 The adjustment plugin may reuse the existing model records directly if their
 visibility and dependency rules permit.

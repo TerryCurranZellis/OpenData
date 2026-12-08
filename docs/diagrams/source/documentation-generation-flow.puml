@@ -1,5 +1,6 @@
 @startuml
 !theme plain
+!include _opendata-style.iuml
 title OpenData Manifest-Driven Documentation Generation Flow
 
 actor Maintainer
@@ -13,6 +14,8 @@ rectangle "Validation" as Validation
 rectangle "Markdown assembly" as Assembly
 rectangle "document-toc.lua" as TocFilter
 rectangle "landscape.lua" as LayoutFilter
+rectangle "formatting.lua / format-specific styles" as Formatting
+rectangle "DOCX post-processing / HTML Help compiler" as Post
 rectangle "Pandoc" as Pandoc
 folder "docs/build" as Output
 
@@ -28,8 +31,11 @@ Shared --> Assembly : cover, copyright, revision
 Sources --> Assembly : ordered sections
 Assembly --> TocFilter : front matter + TOC marker + chapters
 TocFilter --> LayoutFilter : format-aware TOC inserted
-LayoutFilter --> Pandoc : transformed document
-Pandoc --> Output : HTML / DOCX / PDF
+LayoutFilter --> Formatting : page layout
+Formatting --> Pandoc : shared presentation
+Pandoc --> Post : DOCX and help topic
+Pandoc --> Output : HTML / PDF
+Post --> Output : DOCX / CHM
 Assembly --> Output : merged Markdown and inventory
 
 note right of Assembly

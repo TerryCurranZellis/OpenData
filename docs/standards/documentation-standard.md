@@ -66,3 +66,40 @@ Check:
 6. secret-like values and local paths;
 7. DOCX/PDF output ordering and cover page; and
 8. example code compatibility with the current framework API.
+
+## Presentation across output formats
+
+Use Markdown pipe tables for ordinary tables, with a header and explicit column
+alignment where useful. The documentation engine applies a full grid, repeated
+headers, navy header shading and alternating light-grey rows to ordinary
+tables. DOCX direct grid formatting prevents template styles from suppressing
+borders; complex PDF tables (spans, captions or non-text cells) retain Pandoc's
+native layout to preserve content and must be reviewed individually.
+
+Use fenced code blocks with an explicit language (for example `java`,
+`powershell`, `sql`, `xml`, `json`, or `text`). Use inline backticks for
+identifiers and commands. Code must remain searchable and copyable. Do not
+convert ordinary code samples into images. Directory and package trees are
+canonical PlantUML WBS diagrams with generated SVG references.
+
+The Word reference document at `docs/_templates/template.docx` controls page
+settings, headings, body text, headers and footers. The generated DOCX applies
+the configured table style ID (default `Table`), explicit grid borders, and
+`Source Code` / `Verbatim Char` formatting. Change Word defaults in
+`config/documentation.json` under `presentation`; the template itself is
+not rewritten by the build. The custom syntax highlighting theme is shared by
+all formats. Use the existing reference template for other Word styles.
+
+PDF uses XeLaTeX and the local formatting/landscape headers. Images are bounded
+by the current page dimensions after explicit sizing; captions must remain
+readable. Install the LaTeX packages used in the headers (including
+`longtable`, `colortbl`, `fvextra`, `framed` and `pdflscape`). Consolas is
+preferred; DejaVu Sans Mono is the fallback when available. HTML and CHM use
+the same embedded CSS and syntax theme; avoid relying on modern CSS features
+for HTML Help. Presentation colour/size changes should be kept consistent in
+the configuration, CSS, LaTeX headers and theme.
+
+After changes, render diagrams, validate links, build each output format, open
+the Word documents and PDF, and inspect multi-page tables, code blocks,
+portrait/landscape figures, and HTML Help navigation. A successful build does
+not replace visual acceptance.

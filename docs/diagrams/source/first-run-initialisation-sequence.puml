@@ -1,6 +1,7 @@
 @startuml
+!include _opendata-style.iuml
 !pragma layout smetana
-title OpenData 4.0.0 — First-Run Initialisation Sequence
+title OpenData First-Run Initialisation Sequence
 autonumber
 actor Operator
 participant "OpenData bootstrap" as Bootstrap

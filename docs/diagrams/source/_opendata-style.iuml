@@ -1,0 +1,4 @@
+' Shared presentation for canonical OpenData diagrams.
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam shadowing false

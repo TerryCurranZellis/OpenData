@@ -52,9 +52,34 @@ under `docs/diagrams` or another legacy subdirectory.
 | Documentation generation | `documentation-generation-flow.puml` | [image](generated/documentation-generation-flow.svg) |
 | Operational lifecycle | `operational-lifecycle.puml` | [image](generated/operational-lifecycle.svg) |
 | Manifest-driven documentation engine | `manifest-driven-documentation-engine.puml` | [image](generated/manifest-driven-documentation-engine.svg) |
+| First-run initialisation | `first-run-initialisation-sequence.puml` | [image](generated/first-run-initialisation-sequence.svg) |
+| CI and release pipeline | `ci-release-pipeline.puml` | [image](generated/ci-release-pipeline.svg) |
+| Data governance and compliance | `data-governance-and-compliance.puml` | [image](generated/data-governance-and-compliance.svg) |
+| Documentation release baseline | `documentation-release-baseline.puml` | [image](generated/documentation-release-baseline.svg) |
+| Release evidence flow | `release-evidence-flow.puml` | [image](generated/release-evidence-flow.svg) |
+| Provider package structure | `plugin-package-structure.puml` | [image](generated/plugin-package-structure.svg) |
+| Octopus adjustment package structure | `octopus-adjustment-package-structure.puml` | [image](generated/octopus-adjustment-package-structure.svg) |
+| Octopus parse result | `octopus-parse-result.puml` | [image](generated/octopus-parse-result.svg) |
+| Executable launcher runtime assembly | `launcher-runtime.puml` | [image](generated/launcher-runtime.svg) |
 
-Run the documentation build with `-RenderDiagrams`. Markdown embeds the committed
-SVG files, and documentation validation fails when a referenced rendered image is
-missing.
+## Rendering and consistency
 
-The Version 3.0.0 architecture, system context, package dependencies, operational lifecycle and version-evolution diagrams were refreshed for the merged JavaFX release. Dedicated JavaFX application-flow and execution/live-logging diagrams were added. GUI screenshots are governed by the separate screenshot plan and are stored as canonical PNG captures in `source/`.
+All current diagrams share the local presentation include
+[source/_opendata-style.iuml](source/_opendata-style.iuml). Preserve diagram-specific
+notation where it conveys meaning. Current architecture views include the six
+provider plugins, the executable launcher and AES bootstrap configuration.
+Historical evidence is not a claim of current release readiness. Proposed changes
+must be labelled as such.
+
+Render all diagrams before validating or publishing documentation:
+
+```powershell
+. .\scripts\Convert-PlantUml.ps1
+Convert-PlantUml -ProjectRoot (Get-Location).Path -Format svg -Clean
+```
+
+The normal documentation build also renders diagrams. Commit refreshed SVGs
+alongside changes to canonical sources. CI renders from source before checking
+links and publishes the rendered diagrams as an artifact; it does not write back
+to the repository. PNG is an optional preview format; SVG is canonical for manuals.
+GUI screenshots are authentic captures stored separately in `docs/screenshots`.

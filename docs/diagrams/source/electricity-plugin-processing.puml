@@ -1,6 +1,7 @@
 @startuml
+!include _opendata-style.iuml
 !pragma layout smetana
-title Electricity Plugin Processing (electric-demand and electric-supply) - Version 3.1.0
+title Electricity Plugin Processing (electric-demand and electric-supply)
 
 actor Operator
 participant "ElectricDemandPlugin /\nElectricSupplyPlugin" as Plugin

@@ -1,4 +1,5 @@
 @startuml
+!include _opendata-style.iuml
 !pragma layout smetana
 title Packaged Catalogue and Persistent Plugin Registry
 skinparam componentStyle rectangle

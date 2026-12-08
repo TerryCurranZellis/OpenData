@@ -1,6 +1,7 @@
 @startuml
+!include _opendata-style.iuml
 !pragma layout smetana
-title Electricity Plugin Data Model - Version 3.1.0
+title Electricity Plugin Data Model
 skinparam shadowing false
 
 entity "electricdemand.Demand" as Demand {

@@ -1,4 +1,6 @@
 @startuml
+!include _opendata-style.iuml
+title OpenMeteo Data Model
 !pragma layout smetana
 skinparam monochrome true
 entity "core.PluginRun" as run {

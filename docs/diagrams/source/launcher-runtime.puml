@@ -1,0 +1,33 @@
+@startuml
+!include _opendata-style.iuml
+!pragma layout smetana
+title OpenData runtime assembly
+skinparam componentStyle rectangle
+actor Operator
+package "opendata-launcher (JAR)" {
+  component "OpenDataLauncher.main(args)" as Launcher
+}
+package "opendata-core (JAR)" {
+  component "OpenData.main(args)" as Core
+  component "Bootstrap / CLI / GUI" as Entry
+  component "ReflectionPluginFactory" as Factory
+}
+component "opendata-api (JAR)" as API
+component "opendata-common (JAR)" as Common
+component "opendata-plugins (JAR)" as Plugins
+Operator --> Launcher : CLI or GUI
+Launcher --> Core : delegate arguments unchanged
+Launcher ..> Common : runtime dependency
+Launcher ..> Plugins : runtime dependency
+Core --> Entry
+Entry --> Factory : selected plugin
+Factory ..> Plugins : context class loader
+Core ..> API : compile
+Common ..> API : compile
+Plugins ..> API : compile
+Plugins ..> Common : compile
+note right of Launcher
+Runtime dependencies must be available.
+Launcher is not a self-contained fat JAR.
+end note
+@enduml

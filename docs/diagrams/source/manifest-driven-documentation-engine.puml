@@ -1,5 +1,6 @@
 @startuml
 !theme plain
+!include _opendata-style.iuml
 title Manifest-Driven Documentation Engine
 
 package "Configuration" {
@@ -26,7 +27,9 @@ package "Pandoc Processing" {
   component "document-toc.lua" as Toc
   component "landscape.lua" as Landscape
   component "DOCX Reference Template" as WordTemplate
+  component "Formatting filter / LaTeX / CSS / theme" as Format
   component "Pandoc Writers" as Writers
+  component "DOCX formatting and HTML Help compiler" as Post
 }
 
 folder "docs/build" as Build
@@ -47,9 +50,12 @@ Assembly --> CommandBuilder
 Resolution --> CommandBuilder
 CommandBuilder --> Toc
 Toc --> Landscape
-Landscape --> Writers
+Landscape --> Format
+Format --> Writers
 WordTemplate --> Writers : DOCX styles
-Writers --> Build : HTML, DOCX, PDF
+Writers --> Build : HTML, PDF
+Writers --> Post : Word and help topic
+Post --> Build : DOCX, CHM
 Inventory --> Build
 Assembly --> Build : merged Markdown
 

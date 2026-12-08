@@ -1,4 +1,5 @@
 @startuml
+!include _opendata-style.iuml
 ' Copyright © 2026 Terry Curran
 ' SPDX-License-Identifier: Apache-2.0
 
@@ -8,19 +9,21 @@ start
 :Developer pushes commit or opens pull request;
 fork
   :Build and quality workflow;
-  :Set up Java 24 and Maven cache;
+  :Set up CI JDK and Maven cache;
   :Run clean verify;
   :Publish test and quality reports;
 fork again
   :Documentation validation workflow;
-  :Validate manifest, sources and links;
-  :Build HTML manuals with Pandoc;
+  :Render and validate PlantUML diagrams;
+  :Validate manifests, sources and links;
+  :Build HTML and DOCX manuals with Pandoc;
+  :Verify presentation properties;
   :Publish documentation artifact;
 end fork
 if (Tagged release vX.Y.Z?) then (yes)
   :Verify tag matches pom.xml version;
   :Run strict quality verification;
-  :Build JAR and source ZIP;
+  :Build production JARs and source ZIP;
   :Generate SHA-256 checksums;
   :Publish GitHub Release;
 else (no)

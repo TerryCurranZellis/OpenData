@@ -82,26 +82,30 @@ function Convert-PlantUml {
   }
 
   $failures = New-Object -TypeName 'System.Collections.Generic.List[string]'
-  try {
-    foreach ($diagram in $diagrams) {
-      Write-Output -InputObject ('Rendering {0}' -f $diagram.Name)
-      & java -jar $jar ('-t{0}' -f $Format) -charset UTF-8 `
-      -o '..\generated' $diagram.FullName
-
-      $rendered = Join-Path -Path $output -ChildPath (
-      '{0}.{1}' -f $diagram.BaseName, $Format)
-      if ($LASTEXITCODE -ne 0 -or
-        -not (Test-Path -LiteralPath $rendered -PathType Leaf) -or
-      (Get-Item -LiteralPath $rendered).Length -eq 0) {
-        $failures.Add($diagram.FullName)
+  foreach ($diagram in $diagrams) {
+    Write-Output -InputObject ('Rendering {0}' -f $diagram.Name)
+    $rendered = Join-Path $output ('{0}.{1}' -f $diagram.BaseName, $Format)
+    try {
+      # Do not mistake an earlier render or an error image for a valid output.
+      if (Test-Path -LiteralPath $rendered) { Remove-Item -LiteralPath $rendered -Force }
+      $previousPreference = $ErrorActionPreference
+      try {
+        $ErrorActionPreference = 'Continue'
+        $PSNativeCommandUseErrorActionPreference = $false
+        & java -jar $jar ('-t{0}' -f $Format) -charset UTF-8 -o $output $diagram.FullName 2>&1 |
+          ForEach-Object { Write-Host $_.ToString() }
+        $exitCode = $LASTEXITCODE
+      } finally {
+        $ErrorActionPreference = $previousPreference
       }
-    }
-  } catch {
-    if ($null -ne $diagram) {
+      if ($exitCode -ne 0 -or -not (Test-Path -LiteralPath $rendered -PathType Leaf) -or
+          (Get-Item -LiteralPath $rendered).Length -eq 0) {
+        throw ('PlantUML exit code {0}; output missing or invalid.' -f $exitCode)
+      }
+    } catch {
       $failures.Add($diagram.FullName)
-      Write-Warning -Message ('{0} failed: {1}' -f $diagram.FullName, $_.Exception.Message)
-    } else {
-      throw
+      if (Test-Path -LiteralPath $rendered) { Remove-Item -LiteralPath $rendered -Force }
+      Write-Warning ('{0} failed: {1}' -f $diagram.FullName, $_.Exception.Message)
     }
   }
   if ($failures.Count -gt 0) {

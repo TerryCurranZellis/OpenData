@@ -1,29 +1,42 @@
 @startuml
 !theme plain
-title OpenData 3.0.0 JavaFX Application Flow
+!include _opendata-style.iuml
+title OpenData JavaFX Application Flow
 start
-:OpenData.main(args);
-if (No command-line arguments?) then (yes)
-  :Treat as --gui;
+:OpenDataLauncher.main(args);
+:Delegate to OpenData.main(args);
+if (No arguments?) then (yes)
+  :Default to --gui;
 endif
-if (--gui selected?) then (yes)
-  :GuiLauncher;
-  :OpenDataGuiApplication;
-  :Show StartupSplashScreen;
-  :Load main FXML and controller;
-  :Display maximised main window;
-  :Load registered plugin table;
-  :Operator selects menu/toolbar action;
-  if (Execution action?) then (yes)
-    :Confirm Execute or Dry-run;
-    :PluginExecutionGateway;
-    :Show live execution log;
+:Parse arguments and load bootstrap;
+if (init=true?) then (yes)
+  if (Desktop session available?) then (yes)
+    :Launch first-run configuration wizard;
+    :Validate / initialise / report result;
+    if (Initialisation successful?) then (yes)
+      :Finish and open main GUI;
+    else (no)
+      :Report failure and retain init=true;
+      stop
+    endif
   else (no)
-    :Administration / Details / Settings / Help;
+    :Report desktop requirement;
+    stop
   endif
 else (no)
-  :Parse CLI operation;
-  :OpenDataApplication shared services;
+  if (--gui selected?) then (yes)
+    :Launch JavaFX GUI and splash;
+    :Load registered plugins;
+  else (no)
+    :Run CLI operation through shared services;
+    stop
+  endif
+endif
+:Operator selects menu or toolbar action;
+if (Execute / Dry-run?) then (yes)
+  :Confirm and show live execution log;
+else (no)
+  :Administration / details / settings / help;
 endif
 stop
 @enduml

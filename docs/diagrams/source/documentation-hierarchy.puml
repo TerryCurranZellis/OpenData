@@ -1,4 +1,5 @@
 @startuml
+!include _opendata-style.iuml
 !pragma layout smetana
 title OpenData Documentation Hierarchy
 skinparam shadowing false
@@ -22,6 +23,8 @@ folder "docs" {
   folder "release / migration" as ReleaseDocs
   folder "diagrams" as Diagrams
   folder "manifests" as Manifests
+  folder "screenshots" as Screens
+  folder "_filters / _includes / _styles / _templates" as Presentation
 }
 
 Readme --> User
@@ -38,4 +41,6 @@ Reference --> Manifests
 Decisions --> Architecture
 Diagrams --> User
 Diagrams --> Architecture
+Screens --> User
+Presentation --> Manifests : publication rules
 @enduml

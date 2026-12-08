@@ -26,7 +26,11 @@
 | `opendata-plugins` | `plugin.<provider>` | Provider five-stage pipeline and `RegisterPlugin` |
 | `opendata-plugins` | `plugin.neso` | Shared NESO CKAN/CSV helpers |
 | `opendata-plugins` | `plugin.octopus.common` | Shared statement extraction, models and parsing |
-| `opendata-launcher` | `pom.xml`, integration test packages | Provider classpath assembly; no core implementation code duplication |
+| `opendata-launcher` | `launcher.OpenDataLauncher`, runtime dependencies and integration tests | Executable entry point and provider classpath assembly; no core implementation code duplication |
+
+## Runtime assembly
+
+![Executable launcher and runtime dependencies](../diagrams/generated/launcher-runtime.svg)
 
 ## Package documentation
 

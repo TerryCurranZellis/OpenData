@@ -1,5 +1,6 @@
 @startuml
 !theme plain
+!include _opendata-style.iuml
 title OpenData release evidence flow
 start
 :Freeze candidate commit and scope;

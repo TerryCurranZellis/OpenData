@@ -1,20 +1,24 @@
-@startuml
-!pragma layout smetana
-title OpenData 4.0.0 - Repository Structure
-skinparam shadowing false
-folder "OpenData" {
-  folder "opendata-api (JAR)" as Api
-  folder "opendata-common (JAR)" as Common
-  folder "opendata-core (JAR)" as Core
-  folder "opendata-plugins (JAR)" as Plugins {
-    folder "plugin.octopus / octopusadjustment / octopus.common" as Octopus
-    folder "plugin.electricdemand / electricsupply / neso" as Electricity
-    folder "plugin.ofgem" as Ofgem
-    folder "plugin.openmeteo" as Weather
-    folder "src/main/resources (one index, six definitions, six SQL scripts)" as Resources
-    folder "src/test/java" as Tests
-  }
-  folder "opendata-launcher (POM + integration tests)" as Launcher
-  folder "config / docs / scripts / sql / tools" as Support
-}
-@enduml
+@startwbs
+!include _opendata-style.iuml
+title OpenData Repository Structure
+* OpenData/
+** opendata-api/
+** opendata-core/
+** opendata-common/
+** opendata-plugins/
+*** src/main/java
+*** src/main/resources
+*** src/test/java
+** opendata-launcher/
+*** src/main/java
+*** src/test/java
+** config/
+** docs/
+*** manifests/
+*** diagrams/
+*** screenshots/
+** scripts/
+** sql/
+** tools/
+** .github/workflows/
+@endwbs

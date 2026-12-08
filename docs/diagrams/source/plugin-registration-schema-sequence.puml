@@ -1,5 +1,6 @@
 @startuml
-title Plugin Registration Creates Plugin Tables - Version 3.1.0
+!include _opendata-style.iuml
+title Plugin Registration Creates Plugin Tables
 
 actor Operator
 participant "CLI --register /\nGUI Register or Register from File" as Entry

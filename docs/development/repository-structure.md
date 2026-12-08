@@ -17,7 +17,7 @@
 | `opendata-common` | JDBC helpers and provider-oriented reusable support; legacy utility adapters remain for compatibility |
 | `opendata-core` | GUI/CLI, first-run setup, orchestration and SQL Server infrastructure; depends on API, not Common or providers |
 | `opendata-plugins` | One JAR for six providers and shared NESO/Octopus packages; each plugin retains code, tests, definition and SQL scripts |
-| `opendata-launcher` | POM-only classpath assembly and provider-resource integration tests |
+| `opendata-launcher` | Executable launcher JAR, runtime classpath assembly and provider-resource integration tests |
 | `sql` | Ordered SQL Server installation, schemas, permissions and verification |
 | `docs` | Authoritative Markdown, PlantUML, manifests, examples and templates |
 | `config` | Documentation and code-quality configuration |
@@ -59,16 +59,7 @@ com.towermarsh.opendata.plugin.<plugin-id>
 
 The provider plugin package structure remains:
 
-```text
-<plugin-id>
-├── initialise
-├── extract
-├── transform
-│   ├── model
-│   └── validate
-├── load
-└── finalise
-```
+![Provider plugin package structure](../diagrams/generated/plugin-package-structure.svg)
 
 `docs/templates/plugin-java` is the structural template for new provider code.
 `docs/examples/example-plugin` is a compact copyable API example including

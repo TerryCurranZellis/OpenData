@@ -1,29 +1,26 @@
 @startuml
+!include _opendata-style.iuml
 !pragma layout smetana
-title OpenData 3.0.0 Project Overview
+title OpenData Project Overview
 left to right direction
 skinparam componentStyle rectangle
 actor Operator
+component "OpenDataLauncher" as Launcher
 component "JavaFX GUI" as GUI
 component "CLI" as CLI
 component "Shared OpenData Services" as Core
-component "Ofgem" as Ofgem
-component "OpenMeteo" as Meteo
-component "Octopus" as Octopus
+component "Six provider plugins" as Providers
 database "SQL Server" as DB
-cloud "Provider Sources" as Sources
-
-Operator --> GUI
-Operator --> CLI
+cloud "Ofgem / Open-Meteo / NESO" as Sources
+folder "Octopus PDFs" as Files
+Operator --> Launcher
+Launcher --> GUI
+Launcher --> CLI
 GUI --> Core
 CLI --> Core
-Core --> Ofgem
-Core --> Meteo
-Core --> Octopus
-Ofgem --> Sources
-Meteo --> Sources
-Octopus --> Sources
-Ofgem --> DB
-Meteo --> DB
-Octopus --> DB
+Core --> Providers : runtime discovery and execution
+Providers --> Sources
+Providers --> Files
+Providers --> DB
+Core --> DB : registry, configuration and audit
 @enduml
