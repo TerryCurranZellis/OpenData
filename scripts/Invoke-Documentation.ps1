@@ -1279,7 +1279,7 @@ Install HTML Help Workshop or add hhc.exe to PATH.
           throw ('Unable to create the PDF diagram asset: {0}' -f $pdf)
         }
         if (Test-Path -LiteralPath $pdf -PathType Leaf) {
-          [IO.File]::Replace($temporaryPdf, $pdf, $null)
+          [IO.File]::Replace($temporaryPdf, $pdf, [System.Management.Automation.Language.NullString]::Value)
         } else {
           [IO.File]::Move($temporaryPdf, $pdf)
         }
@@ -1928,7 +1928,7 @@ Install HTML Help Workshop or add hhc.exe to PATH.
               # Both files reside in the same directory. Replace an existing
               # successful output atomically, or move into a new destination.
               if (Test-Path -LiteralPath $output -PathType Leaf) {
-                [IO.File]::Replace($temporaryPdf, $output, $null)
+                [IO.File]::Replace($temporaryPdf, $output, [System.Management.Automation.Language.NullString]::Value)
               } else {
                 [IO.File]::Move($temporaryPdf, $output)
               }
