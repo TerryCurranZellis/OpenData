@@ -7,7 +7,7 @@ param(
     [string[]] $Document = @('All'),
 
     [ValidateSet('All', 'Html', 'Docx', 'Pdf', 'Chm', 'None')]
-    [string] $Format = 'pdf',
+    [string] $Format = 'all',
 
     [AllowNull()]
     [string] $ReferenceDoc,
@@ -24,7 +24,7 @@ $projectRoot = Split-Path -Parent -Path $PSScriptRoot
 $ReferenceDoc = Join-path -Path $projectRoot -ChildPath '\docs\_templates\template.docx'
 
 $parameters = @{
-    Action         = 'Build'
+    Action         = 'build'
     ProjectRoot    = $projectRoot
     Document       = $Document
     Format         = $Format
@@ -33,4 +33,10 @@ $parameters = @{
     ReferenceDoc   = $ReferenceDoc
 }
 
-Invoke-Documentation @parameters
+try {
+    Invoke-Documentation @parameters
+}
+catch {
+    Write-Warning -Message $_.Exception.Message
+    return
+}
