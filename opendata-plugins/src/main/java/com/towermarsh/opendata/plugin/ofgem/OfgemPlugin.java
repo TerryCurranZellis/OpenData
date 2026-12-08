@@ -5,8 +5,6 @@ import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.plugin.OpenDataPlugin;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
-import com.towermarsh.opendata.plugin.ofgem.initialise.OfgemConfiguration;
-import com.towermarsh.opendata.plugin.ofgem.initialise.OfgemInitialise;
 import java.util.Objects;
 
 /**

@@ -1,11 +1,10 @@
 /* Copyright © 2026 Terry Curran; SPDX-License-Identifier: Apache-2.0 */
-package com.towermarsh.opendata.plugin.ofgem.initialise;
+package com.towermarsh.opendata.plugin.ofgem;
 
 import com.towermarsh.opendata.download.strategy.ResolvedDownload;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
 import com.towermarsh.opendata.plugin.ofgem.extract.OfgemWorkbookDownloader;
-import com.towermarsh.opendata.plugin.ofgem.finalise.OfgemFinalise;
 import com.towermarsh.opendata.plugin.ofgem.load.OfgemLoad;
 import com.towermarsh.opendata.plugin.ofgem.extract.OfgemPriceCapWorkbookExtractor;
 

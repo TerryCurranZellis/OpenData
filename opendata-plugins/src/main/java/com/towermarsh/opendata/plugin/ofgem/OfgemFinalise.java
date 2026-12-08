@@ -1,5 +1,5 @@
 /* Copyright © 2026 Terry Curran; SPDX-License-Identifier: Apache-2.0 */
-package com.towermarsh.opendata.plugin.ofgem.finalise;
+package com.towermarsh.opendata.plugin.ofgem;
 
 import com.towermarsh.opendata.download.strategy.ResolvedDownload;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
