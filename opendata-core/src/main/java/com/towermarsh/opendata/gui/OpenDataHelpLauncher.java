@@ -15,7 +15,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javafx.stage.Window;
@@ -36,7 +35,7 @@ final class OpenDataHelpLauncher {
 
     private static final Logger LOGGER = Logger.getLogger(OpenDataHelpLauncher.class.getName());
 
-    static final String HELP_FILE_NAME = "OpenData-Technical-User-Guide.chm";
+    static final String HELP_FILE_NAME = "OpenData-User-Guide.chm";
 
     /**
      * Creates a open data help launcher instance.
@@ -76,23 +75,41 @@ final class OpenDataHelpLauncher {
      */
     static Optional<Path> locateHelpFile(List<Path> roots) {
         Objects.requireNonNull(roots, "roots");
-        for (Path root : roots) {
+        // Prefer explicitly installed Help beside the application JAR.
+        for (var root : roots) {
             if (root == null) {
                 continue;
             }
-            var normalised = root.toAbsolutePath().normalize();
-            var direct = normalised.resolve("help").resolve(HELP_FILE_NAME);
+            var direct = root.toAbsolutePath().normalize()
+                    .resolve("help").resolve(HELP_FILE_NAME);
             if (Files.isRegularFile(direct)) {
                 return Optional.of(direct);
             }
-            var generated = normalised
-                    .resolve("docs")
-                    .resolve("build")
-                    .resolve("help")
-                    .resolve("TechnicalUserGuide")
-                    .resolve(HELP_FILE_NAME);
-            if (Files.isRegularFile(generated)) {
-                return Optional.of(generated);
+        }
+
+        // A Maven/NetBeans launch may start inside a module or target/classes.
+        // Only search generated documentation under an OpenData checkout.
+        for (var root : roots) {
+            if (root == null) {
+                continue;
+            }
+            for (var directory = root.toAbsolutePath().normalize();
+                    directory != null; directory = directory.getParent()) {
+                var build = directory.resolve("docs").resolve("build");
+                if (!directory.equals(root.toAbsolutePath().normalize())
+                        && !Files.isRegularFile(directory.resolve("docs")
+                                .resolve("manifests").resolve("UserGuide.json"))) {
+                    continue;
+                }
+                var generated = build.resolve(HELP_FILE_NAME);
+                if (Files.isRegularFile(generated)) {
+                    return Optional.of(generated);
+                }
+                var compiled = build.resolve("help").resolve("UserGuide")
+                        .resolve(HELP_FILE_NAME);
+                if (Files.isRegularFile(compiled)) {
+                    return Optional.of(compiled);
+                }
             }
         }
         return Optional.empty();
@@ -117,8 +134,6 @@ final class OpenDataHelpLauncher {
      */
     private static List<Path> defaultRoots() {
         var roots = new LinkedHashSet<Path>();
-        roots.add(Path.of(System.getProperty("user.dir", ".")));
-
         applicationCodeLocation().ifPresent(location -> {
             roots.add(location);
             var parent = location.getParent();
@@ -126,6 +141,7 @@ final class OpenDataHelpLauncher {
                 roots.add(parent);
             }
         });
+        roots.add(Path.of(System.getProperty("user.dir", ".")));
         return new ArrayList<>(roots);
     }
 

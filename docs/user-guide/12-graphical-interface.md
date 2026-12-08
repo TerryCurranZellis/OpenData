@@ -281,7 +281,7 @@ data.
 ## 13. Help
 
 Choose **Help > Help** or the Help toolbar button. On Windows, OpenData looks for
-`OpenData-Technical-User-Guide.chm` in the supported help locations and opens it
+`OpenData-User-Guide.chm` in the supported help locations and opens it
 with Windows HTML Help when available. If compiled Help cannot be found or
 started, OpenData opens its built-in JavaFX help viewer instead.
 

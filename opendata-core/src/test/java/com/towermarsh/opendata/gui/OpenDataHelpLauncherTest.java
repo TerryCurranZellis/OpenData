@@ -49,7 +49,7 @@ class OpenDataHelpLauncherTest {
                 .resolve("docs")
                 .resolve("build")
                 .resolve("help")
-                .resolve("TechnicalUserGuide")
+                .resolve("UserGuide")
                 .resolve(OpenDataHelpLauncher.HELP_FILE_NAME);
         Files.createDirectories(packaged.getParent());
         Files.createDirectories(generated.getParent());
@@ -71,13 +71,50 @@ class OpenDataHelpLauncherTest {
                 .resolve("docs")
                 .resolve("build")
                 .resolve("help")
-                .resolve("TechnicalUserGuide")
+                .resolve("UserGuide")
                 .resolve(OpenDataHelpLauncher.HELP_FILE_NAME);
         Files.createDirectories(generated.getParent());
         Files.writeString(generated, "generated");
 
         assertEquals(generated.toAbsolutePath().normalize(),
                 OpenDataHelpLauncher.locateHelpFile(List.of(temporaryDirectory)).orElseThrow());
+    }
+
+    /** Verifies the published CHM is found from a nested launcher module.
+     * @throws IOException if the test fixture cannot be created
+     */
+    @Test
+    void resolvesPublishedHelpFromNestedModule() throws IOException {
+        var manifest = temporaryDirectory.resolve("docs/manifests/UserGuide.json");
+        var generated = temporaryDirectory.resolve("docs/build")
+                .resolve(OpenDataHelpLauncher.HELP_FILE_NAME);
+        var launcher = temporaryDirectory.resolve("opendata-launcher/target/classes");
+        Files.createDirectories(manifest.getParent());
+        Files.writeString(manifest, "{}");
+        Files.createDirectories(generated.getParent());
+        Files.writeString(generated, "generated");
+        Files.createDirectories(launcher);
+
+        assertEquals(generated.toAbsolutePath().normalize(),
+                OpenDataHelpLauncher.locateHelpFile(List.of(launcher)).orElseThrow());
+    }
+
+    /** Verifies installed Help takes precedence across candidate roots.
+     * @throws IOException if the test fixture cannot be created
+     */
+    @Test
+    void prefersInstalledHelpAcrossRoots() throws IOException {
+        var generated = temporaryDirectory.resolve("docs/build")
+                .resolve(OpenDataHelpLauncher.HELP_FILE_NAME);
+        var app = temporaryDirectory.resolve("installed/app");
+        var installed = app.resolve("help").resolve(OpenDataHelpLauncher.HELP_FILE_NAME);
+        Files.createDirectories(generated.getParent());
+        Files.createDirectories(installed.getParent());
+        Files.writeString(generated, "generated");
+        Files.writeString(installed, "installed");
+
+        assertEquals(installed.toAbsolutePath().normalize(),
+                OpenDataHelpLauncher.locateHelpFile(List.of(temporaryDirectory, app)).orElseThrow());
     }
 
     /**

@@ -54,7 +54,7 @@ Do not send passwords, encryption key files, unredacted connection strings, priv
 
 ## Open Help and check the version
 
-Choose **Help > Help** or the Help toolbar button. OpenData opens the installed compiled Windows Help when available; otherwise it displays its built-in JavaFX Help viewer. The current application looks for the Technical User Guide CHM. This beginner's guide is a separate manual.
+Choose **Help > Help** or the Help toolbar button. OpenData opens the installed compiled Windows Help when available; otherwise it displays its built-in JavaFX Help viewer. The compiled Help contains this User Guide. When running from a source checkout, generate the User Guide CHM before opening Help. The installed Windows package includes the CHM when built with Help enabled.
 
 ![OpenData Help window](../screenshots/gui-help.png)
 

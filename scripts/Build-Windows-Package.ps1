@@ -24,7 +24,10 @@ param(
     [string] $RepositoryPath = (Get-Location).Path,
 
     [Parameter()]
-    [switch] $SkipBuild
+    [switch] $SkipBuild,
+
+    [Parameter()]
+    [switch] $SkipHelpBuild
 )
 
 Set-StrictMode -Version Latest
@@ -93,15 +96,23 @@ try {
     }
     Copy-Item -LiteralPath $applicationJar.FullName -Destination $input -Force
 
-    $compiledHelp = Join-Path $RepositoryPath `
-        'docs\build\help\TechnicalUserGuide\OpenData-Technical-User-Guide.chm'
-    if (Test-Path -LiteralPath $compiledHelp -PathType Leaf) {
+    $compiledHelp = Join-Path $RepositoryPath 'docs\build\OpenData-User-Guide.chm'
+    if (-not $SkipHelpBuild) {
+        # Build only the end-user CHM; no PDF or other manuals are required.
+        $documentationScript = Join-Path $RepositoryPath 'scripts\Invoke-Documentation.ps1'
+        . $documentationScript
+        Invoke-Documentation -ProjectRoot $RepositoryPath -Action Build -Document UserGuide -Format Chm
+    }
+    if ((Test-Path -LiteralPath $compiledHelp -PathType Leaf) -and
+        (Get-Item -LiteralPath $compiledHelp).Length -gt 0) {
         $helpDirectory = Join-Path $input 'help'
         New-Item -ItemType Directory -Path $helpDirectory -Force | Out-Null
         Copy-Item -LiteralPath $compiledHelp -Destination $helpDirectory -Force
         Write-Host "Included compiled Help: $compiledHelp"
+    } elseif ($SkipHelpBuild) {
+        Write-Warning 'User Guide CHM was not found. The packaged GUI will use its built-in JavaFX help fallback.'
     } else {
-        Write-Warning 'Compiled CHM help was not found. The packaged GUI will use its built-in JavaFX help fallback.'
+        throw "User Guide CHM was not created: $compiledHelp"
     }
 
     $icon = Join-Path $RepositoryPath 'opendata-core\src\main\resources\opendata-icon-multisize.ico'
