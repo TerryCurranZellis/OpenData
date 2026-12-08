@@ -3,14 +3,13 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.plugin.electricsupply.initialise;
+package com.towermarsh.opendata.plugin.electricsupply;
 
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
 import com.towermarsh.opendata.plugin.neso.NesoExtraction;
 import com.towermarsh.opendata.plugin.neso.NesoSettings;
 import com.towermarsh.opendata.plugin.electricsupply.extract.ElectricSupplyExtract;
-import com.towermarsh.opendata.plugin.electricsupply.finalise.ElectricSupplyFinalise;
 import com.towermarsh.opendata.plugin.electricsupply.load.ElectricSupplyLoad;
 import com.towermarsh.opendata.plugin.electricsupply.transform.ElectricSupplyTransform;
 import java.util.Objects;

@@ -9,7 +9,6 @@ import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.plugin.OpenDataPlugin;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
-import com.towermarsh.opendata.plugin.electricsupply.initialise.ElectricSupplyInitialise;
 import com.towermarsh.opendata.plugin.neso.NesoSettings;
 import java.util.Objects;
 
