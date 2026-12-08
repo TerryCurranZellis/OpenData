@@ -4,23 +4,22 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 /**
- * Octopus Energy personal billing import plugin.
- *
- * <p>Parses Octopus Energy statement PDF files and persists electricity and
- * gas billing records into the OpenData database schema.
- *
- * <p>Plugin pipeline:
- * <ol>
- *   <li>{@code initialise} – configuration loading and step orchestration</li>
- *   <li>{@code extract} – PDF file discovery (placeholder)</li>
- *   <li>{@code transform} – PDF parsing into structured records</li>
- *   <li>{@code load} – database persistence (placeholder)</li>
- *   <li>{@code finalise} – file archiving and statistics (placeholder)</li>
- * </ol>
+ * Octopus Energy personal billing import plugin. Parses statement PDF files
+ * and persists electricity and gas billing records. The root owns registration,
+ * typed configuration, lifecycle orchestration and finalisation.
+ * Shared statement processing remains in {@link com.towermarsh.opendata.plugin.octopus.common.transform}.
  *
  * <h2>Classes</h2>
  * <ul>
- * <li>{@link OctopusPlugin} &mdash; Octopus Energy personal billing import plugin.</li>
+ * <li>{@link OctopusPlugin} &mdash; Plugin entry point.</li>
+ * <li>{@link RegisterPlugin} &mdash; Plugin registration.</li>
+ * <li>{@link OctopusInitialise} &mdash; Orchestrates the plugin pipeline.</li>
+ * <li>{@link OctopusFinalise} &mdash; Performs finalisation and reporting.</li>
+ * </ul>
+ *
+ * <h2>Records</h2>
+ * <ul>
+ * <li>{@link OctopusConfiguration} &mdash; Typed provider configuration.</li>
  * </ul>
  *
  * @author Terry Curran

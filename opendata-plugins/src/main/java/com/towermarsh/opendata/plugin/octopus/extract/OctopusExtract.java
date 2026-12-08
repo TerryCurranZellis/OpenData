@@ -8,7 +8,7 @@ import com.towermarsh.opendata.common.database.jdbc.JdbcCompletedFileKeys;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.octopus.common.extract.ExtractedOctopusStatement;
 import com.towermarsh.opendata.plugin.octopus.common.extract.PdfTextExtractor;
-import com.towermarsh.opendata.plugin.octopus.initialise.OctopusConfiguration;
+import com.towermarsh.opendata.plugin.octopus.OctopusConfiguration;
 import com.towermarsh.opendata.util.PathDigestSupport;
 import java.io.IOException;
 import java.nio.file.Files;

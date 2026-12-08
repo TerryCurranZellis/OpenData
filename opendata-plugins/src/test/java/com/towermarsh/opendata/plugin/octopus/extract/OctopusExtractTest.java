@@ -12,7 +12,7 @@ import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.database.UnavailableDatabaseResourceManager;
 import com.towermarsh.opendata.plugin.PluginDescriptor;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
-import com.towermarsh.opendata.plugin.octopus.initialise.OctopusConfiguration;
+import com.towermarsh.opendata.plugin.octopus.OctopusConfiguration;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.LocalDate;

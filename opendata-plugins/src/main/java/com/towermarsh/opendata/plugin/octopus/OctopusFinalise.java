@@ -2,11 +2,10 @@
  * Copyright © 2026 Terry Curran
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.plugin.octopus.finalise;
+package com.towermarsh.opendata.plugin.octopus;
 
 import com.towermarsh.opendata.plugin.PluginMetrics;
 import com.towermarsh.opendata.plugin.octopus.common.extract.ExtractedOctopusStatement;
-import com.towermarsh.opendata.plugin.octopus.initialise.OctopusConfiguration;
 import com.towermarsh.opendata.plugin.octopus.common.transform.OctopusParseResult;
 import java.io.IOException;
 import java.nio.file.Files;

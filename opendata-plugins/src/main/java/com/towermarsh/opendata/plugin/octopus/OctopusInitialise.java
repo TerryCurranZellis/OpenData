@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.plugin.octopus.initialise;
+package com.towermarsh.opendata.plugin.octopus;
 
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
@@ -12,7 +12,6 @@ import com.towermarsh.opendata.plugin.octopus.common.extract.ExtractedOctopusSta
 import com.towermarsh.opendata.plugin.octopus.common.transform.OctopusParseResult;
 import com.towermarsh.opendata.plugin.octopus.transform.OctopusTransform;
 import com.towermarsh.opendata.plugin.octopus.load.OctopusLoad;
-import com.towermarsh.opendata.plugin.octopus.finalise.OctopusFinalise;
 import java.util.List;
 import java.util.Objects;
 import java.util.logging.Logger;

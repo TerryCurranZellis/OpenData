@@ -9,8 +9,6 @@ import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.plugin.OpenDataPlugin;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
-import com.towermarsh.opendata.plugin.octopus.initialise.OctopusConfiguration;
-import com.towermarsh.opendata.plugin.octopus.initialise.OctopusInitialise;
 
 import java.util.Objects;
 import java.util.logging.Logger;
