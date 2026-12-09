@@ -79,7 +79,7 @@ public final class ConfigurationManagementController {
      * Opens the shared Settings window, owned by the main window.
      *
      * @param owner main window
-     * @param gateway read-only configuration gateway
+     * @param gateway configuration management gateway
      * @throws IOException if the FXML resource cannot be loaded
      */
     static void show(Window owner, ConfigurationManagementGateway gateway) throws IOException {
@@ -158,7 +158,10 @@ public final class ConfigurationManagementController {
         checkMenu.setDisable(true);
         stateLabel.setText("Checking installed properties…");
         var task = new Task<ConfigurationManagementSnapshot>() {
-            /** Loads a protected configuration snapshot off the FX thread. */
+            /**
+             * Loads a protected configuration snapshot off the FX thread.
+             * @return safe display snapshot
+             */
             @Override
             protected ConfigurationManagementSnapshot call() {
                 return gateway.load();

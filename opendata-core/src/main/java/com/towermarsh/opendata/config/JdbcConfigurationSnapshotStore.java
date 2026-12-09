@@ -56,7 +56,7 @@ final class JdbcConfigurationSnapshotStore {
      * Guarded persistence primitive for validated additions only. No existing
      * value, encryption flag, registry row or configuration version is changed.
      * The caller must supply a previously captured snapshot and its verified
-     * backup. This primitive is not yet exposed through CLI or GUI writes.
+     * backup. This narrower primitive is retained for compatibility with phase-3B tests; synchronise uses the validated migration transaction.
      *
      * @param expected captured pre-change state
      * @param applicationAdditions validated absent application keys

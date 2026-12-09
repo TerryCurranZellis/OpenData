@@ -4,8 +4,8 @@
  */
 package com.towermarsh.opendata.config;
 
-import com.towermarsh.opendata.core.plugin.ReflectionPluginFactory;
-import com.towermarsh.opendata.core.plugin.ResolvedPlugin;
+import com.towermarsh.opendata.config.model.PluginDefinition;
+import java.lang.reflect.Modifier;
 import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.plugin.PluginDescriptor;
 import java.util.ArrayList;
@@ -50,9 +50,7 @@ final class ConfigurationSynchronisationPlanner {
                     additions.put(key, value);
                 }
             });
-            if (!additions.isEmpty()) {
-                validateApplication(proposed);
-            }
+            validateApplication(proposed);
             describe(report, "Application", installed, defaults, proposed);
         }
         var packaged = catalogue.plugins().stream().map(PluginDescriptor::id).toList();
@@ -114,18 +112,37 @@ final class ConfigurationSynchronisationPlanner {
         try {
             var definition = new PropertiesPluginDefinitionLoader().parse(proposed);
             new PluginDefinitionValidator().validate(definition);
-            // The six bundled constructors validate typed provider settings without
-            // calling execute. Do not instantiate arbitrary external implementations.
+            // Use the bundled side-effect-free validation hook, not a pipeline constructor.
             if (List.of("electric-demand", "electric-supply", "ofgem", "openmeteo",
                     "octopus", "octopus-adjustment").contains(id)) {
-                new ReflectionPluginFactory().create(new ResolvedPlugin(next, definition));
+                validateProvider(next, definition);
             } else if (!proposed.equals(raw)) {
                 throw new ConfigurationException("Provider validation is not available.");
             }
-        } catch (RuntimeException exception) {
+        } catch (ReflectiveOperationException | RuntimeException exception) {
             throw new ConfigurationException("Proposed provider configuration failed validation for " + id);
         }
         return new ConfigurationDatabaseSnapshot.PluginState(next, proposed);
+    }
+
+    /**
+     * Invokes the bundled provider's static typed-configuration validation hook.
+     * This deliberately avoids constructing a pipeline (which can allocate
+     * an HTTP client) or introducing a Core-to-Plugins dependency.
+     *
+     * @param descriptor validated packaged plugin identity
+     * @param definition proposed parsed definition
+     * @throws ReflectiveOperationException if the validation hook fails
+     */
+    private static void validateProvider(PluginDescriptor descriptor, PluginDefinition definition)
+            throws ReflectiveOperationException {
+        var implementation = Class.forName(descriptor.implementationClass(), false,
+                Thread.currentThread().getContextClassLoader());
+        var method = implementation.getMethod("validateConfiguration", PluginDefinition.class);
+        if (!Modifier.isStatic(method.getModifiers()) || method.getReturnType() != void.class) {
+            throw new NoSuchMethodException("Expected a static void configuration validation hook.");
+        }
+        method.invoke(null, definition);
     }
 
     /**

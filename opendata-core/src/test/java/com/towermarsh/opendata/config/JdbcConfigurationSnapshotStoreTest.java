@@ -143,6 +143,43 @@ class JdbcConfigurationSnapshotStoreTest {
     }
 
     /**
+     * Verifies the live synchronisation transaction rejects a stale captured state
+     * before attempting backup verification or any write.
+     *
+     * @throws Exception on fixture failure
+     */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void rejectsStaleSynchronisationPlan() throws Exception {
+        mockRead("30");
+        var plan = new ConfigurationSynchronisationPlan(snapshot("20"), additions(), Map.of(),
+                java.util.List.of("ADD logging.append"));
+        assertThrows(ConfigurationException.class, () -> new JdbcConfigurationSnapshotStore(database)
+                .synchronise(plan, directory.resolve("missing"), codec()));
+        verify(connection, never()).prepareStatement(contains("INSERT INTO"));
+        verify(connection, never()).commit();
+        verify(connection).rollback();
+    }
+
+    /**
+     * Verifies a matching synchronisation snapshot still requires a verified backup.
+     *
+     * @throws Exception on fixture failure
+     */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void refusesSynchronisationWithoutBackup() throws Exception {
+        mockRead("20");
+        var plan = new ConfigurationSynchronisationPlan(snapshot("20"), additions(), Map.of(),
+                java.util.List.of("ADD logging.append"));
+        assertThrows(IOException.class, () -> new JdbcConfigurationSnapshotStore(database)
+                .synchronise(plan, directory.resolve("missing"), codec()));
+        verify(connection, never()).prepareStatement(contains("INSERT INTO"));
+        verify(connection, never()).commit();
+        verify(connection).rollback();
+    }
+
+    /**
      * Configures a locked application-only read.
      *
      * @param fileCount current installed file count

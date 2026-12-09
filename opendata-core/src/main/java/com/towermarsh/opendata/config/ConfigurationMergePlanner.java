@@ -19,6 +19,7 @@ import java.util.Objects;
  */
 final class ConfigurationMergePlanner {
 
+    /** Prevents instantiation of the pure merge utility. */
     private ConfigurationMergePlanner() {
     }
 
@@ -56,6 +57,7 @@ final class ConfigurationMergePlanner {
             validateAliases(installed);
             var canonical = HttpTimeoutProperties.canonicalise(installed);
             var result = new LinkedHashMap<>(canonical);
+            preserveTimeoutSensitivity(installed, result);
             release.forEach((key, value) -> {
                 if (!"plugin.configuration-version".equals(key) && !"plugin.enabled".equals(key)) {
                     result.putIfAbsent(key, value);
@@ -90,7 +92,20 @@ final class ConfigurationMergePlanner {
     private static void validateAliases(Map<String, String> installed) {
         for (var timeout : HttpTimeoutProperty.values()) {
             String previous = null;
+            var extraFields = new LinkedHashMap<String, String>();
             for (var key : timeout.keys()) {
+                var prefix = "property." + key + ".";
+                installed.forEach((name, fieldValue) -> {
+                    if (name.startsWith(prefix)) {
+                        var field = name.substring(prefix.length());
+                        if (!java.util.Set.of("value", "type", "description", "sensitive").contains(field)) {
+                            var earlier = extraFields.putIfAbsent(field, fieldValue);
+                            if (earlier != null && !earlier.equals(fieldValue)) {
+                                throw new ConfigurationException("Conflicting timeout extension metadata.");
+                            }
+                        }
+                    }
+                });
                 var value = installed.get("property." + key + ".value");
                 if (value == null) {
                     continue;
@@ -100,6 +115,22 @@ final class ConfigurationMergePlanner {
                     throw new ConfigurationException("Conflicting installed HTTP timeout aliases.");
                 }
                 previous = canonical;
+            }
+        }
+    }
+    /**
+     * Retains the strongest sensitivity flag across equivalent timeout keys.
+     * Canonicalisation must never discard a legacy true declaration.
+     *
+     * @param installed original flattened properties
+     * @param canonical mutable canonical property map
+     */
+    private static void preserveTimeoutSensitivity(Map<String, String> installed,
+            Map<String, String> canonical) {
+        for (var timeout : HttpTimeoutProperty.values()) {
+            if (timeout.keys().stream().anyMatch(key -> Boolean.parseBoolean(
+                    installed.get("property." + key + ".sensitive")))) {
+                canonical.put("property." + timeout.key() + ".sensitive", "true");
             }
         }
     }

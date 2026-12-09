@@ -139,11 +139,11 @@ public class OpenDataApplication {
 
     /**
      * Dispatches release export, encrypted backup, inspection and synchronisation.
-     * Remaining operations fail closed until transactional persistence exists.
+     * Restore and reset remain unavailable until their dedicated services exist.
      *
      * @param arguments parsed command
      * @return command status
-     * @throws IOException if release catalogue or encrypted backup export fails
+     * @throws IOException if catalogue, backup or synchronisation I/O fails
      */
     private static ExecutionStatus configurationManagement(CommandLineArguments arguments) throws IOException {
         switch (arguments.command()) {

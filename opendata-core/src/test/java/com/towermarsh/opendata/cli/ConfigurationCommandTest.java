@@ -128,13 +128,13 @@ class ConfigurationCommandTest {
         processor.printHelp(new PrintWriter(output));
         assertTrue(output.toString().contains("--sync-config"));
         assertTrue(output.toString().contains("--config-dir"));
-        assertTrue(output.toString().contains("export-config, check-config and sync-config --dry-run available"));
+        assertTrue(output.toString().contains("export-config, check-config and sync-config available"));
     }
 
-    /** Phase-one dispatch fails closed without resolving bootstrap or opening SQL Server. */
+    /** Unimplemented restore/reset dispatch fails closed without opening SQL Server. */
     @Test
     void doesNotExecuteUnimplementedConfigurationOperations() throws Exception {
-        var arguments = processor.parse(new String[]{"--application", "--sync-config"});
+        var arguments = processor.parse(new String[]{"--application", "--reset-config", "--confirm"});
         assertEquals(ExecutionStatus.CONFIGURATION_ERROR,
                 new OpenDataApplication().start(arguments, processor));
     }
