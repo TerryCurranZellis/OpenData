@@ -63,11 +63,12 @@ final class ConfigurationBackupFile {
             throw new ConfigurationException("Backup encryption did not produce ciphertext.");
         }
         var target = destination.toAbsolutePath().normalize();
-        if (target.getParent() == null || Files.exists(target, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+        var parent = target.getParent();
+        if (parent == null || Files.exists(target, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             throw new IOException("Choose a new backup directory.");
         }
-        Files.createDirectories(target.getParent());
-        var staging = Files.createTempDirectory(target.getParent(), ".opendata-backup-");
+        Files.createDirectories(parent);
+        var staging = Files.createTempDirectory(parent, ".opendata-backup-");
         try {
             var outer = new Properties();
             outer.setProperty("backup.format-version", FORMAT);

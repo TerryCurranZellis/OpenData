@@ -99,6 +99,19 @@ class ConfigurationBackupFileTest {
     }
 
     /**
+     * Checks that a filesystem root cannot be used as a backup destination.
+     *
+     * @throws IOException if the temporary key cannot be created
+     */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void rejectsRootDestination() throws IOException {
+        var codec = codec("key", (byte) 1);
+        var root = directory.toAbsolutePath().getRoot();
+        assertThrows(IOException.class, () -> codec.write(root, snapshot("secret")));
+    }
+
+    /**
      * Builds an installation-independent cipher fixture.
      *
      * @param name temporary key filename
