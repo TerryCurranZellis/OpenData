@@ -110,12 +110,8 @@ public record OfgemConfiguration(
                 properties.httpTimeout(HttpTimeoutProperty.CONNECT_TIMEOUT),
                 properties.httpTimeout(HttpTimeoutProperty.REQUEST_TIMEOUT, Duration.ofMinutes(2)),
                 properties.booleanValue("archive.original-file", true),
-                Path.of(properties.text(
-                        "download.working-directory",
-                        "work/ofgem")),
-                Path.of(properties.text(
-                        "archive.directory",
-                        "archive/ofgem")),
+                properties.path("download.working-directory", Path.of("work/ofgem")),
+                properties.path("archive.directory", Path.of("archive/ofgem")),
                 properties.httpRetryPolicy());
     }
 

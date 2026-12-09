@@ -17,6 +17,8 @@ import java.net.URI;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -207,6 +209,63 @@ public final class PluginPropertyValues {
      */
     public Optional<LocalDate> optionalDate(String name) {
         return parseOptional(name, LocalDate::parse, "an ISO date in yyyy-MM-dd form");
+    }
+
+    /**
+     * Returns a required ISO local time.
+     *
+     * @param name property name
+     * @return parsed local time
+     * @since 4.5.0
+     */
+    public LocalTime requiredTime(String name) {
+        return parseRequired(name, LocalTime::parse, "an ISO local time");
+    }
+
+    /**
+     * Returns an optional ISO local time.
+     *
+     * @param name property name
+     * @return optional local time
+     * @since 4.5.0
+     */
+    public Optional<LocalTime> optionalTime(String name) {
+        return parseOptional(name, LocalTime::parse, "an ISO local time");
+    }
+
+    /**
+     * Returns a required ISO local date-time.
+     *
+     * @param name property name
+     * @return parsed local date-time
+     * @since 4.5.0
+     */
+    public LocalDateTime requiredDateTime(String name) {
+        return parseRequired(name, LocalDateTime::parse, "an ISO local date-time");
+    }
+
+    /**
+     * Returns an optional ISO local date-time.
+     *
+     * @param name property name
+     * @return optional local date-time
+     * @since 4.5.0
+     */
+    public Optional<LocalDateTime> optionalDateTime(String name) {
+        return parseOptional(name, LocalDateTime::parse, "an ISO local date-time");
+    }
+
+    /**
+     * Returns a path or its supplied default.
+     *
+     * @param name property name
+     * @param defaultValue fallback path
+     * @return parsed path
+     * @since 4.5.0
+     */
+    public Path path(String name, Path defaultValue) {
+        Objects.requireNonNull(defaultValue, "defaultValue");
+        return parseOptional(name, Path::of, "a file-system path").orElse(defaultValue);
     }
 
     /**

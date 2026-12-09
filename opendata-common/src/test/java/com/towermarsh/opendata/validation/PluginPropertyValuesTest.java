@@ -161,4 +161,18 @@ class PluginPropertyValuesTest {
                 "http.retry.max-attempts", property("http.retry.max-attempts", "9", PluginPropertyType.INTEGER))));
         assertThrows(IllegalArgumentException.class, invalid::httpRetryPolicy);
     }
+    /** Verifies typed temporal values and defaulted paths. */
+    @Test
+    void parsesTemporalValuesAndDefaultedPaths() {
+        var values = new PluginPropertyValues(definition(Map.of(
+                "time", property("time", "12:30:00", PluginPropertyType.TIME),
+                "datetime", property("datetime", "2026-12-08T12:30:00", PluginPropertyType.DATETIME),
+                "path", property("path", "work/data", PluginPropertyType.PATH))));
+        assertEquals(java.time.LocalTime.of(12, 30), values.requiredTime("time"));
+        assertEquals(java.time.LocalDateTime.of(2026, 12, 8, 12, 30), values.requiredDateTime("datetime"));
+        assertTrue(values.optionalTime("missing").isEmpty());
+        assertTrue(values.optionalDateTime("missing").isEmpty());
+        assertEquals(java.nio.file.Path.of("work/data"), values.path("path", java.nio.file.Path.of("default")));
+        assertEquals(java.nio.file.Path.of("default"), values.path("missing", java.nio.file.Path.of("default")));
+    }
 }

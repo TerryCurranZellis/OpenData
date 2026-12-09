@@ -9,7 +9,7 @@ package com.towermarsh.opendata.config.model;
  * Declared type of a plugin-specific configuration property.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public enum PluginPropertyType {
 
@@ -54,17 +54,17 @@ public enum PluginPropertyType {
     URI,
     
     /**
-     * Date
+     * ISO-8601 local date (yyyy-MM-dd).
      */
     DATE,
     
     /**
-     * Time
+     * ISO-8601 local time, without an offset.
      */
     TIME,
     
     /**
-     * Date and time
+     * ISO-8601 local date and time, without an offset.
      */
     DATETIME
 }

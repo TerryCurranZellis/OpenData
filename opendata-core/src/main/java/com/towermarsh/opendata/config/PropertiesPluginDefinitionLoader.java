@@ -10,6 +10,9 @@ import com.towermarsh.opendata.foundation.PropertyParsers;
 import java.net.URI;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -470,8 +473,9 @@ public final class PropertiesPluginDefinitionLoader
                 case DURATION -> Duration.parse(propertyValue);
                 case PATH -> Path.of(propertyValue);
                 case URI -> URI.create(propertyValue);
-                default -> throw new ConfigurationException(
-                        "Unsupported property type for " + propertyName + ": " + propertyType);
+                case DATE -> LocalDate.parse(propertyValue);
+                case TIME -> LocalTime.parse(propertyValue);
+                case DATETIME -> LocalDateTime.parse(propertyValue);
             }
         } catch (RuntimeException exception) {
             throw new ConfigurationException(

@@ -95,4 +95,20 @@ class PropertiesPluginDefinitionLoaderTest {
         assertEquals("PT1M35S", overridden.requireProperty("http.request-timeout"));
         assertTrue(overridden.findProperty("request-timeout-seconds").isEmpty());
     }
+    /** Verifies supported local temporal types and rejection of invalid dates. */
+    @Test
+    void validatesLocalTemporalProperties() {
+        var loader = new PropertiesPluginDefinitionLoader();
+        var definition = loader.load("openmeteo", Map.of(
+                "property.example-time.value", "12:30:00",
+                "property.example-time.type", "TIME",
+                "property.example-datetime.value", "2026-12-08T12:30:00",
+                "property.example-datetime.type", "DATETIME"));
+        assertEquals(PluginPropertyType.DATE, definition.findProperty("start-date").orElseThrow().type());
+        assertEquals(PluginPropertyType.TIME, definition.findProperty("example-time").orElseThrow().type());
+        assertEquals(PluginPropertyType.DATETIME, definition.findProperty("example-datetime").orElseThrow().type());
+        org.junit.jupiter.api.Assertions.assertThrows(
+                com.towermarsh.opendata.exception.ConfigurationException.class,
+                () -> loader.load("openmeteo", Map.of("property.start-date.value", "2026-02-30")));
+    }
 }

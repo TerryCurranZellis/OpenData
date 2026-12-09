@@ -33,7 +33,7 @@ public final class ExampleSourceClient {
      * @throws Exception if download fails
      */
     public String download(
-            final ExamplePluginConfiguration configuration)
+            ExamplePluginConfiguration configuration)
             throws Exception {
         Objects.requireNonNull(configuration, "configuration");
         var request = HttpRequest.newBuilder(
@@ -45,12 +45,6 @@ public final class ExampleSourceClient {
 
         var response = HttpRequests.send(client, request, HttpResponse.BodyHandlers.ofString(), HttpRetryPolicy.defaults());
 
-        if (response.statusCode() < 200
-                || response.statusCode() >= 300) {
-            throw new IllegalStateException(
-                    "Example source returned HTTP "
-                    + response.statusCode());
-        }
         return response.body();
     }
 }

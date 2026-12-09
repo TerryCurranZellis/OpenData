@@ -97,7 +97,7 @@ property.http.request-timeout.description=Complete request timeout.
 ```
 
 Declared types are `STRING`, `INTEGER`, `LONG`, `BOOLEAN`, `DECIMAL`,
-`DURATION`, `PATH` and `URI`. The declaration is registration metadata. The
+`DURATION`, `PATH`, `URI`, `DATE`, `TIME` and `DATETIME`. DATE, TIME and DATETIME use ISO-8601 local values without time-zone offsets. Blank optional values remain valid. The declaration is registration metadata. The
 typed plugin configuration chooses a Java accessor and applies domain rules.
 
 Use `PluginPropertyValues` rather than plugin-local parsing helpers:
@@ -108,7 +108,7 @@ var requestTimeout = properties.httpTimeout(HttpTimeoutProperty.REQUEST_TIMEOUT)
 ```
 
 Supported shared conversions include text, integer, long, double,
-`BigDecimal`, boolean, ISO-8601 duration, ISO date, path and URI. A plugin may
+`BigDecimal`, boolean, ISO-8601 duration, ISO local date, time and date-time, path and URI. A plugin may
 supply `ValueParser<T>` for a provider-specific type.
 
 Boolean values accept `true`, `false`, `yes`, `no`, `1`, `0`, `on` and `off`
