@@ -54,8 +54,7 @@ examining the SQL state. Administrator credentials are not persisted.
 
 ## Compatibility and planned hardening
 
-`BootstrapConfigurationLoader` remains for legacy Phase-1 resource clients;
-**new first-run code must use** `ApplicationBootstrapPropertiesLoader`.
+`ApplicationBootstrapPropertiesLoader` is the active bootstrap loader. ADR-0069 removes the superseded Phase-1 configuration service and bootstrap model.
 The old AES key file JVM/environment locations are deprecated and should be
 replaced by the file setting `security.aes-key-file`.
 

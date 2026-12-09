@@ -44,3 +44,7 @@ Phase 3/5 uses API `HttpTimeoutProperty` and the canonical `http.connect-timeout
 ## Network resilience implementation
 
 Use shared JDK-only API `HttpRequests` and `HttpRetryPolicy` to retain module boundaries. Retry idempotent GET requests only, with configurable bounded attempts (five retries by default, maximum ten) and randomised exponential delay (equal jitter), respecting bounded Retry-After as a minimum. Classify nested DNS/proxy resolution, connection, timeout and TLS failures, preserving causes and interruption. Never retry provider parsing, database operations or local file writes. Streaming transfer failure is not resumed or retried after a successful response has been returned. Existing plugin registrations use defaults; no database migration is required. See the download reference for exact policy and limitations.
+
+## Removal of superseded configuration path
+
+The Phase-1 configuration service, loader, validator and associated records/enums have no active production callers. Remove the redundant stack, including its separate HTTP, working directory and batch defaults, and the obsolete Core module export. Retain external definition tests and active runtime, bootstrap, registration and provider validation. ADR-0021 remains historical evidence of the original design.

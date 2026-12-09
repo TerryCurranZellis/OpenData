@@ -1,6 +1,6 @@
 # ADR-0021: Separate configuration resolution from validation
 
-- Status: Accepted; invocation-file layering superseded by ADR-0047 and ADR-0048
+- Status: Accepted principle; original implementation superseded by ADR-0047, ADR-0048 and ADR-0069
 - Date: 2026-07-22
 - Decision owners: OpenData maintainers
 
@@ -8,7 +8,7 @@
 
 Configuration can combine framework defaults, stored application properties and stored plugin definitions. Loading those values and deciding whether the final configuration is valid are separate responsibilities. The original decision also allowed per-invocation override files; that part has been superseded by database-backed registration and the registration-only `--file` contract.
 
-## Decision
+## Original decision (historical)
 
 Use a `ConfigurationLoader` to resolve an immutable `ApplicationConfig`, then use `ConfigurationService` to apply a list of `ConfigurationValidator` implementations.
 
@@ -42,3 +42,5 @@ Rejected because the project prefers standard Java and explicit construction.
 ## Implementation notes
 
 `OpenDataApplication` loads runtime configuration through `ApplicationRuntimeConfiguration` and validates each registered plugin through `PropertiesPluginDefinitionLoader`. `--file` is not an invocation override: ADR-0048 restricts it to registering one complete named plugin definition.
+
+ADR-0069 removes the unused `ConfigurationLoader`, `ConfigurationService`, `ApplicationConfigurationService`, `ApplicationConfig`, `BootstrapConfig`, `ConfigurationValidator`, `StandardConfigurationValidator`, `ConfigurationSource` and `ResolvedConfigurationValue`. The separation of configuration resolution and validation remains in the active bootstrap/runtime and plugin-definition loaders and typed provider configuration. No SQL-backed properties are removed by this change.

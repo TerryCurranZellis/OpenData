@@ -5,7 +5,7 @@
  *
  * @author Terry Curran
  * @since 4.0.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 module com.towermarsh.opendata.core {
     requires com.towermarsh.opendata.api;
@@ -33,7 +33,6 @@ module com.towermarsh.opendata.core {
     exports com.towermarsh.opendata.app;
     exports com.towermarsh.opendata.cli;
     exports com.towermarsh.opendata.config;
-    exports com.towermarsh.opendata.core.config.model;
     exports com.towermarsh.opendata.core.database;
     exports com.towermarsh.opendata.core.database.audit;
     exports com.towermarsh.opendata.core.logging;

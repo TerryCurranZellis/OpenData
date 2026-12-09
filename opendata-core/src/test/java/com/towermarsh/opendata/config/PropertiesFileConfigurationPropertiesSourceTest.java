@@ -18,9 +18,9 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** Tests external plugin definition registration sources.
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
-class ConfigurationServiceTest {
+class PropertiesFileConfigurationPropertiesSourceTest {
 
     @TempDir
     Path temporaryDirectory;

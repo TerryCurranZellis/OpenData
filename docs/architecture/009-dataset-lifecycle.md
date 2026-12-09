@@ -15,7 +15,7 @@
 `ARCHIVED`, `PARSED`, `VALIDATED`, `TRANSFORMED`, `LOADED`, `VERIFIED`,
 `COMPLETED` and `FAILED`.
 
-Each stage produces an artefact or result: `ApplicationConfig`, resolved URI,
+Each stage produces an artefact or result: typed plugin configuration from `PluginDefinition`, resolved URI,
 raw file, archive copy, parsed rows, validation result, target rows, import result
 and final run summary.
 
