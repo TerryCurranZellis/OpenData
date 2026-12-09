@@ -208,9 +208,13 @@ rows are observations, not migration instructions. Protected values and
 connection URLs are masked. Disabled plugins remain visible. The effective
 runtime view retains configured and active logging information.
 
-Synchronise, export, backup, restore, reset, apply and discard are disabled
-until phase 3 supplies validated configuration services. No pending edits or
-configuration writes are supported yet. Close (Ctrl+W) returns to the main
+File > Export defaults (Ctrl+E) and its toolbar button now export the complete
+release catalogue. Choose an existing parent folder; OpenData creates a new
+timestamped child directory with the manifest and release property files.
+No installed settings or bootstrap credentials are exported.
+
+Synchronise, backup, restore, reset, apply and discard remain disabled pending
+transactional services. No pending edits or database writes are supported yet. Close (Ctrl+W) returns to the main
 window. The obsolete main-window Save button has been removed.
 
 ![OpenData settings — screenshot placeholder](../screenshots/gui-settings.png)

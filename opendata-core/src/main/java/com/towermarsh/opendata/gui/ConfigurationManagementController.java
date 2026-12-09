@@ -5,6 +5,9 @@
 package com.towermarsh.opendata.gui;
 
 import java.io.IOException;
+import java.nio.file.Path;
+import java.time.Instant;
+import javafx.stage.DirectoryChooser;
 import java.util.List;
 import java.util.Objects;
 import java.util.logging.Logger;
@@ -42,6 +45,7 @@ public final class ConfigurationManagementController {
     private ConfigurationManagementGateway gateway;
     private Stage stage;
     private Task<ConfigurationManagementSnapshot> loadTask;
+    private Task<Path> exportTask;
 
     @FXML private TreeView<ConfigurationManagementSnapshot.Section> navigation;
     @FXML private TableView<ConfigurationManagementSnapshot.Row> properties;
@@ -58,6 +62,8 @@ public final class ConfigurationManagementController {
     @FXML private MenuItem checkMenu;
     @FXML private Button checkButton;
     @FXML private MenuItem closeMenu;
+    @FXML private MenuItem exportMenu;
+    @FXML private Button exportButton;
 
     /**
      * Opens the shared Settings window, owned by the main window.
@@ -91,6 +97,11 @@ public final class ConfigurationManagementController {
                 window.getIcons().add(new Image(icon));
             }
         }
+        window.setOnCloseRequest(event -> {
+            if (controller.exportTask != null) {
+                event.consume();
+            }
+        });
         window.setOnHidden(event -> controller.cancelLoad());
         controller.onCheck();
         window.showAndWait();
@@ -115,12 +126,15 @@ public final class ConfigurationManagementController {
         checkMenu.setAccelerator(KeyCombination.keyCombination("F5"));
         closeMenu.setAccelerator(KeyCombination.keyCombination("Shortcut+W"));
         checkButton.disableProperty().bind(checkMenu.disableProperty());
+        exportButton.disableProperty().bind(exportMenu.disableProperty());
+        exportMenu.disableProperty().bind(checkMenu.disableProperty());
+        exportMenu.setAccelerator(KeyCombination.keyCombination("Shortcut+E"));
     }
 
     /** Reloads the installed/default snapshot without making configuration changes. */
     @FXML
     private void onCheck() {
-        if (loadTask != null) {
+        if (loadTask != null || exportTask != null) {
             return;
         }
         checkMenu.setDisable(true);
@@ -136,7 +150,7 @@ public final class ConfigurationManagementController {
             if (task == loadTask) {
                 loadTask = null;
                 installSnapshot(task.getValue());
-                stateLabel.setText("Ready — read-only comparison; migration services pending");
+                stateLabel.setText("Ready — comparison and release export available");
                 checkMenu.setDisable(false);
             }
         });
@@ -195,10 +209,54 @@ public final class ConfigurationManagementController {
         descriptionLabel.setText("Select a property to see its description.");
     }
 
-    /** Closes the read-only management window. */
+    /** Exports release defaults to a new timestamped child of a selected folder. */
+    @FXML
+    private void onExportDefaults() {
+        if (loadTask != null || exportTask != null) {
+            return;
+        }
+        var chooser = new DirectoryChooser();
+        chooser.setTitle("Select parent folder for release defaults");
+        var folder = chooser.showDialog(stage);
+        if (folder == null) {
+            return;
+        }
+        var name = "opendata-defaults-" + Instant.now().toEpochMilli();
+        var target = folder.toPath().resolve(name);
+        checkMenu.setDisable(true);
+        stateLabel.setText("Exporting packaged release defaults…");
+        var task = new Task<Path>() {
+            @Override
+            protected Path call() throws IOException {
+                return gateway.exportDefaults(target);
+            }
+        };
+        exportTask = task;
+        task.setOnSucceeded(event -> {
+            exportTask = null;
+            checkMenu.setDisable(false);
+            stateLabel.setText("Release defaults exported");
+            OpenDataDialogs.information(stage, "Release defaults exported", task.getValue().toString());
+        });
+        task.setOnFailed(event -> {
+            exportTask = null;
+            checkMenu.setDisable(false);
+            stateLabel.setText("Export failed");
+            LOGGER.warning("Release defaults export failed: " + task.getException().getClass().getSimpleName());
+            OpenDataDialogs.error(stage, "Unable to export release defaults",
+                    "Check the destination permissions and packaged defaults.");
+        });
+        var worker = new Thread(task, "OpenData-GUI-DefaultsExport");
+        worker.setDaemon(true);
+        worker.start();
+    }
+
+    /** Closes the management window unless an export is in progress. */
     @FXML
     private void onClose() {
-        stage.close();
+        if (exportTask == null) {
+            stage.close();
+        }
     }
 
     private void cancelLoad() {

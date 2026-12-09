@@ -234,53 +234,48 @@ Server bootstrap credentials and the plugin-registry migration must be available
 command, so it requires `--plugin <id>`.
 
 
-## ADR-0070 configuration management — phase 1
+## ADR-0070 configuration management — phase 3A
 
-**Development availability:** These options are recognised and validated in 4.5.0
-phase 1, but their operations are not yet executable. Valid requests report a
-configuration error before bootstrap loading or SQL access. No configuration
-files, database rows or plugin execution are changed by the new commands.
-Normal startup logging still occurs. The application does not currently
-propagate its internal status code to the operating system.
+Release-default export, configuration check and synchronisation dry-run preview
+are available. Other management operations remain reserved and fail closed.
 
-| Long option | Intended operation |
+| Option | Purpose |
 |---|---|
-| `--export-defaults` | Export release catalogue defaults |
-| `--export-config` | Export installed configuration as a backup |
-| `--import-config` | Restore from a configuration backup |
-| `--check-config` | Read-only comparison with release defaults |
-| `--sync-config` | Migrate and add missing settings, retaining stored values |
-| `--reset-config` | Explicitly replace selected settings with defaults |
-| `--application` | Include application-level configuration |
+| `--export-defaults` | Export release defaults (available) |
+| `--check-config` | Inspect installed configuration (available) |
+| `--sync-config --dry-run` | Preview additive merge and known timeout migrations (available) |
+| `--sync-config` | Persist synchronisation (pending) |
+| `--export-config` | Installed backup (pending) |
+| `--import-config` | Restore backup (pending) |
+| `--reset-config` | Reset selected settings (pending) |
+| `--application` | Include application scope |
 | `--config-dir <directory>` | Export destination or import source |
-| `--confirm` | Authorise a write-mode import or reset |
+| `--confirm` | Required for write-mode import or reset |
 
-Select exactly one management operation and an explicit scope: application,
-named plugins (repeat or comma-separated), all plugins, or application plus
-plugins. For exports of release defaults, all means packaged definitions; for
-installed configuration operations, all means registered plugins including
-disabled ones. These scope semantics will be implemented in phase 3.
+Select one operation and explicit scope: application, named plugins, all plugins,
+or both. All selects packaged plugins for defaults export and registered plugins
+(including disabled) for installed configuration operations. Existing `--file`
+remains registration-only. Management cannot be combined with ETL, parallelism,
+other administration, GUI or standalone information commands.
 
-`--config-dir` is optional for exports (default catalogue or timestamped backup
-location) and required for import. It is not accepted for check, synchronise or
-reset. The existing `--file` remains registration-only. Import and reset require
-`--confirm` unless previewing with `--dry-run`. The dry-run switch previews
-synchronise, import or reset; it never starts ETL for these commands. Management
-commands cannot be mixed with execute, detail, other administration commands,
-parallelism, GUI or standalone information commands.
+Defaults export creates a new `config/defaults/` directory (or a new
+`--config-dir` destination) containing the manifest and selected release
+property files. It works before setup without SQL Server, and never overwrites
+existing directories. No installed values or bootstrap credentials are exported.
 
-Examples for the planned service implementation:
+Check and synchronisation preview require an initialised installation. Reports
+contain keys and action categories, not values. No database rows or configuration
+versions change. Preview is not yet a write-ready migration plan.
 
 ```text
 opendata --application --plugin all --export-defaults
-opendata --application --plugin all --export-config --config-dir "C:\OpenData Backups\snapshot"
-opendata --plugin all --check-config
+opendata --application --plugin all --check-config
 opendata --plugin ofgem --sync-config --dry-run
-opendata --plugin ofgem --sync-config
-opendata --application --import-config --config-dir backup --dry-run
-opendata --application --import-config --config-dir backup --confirm
-opendata --plugin ofgem --reset-config --confirm
 ```
+
+Import requires a directory; import/reset require confirmation unless previewing.
+Those operations and write-mode synchronisation are not yet executable. Normal
+startup logging still occurs; internal status is not propagated to the OS.
 
 See [ADR-0070](../decisions/ADR-0070-versioned-configuration-catalogue-synchronisation-and-backup.md).
 

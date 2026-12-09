@@ -237,3 +237,5 @@ Use [GUI 3.0 final acceptance checklist](gui-v3.0-final-acceptance-checklist.md)
 and the [GUI screenshot plan](gui-screenshot-plan.md) for release evidence.
 
 ADR-0070 phase 2 uses local original SVGPath graphics for six toolbar actions and existing Save/Exit PNGs. No external icon dependency or attribution is required for the new original paths. Check is functional and read-only; all configuration mutation and export commands are disabled pending phase 3. Raw comparison is intentionally not a migration plan. The window is modal and is not opened during an active main-window task.
+
+Phase 3A connects Export defaults (Ctrl+E) to the shared Core `ConfigurationDefaultsExporter`. The snapshot gateway uses `ConfigurationCatalogue` for release defaults. Export runs off the FX thread, prevents overlapping Check/export operations and blocks closing during publication. Editing and database mutation remain disabled.

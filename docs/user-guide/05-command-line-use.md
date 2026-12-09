@@ -171,11 +171,19 @@ Unregister does not delete imported provider data or run history.
 
 ## Configuration management (4.5.0 development)
 
-ADR-0070 phase 1 introduces the validated syntax for catalogue export,
-backup, import, comparison, synchronisation and reset. These commands are
-not yet executable; they report a configuration error without opening
-SQL Server or starting the setup wizard. See the configuration management
-section of the command-line reference for scope, paths and confirmation rules.
+ADR-0070 phase 3A enables release-default export, installed configuration check
+and synchronisation preview:
+
+```text
+opendata --application --plugin all --export-defaults
+opendata --application --plugin all --check-config
+opendata --plugin ofgem --sync-config --dry-run
+```
+
+Export creates a new `config/defaults/` directory or a new `--config-dir`
+destination without accessing SQL Server. Check and preview require an
+initialised installation and do not write configuration. Backup, import,
+reset and write-mode synchronisation remain unavailable.
 
 See the complete [Command-Line Reference](../reference/command-line-reference.md)
 or the Unix-style [`opendata(1)` manual page](../reference/opendata.1).

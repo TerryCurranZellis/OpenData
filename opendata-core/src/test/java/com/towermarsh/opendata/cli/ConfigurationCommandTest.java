@@ -9,6 +9,8 @@ import com.towermarsh.opendata.app.OpenDataApplication;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.file.Path;
+import java.nio.file.Files;
+import org.junit.jupiter.api.io.TempDir;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -121,19 +123,30 @@ class ConfigurationCommandTest {
 
     /** Checks help documents the new syntax and its current limitations. */
     @Test
-    void documentsPhaseOneAvailability() {
+    void documentsCurrentAvailability() {
         var output = new StringWriter();
         processor.printHelp(new PrintWriter(output));
         assertTrue(output.toString().contains("--sync-config"));
         assertTrue(output.toString().contains("--config-dir"));
-        assertTrue(output.toString().contains("not yet executable"));
+        assertTrue(output.toString().contains("sync-config --dry-run available"));
     }
 
     /** Phase-one dispatch fails closed without resolving bootstrap or opening SQL Server. */
     @Test
     void doesNotExecuteUnimplementedConfigurationOperations() throws Exception {
-        var arguments = processor.parse(new String[]{"--application", "--sync-config", "--dry-run"});
+        var arguments = processor.parse(new String[]{"--application", "--sync-config"});
         assertEquals(ExecutionStatus.CONFIGURATION_ERROR,
                 new OpenDataApplication().start(arguments, processor));
+    }
+    /** Executes the application-only default export without SQL Server. */
+    @Test
+    void exportsApplicationDefaults(@TempDir Path directory) throws Exception {
+        var target = directory.resolve("defaults");
+        var arguments = processor.parse(new String[]{"--application", "--export-defaults",
+                "--config-dir", target.toString()});
+        assertEquals(ExecutionStatus.SUCCESS, new OpenDataApplication().start(arguments, processor));
+        assertTrue(Files.isRegularFile(target.resolve("application.properties")));
+        assertTrue(Files.isRegularFile(target.resolve("manifest.properties")));
+        assertFalse(Files.exists(target.resolve("plugins")));
     }
 }

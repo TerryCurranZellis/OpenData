@@ -15,6 +15,9 @@ import com.towermarsh.opendata.config.ApplicationRuntimeConfiguration;
 import com.towermarsh.opendata.config.ClasspathConfigurationPropertiesSource;
 import com.towermarsh.opendata.config.ConfigurationPasswordCipher;
 import com.towermarsh.opendata.config.ConfigurationRegistrationService;
+import com.towermarsh.opendata.config.ConfigurationDefaultsExporter;
+import com.towermarsh.opendata.config.ConfigurationInspectionService;
+import java.nio.file.Path;
 import com.towermarsh.opendata.config.JdbcConfigurationPropertiesSource;
 import com.towermarsh.opendata.config.PluginRegistration;
 import com.towermarsh.opendata.config.PluginRegistrationResolver;
@@ -78,9 +81,7 @@ public class OpenDataApplication {
         }
 
         if (arguments.configurationManagementRequested()) {
-            LOGGER.warning("Configuration management --" + arguments.command().displayName()
-                    + " is not yet executable. ADR-0070 phase 1 defines CLI syntax only; no changes were made.");
-            return ExecutionStatus.CONFIGURATION_ERROR;
+            return configurationManagement(arguments);
         }
 
         // read the password for the database
@@ -131,6 +132,38 @@ public class OpenDataApplication {
         } finally {
             PluginExecutionSupport.closeDatabase(LOGGER, configurationDatabase);
         }
+    }
+
+    /**
+     * Dispatches the implemented non-destructive configuration commands.
+     * Remaining operations fail closed until transactional persistence exists.
+     *
+     * @param arguments parsed command
+     * @return command status
+     * @throws IOException if release catalogue export fails
+     */
+    private static ExecutionStatus configurationManagement(CommandLineArguments arguments) throws IOException {
+        switch (arguments.command()) {
+            case EXPORT_DEFAULTS -> {
+                var directory = new ConfigurationDefaultsExporter().export(
+                        arguments.configurationDirectory().orElse(Path.of("config", "defaults")),
+                        arguments.applicationSelected(), arguments.pluginIds(), arguments.allPluginsRequested());
+                System.out.println("Release defaults exported to " + directory);
+                return ExecutionStatus.SUCCESS;
+            }
+            case CHECK_CONFIG, SYNC_CONFIG -> {
+                if (arguments.command() == com.towermarsh.opendata.cli.PluginCommand.CHECK_CONFIG
+                        || arguments.dryRun()) {
+                    new ConfigurationInspectionService().inspect(arguments.applicationSelected(),
+                            arguments.pluginIds(), arguments.allPluginsRequested()).forEach(System.out::println);
+                    return ExecutionStatus.SUCCESS;
+                }
+            }
+            default -> { }
+        }
+        LOGGER.warning("Configuration management --" + arguments.command().displayName()
+                + " is not yet executable in this phase-3 batch; no configuration changes were made.");
+        return ExecutionStatus.CONFIGURATION_ERROR;
     }
 
     /**

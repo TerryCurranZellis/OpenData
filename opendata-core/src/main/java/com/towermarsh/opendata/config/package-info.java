@@ -13,6 +13,10 @@
  * <li>{@link ApplicationPropertyValues} &mdash; Typed, case-insensitive access to application configuration properties.</li>
  * <li>{@link ClasspathConfigurationPropertiesSource} &mdash; Loads configuration properties from packaged classpath resources.</li>
  * <li>{@link ConfigurationValidation} &mdash; Adapts shared validation to core configuration exceptions.</li>
+ * <li>{@link ConfigurationCatalogue} &mdash; Authoritative release defaults.</li>
+ * <li>{@link ConfigurationDefaultsExporter} &mdash; Exports selected release defaults without database access.</li>
+ * <li>{@link ConfigurationMergePlanner} &mdash; Pure additive merge and timeout alias migration planning.</li>
+ * <li>{@link ConfigurationInspectionService} &mdash; Read-only installed configuration preview.</li>
  * <li>{@link ConfigurationPropertyReader} &mdash; Shared properties decoding and case-insensitive key normalisation.</li>
  * <li>{@link ConfigurationRegistrationService} &mdash; Registers application configuration and validated plugin definitions in SQL Server, then updates the bootstrap file for database-backed operation.</li>
  * <li>{@link HttpTimeoutProperties} &mdash; Normalises HTTP timeout aliases and configuration-layer precedence.</li>

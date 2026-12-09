@@ -68,7 +68,7 @@ public final class OpenData {
             var arguments = processor.parse(effectiveArguments);
             LoggingManager.setVerbose(arguments.verbose());
             logStartup(ApplicationInfo.current(), arguments);
-            // ADR-0070 commands are routed before bootstrap until their services exist.
+            // ADR-0070 commands are routed separately; catalogue export needs no bootstrap.
             // In particular, a configuration preview must never trigger setup writes.
             if (arguments.configurationManagementRequested()) {
                 status = new OpenDataApplication().start(arguments, processor);

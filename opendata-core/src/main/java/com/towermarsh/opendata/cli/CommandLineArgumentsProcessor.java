@@ -201,7 +201,7 @@ public final class CommandLineArgumentsProcessor {
                 + lineSeparator
                 + "--parallelism accepts 1-64 and affects only run and dry-run execution."
                 + lineSeparator
-                + "ADR-0070 configuration management (phase 1: syntax only; operations not yet available):"
+                + "ADR-0070 configuration management (export-defaults, check-config and sync-config --dry-run available):"
                 + lineSeparator
                 + "  opendata --application --plugin all --export-defaults"
                 + lineSeparator
@@ -328,7 +328,11 @@ public final class CommandLineArgumentsProcessor {
                     default -> throw new IllegalStateException("Unsupported configuration command: " + command);
                 };
                 result.addOption(Option.builder().longOpt(command.displayName())
-                        .desc(description + " (ADR-0070 phase 1; not yet executable.)").get());
+                        .desc(description + switch (command) {
+                            case EXPORT_DEFAULTS, CHECK_CONFIG -> " Available.";
+                            case SYNC_CONFIG -> " Preview only (--dry-run); writes not yet executable.";
+                            default -> " Not yet executable in phase 3.";
+                        }).get());
             }
         }
         result.addOption(Option.builder().longOpt("application")

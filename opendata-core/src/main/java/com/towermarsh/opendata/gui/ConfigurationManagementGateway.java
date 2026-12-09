@@ -6,9 +6,11 @@
 package com.towermarsh.opendata.gui;
 
 import com.towermarsh.opendata.config.ApplicationBootstrapPropertiesLoader;
-import com.towermarsh.opendata.config.PluginRegistrationResolver;
+import com.towermarsh.opendata.config.ConfigurationCatalogue;
+import com.towermarsh.opendata.config.ConfigurationDefaultsExporter;
+import java.io.IOException;
+import java.nio.file.Path;
 import com.towermarsh.opendata.core.plugin.JdbcPluginRegistry;
-import java.util.LinkedHashMap;
 import java.util.stream.Collectors;
 import com.towermarsh.opendata.config.ApplicationRuntimeConfiguration;
 import com.towermarsh.opendata.config.ClasspathConfigurationPropertiesSource;
@@ -40,7 +42,8 @@ public final class ConfigurationManagementGateway {
         var bootstrap = new ApplicationBootstrapPropertiesLoader(new AesConfigurationPasswordCipher())
                 .load(Map.of());
         var catalogue = new ClasspathConfigurationPropertiesSource();
-        var applicationDefaults = new LinkedHashMap<>(ApplicationRuntimeConfiguration.defaultPropertyValues());
+        var releaseCatalogue = new ConfigurationCatalogue();
+        var applicationDefaults = releaseCatalogue.applicationDefaults();
         var sections = new ArrayList<ConfigurationManagementSnapshot.Section>();
         try (var database = SQLServerResource.initialise(bootstrap.toDatabasePoolConfiguration())) {
             var source = new JdbcConfigurationPropertiesSource(database);
@@ -58,12 +61,12 @@ public final class ConfigurationManagementGateway {
             sections.add(new ConfigurationManagementSnapshot.Section("effective", "Effective runtime",
                     "Resolved settings; active GUI log directory shown separately", effective));
 
-            var packaged = new PluginRegistrationResolver().packagedPlugins().stream()
+            var packaged = releaseCatalogue.plugins().stream()
                     .collect(Collectors.toMap(descriptor -> descriptor.id(), descriptor -> descriptor));
             for (var plugin : new JdbcPluginRegistry(database).list()) {
                 var release = packaged.get(plugin.id());
                 var defaults = release == null ? Map.<String, String>of()
-                        : catalogue.loadPluginProperties(plugin.id());
+                        : releaseCatalogue.plugin(plugin.id()).properties();
                 var summary = "Installed version " + plugin.configurationVersion()
                         + (release == null ? " • No packaged definition"
                                 : " • Release version " + release.configurationVersion())
@@ -74,6 +77,17 @@ public final class ConfigurationManagementGateway {
             }
         }
         return new ConfigurationManagementSnapshot(sections);
+    }
+
+    /**
+     * Exports the entire packaged catalogue, not installed configuration.
+     *
+     * @param directory new catalogue directory
+     * @return created directory
+     * @throws IOException if export fails
+     */
+    Path exportDefaults(Path directory) throws IOException {
+        return new ConfigurationDefaultsExporter().export(directory, true, List.of(), true);
     }
 
     /**

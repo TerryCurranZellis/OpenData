@@ -98,3 +98,35 @@ Phase 1 CLI syntax, help, validation and safe dispatch are implemented and local
 ## Phase 2 implementation notes
 
 Both existing Settings actions open the same modal Configuration Management view. The former application-only Settings gateway is replaced by a snapshot gateway. Check reloads asynchronously; navigation includes Application, Effective runtime and all registered plugins (including disabled plugins). Table values are masked before reaching JavaFX. Raw comparison is not a validated migration plan and legacy aliases may appear as installed-only/catalogue-only. Application defaults displayed in this phase are the operational Java defaults, not bootstrap credentials. Editing, Apply/Discard, synchronisation, backup, export, import and reset remain disabled until phase 3. The obsolete main-window Save button is removed; generic Plugin Detail remains unchanged. Six new toolbar graphics use original local SVGPath geometry rather than the proposed third-party PNG artwork; Save and Exit reuse existing PNGs. This avoids a third-party icon dependency and remains scalable.
+
+## Phase 3A — Catalogue export and merge preview
+
+Core ConfigurationCatalogue, ConfigurationDefaultsExporter, ConfigurationMergePlanner
+and ConfigurationInspectionService are implemented. The catalogue derives operational
+application defaults from the existing runtime default factory and validated packaged
+plugin registrations, not the installation bootstrap or credentials.
+
+The CLI now executes `--export-defaults`, `--check-config`, and
+`--sync-config --dry-run`. Release export works before setup without SQL Server.
+The default destination is a new `config/defaults/` directory; `--config-dir`
+may specify a different new directory. The manifest distinguishes release defaults
+from a restorable backup. Existing directories are never overwritten. Files are
+staged before publication; nonblank protected release defaults are rejected.
+GUI File > Export defaults and its toolbar command export the complete release
+catalogue to a new timestamped child of a selected parent using the same service.
+
+Check and preview inspect installed SQL Server scopes, including disabled plugins,
+without triggering setup. Reports contain keys and action categories, not values.
+Planning preserves installed values and valid blanks, migrates legacy HTTP timeout
+groups before adding defaults, rejects conflicting aliases and property-level
+downgrades, refreshes known type and description metadata, and retains unknown
+entries. The existing structural validator checks the proposed plugin definition.
+This is not yet a write-ready migration plan: ordered version migrations,
+provider-specific validation, registry consistency, encrypted backups, concurrency
+protection and transaction acceptance remain necessary. No version is advanced.
+
+Phase 3B will introduce protected backup/restore format and transactional persistence
+with conflict checks. Later batches connect synchronisation, registration/setup and
+GUI editing. Installed backup, import, reset, write-mode synchronisation and Apply
+remain unavailable. No database write path changed in this batch. The maintainer
+verified phase 2 locally; phase 3A requires fresh Maven and integration verification.
