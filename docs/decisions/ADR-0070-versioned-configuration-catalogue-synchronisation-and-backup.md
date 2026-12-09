@@ -44,6 +44,33 @@ Actions include Check configuration, Export defaults, Backup configuration, Sync
 
 Extend or replace the read-only `ApplicationSettingsGateway` with a configuration-management gateway delegating to Core services shared with CLI and setup. Keep SQL and migration logic out of JavaFX controllers. Do not expose passwords, ciphertext or full sensitive values in tables, logs or difference previews.
 
+### Configuration Management command layout
+
+Use the same desktop conventions as the main window: a JavaFX MenuBar at the top, then a ToolBar directly below it, with the configuration navigation and property table occupying the remaining area. Use a status strip at the bottom, not a second row of command buttons. Retain ordinary window close controls.
+
+| Menu | Commands |
+|---|---|
+| File | Export defaults; Backup configuration; Restore/import configuration; separator; Close |
+| Edit | Apply changes; Discard pending changes |
+| Configuration | Check configuration; Synchronise selected configuration; separator; Reset selected configuration to defaults |
+
+The toolbar exposes frequently used commands in this order: Check, Synchronise; separator; Export defaults, Backup, Restore; separator; Apply, Discard; separator; Close. Reset remains menu-only and requires explicit destructive-operation confirmation. Use shared command handlers and identical enabled/disabled state for corresponding menu items and toolbar buttons. Check is read-only; synchronise previews changes and requires confirmation; Apply commits pending validated edits; Discard clears uncommitted edits (confirm when dirty). Closing a dirty window offers Apply, Discard or Cancel close. No write commands while a conflicting task or plugin execution is active.
+
+Use the existing main-window 24-pixel icon convention (with high-DPI assets where needed), accessible names, tooltips and appropriate keyboard shortcuts. Reuse existing `save.png` for Apply and `exit.png` for Close. Proposed additional icon references from [Lucide](https://lucide.dev/icons/):
+
+| Command | Icon reference | Proposed resource |
+|---|---|---|
+| Check configuration | [list-checks](https://lucide.dev/icons/list-checks) | configuration-check.png |
+| Synchronise | [refresh-cw](https://lucide.dev/icons/refresh-cw) | configuration-sync.png |
+| Export defaults | [file-down](https://lucide.dev/icons/file-down) | configuration-export.png |
+| Backup | [database-backup](https://lucide.dev/icons/database-backup) | configuration-backup.png |
+| Restore/import | [archive-restore](https://lucide.dev/icons/archive-restore) | configuration-restore.png |
+| Discard pending changes | [undo-2](https://lucide.dev/icons/undo-2) | configuration-discard.png |
+| Apply | Existing save icon | save.png |
+| Close | Existing exit icon | exit.png |
+
+Review icon appearance against the existing colour palette, retain source artwork and include applicable [Lucide licence and attribution](https://lucide.dev/license/) in distributed notices when importing assets. Render local PNG resources suitable for JavaFX ImageView; do not fetch icons at runtime or introduce a new library dependency merely for icons. The icon selection is a design proposal, not an asset import.
+
 ### CLI and first-run setup
 
 Proposed operations are `--export-defaults`, `--export-config`, `--import-config`, `--check-config`, `--sync-config` and an explicitly confirmed `--reset-config`. Integrate with existing plugin selection, file handling and dry-run semantics only after checking CLI compatibility. Check/dry-run must not modify database or local configuration.
