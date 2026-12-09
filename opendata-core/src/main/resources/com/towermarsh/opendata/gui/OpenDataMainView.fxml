@@ -87,13 +87,9 @@
                             <graphic><ImageView fitHeight="24.0" fitWidth="24.0" preserveRatio="true" smooth="true"><image><Image url="@icons/exit.png" /></image></ImageView></graphic>
                             <tooltip><Tooltip text="Exit" /></tooltip>
                         </Button>
-                        <Button fx:id="preferencesButton" accessibleText="Preferences" mnemonicParsing="false" onAction="#onSettings" styleClass="toolbar-button">
+                        <Button fx:id="preferencesButton" accessibleText="Configuration Management" mnemonicParsing="false" onAction="#onSettings" styleClass="toolbar-button">
                             <graphic><ImageView fitHeight="24.0" fitWidth="24.0" preserveRatio="true" smooth="true"><image><Image url="@icons/preferences.png" /></image></ImageView></graphic>
-                            <tooltip><Tooltip text="Settings / Preferences" /></tooltip>
-                        </Button>
-                        <Button fx:id="saveButton" accessibleText="Save" mnemonicParsing="false" onAction="#onSave" styleClass="toolbar-button">
-                            <graphic><ImageView fitHeight="24.0" fitWidth="24.0" preserveRatio="true" smooth="true"><image><Image url="@icons/save.png" /></image></ImageView></graphic>
-                            <tooltip><Tooltip text="Save" /></tooltip>
+                            <tooltip><Tooltip text="Configuration Management" /></tooltip>
                         </Button>
 
                         <Separator orientation="VERTICAL" />

@@ -68,6 +68,9 @@ source tree.
 |---|---|
 | `OpenDataGuiApplication` | JavaFX lifecycle, FXML loading, main stage and application icon |
 | `OpenDataMainView.fxml` | Declarative main-window menus, toolbar, plugin table and status bar |
+| `ConfigurationManagementView.fxml` | Modal resizable settings window; menu, toolbar, navigation and comparison table |
+| `ConfigurationManagementController` | Background Check task and safe snapshot presentation |
+| `ConfigurationManagementGateway` | Read-only installed/default configuration and effective runtime snapshot |
 | `OpenDataMainController` | Presentation event wiring, selection snapshots, task lifecycle and view updates |
 | `PluginRow` | JavaFX table presentation model |
 | `OpenDataDialogs` | Reusable confirmations/warnings used by main-window actions |
@@ -143,12 +146,12 @@ worker starts.
 ## Information dialogs
 
 `PluginDetailGateway` reads one registered plugin's stored configuration.
-`ApplicationSettingsGateway` resolves effective read-only application settings.
+`ConfigurationManagementGateway` replaces the previous application Settings gateway. It reads installed application and registered plugin properties plus packaged defaults, and retains the effective runtime view.
 Both return `ConfigurationDisplayEntry` values rather than exposing JDBC or raw
 configuration structures to the controller.
 
 `ConfigurationDisplayMasker` masks explicitly sensitive properties and common
-credential-bearing names before presentation. The Settings dialog does not
+credential-bearing names before presentation. The Configuration Management window does not
 return a decrypted database password to the UI layer.
 
 `LogViewerService` flushes the active JUL handlers and reads the current rotating
@@ -232,3 +235,5 @@ with the checked-in Maven Enforcer rule and JavaFX dependency. GUI acceptance co
 
 Use [GUI 3.0 final acceptance checklist](gui-v3.0-final-acceptance-checklist.md)
 and the [GUI screenshot plan](gui-screenshot-plan.md) for release evidence.
+
+ADR-0070 phase 2 uses local original SVGPath graphics for six toolbar actions and existing Save/Exit PNGs. No external icon dependency or attribution is required for the new original paths. Check is functional and read-only; all configuration mutation and export commands are disabled pending phase 3. Raw comparison is intentionally not a migration plan. The window is modal and is not opened during an active main-window task.

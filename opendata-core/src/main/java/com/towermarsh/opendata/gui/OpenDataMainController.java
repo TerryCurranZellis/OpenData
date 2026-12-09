@@ -10,6 +10,7 @@ import static com.towermarsh.opendata.foundation.ExceptionMessages.rootCauseMess
 import com.towermarsh.opendata.core.logging.LoggingManager;
 import com.towermarsh.opendata.core.plugin.PluginExecutionSummary;
 import com.towermarsh.opendata.app.ApplicationInfo;
+import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.Callable;
@@ -39,7 +40,7 @@ import javafx.stage.Window;
  *
  * @author Terry Curran
  * @since 3.3.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class OpenDataMainController {
 
@@ -48,7 +49,7 @@ public final class OpenDataMainController {
     private final PluginTableDataLoader pluginDataLoader;
     private final PluginAdministrationGateway pluginAdministration;
     private final PluginDetailGateway pluginDetailGateway;
-    private final ApplicationSettingsGateway settingsGateway;
+    private final ConfigurationManagementGateway settingsGateway;
     private final LogViewerService logViewerService;
     private final PluginExecutionGateway pluginExecutionGateway;
     private final CheckBox selectAllCheckBox = new CheckBox();
@@ -135,7 +136,7 @@ public final class OpenDataMainController {
                 new PluginTableDataLoader(),
                 new PluginAdministrationGateway(),
                 new PluginDetailGateway(),
-                new ApplicationSettingsGateway(),
+                new ConfigurationManagementGateway(),
                 new LogViewerService(),
                 new PluginExecutionGateway());
     }
@@ -153,7 +154,7 @@ public final class OpenDataMainController {
                 pluginDataLoader,
                 pluginAdministration,
                 new PluginDetailGateway(),
-                new ApplicationSettingsGateway(),
+                new ConfigurationManagementGateway(),
                 new LogViewerService(),
                 new PluginExecutionGateway());
     }
@@ -172,7 +173,7 @@ public final class OpenDataMainController {
             PluginTableDataLoader pluginDataLoader,
             PluginAdministrationGateway pluginAdministration,
             PluginDetailGateway pluginDetailGateway,
-            ApplicationSettingsGateway settingsGateway,
+            ConfigurationManagementGateway settingsGateway,
             LogViewerService logViewerService,
             PluginExecutionGateway pluginExecutionGateway) {
         this.pluginDataLoader = Objects.requireNonNull(pluginDataLoader, "pluginDataLoader");
@@ -350,36 +351,24 @@ public final class OpenDataMainController {
         Platform.exit();
     }
 
-    /**
-     * Handles the settings GUI action.
-     */
+    /** Opens Configuration Management from both existing Settings actions. */
     @FXML
     private void onSettings() {
-        runInformationTask(
-                "Loading application settings...",
-                settingsGateway::load,
-                entries -> {
-                    setState("Ready");
-                    OpenDataInformationDialogs.showProperties(
-                            ownerWindow(),
-                            "OpenData Settings",
-                            "Effective application settings (read-only)",
-                            entries);
-                },
-                "Unable to load application settings");
-    }
-
-    /**
-     * Handles the save GUI action.
-     */
-    @FXML
-    private void onSave() {
-        setState("Ready");
-        OpenDataDialogs.information(
-                ownerWindow(),
-                "Settings are read-only",
-                "Batch 5 displays the effective settings without editing them. "
-                + "No Save action is required for the current specification.");
+        if (pluginLoadTask != null && pluginLoadTask.isRunning()
+                || informationTask != null && informationTask.isRunning()
+                || administrationTask != null && administrationTask.isRunning()
+                || executionTask != null && executionTask.isRunning()) {
+            setState("Wait for the active operation to finish before opening Settings");
+            return;
+        }
+        try {
+            ConfigurationManagementController.show(ownerWindow(), settingsGateway);
+            setState("Ready");
+        } catch (IOException | RuntimeException exception) {
+            LOGGER.warning("Unable to open Configuration Management: " + exception.getClass().getSimpleName());
+            OpenDataDialogs.error(ownerWindow(), "Unable to open Configuration Management",
+                    "The configuration window could not be loaded.");
+        }
     }
 
     /**

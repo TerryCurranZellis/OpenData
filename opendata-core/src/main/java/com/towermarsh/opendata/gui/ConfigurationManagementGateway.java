@@ -6,6 +6,10 @@
 package com.towermarsh.opendata.gui;
 
 import com.towermarsh.opendata.config.ApplicationBootstrapPropertiesLoader;
+import com.towermarsh.opendata.config.PluginRegistrationResolver;
+import com.towermarsh.opendata.core.plugin.JdbcPluginRegistry;
+import java.util.LinkedHashMap;
+import java.util.stream.Collectors;
 import com.towermarsh.opendata.config.ApplicationRuntimeConfiguration;
 import com.towermarsh.opendata.config.ClasspathConfigurationPropertiesSource;
 import com.towermarsh.opendata.config.JdbcConfigurationPropertiesSource;
@@ -18,41 +22,58 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Resolves the effective non-sensitive application settings shown by the
- * JavaFX Settings/Preferences dialog.
- *
- * <p>Batch 5 deliberately presents settings read-only. No decrypted password
- * or encrypted password text crosses this GUI boundary.</p>
+ * Loads safe installed and release configuration views for ADR-0070 phase 2.
+ * No configuration persistence or migration is performed here.
  *
  * @author Terry Curran
- * @since 3.0.0
- * @version 4.4.0
+ * @since 4.5.0
+ * @version 4.5.0
  */
-public final class ApplicationSettingsGateway {
+public final class ConfigurationManagementGateway {
 
     /**
-     * Loads effective application settings.
+     * Loads application configuration and all registered plugins off the FX thread.
      *
-     * @return immutable display rows
+     * @return display-only snapshot
      */
-    public List<ConfigurationDisplayEntry> load() {
-        var passwordCipher = new AesConfigurationPasswordCipher();
-        var bootstrap = new ApplicationBootstrapPropertiesLoader(passwordCipher)
+    ConfigurationManagementSnapshot load() {
+        var bootstrap = new ApplicationBootstrapPropertiesLoader(new AesConfigurationPasswordCipher())
                 .load(Map.of());
+        var catalogue = new ClasspathConfigurationPropertiesSource();
+        var applicationDefaults = new LinkedHashMap<>(ApplicationRuntimeConfiguration.defaultPropertyValues());
+        var sections = new ArrayList<ConfigurationManagementSnapshot.Section>();
+        try (var database = SQLServerResource.initialise(bootstrap.toDatabasePoolConfiguration())) {
+            var source = new JdbcConfigurationPropertiesSource(database);
+            var application = bootstrap.useDatabaseProperties()
+                    ? source.loadApplicationProperties() : catalogue.loadApplicationProperties();
+            sections.add(new ConfigurationManagementSnapshot.Section("application", "Application",
+                    bootstrap.useDatabaseProperties() ? "SQL Server — stored properties" : "Classpath — stored properties",
+                    ConfigurationManagementComparison.compare(application, applicationDefaults, true)));
+            var runtime = ApplicationRuntimeConfiguration.load(
+                    bootstrap.useDatabaseProperties() ? source : catalogue, Map.of());
+            var effective = entries(bootstrap.useDatabaseProperties(), runtime).stream()
+                    .map(entry -> new ConfigurationManagementSnapshot.Row(entry.property(), entry.value(),
+                            "—", "", "Effective", "Runtime configuration resolved by OpenData."))
+                    .toList();
+            sections.add(new ConfigurationManagementSnapshot.Section("effective", "Effective runtime",
+                    "Resolved settings; active GUI log directory shown separately", effective));
 
-        if (bootstrap.useDatabaseProperties()) {
-            try (var database = SQLServerResource.initialise(
-                    bootstrap.toDatabasePoolConfiguration())) {
-                return entries(
-                        bootstrap.useDatabaseProperties(),
-                        ApplicationRuntimeConfiguration.load(
-                                new JdbcConfigurationPropertiesSource(database), Map.of()));
+            var packaged = new PluginRegistrationResolver().packagedPlugins().stream()
+                    .collect(Collectors.toMap(descriptor -> descriptor.id(), descriptor -> descriptor));
+            for (var plugin : new JdbcPluginRegistry(database).list()) {
+                var release = packaged.get(plugin.id());
+                var defaults = release == null ? Map.<String, String>of()
+                        : catalogue.loadPluginProperties(plugin.id());
+                var summary = "Installed version " + plugin.configurationVersion()
+                        + (release == null ? " • No packaged definition"
+                                : " • Release version " + release.configurationVersion())
+                        + (plugin.enabled() ? " • Enabled" : " • Disabled");
+                sections.add(new ConfigurationManagementSnapshot.Section("plugin:" + plugin.id(),
+                        plugin.displayName() + " (" + plugin.id() + ")", summary,
+                        ConfigurationManagementComparison.compare(source.loadPluginProperties(plugin.id()), defaults, false)));
             }
         }
-        return entries(
-                false,
-                ApplicationRuntimeConfiguration.load(
-                        new ClasspathConfigurationPropertiesSource(), Map.of()));
+        return new ConfigurationManagementSnapshot(sections);
     }
 
     /**
@@ -74,7 +95,7 @@ public final class ApplicationSettingsGateway {
         result.add(new ConfigurationDisplayEntry(
                 "Database driver", runtime.database().driverClass()));
         result.add(new ConfigurationDisplayEntry(
-                "Database URL", runtime.database().jdbcUrl()));
+                "Database URL", ConfigurationDisplayMasker.MASKED_VALUE));
         result.add(new ConfigurationDisplayEntry(
                 "Database user", runtime.database().user()));
         result.add(new ConfigurationDisplayEntry("Database password", "********"));

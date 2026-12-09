@@ -16,9 +16,9 @@
  *
  * <h2>Classes</h2>
  * <ul>
- * <li>{@link ApplicationSettingsGateway} &mdash; Resolves the effective
- * non-sensitive application settings shown by the JavaFX Settings/Preferences
- * dialog.</li>
+ * <li>{@link ConfigurationManagementGateway} &mdash; Loads protected read-only installed/default snapshots.</li>
+ * <li>{@link ConfigurationManagementController} &mdash; Configuration Management window, menu and toolbar.</li>
+ * <li>{@link ConfigurationManagementComparison} &mdash; Read-only comparison with defensive masking.</li>
  * <li>{@link ConfigurationDisplayMasker} &mdash; Converts configuration maps
  * into safe read-only GUI values.</li>
  * <li>{@link InitialisationWizard} &mdash; Guides the first-run SQL Server,
@@ -66,6 +66,7 @@
  *
  * <h2>Records</h2>
  * <ul>
+ * <li>{@link ConfigurationManagementSnapshot} &mdash; Immutable masked configuration snapshot.</li>
  * <li>{@link ConfigurationDisplayEntry} &mdash; One read-only property/value
  * row displayed by a JavaFX information dialog.</li>
  * <li>{@link LogSnapshot} &mdash; Snapshot of the application log shown in the
@@ -78,6 +79,6 @@
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 package com.towermarsh.opendata.gui;

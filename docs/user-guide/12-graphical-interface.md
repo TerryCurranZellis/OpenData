@@ -85,7 +85,7 @@ The menus are:
 | Details | Plugin Detail, Logs |
 | Help | Help, About |
 
-The toolbar provides quick access to Exit, Settings/Preferences, Save, Register,
+The toolbar provides quick access to Exit, Settings/Preferences, Register,
 Unregister, Enable, Disable, Execute, Dry-run, Logfile, About and Help. Menu and
 toolbar actions for the same operation use the same controller action.
 
@@ -196,12 +196,22 @@ the selected definition naturally contains one.
 
 ## 8. Settings / Preferences
 
-Choose **File > Settings** or the Preferences toolbar button to inspect effective
-application settings. Database/pool, execution and logging values are presented
-read-only. The database password is not displayed.
+Choose **File > Settings** or the Settings toolbar icon to open the resizable
+Configuration Management window. Its File, Edit and Configuration menus and
+24-pixel toolbar share the existing OpenData theme. Select Application,
+Effective runtime or a registered plugin from the navigation tree.
 
-The current GUI does not define editable settings. The Save toolbar button
-therefore explains that no Save action is required by the current specification.
+In ADR-0070 phase 2, Check (F5) reloads installed properties and compares raw
+keys with available release defaults. The table shows current and default
+values, type, status and release description. Catalogue-only and installed-only
+rows are observations, not migration instructions. Protected values and
+connection URLs are masked. Disabled plugins remain visible. The effective
+runtime view retains configured and active logging information.
+
+Synchronise, export, backup, restore, reset, apply and discard are disabled
+until phase 3 supplies validated configuration services. No pending edits or
+configuration writes are supported yet. Close (Ctrl+W) returns to the main
+window. The obsolete main-window Save button has been removed.
 
 ![OpenData settings — screenshot placeholder](../screenshots/gui-settings.png)
 
