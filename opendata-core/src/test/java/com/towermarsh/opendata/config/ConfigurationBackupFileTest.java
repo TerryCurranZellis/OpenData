@@ -36,6 +36,7 @@ class ConfigurationBackupFileTest {
      * @throws IOException on test filesystem failure
      */
     @Test
+    @SuppressWarnings("ThrowableResultIgnored")
     void createsVerifiedEncryptedBackup() throws IOException {
         var codec = codec("key", (byte) 1);
         var snapshot = snapshot("private-plugin-value");
@@ -60,6 +61,7 @@ class ConfigurationBackupFileTest {
      * @throws IOException on test filesystem failure
      */
     @Test
+    @SuppressWarnings("ThrowableResultIgnored")
     void rejectsWrongKeyAndTampering() throws IOException {
         var codec = codec("key", (byte) 1);
         var snapshot = snapshot("private-plugin-value");
