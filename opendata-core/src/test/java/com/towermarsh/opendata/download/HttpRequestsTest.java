@@ -111,6 +111,30 @@ class HttpRequestsTest {
         }
     }
 
+    /** Checks configurable ten-retry ceiling and explicit no-retry policy. */
+    @Test
+    void respectsConfiguredRetryCount() throws Exception {
+        var calls = new AtomicInteger();
+        var uri = serve(exchange -> {
+            try (exchange) {
+                calls.incrementAndGet();
+                exchange.sendResponseHeaders(503, -1);
+            }
+        });
+        try (var client = HttpClient.newHttpClient()) {
+            var error = assertThrows(IOException.class,
+                    () -> HttpRequests.send(client, request(uri), HttpResponse.BodyHandlers.ofString(),
+                            new HttpRetryPolicy(11, Duration.ZERO)));
+            assertTrue(error.getMessage().contains("attempt 11"));
+            assertEquals(11, calls.get());
+            error = assertThrows(IOException.class,
+                    () -> HttpRequests.send(client, request(uri), HttpResponse.BodyHandlers.ofString(),
+                            new HttpRetryPolicy(1, Duration.ZERO)));
+            assertTrue(error.getMessage().contains("attempt 1"));
+            assertEquals(12, calls.get());
+        }
+    }
+
     /** Checks interruption prevents a request and preserves the cancellation signal. */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")

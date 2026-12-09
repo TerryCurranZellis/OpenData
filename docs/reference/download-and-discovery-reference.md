@@ -74,19 +74,23 @@ default. This does not introduce a Core/Common module dependency.
 Optional plugin configuration:
 
 ```properties
-property.http.retry.max-attempts.value=3
+property.http.retry.max-attempts.value=6
 property.http.retry.max-attempts.type=INTEGER
 property.http.retry.initial-delay.value=PT1S
 property.http.retry.initial-delay.type=DURATION
 ```
 
-The attempt count includes the original GET (1 disables retries; maximum 5).
-The initial delay defaults to 1 second, doubles after subsequent failures and
-is capped at 30 seconds. HTTP 408, 429, 500, 502, 503 and 504, DNS/proxy
+The attempt count includes the original GET: the default is 6 attempts (5 retries),
+1 disables retries, and 11 attempts allow the maximum of 10 retries.
+The nominal initial delay defaults to 1 second, doubles after each failure and
+is capped at 30 seconds. Equal jitter samples a random delay between half and
+all of the nominal delay (for the default five retries: 0.5–1, 1–2, 2–4,
+4–8 and 8–16 seconds). A server minimum may extend this interval without
+exceeding the 30-second cap. HTTP 408, 429, 500, 502, 503 and 504, DNS/proxy
 resolution failures, connection errors and recognised transport timeouts are
 retryable. TLS/certificate errors, other HTTP errors, interruption and
 unclassified I/O errors are not retried. Valid Retry-After seconds or HTTP dates
-are respected; if the required wait exceeds 30 seconds, the request fails
+are respected as minimum waits; if the required wait exceeds 30 seconds, the request fails
 instead of retrying prematurely. Each attempt retains the provider's existing
 timeouts. The total operation may therefore take longer than one request.
 
@@ -106,7 +110,8 @@ The standalone legacy Jsoup discoverer uses the shared diagnostic formatter
 but retains its existing single-request behaviour.
 
 Existing SQL-backed plugin definitions need no re-registration: missing retry
-properties use the same defaults. New registrations store the optional settings.
+properties use the same defaults. Explicitly stored max-attempts values are
+honoured, including a value of 3 from an earlier development build. New registrations store the optional settings.
 The Core generic downloader supports an explicit retry policy constructor.
 
 ## Security constraints

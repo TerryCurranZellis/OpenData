@@ -31,13 +31,38 @@ class HttpRetryPolicyTest {
     @SuppressWarnings("ThrowableResultIgnored")
     void boundsRetryPolicy() {
         var defaults = HttpRetryPolicy.defaults();
-        assertEquals(3, defaults.maxAttempts());
-        assertEquals(Duration.ofSeconds(1), defaults.delayAfter(1));
-        assertEquals(Duration.ofSeconds(2), defaults.delayAfter(2));
-        assertEquals(Duration.ofSeconds(30), new HttpRetryPolicy(5, Duration.ofSeconds(20)).delayAfter(3));
+        assertEquals(6, defaults.maxAttempts());
+        for (var attempt = 1; attempt <= 5; attempt++) {
+            var nominal = Duration.ofSeconds(1L << (attempt - 1));
+            for (var sample = 0; sample < 100; sample++) {
+                var delay = defaults.delayAfter(attempt);
+                assertTrue(delay.compareTo(nominal.dividedBy(2)) >= 0);
+                assertTrue(delay.compareTo(nominal) <= 0);
+            }
+        }
+        var capped = new HttpRetryPolicy(11, Duration.ofSeconds(20));
+        assertEquals(11, capped.maxAttempts());
+        var delay = capped.delayAfter(10);
+        assertTrue(delay.compareTo(Duration.ofSeconds(15)) >= 0);
+        assertTrue(delay.compareTo(HttpRetryPolicy.MAX_DELAY) <= 0);
+        assertEquals(Duration.ZERO, new HttpRetryPolicy(6, Duration.ZERO).delayAfter(1));
         assertThrows(IllegalArgumentException.class, () -> new HttpRetryPolicy(0, Duration.ZERO));
-        assertThrows(IllegalArgumentException.class, () -> new HttpRetryPolicy(6, Duration.ZERO));
+        assertThrows(IllegalArgumentException.class, () -> new HttpRetryPolicy(12, Duration.ZERO));
         assertThrows(IllegalArgumentException.class, () -> new HttpRetryPolicy(3, Duration.ofSeconds(31)));
+    }
+
+    /** Checks jitter never shortens a server-supplied minimum or exceeds the hard cap. */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void respectsServerMinimumDelay() {
+        var policy = HttpRetryPolicy.defaults();
+        for (var sample = 0; sample < 100; sample++) {
+            var delay = policy.delayAfter(2, Duration.ofSeconds(10));
+            assertTrue(delay.compareTo(Duration.ofSeconds(10)) >= 0);
+            assertTrue(delay.compareTo(Duration.ofSeconds(12)) <= 0);
+        }
+        assertEquals(HttpRetryPolicy.MAX_DELAY, policy.delayAfter(1, HttpRetryPolicy.MAX_DELAY));
+        assertThrows(IllegalArgumentException.class, () -> policy.delayAfter(1, Duration.ofSeconds(31)));
     }
 
     /** Checks DNS failure nested under the same connection exceptions seen in production. */

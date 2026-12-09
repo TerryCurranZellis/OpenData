@@ -123,7 +123,7 @@ For full method details see
 
 HTTP timeout aliases from existing registrations are accepted and converted in memory by the definition loader. New registrations persist canonical duration groups. See [Download and Discovery Reference](download-and-discovery-reference.md) for migration and precedence rules; do not re-register existing customised plugins using packaged defaults solely to rename properties.
 
-The optional `http.retry.max-attempts` (INTEGER, default 3) and `http.retry.initial-delay` (DURATION, default PT1S) properties configure bounded retries for the four internet-based plugins. A value of 1 disables retries. Existing registrations use defaults without database changes. See the [download reference](download-and-discovery-reference.md) for retryable failures and limits.
+The optional `http.retry.max-attempts` (INTEGER, default 6 (5 retries)) and `http.retry.initial-delay` (DURATION, default PT1S) properties configure jittered bounded retries for the four internet-based plugins. A value of 1 disables retries; the maximum is 11 attempts (10 retries). Existing registrations use defaults without database changes. See the [download reference](download-and-discovery-reference.md) for retryable failures and limits.
 
 ## Inspecting stored values
 

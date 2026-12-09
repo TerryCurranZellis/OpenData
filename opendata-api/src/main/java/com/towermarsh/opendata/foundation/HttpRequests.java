@@ -102,11 +102,11 @@ public final class HttpRequests {
                 if (!retryableStatus(status) || attempt >= policy.maxAttempts()) {
                     throw error;
                 }
-                var delay = retryAfter(response).orElse(policy.delayAfter(attempt));
-                if (delay.compareTo(HttpRetryPolicy.MAX_DELAY) > 0) {
+                var minimumDelay = retryAfter(response).orElse(Duration.ZERO);
+                if (minimumDelay.compareTo(HttpRetryPolicy.MAX_DELAY) > 0) {
                     throw new IOException(error.getMessage() + "; Retry-After exceeds the configured retry bound", error);
                 }
-                pause(host, "HTTP " + status, attempt, policy, delay);
+                pause(host, "HTTP " + status, attempt, policy, policy.delayAfter(attempt, minimumDelay));
             }
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
@@ -166,8 +166,8 @@ public final class HttpRequests {
     private static void pause(String host, String reason, int attempt, HttpRetryPolicy policy,
             Duration delay) throws InterruptedException {
         LOGGER.log(System.Logger.Level.WARNING,
-                "HTTP request to {0} failed ({1}); retrying after {2} (attempt {3} of {4})",
-                host, reason, delay, attempt + 1, policy.maxAttempts());
+                "HTTP request to {0} failed ({1}); retrying after {2} ms (attempt {3} of {4})",
+                host, reason, Long.toString(delay.toMillis()), attempt + 1, policy.maxAttempts());
         Thread.sleep(delay);
     }
 

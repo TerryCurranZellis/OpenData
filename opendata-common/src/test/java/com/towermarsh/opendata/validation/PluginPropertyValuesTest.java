@@ -150,7 +150,7 @@ class PluginPropertyValuesTest {
     @SuppressWarnings("ThrowableResultIgnored")
     void resolvesRetryPolicy() {
         var defaults = new PluginPropertyValues(definition(Map.of())).httpRetryPolicy();
-        assertEquals(3, defaults.maxAttempts());
+        assertEquals(6, defaults.maxAttempts());
         assertEquals(Duration.ofSeconds(1), defaults.initialDelay());
         var configured = new PluginPropertyValues(definition(Map.of(
                 "http.retry.max-attempts", property("http.retry.max-attempts", "1", PluginPropertyType.INTEGER),
@@ -158,7 +158,7 @@ class PluginPropertyValuesTest {
         assertEquals(1, configured.httpRetryPolicy().maxAttempts());
         assertEquals(Duration.ofSeconds(5), configured.httpRetryPolicy().initialDelay());
         var invalid = new PluginPropertyValues(definition(Map.of(
-                "http.retry.max-attempts", property("http.retry.max-attempts", "9", PluginPropertyType.INTEGER))));
+                "http.retry.max-attempts", property("http.retry.max-attempts", "12", PluginPropertyType.INTEGER))));
         assertThrows(IllegalArgumentException.class, invalid::httpRetryPolicy);
     }
     /** Verifies typed temporal values and defaulted paths. */
