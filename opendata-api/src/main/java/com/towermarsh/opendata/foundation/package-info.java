@@ -9,6 +9,7 @@
  *
  * <h2>Records</h2>
  * <ul>
+ * <li>{@link HttpRetryPolicy} &mdash; Bounded HTTP retry configuration.</li>
  * <li>{@link ApplicationIdentity} &mdash; shared application name, version and HTTP identity.</li>
  * </ul>
  *
@@ -22,6 +23,7 @@
  * &mdash; formats elapsed execution durations.</li>
  * <li>{@link com.towermarsh.opendata.foundation.ExceptionMessages}
  * &mdash; obtains stable exception cause messages.</li>
+ * <li>{@link HttpRequests} &mdash; Shared HTTP GET retries and safe network diagnostics.</li>
  * <li>{@link com.towermarsh.opendata.foundation.PropertyParsers}
  * &mdash; converts shared property text and boolean aliases.</li>
  * <li>{@link com.towermarsh.opendata.foundation.SqlNames}

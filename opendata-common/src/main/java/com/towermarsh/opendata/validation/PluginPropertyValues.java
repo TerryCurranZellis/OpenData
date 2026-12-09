@@ -6,6 +6,7 @@
 package com.towermarsh.opendata.validation;
 
 import com.towermarsh.opendata.foundation.ValidationRules;
+import com.towermarsh.opendata.foundation.HttpRetryPolicy;
 import com.towermarsh.opendata.foundation.PropertyParsers;
 
 import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
@@ -173,6 +174,19 @@ public final class PluginPropertyValues {
      */
     public Duration httpTimeout(HttpTimeoutProperty property) {
         return httpTimeout(property, property.defaultValue());
+    }
+
+    /**
+     * Reads optional per-plugin HTTP retry settings, falling back to shared defaults.
+     *
+     * @return validated retry policy
+     * @since 4.5.0
+     */
+    public HttpRetryPolicy httpRetryPolicy() {
+        var defaults = HttpRetryPolicy.defaults();
+        return new HttpRetryPolicy(
+                integer("http.retry.max-attempts", defaults.maxAttempts()),
+                duration("http.retry.initial-delay", defaults.initialDelay()));
     }
 
     /**

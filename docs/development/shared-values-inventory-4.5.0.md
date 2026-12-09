@@ -22,11 +22,14 @@
 |---|---|
 | 1 | Initial evidence recorded; wider inventory pending |
 | 2 | Implemented: API ApplicationIdentity, Maven-filtered metadata, Core delegation; obsolete Core metadata loader and bootstrap version removed |
-| 3 | Implemented: standard application User-Agent on known request paths, obsolete Ofgem header removed and stale registered headers ignored; shared timeout defaults and canonical HTTP timeout keys now implemented |
+| 3 | Implemented: standard application User-Agent on known request paths, obsolete Ofgem header removed and stale registered headers ignored; shared timeout defaults and canonical HTTP timeout keys implemented; shared GET retry and network diagnostics added |
 | 4 | Implemented: active pool defaults shared by bootstrap and runtime; logging/execution defaults reused for seeding; unused legacy DatabasePoolConfig and its tests removed |
 | 5 | HTTP timeout keys/types standardised; SQL-backed legacy names converted on read; new registrations canonical; other property categories and optional physical migration pending |
-| 6–7 | Pending: remaining values audit, clean Maven/Javadoc/documentation acceptance |
+| 6 | In progress: shared network error classification/retries, removal of repeated HTTP status handling and safer partial-file handling; remaining constants audit pending |
+| 7 | Pending: clean Maven/Javadoc/documentation acceptance and remaining migration review |
 
 Active timeout values and pool sizes are unchanged. HTTP timeout property names are canonicalised at load and registration boundaries. Explicitly supplied user-agent overrides remain supported by the generic Core HTTP clients; the application defaults use the shared identity. Existing SQL-backed Ofgem endpoint headers are ignored at the request boundary, not deleted from the database. Existing SQL-backed properties remain unchanged; conversion is in memory. Regression tests cover units, aliases, precedence and invalid values. The maintainer verified the preceding implementation batches by compiling and running locally; this batch requires fresh verification. Maven execution and documentation generation have not been verified in this environment.
 
 The earlier `ConfigurationLoader` / `StandardConfigurationValidator` bootstrap configuration path still has its own unprefixed HTTP timeout settings (30/120 seconds). It is separate from flattened `property.*` plugin groups; review its callers before changing or removing that legacy path.
+
+Network resilience: configurable retry policy added to Ofgem, OpenMeteo and the two Electric plugins. Generic Core downloader shares the policy. Previous timeout values retained. New tests cover retry bounds, transient and permanent statuses, rate limiting, nested DNS errors, interruption and property overrides. The legacy Jsoup path only receives improved diagnostics. No live provider or Maven acceptance has been performed for this batch.

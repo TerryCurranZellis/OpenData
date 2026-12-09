@@ -5,6 +5,8 @@
  */
 package com.towermarsh.opendata.download.strategy;
 
+import com.towermarsh.opendata.foundation.HttpRetryPolicy;
+import com.towermarsh.opendata.foundation.HttpRequests;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -36,6 +38,7 @@ import com.towermarsh.opendata.exception.DownloadException;
 public final class DirectHttpDownloadStrategy {
 
     private final HttpClient httpClient;
+    private final HttpRetryPolicy retryPolicy;
 
     /**
      * Creates a downloader that follows normal redirects.
@@ -44,7 +47,16 @@ public final class DirectHttpDownloadStrategy {
      */
     public DirectHttpDownloadStrategy(
             Duration connectTimeout) {
+        this(connectTimeout, HttpRetryPolicy.defaults());
+    }
 
+    /**
+     * Creates a downloader with explicit retry settings.
+     * @param connectTimeout connection timeout
+     * @param retryPolicy bounded retry policy
+     */
+    public DirectHttpDownloadStrategy(Duration connectTimeout, HttpRetryPolicy retryPolicy) {
+        this.retryPolicy = Objects.requireNonNull(retryPolicy, "retryPolicy");
         Objects.requireNonNull(connectTimeout, "connectTimeout");
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(connectTimeout)
@@ -90,18 +102,10 @@ public final class DirectHttpDownloadStrategy {
 
             HttpRequestHeaders.apply(requestBuilder, headers);
 
-            var response = httpClient.send(
-                    requestBuilder.build(),
-                    HttpResponse.BodyHandlers.ofFile(partFile));
-
-            if (response.statusCode() < 200
-                    || response.statusCode() >= 300) {
-                Files.deleteIfExists(partFile);
-                throw new DownloadException(
-                        "HTTP request returned status %d for %s."
-                                .formatted(
-                                        response.statusCode(),
-                                        requestedUri));
+            var response = HttpRequests.send(httpClient, requestBuilder.build(),
+                    HttpResponse.BodyHandlers.ofInputStream(), retryPolicy);
+            try (var stream = response.body()) {
+                Files.copy(stream, partFile, StandardCopyOption.REPLACE_EXISTING);
             }
 
             moveCompletedFile(partFile, absoluteDestination);
@@ -118,12 +122,12 @@ public final class DirectHttpDownloadStrategy {
             Thread.currentThread().interrupt();
             deleteQuietly(partFile);
             throw new DownloadException(
-                    "HTTP download was interrupted: " + requestedUri,
+                    "HTTP download interrupted for " + HttpRequests.destination(requestedUri),
                     exception);
         } catch (IOException exception) {
             deleteQuietly(partFile);
             throw new DownloadException(
-                    "Unable to download: " + requestedUri,
+                    "Download failed for " + HttpRequests.destination(requestedUri) + ": " + exception.getMessage(),
                     exception);
         }
     }

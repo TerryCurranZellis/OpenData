@@ -5,6 +5,8 @@
  */
 package com.towermarsh.opendata.download.strategy;
 
+import com.towermarsh.opendata.foundation.HttpRetryPolicy;
+import com.towermarsh.opendata.foundation.HttpRequests;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -29,6 +31,7 @@ import com.towermarsh.opendata.exception.DownloadException;
 public final class HtmlLinkDiscoveryStrategy {
 
     private final HttpClient httpClient;
+    private final HttpRetryPolicy retryPolicy;
     private final HtmlLinkResolver linkResolver;
     private final DirectHttpDownloadStrategy fileDownloader;
 
@@ -39,7 +42,16 @@ public final class HtmlLinkDiscoveryStrategy {
      */
     public HtmlLinkDiscoveryStrategy(
             Duration connectTimeout) {
+        this(connectTimeout, HttpRetryPolicy.defaults());
+    }
 
+    /**
+     * Creates a discovery and download strategy with explicit retry settings.
+     * @param connectTimeout connection timeout
+     * @param retryPolicy bounded retry policy
+     */
+    public HtmlLinkDiscoveryStrategy(Duration connectTimeout, HttpRetryPolicy retryPolicy) {
+        this.retryPolicy = Objects.requireNonNull(retryPolicy, "retryPolicy");
         Objects.requireNonNull(connectTimeout, "connectTimeout");
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(connectTimeout)
@@ -47,7 +59,7 @@ public final class HtmlLinkDiscoveryStrategy {
                 .build();
         this.linkResolver = new HtmlLinkResolver();
         this.fileDownloader
-                = new DirectHttpDownloadStrategy(connectTimeout);
+                = new DirectHttpDownloadStrategy(connectTimeout, retryPolicy);
     }
 
     /**
@@ -105,26 +117,17 @@ public final class HtmlLinkDiscoveryStrategy {
         HttpRequestHeaders.apply(builder, headers);
 
         try {
-            var response = httpClient.send(
-                    builder.build(),
-                    HttpResponse.BodyHandlers.ofString());
-
-            if (response.statusCode() < 200
-                    || response.statusCode() >= 300) {
-                throw new DownloadException(
-                        "Landing page returned HTTP status %d for %s."
-                                .formatted(response.statusCode(), uri));
-            }
-
+            var response = HttpRequests.send(httpClient, builder.build(),
+                    HttpResponse.BodyHandlers.ofString(), retryPolicy);
             return response.body();
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
             throw new DownloadException(
-                    "Landing-page request was interrupted: " + uri,
+                    "Landing-page request interrupted for " + HttpRequests.destination(uri),
                     exception);
         } catch (IOException exception) {
             throw new DownloadException(
-                    "Unable to download landing page: " + uri,
+                    "Landing-page request failed for " + HttpRequests.destination(uri) + ": " + exception.getMessage(),
                     exception);
         }
     }

@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.discovery;
 
+import com.towermarsh.opendata.foundation.HttpRequests;
 import com.towermarsh.opendata.foundation.ApplicationIdentity;
 import com.towermarsh.opendata.exception.DiscoveryException;
 import java.io.IOException;
@@ -67,7 +68,7 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer {
             throws DiscoveryException {
         Objects.requireNonNull(request, "request");
         try {
-            LOGGER.log(Level.INFO, "Discovering file links on {0}", request.pageUri());
+            LOGGER.log(Level.INFO, "Discovering file links on {0}", HttpRequests.destination(request.pageUri()));
             var document = Jsoup.connect(request.pageUri().toString())
                     .userAgent(userAgent)
                     .timeout(Math.toIntExact(timeout.toMillis()))
@@ -76,7 +77,7 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer {
             return discoverDocument(document, request);
         } catch (IOException | ArithmeticException ex) {
             throw new DiscoveryException(
-                    "Unable to discover links on " + request.pageUri(), ex);
+                    HttpRequests.describeFailure(request.pageUri(), ex), ex);
         }
     }
 

@@ -40,3 +40,7 @@ All clients use one running application identity. Changes to registered configur
 ## HTTP timeout implementation
 
 Phase 3/5 uses API `HttpTimeoutProperty` and the canonical `http.connect-timeout` / `http.request-timeout` DURATION keys. Legacy keys are converted when read, with caller overrides taking precedence across aliases. New registrations persist canonical timeout groups; existing SQL rows are not rewritten. The existing provider and Core timeout values remain unchanged. See the [download reference](../reference/download-and-discovery-reference.md) for precedence and migration precautions.
+
+## Network resilience implementation
+
+Use shared JDK-only API `HttpRequests` and `HttpRetryPolicy` to retain module boundaries. Retry idempotent GET requests only, with configurable bounded attempts and exponential delay, respecting bounded Retry-After. Classify nested DNS/proxy resolution, connection, timeout and TLS failures, preserving causes and interruption. Never retry provider parsing, database operations or local file writes. Streaming transfer failure is not resumed or retried after a successful response has been returned. Existing plugin registrations use defaults; no database migration is required. See the download reference for exact policy and limitations.

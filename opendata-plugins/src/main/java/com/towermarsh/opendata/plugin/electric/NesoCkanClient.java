@@ -6,6 +6,7 @@
  */
 package com.towermarsh.opendata.plugin.electric;
 
+import com.towermarsh.opendata.foundation.HttpRequests;
 import com.towermarsh.opendata.foundation.ApplicationIdentity;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -73,10 +74,10 @@ public final class NesoCkanClient {
         var separator = settings.baseUrl().contains("?") ? "&" : "?";
         var uri = create(settings.baseUrl() + separator + "id="
                 + encode(settings.datasetId(), StandardCharsets.UTF_8));
-        var response = http.send(request(uri), BodyHandlers.ofString());
+        var response = HttpRequests.send(http, request(uri), BodyHandlers.ofString(), settings.retryPolicy());
         if (response.statusCode() != 200) {
             throw new IOException("NESO catalogue request failed with HTTP %d for %s"
-                    .formatted(response.statusCode(), uri));
+                    .formatted(response.statusCode(), HttpRequests.destination(uri)));
         }
         var manifest = JSON.readTree(response.body());
         if (!manifest.path("success").asBoolean()) {
@@ -205,8 +206,8 @@ public final class NesoCkanClient {
         }
         LOG.log(Level.INFO, "Downloading {0} from NESO", resource.name());
         var target = directory.resolve("resource-%03d.csv".formatted(index));
-        var response = http.send(
-                request(uri), BodyHandlers.ofInputStream());
+        var response = HttpRequests.send(http, request(uri), BodyHandlers.ofInputStream(), settings.retryPolicy());
+        var part = target.resolveSibling(target.getFileName() + ".part");
         try (var stream = response.body()) {
             if (!"https".equalsIgnoreCase(response.uri().getScheme())) {
                 throw new IOException("NESO redirected download to a non-HTTPS URL: "
@@ -214,9 +215,17 @@ public final class NesoCkanClient {
             }
             if (response.statusCode() != 200) {
                 throw new IOException("NESO download failed with HTTP %d for %s"
-                        .formatted(response.statusCode(), uri));
+                        .formatted(response.statusCode(), HttpRequests.destination(uri)));
             }
-            Files.copy(stream, target, StandardCopyOption.REPLACE_EXISTING);
+            Files.copy(stream, part, StandardCopyOption.REPLACE_EXISTING);
+            Files.move(part, target, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException | RuntimeException exception) {
+            try {
+                Files.deleteIfExists(part);
+            } catch (IOException cleanup) {
+                exception.addSuppressed(cleanup);
+            }
+            throw exception;
         }
         return resource.withFile(target);
     }

@@ -1,0 +1,223 @@
+/*
+ * Copyright © 2026 Terry Curran
+ * SPDX-License-Identifier: Apache-2.0
+ */
+package com.towermarsh.opendata.foundation;
+
+import java.io.EOFException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.ConnectException;
+import java.net.NoRouteToHostException;
+import java.net.SocketException;
+import java.net.SocketTimeoutException;
+import java.net.URI;
+import java.net.UnknownHostException;
+import java.net.http.HttpClient;
+import java.net.http.HttpConnectTimeoutException;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
+import java.nio.channels.UnresolvedAddressException;
+import java.time.Duration;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.Objects;
+import java.util.Optional;
+import javax.net.ssl.SSLException;
+
+/**
+ * Shared JDK HTTP GET execution, transient retries and safe network diagnostics.
+ * Streaming responses are retried only before a successful body is returned.
+ * Local file operations and provider parsing remain outside the retry boundary.
+ *
+ * @author Terry Curran
+ * @since 4.5.0
+ * @version 4.5.0
+ */
+public final class HttpRequests {
+
+    private static final System.Logger LOGGER = System.getLogger(HttpRequests.class.getName());
+
+    private HttpRequests() {
+    }
+
+    /**
+     * Sends a GET using bounded retries and returns a successful response.
+     * A returned streaming body is owned by the caller.
+     *
+     * @param <T> response body type
+     * @param client configured HTTP client
+     * @param request repeatable GET request
+     * @param handler response body handler
+     * @param policy retry policy
+     * @return successful response
+     * @throws IOException on HTTP or transport failure
+     * @throws InterruptedException if interrupted, with interrupt flag restored
+     */
+    public static <T> HttpResponse<T> send(HttpClient client, HttpRequest request,
+            HttpResponse.BodyHandler<T> handler, HttpRetryPolicy policy)
+            throws IOException, InterruptedException {
+        Objects.requireNonNull(client, "client");
+        Objects.requireNonNull(request, "request");
+        Objects.requireNonNull(handler, "handler");
+        Objects.requireNonNull(policy, "policy");
+        if (!"GET".equals(request.method())) {
+            throw new IllegalArgumentException("Shared retry execution requires a GET request");
+        }
+        var host = destination(request.uri());
+        try {
+            for (var attempt = 1; ; attempt++) {
+                if (Thread.currentThread().isInterrupted()) {
+                    throw new InterruptedException("HTTP request interrupted for " + host);
+                }
+                HttpResponse<T> response;
+                try {
+                    response = client.send(request, handler);
+                } catch (IOException exception) {
+                    var failure = classify(exception);
+                    if (!failure.retryable || attempt >= policy.maxAttempts()) {
+                        throw new IOException(describeFailure(request.uri(), exception)
+                                + " (attempt " + attempt + ")", exception);
+                    }
+                    pause(host, failure.description, attempt, policy, policy.delayAfter(attempt));
+                    continue;
+                }
+                var status = response.statusCode();
+                if (status >= 200 && status < 300) {
+                    return response;
+                }
+                var error = new IOException("HTTP " + status + " from " + destination(response.uri())
+                        + " (attempt " + attempt + ")");
+                // Close an unconsumed streaming response before retrying or failing.
+                if (response.body() instanceof InputStream stream) {
+                    try {
+                        stream.close();
+                    } catch (IOException exception) {
+                        error.addSuppressed(exception);
+                    }
+                }
+                if (!retryableStatus(status) || attempt >= policy.maxAttempts()) {
+                    throw error;
+                }
+                var delay = retryAfter(response).orElse(policy.delayAfter(attempt));
+                if (delay.compareTo(HttpRetryPolicy.MAX_DELAY) > 0) {
+                    throw new IOException(error.getMessage() + "; Retry-After exceeds the configured retry bound", error);
+                }
+                pause(host, "HTTP " + status, attempt, policy, delay);
+            }
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw exception;
+        }
+    }
+
+    /**
+     * Describes the failure without including URI credentials, path or query.
+     *
+     * @param uri requested URI
+     * @param failure transport or I/O failure
+     * @return safe host and classified failure message
+     */
+    public static String describeFailure(URI uri, Throwable failure) {
+        return classify(failure).description + " for " + destination(uri);
+    }
+
+    /**
+     * Returns a destination host and optional explicit port, without credentials.
+     *
+     * @param uri request URI
+     * @return safe destination
+     */
+    public static String destination(URI uri) {
+        var host = Objects.requireNonNull(uri, "uri").getHost();
+        if (host == null) {
+            return "unknown host";
+        }
+        return uri.getPort() < 0 ? host : host + ":" + uri.getPort();
+    }
+
+    private static boolean retryableStatus(int status) {
+        return switch (status) {
+            case 408, 429, 500, 502, 503, 504 -> true;
+            default -> false;
+        };
+    }
+
+    private static Optional<Duration> retryAfter(HttpResponse<?> response) {
+        return response.headers().firstValue("Retry-After").flatMap(value -> {
+            try {
+                var seconds = Long.parseLong(value.trim());
+                return Optional.of(Duration.ofSeconds(Math.max(0, seconds)));
+            } catch (NumberFormatException ignored) {
+                try {
+                    var date = ZonedDateTime.parse(value.trim(), DateTimeFormatter.RFC_1123_DATE_TIME);
+                    var delay = Duration.between(java.time.Instant.now(), date.toInstant());
+                    return Optional.of(delay.isNegative() ? Duration.ZERO : delay);
+                } catch (java.time.DateTimeException invalid) {
+                    return Optional.empty();
+                }
+            }
+        });
+    }
+
+    private static void pause(String host, String reason, int attempt, HttpRetryPolicy policy,
+            Duration delay) throws InterruptedException {
+        LOGGER.log(System.Logger.Level.WARNING,
+                "HTTP request to {0} failed ({1}); retrying after {2} (attempt {3} of {4})",
+                host, reason, delay, attempt + 1, policy.maxAttempts());
+        Thread.sleep(delay);
+    }
+
+    private static Failure classify(Throwable exception) {
+        var visited = Collections.newSetFromMap(new IdentityHashMap<Throwable, Boolean>());
+        var result = Failure.IO;
+        for (var cause = Objects.requireNonNull(exception, "failure");
+                cause != null && visited.add(cause); cause = cause.getCause()) {
+            if (cause instanceof InterruptedException) {
+                return Failure.INTERRUPTED;
+            }
+            if (cause instanceof SSLException) {
+                return Failure.TLS;
+            }
+            if (cause instanceof UnknownHostException || cause instanceof UnresolvedAddressException) {
+                result = Failure.DNS;
+            } else if (result != Failure.DNS) {
+                if (cause instanceof HttpConnectTimeoutException) {
+                    result = Failure.CONNECT_TIMEOUT;
+                } else if (cause instanceof HttpTimeoutException || cause instanceof SocketTimeoutException) {
+                    if (result != Failure.CONNECT_TIMEOUT) {
+                        result = Failure.REQUEST_TIMEOUT;
+                    }
+                } else if (result == Failure.IO || result == Failure.CONNECTION) {
+                    if (cause instanceof ConnectException || cause instanceof NoRouteToHostException) {
+                        result = Failure.CONNECTION;
+                    } else if (cause instanceof SocketException || cause instanceof EOFException) {
+                        result = Failure.CONNECTION;
+                    }
+                }
+            }
+        }
+        return result;
+    }
+
+    private enum Failure {
+        DNS("Unable to resolve network address (DNS or proxy resolution failure)", true),
+        CONNECT_TIMEOUT("HTTP connection timed out", true),
+        REQUEST_TIMEOUT("HTTP request timed out", true),
+        CONNECTION("Network connection failed or was interrupted", true),
+        TLS("TLS or certificate validation failed", false),
+        INTERRUPTED("HTTP operation interrupted", false),
+        IO("HTTP I/O failure", false);
+
+        private final String description;
+        private final boolean retryable;
+
+        Failure(String description, boolean retryable) {
+            this.description = description;
+            this.retryable = retryable;
+        }
+    }
+}

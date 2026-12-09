@@ -5,6 +5,8 @@
  */
 package com.towermarsh.opendata.download;
 
+import com.towermarsh.opendata.foundation.HttpRetryPolicy;
+import com.towermarsh.opendata.foundation.HttpRequests;
 import com.towermarsh.opendata.exception.DownloadException;
 import com.towermarsh.opendata.model.DataFile;
 import java.io.IOException;
@@ -33,7 +35,7 @@ import java.util.logging.Logger;
  * the final path.</p>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class HttpDataDownloader implements DataDownloader {
 
@@ -42,6 +44,7 @@ public final class HttpDataDownloader implements DataDownloader {
 
     private final HttpClient client;
     private final HttpDownloadOptions options;
+    private final HttpRetryPolicy retryPolicy;
 
     /**
      *
@@ -60,6 +63,16 @@ public final class HttpDataDownloader implements DataDownloader {
      *
      */
     public HttpDataDownloader(HttpDownloadOptions options) {
+        this(options, HttpRetryPolicy.defaults());
+    }
+
+    /**
+     * Creates a downloader with explicit retry settings.
+     * @param options download options
+     * @param retryPolicy bounded retry policy
+     */
+    public HttpDataDownloader(HttpDownloadOptions options, HttpRetryPolicy retryPolicy) {
+        this.retryPolicy = Objects.requireNonNull(retryPolicy, "retryPolicy");
         this.options = Objects.requireNonNull(options, "options");
         this.client = HttpClient.newBuilder()
                 .connectTimeout(options.connectTimeout())
@@ -104,45 +117,30 @@ public final class HttpDataDownloader implements DataDownloader {
                     .build();
 
             LOGGER.log(Level.INFO, "Downloading {0} to {1}",
-                    new Object[]{sourceUri, absoluteDestination});
-            HttpResponse<InputStream> response = client.send(
-                    request, HttpResponse.BodyHandlers.ofInputStream());
-
-            var status = response.statusCode();
-            if (status < 200 || status >= 300) {
-                try (var ignored = response.body()) {
-                    // Close response body before reporting the error.
-                }
-                throw new DownloadException(
-                        "HTTP download failed with status " + status
-                        + " for " + sourceUri);
-            }
-
-            var declaredLength = response.headers()
-                    .firstValueAsLong("Content-Length")
-                    .orElse(-1L);
-            enforceMaximum(declaredLength, sourceUri);
-
+                    new Object[]{HttpRequests.destination(sourceUri), absoluteDestination});
+            var response = HttpRequests.send(client, request,
+                    HttpResponse.BodyHandlers.ofInputStream(), retryPolicy);
             long bytes;
-            try (var input = response.body(); var output = Files.newOutputStream(
-                    temporary,
-                    StandardOpenOption.CREATE,
-                    StandardOpenOption.TRUNCATE_EXISTING,
-                    StandardOpenOption.WRITE)) {
-                bytes = copyWithLimit(input, output, options.maximumBytes());
+            try (var input = response.body()) {
+                var declaredLength = response.headers().firstValueAsLong("Content-Length").orElse(-1L);
+                enforceMaximum(declaredLength, sourceUri);
+                try (var output = Files.newOutputStream(temporary, StandardOpenOption.CREATE,
+                        StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE)) {
+                    bytes = copyWithLimit(input, output, options.maximumBytes());
+                }
             }
 
             moveIntoPlace(temporary, absoluteDestination);
             LOGGER.log(Level.INFO, "Downloaded {0} byte(s) from {1}",
-                    new Object[]{bytes, sourceUri});
+                    new Object[]{bytes, HttpRequests.destination(sourceUri)});
             return new DataFile(absoluteDestination, bytes, LocalDateTime.now());
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
             deleteQuietly(temporary);
-            throw new DownloadException("Download interrupted: " + sourceUri, ex);
+            throw new DownloadException("Download interrupted for " + HttpRequests.destination(sourceUri), ex);
         } catch (IOException ex) {
             deleteQuietly(temporary);
-            throw new DownloadException("Unable to download file: " + sourceUri, ex);
+            throw new DownloadException("Download failed for " + HttpRequests.destination(sourceUri) + ": " + ex.getMessage(), ex);
         } catch (DownloadException ex) {
             deleteQuietly(temporary);
             throw ex;
@@ -164,7 +162,7 @@ public final class HttpDataDownloader implements DataDownloader {
                 && contentLength > options.maximumBytes()) {
             throw new DownloadException(
                     "Remote file is larger than the configured maximum of "
-                    + options.maximumBytes() + " bytes: " + sourceUri);
+                    + options.maximumBytes() + " bytes: " + HttpRequests.destination(sourceUri));
         }
     }
 

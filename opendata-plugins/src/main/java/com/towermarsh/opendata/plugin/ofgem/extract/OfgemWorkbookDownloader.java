@@ -22,7 +22,7 @@ import java.util.logging.Logger;
  *
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class OfgemWorkbookDownloader {
 
@@ -49,7 +49,7 @@ public final class OfgemWorkbookDownloader {
         var discovery = endpoint.linkDiscovery().orElseThrow(()
                 -> new IllegalArgumentException("Ofgem publication endpoint requires link discovery"));
         LOGGER.info(() -> "Discovering current Ofgem price-cap workbook from " + endpoint.uri());
-        return new HtmlLinkDiscoveryStrategy(configuration.connectTimeout()).download(
+        return new HtmlLinkDiscoveryStrategy(configuration.connectTimeout(), configuration.retryPolicy()).download(
                 endpoint.uri(),
                 configuration.downloadPath(),
                 endpoint.headers(),

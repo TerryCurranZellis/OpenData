@@ -5,6 +5,8 @@
  */
 package com.towermarsh.opendata.plugin.example;
 
+import com.towermarsh.opendata.foundation.HttpRetryPolicy;
+import com.towermarsh.opendata.foundation.HttpRequests;
 import com.towermarsh.opendata.foundation.ApplicationIdentity;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -41,9 +43,7 @@ public final class ExampleSourceClient {
                 .GET()
                 .build();
 
-        var response = client.send(
-                request,
-                HttpResponse.BodyHandlers.ofString());
+        var response = HttpRequests.send(client, request, HttpResponse.BodyHandlers.ofString(), HttpRetryPolicy.defaults());
 
         if (response.statusCode() < 200
                 || response.statusCode() >= 300) {

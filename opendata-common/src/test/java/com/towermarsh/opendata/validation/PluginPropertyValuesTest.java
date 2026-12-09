@@ -145,4 +145,20 @@ class PluginPropertyValuesTest {
                 request.key(), property(request.key(), "PT0S", PluginPropertyType.DURATION))));
         assertThrows(IllegalArgumentException.class, () -> invalid.httpTimeout(request));
     }
+    /** Checks retry settings can be overridden without changing existing registered properties. */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void resolvesRetryPolicy() {
+        var defaults = new PluginPropertyValues(definition(Map.of())).httpRetryPolicy();
+        assertEquals(3, defaults.maxAttempts());
+        assertEquals(Duration.ofSeconds(1), defaults.initialDelay());
+        var configured = new PluginPropertyValues(definition(Map.of(
+                "http.retry.max-attempts", property("http.retry.max-attempts", "1", PluginPropertyType.INTEGER),
+                "http.retry.initial-delay", property("http.retry.initial-delay", "PT5S", PluginPropertyType.DURATION))));
+        assertEquals(1, configured.httpRetryPolicy().maxAttempts());
+        assertEquals(Duration.ofSeconds(5), configured.httpRetryPolicy().initialDelay());
+        var invalid = new PluginPropertyValues(definition(Map.of(
+                "http.retry.max-attempts", property("http.retry.max-attempts", "9", PluginPropertyType.INTEGER))));
+        assertThrows(IllegalArgumentException.class, invalid::httpRetryPolicy);
+    }
 }

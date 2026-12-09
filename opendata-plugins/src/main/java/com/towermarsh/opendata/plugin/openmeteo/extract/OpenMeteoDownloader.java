@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.openmeteo.extract;
 
+import com.towermarsh.opendata.foundation.HttpRequests;
 import com.towermarsh.opendata.foundation.ApplicationIdentity;
 import com.towermarsh.opendata.plugin.openmeteo.OpenMeteoConfiguration;
 import java.io.IOException;
@@ -105,22 +106,11 @@ public final class OpenMeteoDownloader {
                 .formatted(configuration.locationName(), startDate, endDate));
         HttpResponse<String> response;
         try {
-            response = httpClient.send(
-                    request,
-                    HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            response = HttpRequests.send(httpClient, request,
+                    HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8), configuration.retryPolicy());
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
-            throw new IOException("Open-Meteo request was interrupted", exception);
-        } catch (IOException exception) {
-            throw new IOException(
-                    "Unable to call the Open-Meteo archive API",
-                    exception);
-        }
-
-        if (response.statusCode() < 200 || response.statusCode() >= 300) {
-            throw new IOException(
-                    "Open-Meteo returned HTTP %d: %s"
-                            .formatted(response.statusCode(), abbreviated(response.body())));
+            throw new IOException("Open-Meteo request interrupted for " + HttpRequests.destination(request.uri()), exception);
         }
         return response.body();
     }
@@ -170,19 +160,4 @@ public final class OpenMeteoDownloader {
         return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
     }
 
-    /**
-     * Abbreviates response text for concise error reporting.
-     *
-     * @param value text to abbreviate
-     * @return abbreviated text
-     */
-    private static String abbreviated( String value) {
-        if (value == null) {
-            return "";
-        }
-        var normalised = value.replaceAll("\\s+", " ").trim();
-        return normalised.length() <= 500
-                ? normalised
-                : normalised.substring(0, 500) + "...";
-    }
 }

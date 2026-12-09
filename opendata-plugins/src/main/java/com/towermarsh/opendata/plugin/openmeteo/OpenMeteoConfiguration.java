@@ -10,6 +10,7 @@ import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.validation.PluginPropertyValues;
 import com.towermarsh.opendata.foundation.SqlNames;
 import com.towermarsh.opendata.foundation.ValidationRules;
+import com.towermarsh.opendata.foundation.HttpRetryPolicy;
 import java.net.URI;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -38,6 +39,7 @@ import java.util.Optional;
  * @param dailyTable daily observation table name
  * @param databaseBatchSize staging insert batch size
  * @param databaseLockTimeout SQL Server application-lock timeout
+ * @param retryPolicy HTTP retry settings
  *
  * @author Terry Curran
  * @version 4.5.0
@@ -60,7 +62,8 @@ public record OpenMeteoConfiguration(
         String locationTable,
         String dailyTable,
         int databaseBatchSize,
-        Duration databaseLockTimeout) {
+        Duration databaseLockTimeout,
+        HttpRetryPolicy retryPolicy) {
 
     /**
      * Name of the Open-Meteo archive endpoint in the plugin definition.
@@ -75,6 +78,7 @@ public record OpenMeteoConfiguration(
      * @since 2.0.0
      */
     public OpenMeteoConfiguration {
+        Objects.requireNonNull(retryPolicy, "retryPolicy");
         Objects.requireNonNull(endpoint, "endpoint");
         locationKey = ValidationRules.requireText(locationKey, "location-key", 100);
         locationName = ValidationRules.requireText(locationName, "location-name", 200);
@@ -128,6 +132,38 @@ public record OpenMeteoConfiguration(
     }
 
     /**
+     * Creates configuration using the default retry policy.
+     *
+     * @param endpoint archive endpoint
+     * @param locationKey location key
+     * @param locationName display name
+     * @param latitude latitude
+     * @param longitude longitude
+     * @param timezone location time zone
+     * @param connectTimeout connection timeout
+     * @param requestTimeout request timeout
+     * @param startDate optional start date
+     * @param endDate optional end date
+     * @param defaultStartDaysAgo legacy relative range
+     * @param includeCurrentDate current date flag
+     * @param targetSchema SQL schema
+     * @param locationTable location table
+     * @param dailyTable daily table
+     * @param databaseBatchSize JDBC batch size
+     * @param databaseLockTimeout database lock timeout
+     */
+    public OpenMeteoConfiguration(URI endpoint, String locationKey, String locationName,
+            double latitude, double longitude, ZoneId timezone, Duration connectTimeout,
+            Duration requestTimeout, Optional<LocalDate> startDate, Optional<LocalDate> endDate,
+            int defaultStartDaysAgo, boolean includeCurrentDate, String targetSchema,
+            String locationTable, String dailyTable, int databaseBatchSize, Duration databaseLockTimeout) {
+        this(endpoint, locationKey, locationName, latitude, longitude, timezone, connectTimeout,
+                requestTimeout, startDate, endDate, defaultStartDaysAgo, includeCurrentDate,
+                targetSchema, locationTable, dailyTable, databaseBatchSize, databaseLockTimeout,
+                HttpRetryPolicy.defaults());
+    }
+
+    /**
      * Builds typed Open-Meteo configuration from a resolved plugin definition.
      *
      * @param definition resolved plugin definition
@@ -167,7 +203,8 @@ public record OpenMeteoConfiguration(
                 properties.integer("database.batch-size", 500),
                 Duration.ofSeconds(properties.integer(
                         "database.lock-timeout-seconds",
-                        30)));
+                        30)),
+                properties.httpRetryPolicy());
     }
 
     /**

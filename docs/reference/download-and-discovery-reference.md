@@ -65,6 +65,50 @@ rewritten in SQL Server and do not need re-registration to execute. Do not
 re-register with packaged defaults merely to migrate property names: registration
 replaces the complete property set and can overwrite local customisations.
 
+## Network failure handling (ADR-0069)
+
+All four internet-based plugins use the shared JDK-only API `HttpRequests` and
+`HttpRetryPolicy`. The generic Core HTTP downloader uses the same policy by
+default. This does not introduce a Core/Common module dependency.
+
+Optional plugin configuration:
+
+```properties
+property.http.retry.max-attempts.value=3
+property.http.retry.max-attempts.type=INTEGER
+property.http.retry.initial-delay.value=PT1S
+property.http.retry.initial-delay.type=DURATION
+```
+
+The attempt count includes the original GET (1 disables retries; maximum 5).
+The initial delay defaults to 1 second, doubles after subsequent failures and
+is capped at 30 seconds. HTTP 408, 429, 500, 502, 503 and 504, DNS/proxy
+resolution failures, connection errors and recognised transport timeouts are
+retryable. TLS/certificate errors, other HTTP errors, interruption and
+unclassified I/O errors are not retried. Valid Retry-After seconds or HTTP dates
+are respected; if the required wait exceeds 30 seconds, the request fails
+instead of retrying prematurely. Each attempt retains the provider's existing
+timeouts. The total operation may therefore take longer than one request.
+
+Retries apply to idempotent GET requests only. For streaming responses the retry
+boundary ends when a successful response stream is returned: a mid-transfer
+failure removes the partial file and fails the extract stage. Local disk
+failures, parsing, transformation, SQL operations and archival are never
+retried by this policy. Failed HTTP response streams are closed before retrying.
+Electric downloads now also stage content in a sibling .part file before
+publishing the completed CSV.
+
+Warnings report the destination host, reason, delay and next attempt. Final
+exceptions preserve the original cause chain. The shared diagnostic messages
+omit URI user information, paths, query strings and response bodies; existing
+provider logs and original cause messages may still contain source details.
+The standalone legacy Jsoup discoverer uses the shared diagnostic formatter
+but retains its existing single-request behaviour.
+
+Existing SQL-backed plugin definitions need no re-registration: missing retry
+properties use the same defaults. New registrations store the optional settings.
+The Core generic downloader supports an explicit retry policy constructor.
+
 ## Security constraints
 
 - Use HTTPS for production endpoints.

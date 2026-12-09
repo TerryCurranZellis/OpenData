@@ -10,6 +10,7 @@ import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.config.model.PluginEndpointDefinition;
 import com.towermarsh.opendata.validation.PluginPropertyValues;
 import com.towermarsh.opendata.foundation.ValidationRules;
+import com.towermarsh.opendata.foundation.HttpRetryPolicy;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Objects;
@@ -24,6 +25,7 @@ import java.util.Objects;
  * @param archiveOriginalFile whether the downloaded workbook is archived after a write run
  * @param workingDirectory directory used for the active download
  * @param archiveDirectory directory containing archived workbooks
+ * @param retryPolicy HTTP retry settings
  *
  * @author Terry Curran
  * @version 4.5.0
@@ -36,7 +38,8 @@ public record OfgemConfiguration(
         Duration requestTimeout,
         boolean archiveOriginalFile,
         Path workingDirectory,
-        Path archiveDirectory) {
+        Path archiveDirectory,
+        HttpRetryPolicy retryPolicy) {
 
     /**
      * Name of the Ofgem publication endpoint in the plugin definition.
@@ -51,6 +54,7 @@ public record OfgemConfiguration(
      * @since 2.0.0
      */
     public OfgemConfiguration {
+        Objects.requireNonNull(retryPolicy, "retryPolicy");
         Objects.requireNonNull(publicationEndpoint, "publicationEndpoint");
         outputFilename = ValidationRules.requireText(
                 outputFilename,
@@ -63,6 +67,24 @@ public record OfgemConfiguration(
                 HttpTimeoutProperty.REQUEST_TIMEOUT.key());
         Objects.requireNonNull(workingDirectory, "workingDirectory");
         Objects.requireNonNull(archiveDirectory, "archiveDirectory");
+    }
+
+    /**
+     * Creates configuration using the default retry policy.
+     *
+     * @param publicationEndpoint source endpoint
+     * @param outputFilename local filename
+     * @param connectTimeout connection timeout
+     * @param requestTimeout request timeout
+     * @param archiveOriginalFile archive flag
+     * @param workingDirectory working directory
+     * @param archiveDirectory archive directory
+     */
+    public OfgemConfiguration(PluginEndpointDefinition publicationEndpoint, String outputFilename,
+            Duration connectTimeout, Duration requestTimeout, boolean archiveOriginalFile,
+            Path workingDirectory, Path archiveDirectory) {
+        this(publicationEndpoint, outputFilename, connectTimeout, requestTimeout,
+                archiveOriginalFile, workingDirectory, archiveDirectory, HttpRetryPolicy.defaults());
     }
 
     /**
@@ -93,7 +115,8 @@ public record OfgemConfiguration(
                         "work/ofgem")),
                 Path.of(properties.text(
                         "archive.directory",
-                        "archive/ofgem")));
+                        "archive/ofgem")),
+                properties.httpRetryPolicy());
     }
 
     /**

@@ -9,6 +9,7 @@ import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.validation.PluginPropertyValues;
 import com.towermarsh.opendata.foundation.ValidationRules;
+import com.towermarsh.opendata.foundation.HttpRetryPolicy;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.Objects;
@@ -22,6 +23,7 @@ import java.util.Objects;
  * @param datasetId CKAN dataset slug
  * @param connectTimeout HTTP connect timeout
  * @param requestTimeout HTTP request timeout
+ * @param retryPolicy HTTP retry settings
  *
  * @author Terry Curran
  * @version 4.5.0
@@ -32,12 +34,14 @@ public record NesoSettings(
         String baseUrl,
         String datasetId,
         Duration connectTimeout,
-        Duration requestTimeout) {
+        Duration requestTimeout,
+        HttpRetryPolicy retryPolicy) {
 
     /**
      * Validates the settings.
      */
     public NesoSettings {
+        Objects.requireNonNull(retryPolicy, "retryPolicy");
         Objects.requireNonNull(startDate, "startDate");
         Objects.requireNonNull(endDate, "endDate");
         Objects.requireNonNull(baseUrl, "baseUrl");
@@ -50,6 +54,21 @@ public record NesoSettings(
         if (!baseUrl.startsWith("https://")) {
             throw new IllegalArgumentException("api.base-url must be an HTTPS URL: " + baseUrl);
         }
+    }
+
+    /**
+     * Creates settings using the default retry policy.
+     *
+     * @param startDate inclusive start date
+     * @param endDate inclusive end date
+     * @param baseUrl CKAN endpoint
+     * @param datasetId dataset slug
+     * @param connectTimeout connection timeout
+     * @param requestTimeout request timeout
+     */
+    public NesoSettings(LocalDate startDate, LocalDate endDate, String baseUrl,
+            String datasetId, Duration connectTimeout, Duration requestTimeout) {
+        this(startDate, endDate, baseUrl, datasetId, connectTimeout, requestTimeout, HttpRetryPolicy.defaults());
     }
 
     /**
@@ -69,7 +88,8 @@ public record NesoSettings(
                         "https://api.neso.energy/api/3/action/datapackage_show"),
                 properties.text("api.dataset-id", defaultDatasetId),
                 properties.httpTimeout(HttpTimeoutProperty.CONNECT_TIMEOUT),
-                properties.httpTimeout(HttpTimeoutProperty.REQUEST_TIMEOUT));
+                properties.httpTimeout(HttpTimeoutProperty.REQUEST_TIMEOUT),
+                properties.httpRetryPolicy());
     }
 
 }
