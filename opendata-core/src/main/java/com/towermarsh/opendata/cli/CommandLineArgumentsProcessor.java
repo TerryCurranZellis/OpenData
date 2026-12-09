@@ -32,7 +32,7 @@ import org.apache.commons.cli.ParseException;
  * @since 2.0.0
  * @version 4.5.0
  */
-public class CommandLineArgumentsProcessor {
+public final class CommandLineArgumentsProcessor {
 
     /**
      * Supported command-line options.
