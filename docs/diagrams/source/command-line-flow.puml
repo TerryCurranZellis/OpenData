@@ -3,7 +3,10 @@
 title OpenData Command-Line Flow
 start
 :Parse and validate arguments;
-if (Help or About?) then (yes)
+if (ADR-0070 configuration command?) then (yes)
+  :Validate scope and operation;
+  :Phase 1: report unavailable before bootstrap;
+elseif (Help or About?) then (yes)
   :Display information without SQL Server;
 elseif (List plugins?) then (yes)
   :Open bootstrap SQL connection;

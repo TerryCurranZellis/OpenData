@@ -35,7 +35,7 @@ import java.util.logging.Logger;
  *
  * @author Terry Curran
  * @since 4.0.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class OpenData {
 
@@ -68,9 +68,11 @@ public final class OpenData {
             var arguments = processor.parse(effectiveArguments);
             LoggingManager.setVerbose(arguments.verbose());
             logStartup(ApplicationInfo.current(), arguments);
-            // The file-based first-run switch takes precedence over every CLI
-            // operation; no SQL connection or AES key is needed to inspect it.
-            if (new ApplicationBootstrapPropertiesLoader(
+            // ADR-0070 commands are routed before bootstrap until their services exist.
+            // In particular, a configuration preview must never trigger setup writes.
+            if (arguments.configurationManagementRequested()) {
+                status = new OpenDataApplication().start(arguments, processor);
+            } else if (new ApplicationBootstrapPropertiesLoader(
                     new AesConfigurationPasswordCipher()).initialisationRequested()) {
                 if (GraphicsEnvironment.isHeadless()) {
                     throw new ConfigurationException(

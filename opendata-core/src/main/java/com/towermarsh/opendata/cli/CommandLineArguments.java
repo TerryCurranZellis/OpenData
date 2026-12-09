@@ -25,11 +25,14 @@ import java.util.OptionalInt;
  * @param aboutRequested whether the graphical About window was requested
  * @param listPluginsRequested whether registered plugin listing was requested
  * @param guiRequested whether the graphical interface was requested
- * @param command requested plugin operation
+ * @param command requested operation
+ * @param applicationSelected whether application configuration is in scope
+ * @param configurationDirectory optional configuration catalogue or backup directory
+ * @param confirmed explicit destructive-operation confirmation
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public record CommandLineArguments(
         List<String> pluginIds,
@@ -43,7 +46,10 @@ public record CommandLineArguments(
         boolean aboutRequested,
         boolean listPluginsRequested,
         boolean guiRequested,
-        PluginCommand command) {
+        PluginCommand command,
+        boolean applicationSelected,
+        Optional<Path> configurationDirectory,
+        boolean confirmed) {
 
     /**
      * Validates and normalises record components.
@@ -69,6 +75,7 @@ public record CommandLineArguments(
         pluginFile = pluginFile == null ? Optional.empty() : pluginFile;
         parallelism = parallelism == null ? OptionalInt.empty() : parallelism;
         command = Objects.requireNonNull(command, "command");
+        configurationDirectory = Objects.requireNonNull(configurationDirectory, "configurationDirectory");
         if (allPluginsRequested && !pluginIds.isEmpty()) {
             throw new IllegalArgumentException("'all' cannot be combined with named plugins.");
         }
@@ -77,6 +84,14 @@ public record CommandLineArguments(
                 throw new IllegalArgumentException("parallelism must be between 1 and 64.");
             }
         });
+    }
+
+    /**
+     * Indicates that configuration management, not ETL, was requested.
+     * @return true for a configuration management operation
+     */
+    public boolean configurationManagementRequested() {
+        return command.configurationManagement();
     }
 
     /**

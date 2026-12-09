@@ -5,7 +5,7 @@
  */
 /**
  * Apache Commons CLI parsing and validation for plugin execution,
- * registration, removal, enablement, disablement and informational commands.
+ * registration, removal, enablement, disablement, informational and configuration management commands.
  *
  * <h2>Classes</h2>
  * <ul>
@@ -24,6 +24,6 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 package com.towermarsh.opendata.cli;

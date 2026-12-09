@@ -1,6 +1,6 @@
 # ADR-0070: Versioned configuration catalogue, synchronisation and backup
 
-- Status: Proposed; design recorded, implementation pending
+- Status: Accepted; phased implementation in progress
 - Date: 2026-12-09
 - Target: 4.5.0
 - Related decisions: ADR-0047, ADR-0048, ADR-0063 and ADR-0069
@@ -83,15 +83,14 @@ Include manifest format version, application version, UTC creation time, configu
 
 ## Implementation sequence
 
-1. Shared default catalogue, export format and pure merge/difference planner, with tests.
-2. Versioned migrations, validated transactional synchronisation and backup/restore services.
-3. Integrate first-run setup and existing registration without overwriting local settings.
-4. CLI commands and help; dry-run and confirmation behaviour.
-5. JavaFX Configuration Management through both existing Settings entry points.
-6. Documentation, Javadoc, regression and SQL Server integration verification.
+1. **CLI:** argument contract, scope, command dispatch, help, validation and tests. Introduce a fail-closed boundary until the configuration services exist.
+2. **GUI:** Configuration Management window and shared menu/toolbar command bindings, read-only previews and pending-edit interaction. Disable unavailable operations until the services exist.
+3. **Java services:** shared catalogue, merge/difference planner, export, migrations, transactional synchronisation, backup/restore, registration and setup integration. Wire the CLI and GUI to these services; complete tests, Javadoc, SQL Server acceptance and documentation.
+
+Phase 1 defines six commands: export-defaults, export-config, import-config, check-config, sync-config and reset-config. Require explicit scope (`--application`, `--plugin <id|all>`, or both). All selects packaged plugins for defaults export and registered plugins including disabled ones for installed configuration operations. `--config-dir` is optional for exports and required for import; `--file` remains registration-only. Import/reset require `--confirm` unless previewing with `--dry-run`. Synchronise/import/reset support dry-run previews; no configuration operation may start ETL or use parallelism. Phase 1 does not perform those operations or report success; it returns CONFIGURATION_ERROR before bootstrap/SQL access, including when init=true. Normal logging and existing internal status reporting remain unchanged.
 
 ## Acceptance
 
 Verify that existing database values win over new defaults, including valid blank values; old timeout aliases migrate before defaults; repeat synchronisation is a no-op; invalid migrations or failed backups cause no writes; encrypted values and enabled states are preserved; imports cannot silently overwrite an unrelated installation; both Settings actions open the same management view; no secrets appear in its rows or logs; cancellation changes nothing. Preserve established module dependency boundaries and the verified HTTP retry behaviour.
 
-This ADR records the design only. No new commands, database migrations or management UI are implemented by this documentation change.
+Phase 1 CLI syntax, help, validation and safe dispatch are implemented. Actual operations, database migrations and the management UI are pending phases 2 and 3. Maven and SQL Server integration acceptance remain outstanding.

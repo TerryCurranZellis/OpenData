@@ -169,6 +169,14 @@ opendata --plugin example --unregister
 
 Unregister does not delete imported provider data or run history.
 
+## Configuration management (4.5.0 development)
+
+ADR-0070 phase 1 introduces the validated syntax for catalogue export,
+backup, import, comparison, synchronisation and reset. These commands are
+not yet executable; they report a configuration error without opening
+SQL Server or starting the setup wizard. See the configuration management
+section of the command-line reference for scope, paths and confirmation rules.
+
 See the complete [Command-Line Reference](../reference/command-line-reference.md)
 or the Unix-style [`opendata(1)` manual page](../reference/opendata.1).
 

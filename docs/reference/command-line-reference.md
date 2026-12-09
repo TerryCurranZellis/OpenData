@@ -3,7 +3,7 @@
 > **OpenData 4.x:** For the initial first-run workflow, read
 > [First-run configuration wizard](../guides/first-run-initialisation.md)
 > and [First-run architecture](../architecture/030-first-run-initialisation.md).
-> With `init=true`, the GUI wizard runs before CLI commands.
+> With `init=true`, the GUI wizard runs before ordinary CLI commands. ADR-0070 phase-1 commands fail closed before bootstrap.
 
 
 **Document ID:** REF-CLI-001  
@@ -232,6 +232,57 @@ Server bootstrap credentials and the plugin-registry migration must be available
 
 `--detail` is plugin-specific information rather than a global informational
 command, so it requires `--plugin <id>`.
+
+
+## ADR-0070 configuration management — phase 1
+
+**Development availability:** These options are recognised and validated in 4.5.0
+phase 1, but their operations are not yet executable. Valid requests report a
+configuration error before bootstrap loading or SQL access. No configuration
+files, database rows or plugin execution are changed by the new commands.
+Normal startup logging still occurs. The application does not currently
+propagate its internal status code to the operating system.
+
+| Long option | Intended operation |
+|---|---|
+| `--export-defaults` | Export release catalogue defaults |
+| `--export-config` | Export installed configuration as a backup |
+| `--import-config` | Restore from a configuration backup |
+| `--check-config` | Read-only comparison with release defaults |
+| `--sync-config` | Migrate and add missing settings, retaining stored values |
+| `--reset-config` | Explicitly replace selected settings with defaults |
+| `--application` | Include application-level configuration |
+| `--config-dir <directory>` | Export destination or import source |
+| `--confirm` | Authorise a write-mode import or reset |
+
+Select exactly one management operation and an explicit scope: application,
+named plugins (repeat or comma-separated), all plugins, or application plus
+plugins. For exports of release defaults, all means packaged definitions; for
+installed configuration operations, all means registered plugins including
+disabled ones. These scope semantics will be implemented in phase 3.
+
+`--config-dir` is optional for exports (default catalogue or timestamped backup
+location) and required for import. It is not accepted for check, synchronise or
+reset. The existing `--file` remains registration-only. Import and reset require
+`--confirm` unless previewing with `--dry-run`. The dry-run switch previews
+synchronise, import or reset; it never starts ETL for these commands. Management
+commands cannot be mixed with execute, detail, other administration commands,
+parallelism, GUI or standalone information commands.
+
+Examples for the planned service implementation:
+
+```text
+opendata --application --plugin all --export-defaults
+opendata --application --plugin all --export-config --config-dir "C:\OpenData Backups\snapshot"
+opendata --plugin all --check-config
+opendata --plugin ofgem --sync-config --dry-run
+opendata --plugin ofgem --sync-config
+opendata --application --import-config --config-dir backup --dry-run
+opendata --application --import-config --config-dir backup --confirm
+opendata --plugin ofgem --reset-config --confirm
+```
+
+See [ADR-0070](../decisions/ADR-0070-versioned-configuration-catalogue-synchronisation-and-backup.md).
 
 ## Unix manual page
 

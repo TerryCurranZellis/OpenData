@@ -50,7 +50,7 @@ import java.util.logging.Logger;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public class OpenDataApplication {
 
@@ -75,6 +75,12 @@ public class OpenDataApplication {
         if (arguments.helpRequested()) {
             processor.printHelp(new PrintWriter(System.out, true, StandardCharsets.UTF_8));
             return ExecutionStatus.SUCCESS;
+        }
+
+        if (arguments.configurationManagementRequested()) {
+            LOGGER.warning("Configuration management --" + arguments.command().displayName()
+                    + " is not yet executable. ADR-0070 phase 1 defines CLI syntax only; no changes were made.");
+            return ExecutionStatus.CONFIGURATION_ERROR;
         }
 
         // read the password for the database

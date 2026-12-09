@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.cli;
 
+import com.towermarsh.opendata.foundation.ApplicationIdentity;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.nio.file.Path;
@@ -29,14 +30,10 @@ import org.apache.commons.cli.ParseException;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public class CommandLineArgumentsProcessor {
 
-    /**
-     * Application name used in command-line help output.
-     */
-    private static final String APPLICATION_NAME = "OpenData";
     /**
      * Supported command-line options.
      */
@@ -204,12 +201,34 @@ public class CommandLineArgumentsProcessor {
                 + lineSeparator
                 + "--parallelism accepts 1-64 and affects only run and dry-run execution."
                 + lineSeparator
+                + "ADR-0070 configuration management (phase 1: syntax only; operations not yet available):"
+                + lineSeparator
+                + "  opendata --application --plugin all --export-defaults"
+                + lineSeparator
+                + "  opendata --application --plugin all --export-config --config-dir backup"
+                + lineSeparator
+                + "  opendata --plugin all --check-config"
+                + lineSeparator
+                + "  opendata --plugin ofgem --sync-config --dry-run"
+                + lineSeparator
+                + "  opendata --plugin ofgem --sync-config"
+                + lineSeparator
+                + "  opendata --application --import-config --config-dir backup --confirm"
+                + lineSeparator
+                + "  opendata --plugin ofgem --reset-config --confirm"
+                + lineSeparator
+                + "Select --application, --plugin <id|all>, or both for configuration commands."
+                + lineSeparator
+                + "--import-config requires --config-dir; import/reset require --confirm unless --dry-run."
+                + lineSeparator
+                + "--config-dir is valid only for export/import; --file remains registration-only."
+                + lineSeparator
                 + "--gui (-g) starts the graphical user interface; "
                 + "running OpenData without arguments also starts the GUI.";
         try {
             formatter.printHelp(
                     lineSeparator
-                    + APPLICATION_NAME
+                    + ApplicationIdentity.current().productName()
                     + " --plugin <id|all> [--plugin <id>] "
                     + "(--execute [run options] | --detail | [operation] [options])",
                     header,
@@ -297,6 +316,27 @@ public class CommandLineArgumentsProcessor {
                 .longOpt("gui")
                 .desc("Start the OpenData graphical user interface.")
                 .get());
+        for (var command : PluginCommand.values()) {
+            if (command.configurationManagement()) {
+                var description = switch (command) {
+                    case EXPORT_DEFAULTS -> "Export packaged release defaults.";
+                    case EXPORT_CONFIG -> "Export installed configuration as a backup.";
+                    case IMPORT_CONFIG -> "Restore configuration from a backup; requires --config-dir.";
+                    case CHECK_CONFIG -> "Compare installed configuration against release defaults.";
+                    case SYNC_CONFIG -> "Add missing properties and migrate configuration without replacing local values.";
+                    case RESET_CONFIG -> "Reset selected configuration to defaults; requires confirmation.";
+                    default -> throw new IllegalStateException("Unsupported configuration command: " + command);
+                };
+                result.addOption(Option.builder().longOpt(command.displayName())
+                        .desc(description + " (ADR-0070 phase 1; not yet executable.)").get());
+            }
+        }
+        result.addOption(Option.builder().longOpt("application")
+                .desc("Include application settings in a configuration management operation.").get());
+        result.addOption(Option.builder().longOpt("config-dir").hasArg().argName("directory")
+                .desc("Configuration export destination or import backup directory.").get());
+        result.addOption(Option.builder().longOpt("confirm")
+                .desc("Explicitly authorise a configuration restore or reset.").get());
         return result;
     }
 
@@ -336,12 +376,18 @@ public class CommandLineArgumentsProcessor {
         var enable = commandLine.hasOption("enable");
         var disable = commandLine.hasOption("disable");
         var detail = commandLine.hasOption("detail");
-        var actionCount = booleanCount(register, unregister, enable, disable, detail);
+        var configurationCommands = Arrays.stream(PluginCommand.values())
+                .filter(PluginCommand::configurationManagement)
+                .filter(value -> commandLine.hasOption(value.displayName()))
+                .toList();
+        var actionCount = booleanCount(register, unregister, enable, disable, detail)
+                + configurationCommands.size();
         if (actionCount > 1) {
             throw new IllegalArgumentException(
-                    "--register, --unregister/--remove, --enable, --disable, and --detail are mutually exclusive.");
+                    "Plugin administration, detail and configuration management commands are mutually exclusive.");
         }
-        var command = register ? PluginCommand.REGISTER
+        var command = !configurationCommands.isEmpty() ? configurationCommands.getFirst()
+                : register ? PluginCommand.REGISTER
                 : unregister ? PluginCommand.UNREGISTER
                         : enable ? PluginCommand.ENABLE
                                 : disable ? PluginCommand.DISABLE
@@ -355,15 +401,25 @@ public class CommandLineArgumentsProcessor {
         var pluginSpecified = !rawIds.isEmpty();
         var informational = help || about || list;
         var standalone = informational || gui;
+        var application = commandLine.hasOption("application");
+        var directory = commandLine.hasOption("config-dir");
+        var confirmed = commandLine.hasOption("confirm");
+        var configuration = command.configurationManagement();
 
         if (standalone
                 && (pluginSpecified || actionCount > 0 || execute
-                || dryRun || fileSpecified || parallelismSpecified)) {
+                || dryRun || fileSpecified || parallelismSpecified || application || directory || confirmed)) {
             throw new IllegalArgumentException(
                     "Standalone options cannot be combined with plugin selection "
                     + "or operational options.");
         }
-        if (!standalone && !pluginSpecified) {
+        if (configuration) {
+            validateConfigurationCommand(command, application, pluginSpecified, directory,
+                    confirmed, dryRun, execute, fileSpecified, parallelismSpecified);
+        } else if (application || directory || confirmed) {
+            throw new IllegalArgumentException("--application, --config-dir and --confirm require a configuration management command.");
+        }
+        if (!standalone && !pluginSpecified && !configuration) {
             throw new IllegalArgumentException("Missing required option: --plugin <id|all>.");
         }
         if (detail && all) {
@@ -382,7 +438,7 @@ public class CommandLineArgumentsProcessor {
             throw new IllegalArgumentException(
                     "Missing required option for plugin execution: --execute (-x) or --dry-run (-n).");
         }
-        if (dryRun && command != PluginCommand.RUN) {
+        if (dryRun && command != PluginCommand.RUN && !command.configurationPreviewSupported()) {
             throw new IllegalArgumentException(
                     "--dry-run cannot be combined with a plugin information or administration operation.");
         }
@@ -421,7 +477,48 @@ public class CommandLineArgumentsProcessor {
                 about,
                 list,
                 gui,
-                command);
+                command,
+                application,
+                Optional.ofNullable(commandLine.getOptionValue("config-dir"))
+                        .map(value -> {
+                            if (value.isBlank()) {
+                                throw new IllegalArgumentException("--config-dir must not be blank.");
+                            }
+                            return Path.of(value);
+                        }),
+                confirmed);
+    }
+
+    /**
+     * Validates configuration scope, safe previews and destructive-operation authorisation.
+     */
+    private static void validateConfigurationCommand(PluginCommand command,
+            boolean application, boolean plugins, boolean directory, boolean confirmed,
+            boolean dryRun, boolean execute, boolean file, boolean parallelism) {
+        if (!application && !plugins) {
+            throw new IllegalArgumentException("Configuration management requires --application, --plugin <id|all>, or both.");
+        }
+        if (execute || file || parallelism) {
+            throw new IllegalArgumentException("Configuration management cannot use --execute, --file or --parallelism.");
+        }
+        var importCommand = command == PluginCommand.IMPORT_CONFIG;
+        var destructive = importCommand || command == PluginCommand.RESET_CONFIG;
+        var export = command == PluginCommand.EXPORT_CONFIG || command == PluginCommand.EXPORT_DEFAULTS;
+        if (directory && !importCommand && !export) {
+            throw new IllegalArgumentException("--config-dir is only valid for configuration export or import.");
+        }
+        if (importCommand && !directory) {
+            throw new IllegalArgumentException("--import-config requires --config-dir.");
+        }
+        if (dryRun && !command.configurationPreviewSupported()) {
+            throw new IllegalArgumentException("--dry-run is only supported for configuration synchronise, import and reset.");
+        }
+        if (confirmed && (!destructive || dryRun)) {
+            throw new IllegalArgumentException("--confirm is only valid for a write-mode configuration import or reset.");
+        }
+        if (destructive && !dryRun && !confirmed) {
+            throw new IllegalArgumentException("Configuration import or reset requires --confirm or --dry-run.");
+        }
     }
 
     /**
