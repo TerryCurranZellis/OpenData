@@ -25,14 +25,14 @@
                 </Menu>
                 <Menu text="Configuration">
                     <MenuItem fx:id="checkMenu" text="Check configuration" onAction="#onCheck"/>
-                    <MenuItem fx:id="syncMenu" text="Synchronise selected configuration…" disable="true"/>
+                    <MenuItem fx:id="syncMenu" text="Synchronise selected configuration…" onAction="#onSynchronise"/>
                     <SeparatorMenuItem/>
                     <MenuItem fx:id="resetMenu" text="Reset selected configuration to defaults…" disable="true"/>
                 </Menu>
             </MenuBar>
             <ToolBar styleClass="main-toolbar">
                 <Button fx:id="checkButton" accessibleText="Check configuration" styleClass="toolbar-button" onAction="#onCheck" ><graphic><SVGPath content="M4 6 L6 8 L10 3 M12 6 H22 M4 13 L6 15 L10 10 M12 13 H22 M4 20 L6 22 L10 17 M12 20 H22" stroke="#25834b" strokeWidth="1.8" strokeLineCap="ROUND" strokeLineJoin="ROUND" fill="TRANSPARENT"/></graphic><tooltip><Tooltip text="Check configuration"/></tooltip></Button>
-                <Button fx:id="syncButton" accessibleText="Synchronise" styleClass="toolbar-button"  disable="true"><graphic><SVGPath content="M20 9 A8 8 0 0 0 6 5 L3 8 M3 3 V8 H8 M4 15 A8 8 0 0 0 18 19 L21 16 M21 21 V16 H16" stroke="#2879bb" strokeWidth="1.8" strokeLineCap="ROUND" strokeLineJoin="ROUND" fill="TRANSPARENT"/></graphic><tooltip><Tooltip text="Synchronise — available in phase 3"/></tooltip></Button>
+                <Button fx:id="syncButton" accessibleText="Synchronise" styleClass="toolbar-button" onAction="#onSynchronise"><graphic><SVGPath content="M20 9 A8 8 0 0 0 6 5 L3 8 M3 3 V8 H8 M4 15 A8 8 0 0 0 18 19 L21 16 M21 21 V16 H16" stroke="#2879bb" strokeWidth="1.8" strokeLineCap="ROUND" strokeLineJoin="ROUND" fill="TRANSPARENT"/></graphic><tooltip><Tooltip text="Preview and synchronise selected configuration"/></tooltip></Button>
                 <Separator orientation="VERTICAL"/>
                 <Button fx:id="exportButton" accessibleText="Export defaults" styleClass="toolbar-button" onAction="#onExportDefaults"><graphic><SVGPath content="M5 3 H15 L19 7 V21 H5 Z M15 3 V7 H19 M12 9 V17 M8 13 L12 17 L16 13" stroke="#2879bb" strokeWidth="1.8" strokeLineCap="ROUND" strokeLineJoin="ROUND" fill="TRANSPARENT"/></graphic><tooltip><Tooltip text="Export packaged release defaults"/></tooltip></Button>
                 <Button fx:id="backupButton" accessibleText="Backup configuration" styleClass="toolbar-button" onAction="#onBackup"><graphic><SVGPath content="M3 6 C3 1 21 1 21 6 C21 11 3 11 3 6 Z M3 6 V12 C3 16 14 16 14 14 M3 12 V18 C3 22 14 22 14 20 M18 12 V21 M15 18 L18 21 L21 18" stroke="#b37b24" strokeWidth="1.8" strokeLineCap="ROUND" strokeLineJoin="ROUND" fill="TRANSPARENT"/></graphic><tooltip><Tooltip text="Backup installed configuration (encrypted)"/></tooltip></Button>
@@ -56,7 +56,7 @@
                 <padding><Insets top="12" bottom="12" left="12" right="12"/></padding>
                 <Label fx:id="scopeLabel" text="Configuration" styleClass="about-product-title"/>
                 <Label fx:id="sourceLabel" wrapText="true"/>
-                <Label text="Comparison, release defaults export and encrypted backup are available. Editing and migration remain pending." wrapText="true"/>
+                <Label text="Comparison, export, backup and synchronisation are available. Editing and restore remain pending." wrapText="true"/>
                 <TableView fx:id="properties" VBox.vgrow="ALWAYS" styleClass="plugin-table" editable="false">
                     <columns>
                         <TableColumn fx:id="propertyColumn" text="Property" prefWidth="250"/>

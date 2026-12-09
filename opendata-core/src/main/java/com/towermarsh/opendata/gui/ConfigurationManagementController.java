@@ -4,7 +4,13 @@
  */
 package com.towermarsh.opendata.gui;
 
+import com.towermarsh.opendata.config.ConfigurationSynchronisationPlan;
 import java.io.IOException;
+import java.util.Optional;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.TextArea;
+import javafx.beans.binding.Bindings;
 import java.nio.file.Path;
 import java.time.Instant;
 import javafx.stage.DirectoryChooser;
@@ -32,8 +38,7 @@ import javafx.stage.Window;
 
 /**
  * Configuration Management window. Loads read-only snapshots and exports
- * release defaults or encrypted installed backups on background tasks. Configuration-writing actions remain unavailable until
- * the shared ADR-0070 services are implemented.
+ * release defaults or encrypted installed backups on background tasks. Synchronisation previews and confirmed transactions use shared Core services. Editing and restoration remain pending.
  *
  * @author Terry Curran
  * @since 4.5.0
@@ -46,6 +51,7 @@ public final class ConfigurationManagementController {
     private Stage stage;
     private Task<ConfigurationManagementSnapshot> loadTask;
     private Task<Path> exportTask;
+    private Task<?> syncTask;
 
     @FXML private TreeView<ConfigurationManagementSnapshot.Section> navigation;
     @FXML private TableView<ConfigurationManagementSnapshot.Row> properties;
@@ -66,6 +72,8 @@ public final class ConfigurationManagementController {
     @FXML private Button exportButton;
     @FXML private MenuItem backupMenu;
     @FXML private Button backupButton;
+    @FXML private MenuItem syncMenu;
+    @FXML private Button syncButton;
 
     /**
      * Opens the shared Settings window, owned by the main window.
@@ -100,7 +108,7 @@ public final class ConfigurationManagementController {
             }
         }
         window.setOnCloseRequest(event -> {
-            if (controller.exportTask != null) {
+            if (controller.exportTask != null || controller.syncTask != null) {
                 event.consume();
             }
         });
@@ -134,12 +142,17 @@ public final class ConfigurationManagementController {
         backupButton.disableProperty().bind(backupMenu.disableProperty());
         backupMenu.disableProperty().bind(checkMenu.disableProperty());
         backupMenu.setAccelerator(KeyCombination.keyCombination("Shortcut+B"));
+        syncMenu.setAccelerator(KeyCombination.keyCombination("Shortcut+Shift+S"));
+        syncButton.disableProperty().bind(syncMenu.disableProperty());
+        syncMenu.disableProperty().bind(Bindings.createBooleanBinding(() ->
+                checkMenu.isDisable() || !isSynchronisableScope(), checkMenu.disableProperty(),
+                navigation.getSelectionModel().selectedItemProperty()));
     }
 
     /** Reloads the installed/default snapshot without making configuration changes. */
     @FXML
     private void onCheck() {
-        if (loadTask != null || exportTask != null) {
+        if (loadTask != null || exportTask != null || syncTask != null) {
             return;
         }
         checkMenu.setDisable(true);
@@ -156,7 +169,7 @@ public final class ConfigurationManagementController {
             if (task == loadTask) {
                 loadTask = null;
                 installSnapshot(task.getValue());
-                stateLabel.setText("Ready — comparison, release export and backup available");
+                stateLabel.setText("Ready — select a scope to preview synchronisation");
                 checkMenu.setDisable(false);
             }
         });
@@ -242,7 +255,7 @@ public final class ConfigurationManagementController {
      * @param backup true for an installed backup, false for release defaults
      */
     private void export(boolean backup) {
-        if (loadTask != null || exportTask != null) {
+        if (loadTask != null || exportTask != null || syncTask != null) {
             return;
         }
         var chooser = new DirectoryChooser();
@@ -289,10 +302,138 @@ public final class ConfigurationManagementController {
         worker.start();
     }
 
-    /** Closes the management window unless an export is in progress. */
+    /**
+     * Determines whether the selected navigation item represents a stored scope.
+     * @return true for application, all plugins or one registered plugin
+     */
+    private boolean isSynchronisableScope() {
+        var item = navigation.getSelectionModel().getSelectedItem();
+        if (item == null) {
+            return false;
+        }
+        var id = item.getValue().id();
+        return "application".equals(id) || "plugins".equals(id) || id.startsWith("plugin:");
+    }
+
+    /** Captures a fresh validated plan for the selected scope on a background task. */
+    @FXML
+    private void onSynchronise() {
+        var selected = navigation.getSelectionModel().getSelectedItem();
+        if (selected == null || !isSynchronisableScope() || loadTask != null
+                || exportTask != null || syncTask != null) {
+            return;
+        }
+        var scope = selected.getValue().id();
+        checkMenu.setDisable(true);
+        stateLabel.setText("Preparing synchronisation preview…");
+        var task = new Task<ConfigurationSynchronisationPlan>() {
+            /**
+             * Captures and validates the selected configuration.
+             * @return opaque validated plan
+             * @throws IOException on snapshot failure
+             */
+            @Override
+            protected ConfigurationSynchronisationPlan call() throws IOException {
+                return gateway.previewSynchronisation(scope);
+            }
+        };
+        syncTask = task;
+        task.setOnSucceeded(event -> {
+            var plan = task.getValue();
+            if (confirmSynchronisation(plan)) {
+                commitSynchronisation(plan);
+            } else {
+                syncTask = null;
+                checkMenu.setDisable(false);
+                stateLabel.setText("No configuration changes made");
+            }
+        });
+        task.setOnFailed(event -> synchronisationFailed(task.getException()));
+        var worker = new Thread(task, "OpenData-GUI-SynchronisationPreview");
+        worker.setDaemon(true);
+        worker.start();
+    }
+
+    /**
+     * Shows the complete key-only report and obtains explicit confirmation.
+     *
+     * @param plan validated preview
+     * @return true only if changes exist and the user confirms
+     */
+    private boolean confirmSynchronisation(ConfigurationSynchronisationPlan plan) {
+        var alert = new Alert(plan.hasChanges() ? Alert.AlertType.CONFIRMATION
+                : Alert.AlertType.INFORMATION);
+        alert.initOwner(stage);
+        alert.setTitle("Configuration synchronisation preview");
+        alert.setHeaderText(plan.hasChanges()
+                ? "An encrypted backup will be created before changes are committed."
+                : "No configuration changes required.");
+        var report = new TextArea(String.join(System.lineSeparator(), plan.report()));
+        report.setEditable(false);
+        report.setWrapText(false);
+        report.setPrefColumnCount(90);
+        report.setPrefRowCount(22);
+        alert.getDialogPane().setContent(report);
+        alert.setResizable(true);
+        if (plan.hasChanges()) {
+            alert.getButtonTypes().setAll(ButtonType.OK, ButtonType.CANCEL);
+        }
+        return alert.showAndWait().filter(ButtonType.OK::equals).isPresent() && plan.hasChanges();
+    }
+
+    /**
+     * Commits the exact confirmed plan off the FX thread and refreshes on success.
+     *
+     * @param plan previously confirmed plan
+     */
+    private void commitSynchronisation(ConfigurationSynchronisationPlan plan) {
+        stateLabel.setText("Backing up and synchronising configuration…");
+        var task = new Task<Optional<Path>>() {
+            /**
+             * Creates the verified backup and commits the locked transaction.
+             * @return backup directory, or empty for a no-op
+             * @throws IOException on backup or transaction failure
+             */
+            @Override
+            protected Optional<Path> call() throws IOException {
+                return gateway.synchronise(plan);
+            }
+        };
+        syncTask = task;
+        task.setOnSucceeded(event -> {
+            var message = task.getValue().map(path -> "Verified backup: " + path
+                    + System.lineSeparator() + "Restart OpenData to activate application-level changes.")
+                    .orElse("No configuration changes required.");
+            OpenDataDialogs.information(stage, "Configuration synchronised", message);
+            syncTask = null;
+            checkMenu.setDisable(false);
+            onCheck();
+        });
+        task.setOnFailed(event -> synchronisationFailed(task.getException()));
+        var worker = new Thread(task, "OpenData-GUI-Synchronisation");
+        worker.setDaemon(true);
+        worker.start();
+    }
+
+    /**
+     * Reports a safe failure and restores command availability.
+     *
+     * @param failure background task failure
+     */
+    private void synchronisationFailed(Throwable failure) {
+        syncTask = null;
+        checkMenu.setDisable(false);
+        stateLabel.setText("Synchronisation failed — check configuration before retrying");
+        LOGGER.warning("Configuration synchronisation failed: " + failure.getClass().getSimpleName());
+        OpenDataDialogs.error(stage, "Synchronisation failed",
+                "Check configuration versions, property validity, AES key and database access. "
+                + "Refresh the configuration before retrying. Retain any created backup.");
+    }
+
+    /** Closes the management window unless an export or synchronisation is in progress. */
     @FXML
     private void onClose() {
-        if (exportTask == null) {
+        if (exportTask == null && syncTask == null) {
             stage.close();
         }
     }

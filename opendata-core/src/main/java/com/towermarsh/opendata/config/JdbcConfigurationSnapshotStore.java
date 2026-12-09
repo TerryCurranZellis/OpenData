@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Transaction-scoped reads and guarded additive persistence for configuration
+ * Transaction-scoped reads and guarded synchronisation persistence for configuration
  * management. Existing registration paths remain separate until phase 3F.
  *
  * @author Terry Curran
@@ -80,6 +80,98 @@ final class JdbcConfigurationSnapshotStore {
             insertPlugins(connection, pluginAdditions);
             return null;
         });
+    }
+
+    /**
+     * Applies the exact previewed synchronisation plan in one transaction.
+     * Replans the locked state and verifies the pre-change backup before
+     * changing any rows. Unchanged properties and registry metadata remain intact.
+     *
+     * @param plan confirmed plan
+     * @param backup verified pre-change backup directory
+     * @param backupFile backup codec
+     * @throws IOException on backup or transaction failure
+     */
+    void synchronise(ConfigurationSynchronisationPlan plan, Path backup,
+            ConfigurationBackupFile backupFile) throws IOException {
+        transaction(connection -> {
+            var expected = plan.expected();
+            var current = read(connection, expected.applicationIncluded(),
+                    expected.plugins().keySet().stream().sorted().toList(), expected.allPlugins());
+            if (!expected.equals(current)) {
+                throw new ConfigurationException("Configuration changed since preview; check and preview again.");
+            }
+            backupFile.verify(backup, current);
+            var validated = ConfigurationSynchronisationPlanner.plan(current);
+            if (!validated.applicationAdditions().equals(plan.applicationAdditions())
+                    || !validated.plugins().equals(plan.plugins())) {
+                throw new ConfigurationException("Release configuration changed since preview.");
+            }
+            insertApplication(connection, validated.applicationAdditions());
+            for (var id : validated.plugins().keySet().stream().sorted().toList()) {
+                updatePlugin(connection, current.plugins().get(id), validated.plugins().get(id));
+            }
+            return null;
+        });
+    }
+
+    /**
+     * Applies only the validated key-level differences and version change.
+     * Registry enabled status, display metadata and implementation are not updated.
+     *
+     * @param connection locked transaction connection
+     * @param before captured plugin state
+     * @param after validated migrated plugin state
+     * @throws SQLException on SQL failure
+     */
+    private static void updatePlugin(Connection connection, ConfigurationDatabaseSnapshot.PluginState before,
+            ConfigurationDatabaseSnapshot.PluginState after) throws SQLException {
+        var id = before.descriptor().id();
+        try (var remove = connection.prepareStatement("""
+                DELETE FROM core.plugin_property WHERE plugin_id = ? AND property_key = ?
+                """);
+                var update = connection.prepareStatement("""
+                UPDATE core.plugin_property SET property_value = ?, updated_at = SYSUTCDATETIME()
+                WHERE plugin_id = ? AND property_key = ?
+                """)) {
+            var additions = new LinkedHashMap<String, String>();
+            for (var key : before.properties().keySet().stream().sorted().toList()) {
+                if (!after.properties().containsKey(key)) {
+                    remove.setString(1, id);
+                    remove.setString(2, key);
+                    if (remove.executeUpdate() != 1) {
+                        throw new SQLException("Expected legacy configuration row was not removed.");
+                    }
+                }
+            }
+            for (var key : after.properties().keySet().stream().sorted().toList()) {
+                var value = after.properties().get(key);
+                if (!before.properties().containsKey(key)) {
+                    additions.put(key, value);
+                } else if (!Objects.equals(value, before.properties().get(key))) {
+                    update.setString(1, value);
+                    update.setString(2, id);
+                    update.setString(3, key);
+                    if (update.executeUpdate() != 1) {
+                        throw new SQLException("Expected configuration row was not updated.");
+                    }
+                }
+            }
+            if (!additions.isEmpty()) {
+                insertPlugins(connection, Map.of(id, additions));
+            }
+        }
+        try (var statement = connection.prepareStatement("""
+                UPDATE core.plugin_registry SET configuration_version = ?, updated_at = SYSUTCDATETIME()
+                WHERE plugin_id = ? AND configuration_version = ?
+                """)) {
+            statement.setInt(1, after.descriptor().configurationVersion());
+            statement.setString(2, id);
+            statement.setInt(3, before.descriptor().configurationVersion());
+            if (statement.executeUpdate() != 1) {
+                throw new SQLException("Expected registry version was not updated.");
+            }
+        }
     }
 
     /**

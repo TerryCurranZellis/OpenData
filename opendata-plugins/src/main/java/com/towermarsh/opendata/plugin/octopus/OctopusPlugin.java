@@ -39,7 +39,7 @@ import java.util.logging.Logger;
  * <p>Phase failures are normalised by the framework PluginExceptionHandler.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class OctopusPlugin implements OpenDataPlugin {
 
@@ -100,5 +100,15 @@ public final class OctopusPlugin implements OpenDataPlugin {
      */
     public OctopusConfiguration configuration() {
         return configuration;
+    }
+    /**
+     * Validates a proposed configuration without creating pipeline resources,
+     * opening connections or executing ETL.
+     *
+     * @param definition proposed resolved plugin definition
+     * @since 4.5.0
+     */
+    public static void validateConfiguration(PluginDefinition definition) {
+        OctopusConfiguration.from(definition);
     }
 }

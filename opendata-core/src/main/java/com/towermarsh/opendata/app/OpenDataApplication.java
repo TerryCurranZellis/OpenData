@@ -19,6 +19,7 @@ import com.towermarsh.opendata.config.ConfigurationDefaultsExporter;
 import com.towermarsh.opendata.config.ConfigurationBackupService;
 import java.time.Instant;
 import com.towermarsh.opendata.config.ConfigurationInspectionService;
+import com.towermarsh.opendata.config.ConfigurationSynchronisationService;
 import java.nio.file.Path;
 import com.towermarsh.opendata.config.JdbcConfigurationPropertiesSource;
 import com.towermarsh.opendata.config.PluginRegistration;
@@ -137,7 +138,7 @@ public class OpenDataApplication {
     }
 
     /**
-     * Dispatches release export, encrypted backup and read-only configuration inspection.
+     * Dispatches release export, encrypted backup, inspection and synchronisation.
      * Remaining operations fail closed until transactional persistence exists.
      *
      * @param arguments parsed command
@@ -168,6 +169,14 @@ public class OpenDataApplication {
                             arguments.pluginIds(), arguments.allPluginsRequested()).forEach(System.out::println);
                     return ExecutionStatus.SUCCESS;
                 }
+                var service = new ConfigurationSynchronisationService();
+                var plan = service.preview(arguments.applicationSelected(),
+                        arguments.pluginIds(), arguments.allPluginsRequested());
+                plan.report().forEach(System.out::println);
+                var backup = service.apply(plan);
+                System.out.println(backup.map(path -> "Configuration synchronised. Verified backup: " + path)
+                        .orElse("Configuration already current; no backup or writes required."));
+                return ExecutionStatus.SUCCESS;
             }
             default -> { }
         }

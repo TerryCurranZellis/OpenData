@@ -17,7 +17,7 @@ import java.util.Objects;
  * Open-Meteo plugin entry point delegates flow control to Initialise.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public class OpenMeteoPlugin implements OpenDataPlugin {
 
@@ -71,5 +71,15 @@ public class OpenMeteoPlugin implements OpenDataPlugin {
      */
     public OpenMeteoConfiguration configuration() {
         return initialise.configuration();
+    }
+    /**
+     * Validates a proposed configuration without creating pipeline resources,
+     * opening connections or executing ETL.
+     *
+     * @param definition proposed resolved plugin definition
+     * @since 4.5.0
+     */
+    public static void validateConfiguration(PluginDefinition definition) {
+        OpenMeteoConfiguration.from(definition);
     }
 }

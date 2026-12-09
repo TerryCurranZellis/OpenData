@@ -20,7 +20,7 @@ import java.util.logging.Logger;
  * public Octopus statement parser and billing model records.</p>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  * @since 3.1.0
  */
 public final class OctopusAdjustmentPlugin implements OpenDataPlugin {
@@ -83,5 +83,15 @@ public final class OctopusAdjustmentPlugin implements OpenDataPlugin {
      */
     public OctopusAdjustmentConfiguration configuration() {
         return configuration;
+    }
+    /**
+     * Validates a proposed configuration without creating pipeline resources,
+     * opening connections or executing ETL.
+     *
+     * @param definition proposed resolved plugin definition
+     * @since 4.5.0
+     */
+    public static void validateConfiguration(PluginDefinition definition) {
+        OctopusAdjustmentConfiguration.from(definition);
     }
 }

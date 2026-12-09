@@ -7,6 +7,9 @@ package com.towermarsh.opendata.gui;
 
 import com.towermarsh.opendata.config.ApplicationBootstrapPropertiesLoader;
 import com.towermarsh.opendata.config.ConfigurationCatalogue;
+import com.towermarsh.opendata.config.ConfigurationSynchronisationService;
+import com.towermarsh.opendata.config.ConfigurationSynchronisationPlan;
+import java.util.Optional;
 import com.towermarsh.opendata.config.ConfigurationBackupService;
 import com.towermarsh.opendata.config.ConfigurationDefaultsExporter;
 import java.io.IOException;
@@ -26,7 +29,7 @@ import java.util.Map;
 
 /**
  * Loads safe installed and release configuration views and exports protected backups.
- * No configuration persistence or migration is performed here.
+ * Delegates synchronisation to the shared Core services.
  *
  * @author Terry Curran
  * @since 4.5.0
@@ -100,6 +103,30 @@ public final class ConfigurationManagementGateway {
      */
     Path backup(Path directory) throws IOException {
         return new ConfigurationBackupService().export(directory, true, List.of(), true);
+    }
+
+    /**
+     * Creates a synchronisation preview for the selected navigation scope.
+     *
+     * @param scope application, plugins, or a plugin-prefixed scope
+     * @return validated opaque plan
+     * @throws IOException on snapshot failure
+     */
+    ConfigurationSynchronisationPlan previewSynchronisation(String scope) throws IOException {
+        return new ConfigurationSynchronisationService().preview("application".equals(scope),
+                scope.startsWith("plugin:") ? List.of(scope.substring(7)) : List.of(),
+                "plugins".equals(scope));
+    }
+
+    /**
+     * Commits the exact confirmed plan with automatic encrypted backup.
+     *
+     * @param plan confirmed preview
+     * @return backup directory, or empty for no changes
+     * @throws IOException on backup or transaction failure
+     */
+    Optional<Path> synchronise(ConfigurationSynchronisationPlan plan) throws IOException {
+        return new ConfigurationSynchronisationService().apply(plan);
     }
 
     /**

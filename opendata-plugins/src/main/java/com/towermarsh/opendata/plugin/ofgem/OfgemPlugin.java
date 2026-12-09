@@ -11,7 +11,7 @@ import java.util.Objects;
  * Ofgem plugin entry point; delegates all flow control to Initialise.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public class OfgemPlugin implements OpenDataPlugin {
 
@@ -58,5 +58,15 @@ public class OfgemPlugin implements OpenDataPlugin {
      */
     public OfgemConfiguration configuration() {
         return initialise.configuration();
+    }
+    /**
+     * Validates a proposed configuration without creating pipeline resources,
+     * opening connections or executing ETL.
+     *
+     * @param definition proposed resolved plugin definition
+     * @since 4.5.0
+     */
+    public static void validateConfiguration(PluginDefinition definition) {
+        OfgemConfiguration.from(definition);
     }
 }

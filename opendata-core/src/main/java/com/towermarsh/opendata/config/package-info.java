@@ -13,6 +13,10 @@
  * <li>{@link ApplicationPropertyValues} &mdash; Typed, case-insensitive access to application configuration properties.</li>
  * <li>{@link ClasspathConfigurationPropertiesSource} &mdash; Loads configuration properties from packaged classpath resources.</li>
  * <li>{@link ConfigurationValidation} &mdash; Adapts shared validation to core configuration exceptions.</li>
+ * <li>{@link ConfigurationSynchronisationService} &mdash; Shared preview and guarded synchronisation workflow.</li>
+ * <li>{@link ConfigurationSynchronisationPlan} &mdash; Opaque validated plan and safe key-level report.</li>
+ * <li>{@link ConfigurationSynchronisationPlanner} &mdash; Provider and application validation before persistence.</li>
+ * <li>{@link ConfigurationMigrationRegistry} &mdash; Explicit supported configuration-version transitions.</li>
  * <li>{@link ConfigurationBackupService} &mdash; Exports encrypted, verified installed configuration backups.</li>
  * <li>{@link ConfigurationBackupFile} &mdash; Authenticated AES backup container and verification.</li>
  * <li>{@link JdbcConfigurationSnapshotStore} &mdash; Transactional configuration snapshots and guarded additive persistence.</li>
