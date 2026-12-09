@@ -11,8 +11,15 @@ if (ADR-0070 configuration command?) then (yes)
     :Require completed setup and AES key;
     :Read selected scopes in one SQL transaction;
     :Encrypt, verify and publish backup;
-  elseif (Check or synchronise preview?) then (yes)
-    :Read SQL configuration and report key differences;
+  elseif (Check or synchronise?) then (yes)
+    :Capture SQL configuration and validate migration plan;
+    if (Write mode with changes?) then (yes)
+      :Create and verify encrypted backup;
+      :Lock and compare captured state;
+      :Apply transactional differences and version updates;
+    else (preview/no changes)
+      :Report key differences without writes;
+    endif
   else (pending)
     :Report unavailable; no writes;
   endif

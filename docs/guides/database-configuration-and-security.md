@@ -29,7 +29,7 @@ Do not require `OPENDATA_CONFIG_KEY_FILE` or `-Dopendata.config.key-file`. Those
 
 ## Installed configuration backups
 
-ADR-0070 phase 3B supports verified encrypted configuration backups through
+ADR-0070 supports verified encrypted configuration backups through
 File > Settings > File > Backup configuration or
 `opendata --application --plugin all --export-config`. The complete selected
 configuration payload is encrypted using the existing external AES-256-GCM key
@@ -39,6 +39,8 @@ separately using an approved secure procedure. Never commit either. Wrong keys
 or tampered payloads fail verification. Restore is pending; retain normal SQL
 Server database backups and bootstrap/key backups. Configuration exports do not
 include provider data, run history or bootstrap/key files.
+
+Phase 3C synchronisation creates and verifies a pre-change encrypted snapshot before each non-empty transaction. A stale snapshot, failed verification or invalid migration prevents writes. Retain these backups even after a failed migration and keep normal SQL Server backups until restore is implemented. Stop other OpenData instances during configuration maintenance.
 
 ## Upgrading existing installations
 

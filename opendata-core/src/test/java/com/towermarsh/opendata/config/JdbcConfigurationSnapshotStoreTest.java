@@ -180,6 +180,78 @@ class JdbcConfigurationSnapshotStoreTest {
     }
 
     /**
+     * Verifies the full synchronisation transaction commits missing defaults.
+     *
+     * @throws Exception on fixture or transaction failure
+     */
+    @Test
+    void commitsSynchronisationPlan() throws Exception {
+        var expected = mockCompleteApplication();
+        var plan = ConfigurationSynchronisationPlanner.plan(expected);
+        var codec = codec();
+        var backup = codec.write(directory.resolve("sync-backup"), expected);
+        when(connection.prepareStatement(contains("INSERT INTO core.application_property"))).thenReturn(insert);
+        new JdbcConfigurationSnapshotStore(database).synchronise(plan, backup, codec);
+        verify(insert).setString(1, "logging.append");
+        verify(insert).setString(2, "true");
+        verify(insert).executeBatch();
+        verify(connection).commit();
+        verify(connection, never()).rollback();
+    }
+
+    /**
+     * Verifies the synchronisation transaction rolls back a failed insertion.
+     *
+     * @throws Exception on fixture failure
+     */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void rollsBackFailedSynchronisation() throws Exception {
+        var expected = mockCompleteApplication();
+        var plan = ConfigurationSynchronisationPlanner.plan(expected);
+        var codec = codec();
+        var backup = codec.write(directory.resolve("sync-backup"), expected);
+        when(connection.prepareStatement(contains("INSERT INTO core.application_property"))).thenReturn(insert);
+        when(insert.executeBatch()).thenThrow(new SQLException("simulated failure"));
+        assertThrows(DatabaseAccessException.class, () -> new JdbcConfigurationSnapshotStore(database)
+                .synchronise(plan, backup, codec));
+        verify(connection).rollback();
+        verify(connection, never()).commit();
+    }
+
+    /**
+     * Mocks a complete application snapshot missing just one release default.
+     *
+     * @return raw snapshot represented by the mock rows
+     * @throws SQLException on mock setup failure
+     */
+    private ConfigurationDatabaseSnapshot mockCompleteApplication() throws SQLException {
+        var values = new java.util.LinkedHashMap<>(new ConfigurationCatalogue().applicationDefaults());
+        values.remove("logging.append");
+        values.put("database.url", "jdbc:sqlserver://test-server;databaseName=OpenData");
+        values.put("database.user", "test-user");
+        values.put("database.password", "");
+        values.put("logging.file-count", "20");
+        var rows = values.entrySet().stream().toList();
+        var cursor = new java.util.concurrent.atomic.AtomicInteger(-1);
+        when(database.getConnection()).thenReturn(connection);
+        when(connection.getAutoCommit()).thenReturn(true);
+        when(connection.prepareStatement(contains("SERVERPROPERTY"))).thenReturn(identity);
+        when(identity.executeQuery()).thenReturn(identityRows);
+        when(identityRows.next()).thenReturn(true);
+        when(identityRows.getString(1)).thenReturn("server");
+        when(identityRows.getString(2)).thenReturn("OpenData");
+        when(connection.prepareStatement(contains("application_property WITH (UPDLOCK, HOLDLOCK)"))).thenReturn(read);
+        when(read.executeQuery()).thenReturn(propertyRows);
+        when(propertyRows.next()).thenAnswer(invocation -> cursor.incrementAndGet() < rows.size());
+        when(propertyRows.getString(1)).thenAnswer(invocation -> rows.get(cursor.get()).getKey());
+        when(propertyRows.getString(2)).thenAnswer(invocation -> rows.get(cursor.get()).getValue());
+        var stored = new java.util.LinkedHashMap<String, ConfigurationDatabaseSnapshot.StoredProperty>();
+        values.forEach((key, value) -> stored.put(key, new ConfigurationDatabaseSnapshot.StoredProperty(value, false)));
+        return new ConfigurationDatabaseSnapshot("server", "OpenData", true, false, stored, Map.of());
+    }
+
+    /**
      * Configures a locked application-only read.
      *
      * @param fileCount current installed file count

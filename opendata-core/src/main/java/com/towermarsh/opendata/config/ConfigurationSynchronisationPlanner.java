@@ -53,7 +53,8 @@ final class ConfigurationSynchronisationPlanner {
             validateApplication(proposed);
             describe(report, "Application", installed, defaults, proposed);
         }
-        var packaged = catalogue.plugins().stream().map(PluginDescriptor::id).toList();
+        var packaged = snapshot.plugins().isEmpty() ? List.<String>of()
+                : catalogue.plugins().stream().map(PluginDescriptor::id).toList();
         for (var id : snapshot.plugins().keySet().stream().sorted().toList()) {
             if (!packaged.contains(id)) {
                 report.add(id + ": no packaged definition; retained unchanged.");

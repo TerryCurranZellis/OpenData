@@ -201,7 +201,7 @@ Configuration Management window. Its File, Edit and Configuration menus and
 24-pixel toolbar share the existing OpenData theme. Select Application,
 Effective runtime or a registered plugin from the navigation tree.
 
-In ADR-0070 phase 2, Check (F5) reloads installed properties and compares raw
+Check (F5) reloads installed properties and compares raw
 keys with available release defaults. The table shows current and default
 values, type, status and release description. Catalogue-only and installed-only
 rows are observations, not migration instructions. Protected values and
@@ -220,8 +220,16 @@ creates a timestamped backup directory and verifies the encrypted backup before
 reporting completion. Retain the existing AES key separately. Neither export
 nor backup modifies database settings. Check, export and backup cannot overlap.
 
-Synchronise, restore, reset, apply and discard remain disabled pending
-migration and editing services. No pending edits or database writes are supported yet. Close (Ctrl+W) returns to the main
+Configuration > Synchronise (Ctrl+Shift+S) and the toolbar Synchronise action
+operate on the selected Application, Plugins folder or individual plugin.
+A background task prepares a key-only preview of additions, migrated aliases
+and version changes. Review the report and confirm with OK to create a verified
+encrypted backup and commit the changes. Cancel leaves the configuration
+unchanged. No-op previews require no backup. Stale or invalid plans fail
+without a partial commit. Successful synchronisation reloads the table.
+Restart OpenData for application-level changes, and stop other OpenData
+processes during maintenance. Restore, reset, apply and discard remain
+disabled until their services are implemented. Close (Ctrl+W) returns to the main
 window. The obsolete main-window Save button has been removed.
 
 ![OpenData settings — screenshot placeholder](../screenshots/gui-settings.png)

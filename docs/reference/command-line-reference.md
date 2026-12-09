@@ -3,7 +3,7 @@
 > **OpenData 4.x:** For the initial first-run workflow, read
 > [First-run configuration wizard](../guides/first-run-initialisation.md)
 > and [First-run architecture](../architecture/030-first-run-initialisation.md).
-> With `init=true`, the GUI wizard runs before ordinary CLI commands. ADR-0070 phase-1 commands fail closed before bootstrap.
+> With `init=true`, the GUI wizard runs before ordinary CLI commands. ADR-0070 release export works independently of setup; installed configuration commands require completed setup.
 
 
 **Document ID:** REF-CLI-001  
@@ -234,17 +234,17 @@ Server bootstrap credentials and the plugin-registry migration must be available
 command, so it requires `--plugin <id>`.
 
 
-## ADR-0070 configuration management — phase 3B
+## ADR-0070 configuration management — phase 3C
 
 Release-default export, encrypted installed backup, configuration check and
-synchronisation dry-run preview are available. Other management operations remain reserved and fail closed.
+synchronisation (including dry-run preview) are available. Import and reset remain reserved and fail closed.
 
 | Option | Purpose |
 |---|---|
 | `--export-defaults` | Export release defaults (available) |
 | `--check-config` | Inspect installed configuration (available) |
 | `--sync-config --dry-run` | Preview additive merge and known timeout migrations (available) |
-| `--sync-config` | Persist synchronisation (pending) |
+| `--sync-config` | Synchronise with automatic verified encrypted backup (available) |
 | `--export-config` | Verified encrypted installed configuration backup (available) |
 | `--import-config` | Restore backup (pending) |
 | `--reset-config` | Reset selected settings (pending) |
@@ -273,7 +273,7 @@ and does not modify configuration. Import/restore remains pending.
 
 Check and synchronisation preview require an initialised installation. Reports
 contain keys and action categories, not values. No database rows or configuration
-versions change. Preview is not yet a write-ready migration plan.
+versions change. The preview and write command use the same validated planner. Write-mode synchronisation creates a verified encrypted backup, rejects stale configuration and commits the planned changes atomically. Existing values win; known aliases and metadata are migrated. No-op synchronisation writes nothing. Stop other OpenData processes during maintenance.
 
 ```text
 opendata --application --plugin all --export-defaults
@@ -281,10 +281,11 @@ opendata --application --plugin all --export-config
 opendata --plugin ofgem --export-config --config-dir "C:\OpenData\Ofgem-backup"
 opendata --application --plugin all --check-config
 opendata --plugin ofgem --sync-config --dry-run
+opendata --plugin ofgem --sync-config
 ```
 
 Import requires a directory; import/reset require confirmation unless previewing.
-Those operations and write-mode synchronisation are not yet executable. Normal
+Import and reset are not yet executable. Normal
 startup logging still occurs; internal status is not propagated to the OS.
 
 See [ADR-0070](../decisions/ADR-0070-versioned-configuration-catalogue-synchronisation-and-backup.md).

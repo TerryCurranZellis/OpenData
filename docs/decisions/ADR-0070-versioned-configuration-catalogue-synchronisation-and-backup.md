@@ -180,3 +180,66 @@ acceptance remain to be verified locally. New or modified method and package
 Javadoc is updated in the affected configuration-management classes, including
 private helpers and JavaFX task callbacks. The screenshot plan distinguishes
 implemented captures from later phase requirements.
+
+## Phase 3C — Versioned synchronisation
+
+Write-mode `--sync-config` and Configuration > Synchronise / toolbar
+Synchronise (Ctrl+Shift+S) are implemented. CLI write mode is explicit;
+`--dry-run` and `--check-config` use the same validated planner without
+configuration writes or backup creation. In the GUI select Application,
+the Plugins folder (all registered plugins including disabled), or one plugin;
+Effective runtime is not a writable scope. The full key-only preview must
+be confirmed before applying. No-op plans need no backup or writes.
+
+The migration registry supports the following ordered transitions:
+
+| Plugin | Installed baseline | Release configuration version |
+|---|---:|---:|
+| electric-demand | 2 | 3 |
+| electric-supply | 2 | 3 |
+| openmeteo | 2 | 3 |
+| ofgem | 1 | 2 |
+| octopus | 1 | 1 |
+| octopus-adjustment | 1 | 1 |
+
+Unsupported older versions, downgrades, registry/property-version mismatches
+and changed implementation identities are rejected. Existing versions already
+at the target may still need additive reconciliation. Unpackaged registered
+plugins are reported and retained unchanged. Application configuration is
+additive only and requires database-backed operation; application format-version
+migration remains pending. No new schema is needed.
+
+The planner canonicalises known timeout aliases before adding absent release
+properties, rejects conflicting values and extension metadata, retains the
+strongest sensitivity flag and preserves all unrelated installed values.
+Known type/description metadata may change. Explicit blanks remain present.
+Missing nonblank account-specific or protected defaults require administrator
+input. The shared runtime loader validates the application settings, and the
+six packaged providers expose a side-effect-free static
+`validateConfiguration(PluginDefinition)` hook delegating to their typed
+configuration factories. Core invokes the hook reflectively using the matching
+packaged implementation, without constructing pipelines or downloading data.
+This preserves the existing module dependency direction.
+
+The immutable plan holds a private captured snapshot; only a key-level report
+and change indicator are publicly available. The service publishes an encrypted
+backup under `config/backups/opendata-sync-<timestamp>-<uuid>/`, then re-reads
+and locks the selected scopes, rejects stale state, verifies the backup and
+recalculates the plan before changing any rows. Missing application defaults
+are inserted; plugin key-level inserts, updates and removal of migrated alias
+keys are transactional. The registry and stored configuration version advance
+together in the same transaction. Registry enabled status, existing encryption
+flags and unrelated values are preserved. All selected changes commit together
+or roll back. Backups are retained even if the transaction fails. Concurrent
+configuration changes are detected; cross-process ETL coordination remains an
+operational responsibility: stop other OpenData processes before maintenance.
+The modal GUI prevents conflicting operations in its own main window.
+
+The GUI runs preview, backup and commit off the FX thread, blocks conflicting
+commands and closing during synchronisation, and refreshes after success.
+Restart OpenData to ensure application-level settings are active. No editable
+cells, manual restore, reset or initialisation/registration integration are
+implemented in this batch. Restore still requires phase 3E, so retain ordinary
+SQL Server backups as well. Maven, SpotBugs, Javadoc rendering and live database
+migration acceptance remain pending local verification. Do not merge before
+reviewing these results.

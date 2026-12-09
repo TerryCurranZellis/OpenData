@@ -36,7 +36,7 @@ The first-run wizard has **three input/review steps and an additional progress s
 | [`gui-register-from-file.png`](../screenshots/gui-register-from-file.png) | FileChooser selecting a representative `.properties` plugin definition | GUI user guide: registration |
 | [`gui-plugin-administration-confirm.png`](../screenshots/gui-plugin-administration-confirm.png) | Enable/Disable/Unregister confirmation for selected plugin rows | GUI user guide: administration |
 | [`gui-plugin-detail.png`](../screenshots/gui-plugin-detail.png) | Read-only plugin details, with any sensitive values masked by the actual application | GUI user guide: plugin details |
-| [`gui-settings.png`](../screenshots/gui-settings.png) | Full Configuration Management window, Application selected, menu/toolbar with Check, Export and Backup enabled, comparison columns, status bar, secrets masked | GUI and administrator guides: settings |
+| [`gui-settings.png`](../screenshots/gui-settings.png) | Full Configuration Management window, Application selected, menu/toolbar with Check, Synchronise, Export and Backup enabled, comparison columns, status bar, secrets masked | GUI and administrator guides: settings |
 | [`gui-about-dialog.png`](../screenshots/gui-about-dialog.png) | About dialogue with 4.5.0 version, runtime and project information | GUI user guide: About |
 
 ## C. Execution, logs and help (6 images)
@@ -73,13 +73,13 @@ screenshots of unavailable actions.
 |---|---|---|---|
 | `gui-config-effective-runtime.png` | Effective runtime selected; active/configured logging and masked DB credentials | GUI guide; configuration reference | Now |
 | `gui-config-plugin.png` | Registered plugin selected; installed/release versions, customised and catalogue-only rows, description | GUI guide; plugin properties reference | Now |
-| `gui-config-menu.png` | Configuration menu open, Check enabled, pending actions disabled | GUI guide; developer GUI architecture | Now |
+| `gui-config-menu.png` | Configuration menu open, Check and Synchronise enabled, Reset disabled | GUI guide; developer GUI architecture | Now |
 | `gui-config-export-directory.png` | Export defaults folder chooser with demonstration directory | GUI guide; configuration guide | Now |
 | `gui-config-export-complete.png` | Successful release defaults export confirmation | GUI guide; configuration guide | Now |
 | `gui-config-backup-directory.png` | Backup folder chooser in an access-restricted test location | GUI guide; security guide | Phase 3B after local verification |
 | `gui-config-backup-complete.png` | Successful verified encrypted backup confirmation and safe directory path | GUI guide; operations/security guide | Phase 3B after local verification |
 | `gui-config-backup-failure.png` | Generic safe backup error in disposable installation (e.g. unwritable destination) | Troubleshooting/security guide | Phase 3B after local verification |
-| `gui-config-sync-preview.png` | Proposed additions/migrations, customised values retained | Configuration and GUI guides | Phase 3C |
+| `gui-config-sync-preview.png` | Proposed additions/migrations, customised values retained | Configuration and GUI guides | Phase 3C after local verification |
 | `gui-config-sync-complete.png` | Successful synchronisation and refreshed status | Configuration and GUI guides | Phase 3C |
 | `gui-config-edit-pending.png` | Editable nonsecret property and pending changes, Apply/Discard enabled | GUI guide | Phase 3D |
 | `gui-config-edit-validation.png` | Safe invalid-value validation without a database change | GUI guide; troubleshooting | Phase 3D |
@@ -87,8 +87,8 @@ screenshots of unavailable actions.
 | `gui-config-reset-confirm.png` | Explicit destructive reset confirmation | Administrator guide | Phase 3E |
 | `gui-config-init-backup.png` | Successful initial snapshot during setup | First-run guide | Phase 3F |
 
-The original 25 screenshot paths remain mandatory; eight additional captures
-are ready or become ready after local phase 3B acceptance, with seven deferred
+The original 25 screenshot paths remain mandatory; ten additional captures
+are ready or become ready after local phase 3C acceptance, with five deferred
 to later phases. Capture a command-line backup/check example as text in manuals
 rather than a console screenshot. Do not capture decrypted backup contents,
 AES material, real account details or actual sensitive paths. Do not alter a
@@ -117,3 +117,5 @@ to check replacements.
 ## Suggested capture order for the novice walkthrough
 
 Use a disposable database and the public Ofgem plugin, not customer billing files. Capture wizard steps and first-run disabled table first, then selection/detail, Enable confirmation and enabled table, Dry-run confirmation, running/completed execution, normal Execute confirmation and post-run table. Capture settings, logs, About, Help and startup separately as needed. Registration discovery may report no new plugins after initialisation; capture an actual discovery confirmation in an isolated test environment with an approved unregistered definition, not by altering a working production database. Capture initialisation failure and execution failure in separate controlled tests. Use a non-personal weather location and redact sensitive file paths, account information and other identifiers. The current InitialisationWizard source still has a hard-coded 4.0.0 title; correct or explicitly resolve this version-label discrepancy before final capture.
+
+For the phase 3C captures, use a disposable database with a prior supported plugin configuration version, a customised legacy timeout and a missing retry setting. Capture the scrollable confirmation report before pressing OK, then the success dialog (safe backup path) and refreshed version/status. A repeat synchronisation should show no changes. Do not use a production database to manufacture a migration or failure.

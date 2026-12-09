@@ -77,3 +77,16 @@ The Java process does not currently propagate `ExecutionStatus.statusCode()` to
 the operating system. Inspect final status and plugin summaries.
 
 ---
+
+## Configuration synchronisation (ADR-0070)
+
+Stop other OpenData instances and take a normal database backup. Run
+`opendata --application --plugin all --sync-config --dry-run` and review the
+key-only report. Resolve unsupported versions, conflicting timeout aliases
+or missing account settings before applying. Run
+`opendata --application --plugin all --sync-config` to create the verified
+AES-encrypted pre-change snapshot and commit the validated changes. Retain the
+backup and separate installation key; GUI/CLI restore remains pending. Repeat
+the preview to verify no changes remain and restart OpenData. On failure,
+check the log and inspect the current configuration before retrying; do not
+re-register a customised definition as a shortcut.

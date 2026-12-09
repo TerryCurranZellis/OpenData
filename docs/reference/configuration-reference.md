@@ -68,8 +68,21 @@ directory. Its envelope contains an AES-GCM encrypted payload preserving raw
 values, application encryption flags, registry metadata, scope, database identity,
 release version and UTC timestamp. A verified backup is not an editable import
 file or a complete SQL database backup. The existing external key is required
-and must be retained separately. No write-mode migration or restore is exposed
-in phase 3B. See the [command-line reference](command-line-reference.md).
+and must be retained separately. Phase 3C exposes write-mode synchronisation; restore is still pending. See the [command-line reference](command-line-reference.md).
+
+## Versioned synchronisation
+
+Use `--check-config` or `--sync-config --dry-run` to preview the same
+validated plan that write-mode `--sync-config` applies. Installed values and
+valid blanks take precedence. Known timeout aliases are migrated before
+defaults are inserted, and obsolete alias rows alone are removed. The
+configuration version advances with the registry version in one transaction.
+For 4.5.0, electric-demand, electric-supply and openmeteo migrate 2 to 3,
+and Ofgem migrates 1 to 2. Octopus definitions remain at 1. Unsupported
+version transitions and conflicting aliases fail closed. Unpackaged plugins
+are retained. An encrypted backup is mandatory before any writes; a no-op
+creates no backup. See ADR-0070 for the full rules. Application synchronisation
+is additive only, and requires SQL-backed configuration.
 
 ## Plugin registration sources
 

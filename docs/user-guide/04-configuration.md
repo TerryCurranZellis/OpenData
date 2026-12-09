@@ -54,7 +54,7 @@ provides equivalent Export defaults and Backup commands. Default exports
 contain no installation secrets; backups contain an authenticated encrypted
 snapshot, not editable plaintext property files. Keep the external AES key
 separately and protect backup directories. The backup is verified before
-publication. Restore and write-mode synchronisation are not available yet.
+publication. Synchronise is now available. Run a preview first; confirmed synchronisation creates a verified encrypted backup, preserves local settings and applies supported migrations atomically. Stop other OpenData processes during maintenance. Restore and reset are not available yet.
 Do not re-register a customised plugin merely to add new release properties.
 
 ## Security and migrations
