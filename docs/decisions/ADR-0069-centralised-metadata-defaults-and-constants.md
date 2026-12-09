@@ -52,3 +52,7 @@ The Phase-1 configuration service, loader, validator and associated records/enum
 Core bootstrap, packaged and external properties sources share `ConfigurationPropertyReader`. Conflicting keys that normalise to the same name are rejected rather than resolved arbitrarily. Identical aliases remain valid; no configured value is echoed in conflict diagnostics. Existing valid values and storage formats are unchanged.
 
 Use `PluginDirectoryProperty` for shared existing filesystem keys and Common `FileArchives` for post-commit source moves. Preserve the providers' separate archive policies: Octopus moves committed PDFs, while Ofgem copies a workbook into a date-specific archive. Dry-run and incomplete-load guards remain in the providers. Archive filenames must be single filename components.
+
+## Follow-on configuration management
+
+[ADR-0070](ADR-0070-versioned-configuration-catalogue-synchronisation-and-backup.md) records the proposed default catalogue, additive synchronisation, versioned migrations, backup/restore and replacement of the existing read-only Settings view. The follow-on design does not change the current runtime or registration behaviour until implemented.
