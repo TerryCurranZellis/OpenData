@@ -13,6 +13,9 @@
  * <li>{@link ApplicationPropertyValues} &mdash; Typed, case-insensitive access to application configuration properties.</li>
  * <li>{@link ClasspathConfigurationPropertiesSource} &mdash; Loads configuration properties from packaged classpath resources.</li>
  * <li>{@link ConfigurationValidation} &mdash; Adapts shared validation to core configuration exceptions.</li>
+ * <li>{@link ConfigurationBackupService} &mdash; Exports encrypted, verified installed configuration backups.</li>
+ * <li>{@link ConfigurationBackupFile} &mdash; Authenticated AES backup container and verification.</li>
+ * <li>{@link JdbcConfigurationSnapshotStore} &mdash; Transactional configuration snapshots and guarded additive persistence.</li>
  * <li>{@link ConfigurationCatalogue} &mdash; Authoritative release defaults.</li>
  * <li>{@link ConfigurationDefaultsExporter} &mdash; Exports selected release defaults without database access.</li>
  * <li>{@link ConfigurationMergePlanner} &mdash; Pure additive merge and timeout alias migration planning.</li>
@@ -31,6 +34,7 @@
  *
  * <h2>Records</h2>
  * <ul>
+ * <li>{@link ConfigurationDatabaseSnapshot} &mdash; Internal raw configuration snapshot with encryption flags and registry metadata.</li>
  * <li>{@link ApplicationBootstrapProperties} &mdash; Minimal bootstrap properties required before database-backed configuration can be loaded.</li>
  * <li>{@link ApplicationRuntimeConfiguration} &mdash; Application-level settings loaded before plugin execution.</li>
  * <li>{@link DatabasePoolConfiguration} &mdash; SQL Server and Apache DBCP pool settings.</li>

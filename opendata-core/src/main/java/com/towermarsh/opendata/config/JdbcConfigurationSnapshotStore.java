@@ -1,0 +1,308 @@
+/*
+ * Copyright © 2026 Terry Curran
+ * SPDX-License-Identifier: Apache-2.0
+ */
+package com.towermarsh.opendata.config;
+
+import com.towermarsh.opendata.database.DatabaseAccessException;
+import com.towermarsh.opendata.database.DatabaseResourceManager;
+import com.towermarsh.opendata.exception.ConfigurationException;
+import com.towermarsh.opendata.plugin.PluginDescriptor;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * Transaction-scoped reads and guarded additive persistence for configuration
+ * management. Existing registration paths remain separate until phase 3F.
+ *
+ * @author Terry Curran
+ * @since 4.5.0
+ * @version 4.5.0
+ */
+final class JdbcConfigurationSnapshotStore {
+
+    private final DatabaseResourceManager database;
+
+    /**
+     * Creates a store backed by the configuration connection pool.
+     *
+     * @param database database resource manager
+     */
+    JdbcConfigurationSnapshotStore(DatabaseResourceManager database) {
+        this.database = Objects.requireNonNull(database, "database");
+    }
+
+    /**
+     * Captures all selected scopes consistently in one transaction.
+     *
+     * @param application include application properties
+     * @param ids named registered plugins
+     * @param allPlugins include every registered plugin
+     * @return consistent snapshot
+     * @throws IOException if transaction work fails
+     */
+    ConfigurationDatabaseSnapshot capture(boolean application, List<String> ids,
+            boolean allPlugins) throws IOException {
+        return transaction(connection -> read(connection, application, ids, allPlugins));
+    }
+
+    /**
+     * Guarded persistence primitive for validated additions only. No existing
+     * value, encryption flag, registry row or configuration version is changed.
+     * The caller must supply a previously captured snapshot and its verified
+     * backup. This primitive is not yet exposed through CLI or GUI writes.
+     *
+     * @param expected captured pre-change state
+     * @param applicationAdditions validated absent application keys
+     * @param pluginAdditions validated absent plugin keys grouped by id
+     * @param backup published backup directory
+     * @param backupFile backup codec using the installation key
+     * @throws IOException on backup verification or transaction failure
+     */
+    void insertMissing(ConfigurationDatabaseSnapshot expected, Map<String, String> applicationAdditions,
+            Map<String, Map<String, String>> pluginAdditions, Path backup,
+            ConfigurationBackupFile backupFile) throws IOException {
+        transaction(connection -> {
+            var current = read(connection, expected.applicationIncluded(),
+                    expected.plugins().keySet().stream().sorted().toList(), expected.allPlugins());
+            if (!expected.equals(current)) {
+                throw new ConfigurationException("Configuration changed since it was captured; check and back up again.");
+            }
+            backupFile.verify(backup, current);
+            validateAdditions(current, applicationAdditions, pluginAdditions);
+            insertApplication(connection, applicationAdditions);
+            insertPlugins(connection, pluginAdditions);
+            return null;
+        });
+    }
+
+    /**
+     * Reads selected scopes under update/range locks held until transaction
+     * completion. Registry reads precede plugin-property reads in id order.
+     *
+     * @param connection transaction connection
+     * @param application include application settings
+     * @param ids selected plugin ids
+     * @param allPlugins whether to include all registry entries
+     * @return consistent snapshot
+     * @throws SQLException on database failure
+     */
+    private static ConfigurationDatabaseSnapshot read(Connection connection, boolean application,
+            List<String> ids, boolean allPlugins) throws SQLException {
+        String server;
+        String name;
+        try (var statement = connection.prepareStatement(
+                "SELECT CONVERT(nvarchar(128), SERVERPROPERTY('ServerName')), DB_NAME()");
+                var rows = statement.executeQuery()) {
+            if (!rows.next()) {
+                throw new SQLException("Unable to resolve configuration database identity.");
+            }
+            server = rows.getString(1);
+            name = rows.getString(2);
+        }
+        var settings = new LinkedHashMap<String, ConfigurationDatabaseSnapshot.StoredProperty>();
+        if (application) {
+            try (var statement = connection.prepareStatement("""
+                    SELECT property_key, property_value, is_encrypted
+                    FROM core.application_property WITH (UPDLOCK, HOLDLOCK)
+                    ORDER BY property_key
+                    """); var rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    settings.put(rows.getString(1),
+                            new ConfigurationDatabaseSnapshot.StoredProperty(rows.getString(2), rows.getBoolean(3)));
+                }
+            }
+        }
+        var plugins = new LinkedHashMap<String, ConfigurationDatabaseSnapshot.PluginState>();
+        if (allPlugins || !ids.isEmpty()) {
+            var descriptors = new java.util.ArrayList<PluginDescriptor>();
+            try (var statement = connection.prepareStatement("""
+                    SELECT plugin_id, display_name, description, implementation_class, is_enabled, configuration_version
+                    FROM core.plugin_registry WITH (UPDLOCK, HOLDLOCK)
+                    ORDER BY plugin_id
+                    """); var rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    if (allPlugins || ids.contains(rows.getString(1))) {
+                        descriptors.add(new PluginDescriptor(rows.getString(1), rows.getString(2),
+                                rows.getString(3), rows.getString(4), rows.getBoolean(5), rows.getInt(6)));
+                    }
+                }
+            }
+            for (var descriptor : descriptors) {
+                var properties = new LinkedHashMap<String, String>();
+                try (var statement = connection.prepareStatement("""
+                        SELECT property_key, property_value
+                        FROM core.plugin_property WITH (UPDLOCK, HOLDLOCK)
+                        WHERE plugin_id = ? ORDER BY property_key
+                        """)) {
+                    statement.setString(1, descriptor.id());
+                    try (var rows = statement.executeQuery()) {
+                        while (rows.next()) {
+                            properties.put(rows.getString(1), rows.getString(2));
+                        }
+                    }
+                }
+                plugins.put(descriptor.id(), new ConfigurationDatabaseSnapshot.PluginState(descriptor, properties));
+            }
+            if (!allPlugins && !plugins.keySet().containsAll(ids)) {
+                throw new ConfigurationException("A selected plugin is not registered.");
+            }
+        }
+        return new ConfigurationDatabaseSnapshot(server, name, application, allPlugins, settings, plugins);
+    }
+
+    /**
+     * Validates scope, absence and catalogue ownership before inserting anything.
+     * Plugin additions are restricted to typed property groups; identity,
+     * credentials, endpoints and registry changes are outside this primitive.
+     *
+     * @param current locked current state
+     * @param application application additions
+     * @param plugins plugin additions
+     */
+    private static void validateAdditions(ConfigurationDatabaseSnapshot current, Map<String, String> application,
+            Map<String, Map<String, String>> plugins) {
+        var catalogue = new ConfigurationCatalogue();
+        if (!application.isEmpty() && !current.applicationIncluded()) {
+            throw new ConfigurationException("Application configuration is outside the captured scope.");
+        }
+        application.forEach((key, value) -> {
+            if (current.application().containsKey(key)
+                    || !Objects.equals(catalogue.applicationDefaults().get(key), value)) {
+                throw new ConfigurationException("Only absent release application defaults may be inserted.");
+            }
+        });
+        plugins.forEach((id, additions) -> {
+            var state = current.plugins().get(id);
+            if (state == null) {
+                throw new ConfigurationException("Plugin is outside the captured scope.");
+            }
+            var release = catalogue.plugin(id).properties();
+            var planned = ConfigurationMergePlanner.plugin(state.properties(), release);
+            additions.forEach((key, value) -> {
+                if (!key.startsWith("property.") || state.properties().containsKey(key)
+                        || !Objects.equals(release.get(key), value) || !Objects.equals(planned.get(key), value)) {
+                    throw new ConfigurationException("Only absent validated release plugin properties may be inserted.");
+                }
+            });
+            var merged = new LinkedHashMap<>(state.properties());
+            merged.putAll(additions);
+            if (!merged.equals(planned)) {
+                throw new ConfigurationException("Plugin requires a complete migration plan before persistence.");
+            }
+        });
+    }
+
+    /**
+     * Inserts absent application keys without changing existing encryption flags.
+     *
+     * @param connection transaction connection
+     * @param additions validated release defaults
+     * @throws SQLException on insertion failure
+     */
+    private static void insertApplication(Connection connection, Map<String, String> additions) throws SQLException {
+        if (additions.isEmpty()) {
+            return;
+        }
+        try (var statement = connection.prepareStatement("""
+                INSERT INTO core.application_property (property_key, property_value, is_encrypted)
+                VALUES (?, ?, 0)
+                """)) {
+            for (var entry : additions.entrySet()) {
+                statement.setString(1, entry.getKey());
+                statement.setString(2, entry.getValue());
+                statement.addBatch();
+            }
+            statement.executeBatch();
+        }
+    }
+
+    /**
+     * Inserts absent plugin keys; never replaces the complete property set.
+     *
+     * @param connection transaction connection
+     * @param additions validated plugin defaults
+     * @throws SQLException on insertion failure
+     */
+    private static void insertPlugins(Connection connection, Map<String, Map<String, String>> additions) throws SQLException {
+        if (additions.isEmpty()) {
+            return;
+        }
+        try (var statement = connection.prepareStatement("""
+                INSERT INTO core.plugin_property (plugin_id, property_key, property_value)
+                VALUES (?, ?, ?)
+                """)) {
+            for (var plugin : additions.entrySet()) {
+                for (var property : plugin.getValue().entrySet()) {
+                    statement.setString(1, plugin.getKey());
+                    statement.setString(2, property.getKey());
+                    statement.setString(3, property.getValue());
+                    statement.addBatch();
+                }
+            }
+            statement.executeBatch();
+        }
+    }
+
+    /**
+     * Executes a transaction on a freshly borrowed auto-commit connection.
+     * Rolls back failures and does not reset auto-commit after failed rollback.
+     *
+     * @param <T> result type
+     * @param work transaction work
+     * @return committed result
+     * @throws IOException on backup I/O failure
+     */
+    private <T> T transaction(TransactionWork<T> work) throws IOException {
+        try (var connection = database.getConnection()) {
+            if (!connection.getAutoCommit()) {
+                throw new SQLException("Configuration transaction requires an auto-commit connection.");
+            }
+            connection.setAutoCommit(false);
+            T result;
+            try {
+                result = work.run(connection);
+                connection.commit();
+            } catch (SQLException | IOException | RuntimeException exception) {
+                try {
+                    connection.rollback();
+                    connection.setAutoCommit(true);
+                } catch (SQLException rollback) {
+                    exception.addSuppressed(rollback);
+                    // Abort rather than return an unresolved transaction to the pool.
+                    try {
+                        connection.abort(Runnable::run);
+                    } catch (SQLException abort) {
+                        exception.addSuppressed(abort);
+                    }
+                }
+                throw exception;
+            }
+            connection.setAutoCommit(true);
+            return result;
+        } catch (SQLException exception) {
+            throw new DatabaseAccessException("Configuration snapshot transaction failed.", exception);
+        }
+    }
+
+    /** Transaction callback allowing checked database and backup I/O failures. */
+    @FunctionalInterface
+    private interface TransactionWork<T> {
+
+        /**
+         * Runs work using the transaction connection.
+         *
+         * @param connection borrowed connection
+         * @return transaction result
+         * @throws SQLException on SQL failure
+         * @throws IOException on backup failure
+         */
+        T run(Connection connection) throws SQLException, IOException;
+    }
+}

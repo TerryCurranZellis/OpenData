@@ -171,19 +171,23 @@ Unregister does not delete imported provider data or run history.
 
 ## Configuration management (4.5.0 development)
 
-ADR-0070 phase 3A enables release-default export, installed configuration check
-and synchronisation preview:
+ADR-0070 phase 3B supports release-default export, encrypted installed backup,
+installed configuration check and synchronisation preview:
 
 ```text
 opendata --application --plugin all --export-defaults
+opendata --application --plugin all --export-config
 opendata --application --plugin all --check-config
 opendata --plugin ofgem --sync-config --dry-run
 ```
 
 Export creates a new `config/defaults/` directory or a new `--config-dir`
 destination without accessing SQL Server. Check and preview require an
-initialised installation and do not write configuration. Backup, import,
-reset and write-mode synchronisation remain unavailable.
+initialised installation and do not write configuration. Installed backup also
+requires the configured AES key. It writes a verified encrypted file in a new
+backup directory, defaulting to a timestamped child of `config/backups/`.
+Keep the key separately. Import, reset and write-mode synchronisation remain
+unavailable.
 
 See the complete [Command-Line Reference](../reference/command-line-reference.md)
 or the Unix-style [`opendata(1)` manual page](../reference/opendata.1).

@@ -234,10 +234,10 @@ Server bootstrap credentials and the plugin-registry migration must be available
 command, so it requires `--plugin <id>`.
 
 
-## ADR-0070 configuration management — phase 3A
+## ADR-0070 configuration management — phase 3B
 
-Release-default export, configuration check and synchronisation dry-run preview
-are available. Other management operations remain reserved and fail closed.
+Release-default export, encrypted installed backup, configuration check and
+synchronisation dry-run preview are available. Other management operations remain reserved and fail closed.
 
 | Option | Purpose |
 |---|---|
@@ -245,7 +245,7 @@ are available. Other management operations remain reserved and fail closed.
 | `--check-config` | Inspect installed configuration (available) |
 | `--sync-config --dry-run` | Preview additive merge and known timeout migrations (available) |
 | `--sync-config` | Persist synchronisation (pending) |
-| `--export-config` | Installed backup (pending) |
+| `--export-config` | Verified encrypted installed configuration backup (available) |
 | `--import-config` | Restore backup (pending) |
 | `--reset-config` | Reset selected settings (pending) |
 | `--application` | Include application scope |
@@ -263,12 +263,22 @@ Defaults export creates a new `config/defaults/` directory (or a new
 property files. It works before setup without SQL Server, and never overwrites
 existing directories. No installed values or bootstrap credentials are exported.
 
+Installed backup creates a new timestamped directory under `config/backups/`
+(or a new `--config-dir` destination). It requires an initialised installation,
+SQL Server access and the configured AES key. The single
+`configuration-backup.properties` contains an authenticated encrypted payload;
+no plaintext configuration is written. The key must be retained separately.
+The command reads the selected installed scopes, including disabled plugins,
+and does not modify configuration. Import/restore remains pending.
+
 Check and synchronisation preview require an initialised installation. Reports
 contain keys and action categories, not values. No database rows or configuration
 versions change. Preview is not yet a write-ready migration plan.
 
 ```text
 opendata --application --plugin all --export-defaults
+opendata --application --plugin all --export-config
+opendata --plugin ofgem --export-config --config-dir "C:\OpenData\Ofgem-backup"
 opendata --application --plugin all --check-config
 opendata --plugin ofgem --sync-config --dry-run
 ```

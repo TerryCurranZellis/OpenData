@@ -58,6 +58,19 @@ After registration, `JdbcConfigurationPropertiesSource` loads
 `core.application_property`. The registration command refreshes application
 values and marks the encrypted database-password row with `is_encrypted=1`.
 
+## Release defaults and encrypted installed backup (ADR-0070)
+
+The release catalogue derives from shared application defaults and packaged
+plugin definitions. `--export-defaults` produces ordinary release property files,
+without reading SQL Server. `--export-config` reads selected installed scopes in
+one transaction and writes `configuration-backup.properties` in a new backup
+directory. Its envelope contains an AES-GCM encrypted payload preserving raw
+values, application encryption flags, registry metadata, scope, database identity,
+release version and UTC timestamp. A verified backup is not an editable import
+file or a complete SQL database backup. The existing external key is required
+and must be retained separately. No write-mode migration or restore is exposed
+in phase 3B. See the [command-line reference](command-line-reference.md).
+
 ## Plugin registration sources
 
 ### Packaged definition

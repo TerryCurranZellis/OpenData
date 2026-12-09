@@ -6,7 +6,7 @@
 
 ## Configuration sources
 
-OpenData reads writable deployment bootstrap properties from `config/application.properties` (relative to the working directory) or the packaged first-run defaults. When `init=true`, the JavaFX wizard runs **before** CLI or plugin processing. On successful setup, the wizard writes `init=false`, enables database-backed configuration and retains the SQL application password encrypted using AES-256-GCM.
+OpenData reads writable deployment bootstrap properties from `config/application.properties` (relative to the working directory) or the packaged first-run defaults. When `init=true`, the JavaFX wizard runs before ordinary CLI or plugin processing. ADR-0070 release-default export works without setup; installed configuration commands require completed setup. On successful setup, the wizard writes `init=false`, enables database-backed configuration and retains the SQL application password encrypted using AES-256-GCM.
 
 The bootstrap stores database connection values and the external key **file path** under `security.aes-key-file`. No JVM option or environment variable is required. After initialisation, application settings, plugin definitions and enabled status are stored in SQL Server:
 
@@ -44,6 +44,18 @@ opendata --plugin octopus --unregister
 ```
 
 After registration, `core.plugin_registry.is_enabled` is authoritative; changing `plugin.enabled` in a file alone does not change existing registry status. Unregistering removes the plugin registry entry and its stored properties, not imported provider data.
+
+## Configuration catalogue and installed backup
+
+Use `opendata --application --plugin all --export-defaults` to export release
+defaults and `opendata --application --plugin all --export-config` to create an
+encrypted backup of installed SQL configuration. The GUI Settings window
+provides equivalent Export defaults and Backup commands. Default exports
+contain no installation secrets; backups contain an authenticated encrypted
+snapshot, not editable plaintext property files. Keep the external AES key
+separately and protect backup directories. The backup is verified before
+publication. Restore and write-mode synchronisation are not available yet.
+Do not re-register a customised plugin merely to add new release properties.
 
 ## Security and migrations
 

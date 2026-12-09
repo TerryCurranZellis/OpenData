@@ -34,3 +34,5 @@ Before release, replace all mandatory placeholders; review every capture for cre
 - [gui-execution-log-failure.png](gui-execution-log-failure.png)
 
 All 25 PNGs are placeholders until replaced with reviewed actual captures. Use the same public-data demonstration and approved 4.5.0 build throughout.
+
+ADR-0070: refresh `gui-main-window.png` (no main-window Save button), `gui-settings.png` (Configuration Management with Check, Export and Backup) and `gui-plugin-detail.png` if changed. The [capture plan, section E](../development/gui-screenshot-plan.md#e-adr-0070-additional-configuration-management-captures) lists 15 additional reserved filenames, eight current and seven deferred. Additional files are not yet linked as images in manuals and no fabricated captures are included. Supply reviewed real PNGs before adding image references.

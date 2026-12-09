@@ -7,6 +7,7 @@ package com.towermarsh.opendata.gui;
 
 import com.towermarsh.opendata.config.ApplicationBootstrapPropertiesLoader;
 import com.towermarsh.opendata.config.ConfigurationCatalogue;
+import com.towermarsh.opendata.config.ConfigurationBackupService;
 import com.towermarsh.opendata.config.ConfigurationDefaultsExporter;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -24,7 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Loads safe installed and release configuration views for ADR-0070 phase 2.
+ * Loads safe installed and release configuration views and exports protected backups.
  * No configuration persistence or migration is performed here.
  *
  * @author Terry Curran
@@ -91,11 +92,22 @@ public final class ConfigurationManagementGateway {
     }
 
     /**
-     * Entries.
+     * Backs up all installed application and plugin configuration.
      *
-     * @param databaseBacked input database backed
-     * @param runtime input runtime
-     * @return result of entries
+     * @param directory new backup directory
+     * @return verified encrypted backup directory
+     * @throws IOException on backup I/O failure
+     */
+    Path backup(Path directory) throws IOException {
+        return new ConfigurationBackupService().export(directory, true, List.of(), true);
+    }
+
+    /**
+     * Builds the effective runtime display without exposing database credentials.
+     *
+     * @param databaseBacked whether settings are SQL-backed
+     * @param runtime resolved runtime configuration
+     * @return safe display entries
      */
     private static List<ConfigurationDisplayEntry> entries(
             boolean databaseBacked,

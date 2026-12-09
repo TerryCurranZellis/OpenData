@@ -31,8 +31,8 @@ import javafx.stage.Stage;
 import javafx.stage.Window;
 
 /**
- * Phase-two Configuration Management window. Loads read-only snapshots on
- * background tasks. Configuration-writing actions remain unavailable until
+ * Configuration Management window. Loads read-only snapshots and exports
+ * release defaults or encrypted installed backups on background tasks. Configuration-writing actions remain unavailable until
  * the shared ADR-0070 services are implemented.
  *
  * @author Terry Curran
@@ -64,6 +64,8 @@ public final class ConfigurationManagementController {
     @FXML private MenuItem closeMenu;
     @FXML private MenuItem exportMenu;
     @FXML private Button exportButton;
+    @FXML private MenuItem backupMenu;
+    @FXML private Button backupButton;
 
     /**
      * Opens the shared Settings window, owned by the main window.
@@ -129,6 +131,9 @@ public final class ConfigurationManagementController {
         exportButton.disableProperty().bind(exportMenu.disableProperty());
         exportMenu.disableProperty().bind(checkMenu.disableProperty());
         exportMenu.setAccelerator(KeyCombination.keyCombination("Shortcut+E"));
+        backupButton.disableProperty().bind(backupMenu.disableProperty());
+        backupMenu.disableProperty().bind(checkMenu.disableProperty());
+        backupMenu.setAccelerator(KeyCombination.keyCombination("Shortcut+B"));
     }
 
     /** Reloads the installed/default snapshot without making configuration changes. */
@@ -140,6 +145,7 @@ public final class ConfigurationManagementController {
         checkMenu.setDisable(true);
         stateLabel.setText("Checking installed properties…");
         var task = new Task<ConfigurationManagementSnapshot>() {
+            /** Loads a protected configuration snapshot off the FX thread. */
             @Override
             protected ConfigurationManagementSnapshot call() {
                 return gateway.load();
@@ -150,7 +156,7 @@ public final class ConfigurationManagementController {
             if (task == loadTask) {
                 loadTask = null;
                 installSnapshot(task.getValue());
-                stateLabel.setText("Ready — comparison and release export available");
+                stateLabel.setText("Ready — comparison, release export and backup available");
                 checkMenu.setDisable(false);
             }
         });
@@ -170,6 +176,10 @@ public final class ConfigurationManagementController {
         worker.start();
     }
 
+    /**
+     * Rebuilds navigation while retaining the selected scope where possible.
+     * @param snapshot safe display snapshot
+     */
     private void installSnapshot(ConfigurationManagementSnapshot snapshot) {
         var previous = navigation.getSelectionModel().getSelectedItem();
         var selectedId = previous == null ? "application" : previous.getValue().id();
@@ -194,6 +204,10 @@ public final class ConfigurationManagementController {
         navigation.getSelectionModel().select(selected == null ? root.getChildren().getFirst() : selected);
     }
 
+    /**
+     * Displays the selected scope and updates the status counts.
+     * @param section selected section, or null when no section is selected
+     */
     private void showSection(ConfigurationManagementSnapshot.Section section) {
         properties.getItems().setAll(section == null ? List.of() : section.rows());
         scopeLabel.setText(section == null ? "Configuration" : section.name());
@@ -209,44 +223,68 @@ public final class ConfigurationManagementController {
         descriptionLabel.setText("Select a property to see its description.");
     }
 
-    /** Exports release defaults to a new timestamped child of a selected folder. */
+    /** Opens the parent-folder chooser for release catalogue export. */
     @FXML
     private void onExportDefaults() {
+        export(false);
+    }
+
+    /** Opens the parent-folder chooser for a complete encrypted installed backup. */
+    @FXML
+    private void onBackup() {
+        export(true);
+    }
+
+    /**
+     * Runs a selected export on a background task, with shared command-state
+     * handling and safe error reporting.
+     *
+     * @param backup true for an installed backup, false for release defaults
+     */
+    private void export(boolean backup) {
         if (loadTask != null || exportTask != null) {
             return;
         }
         var chooser = new DirectoryChooser();
-        chooser.setTitle("Select parent folder for release defaults");
+        chooser.setTitle(backup ? "Select parent folder for encrypted configuration backup"
+                : "Select parent folder for release defaults");
         var folder = chooser.showDialog(stage);
         if (folder == null) {
             return;
         }
-        var name = "opendata-defaults-" + Instant.now().toEpochMilli();
+        var name = (backup ? "opendata-backup-" : "opendata-defaults-") + Instant.now().toEpochMilli();
         var target = folder.toPath().resolve(name);
+        var operation = backup ? "Encrypted configuration backup" : "Release defaults export";
         checkMenu.setDisable(true);
-        stateLabel.setText("Exporting packaged release defaults…");
+        stateLabel.setText(operation + " in progress…");
         var task = new Task<Path>() {
+            /**
+             * Performs the selected export off the JavaFX application thread.
+             * @return published directory
+             * @throws IOException on export failure
+             */
             @Override
             protected Path call() throws IOException {
-                return gateway.exportDefaults(target);
+                return backup ? gateway.backup(target) : gateway.exportDefaults(target);
             }
         };
         exportTask = task;
         task.setOnSucceeded(event -> {
             exportTask = null;
             checkMenu.setDisable(false);
-            stateLabel.setText("Release defaults exported");
-            OpenDataDialogs.information(stage, "Release defaults exported", task.getValue().toString());
+            stateLabel.setText(operation + " complete");
+            OpenDataDialogs.information(stage, operation + " complete", task.getValue().toString());
         });
         task.setOnFailed(event -> {
             exportTask = null;
             checkMenu.setDisable(false);
-            stateLabel.setText("Export failed");
-            LOGGER.warning("Release defaults export failed: " + task.getException().getClass().getSimpleName());
-            OpenDataDialogs.error(stage, "Unable to export release defaults",
-                    "Check the destination permissions and packaged defaults.");
+            stateLabel.setText(operation + " failed");
+            LOGGER.warning(operation + " failed: " + task.getException().getClass().getSimpleName());
+            OpenDataDialogs.error(stage, operation + " failed",
+                    backup ? "Check database connectivity, AES key availability and destination permissions."
+                            : "Check the destination permissions and packaged defaults.");
         });
-        var worker = new Thread(task, "OpenData-GUI-DefaultsExport");
+        var worker = new Thread(task, "OpenData-GUI-ConfigurationExport");
         worker.setDaemon(true);
         worker.start();
     }
@@ -259,6 +297,7 @@ public final class ConfigurationManagementController {
         }
     }
 
+    /** Cancels an outstanding read-only snapshot when the window closes. */
     private void cancelLoad() {
         if (loadTask != null) {
             loadTask.cancel();

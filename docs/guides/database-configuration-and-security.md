@@ -27,6 +27,19 @@ security.aes-key-file=C:/ProgramData/OpenData/security/database.key
 
 Do not require `OPENDATA_CONFIG_KEY_FILE` or `-Dopendata.config.key-file`. Those were legacy fallbacks; `security.aes-key-file` is the current setting. Limit access to the file and its containing directory to the OpenData runtime identity and trusted administrators using NTFS ACLs.
 
+## Installed configuration backups
+
+ADR-0070 phase 3B supports verified encrypted configuration backups through
+File > Settings > File > Backup configuration or
+`opendata --application --plugin all --export-config`. The complete selected
+configuration payload is encrypted using the existing external AES-256-GCM key
+before any file write, including values not individually encrypted in SQL Server.
+Backup directories must be access restricted, and the key must be backed up
+separately using an approved secure procedure. Never commit either. Wrong keys
+or tampered payloads fail verification. Restore is pending; retain normal SQL
+Server database backups and bootstrap/key backups. Configuration exports do not
+include provider data, run history or bootstrap/key files.
+
 ## Upgrading existing installations
 
 1. Back up the SQL Server database, writable deployment `config/application.properties` and existing encryption material securely.

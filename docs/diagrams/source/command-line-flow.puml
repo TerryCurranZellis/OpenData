@@ -5,7 +5,17 @@ start
 :Parse and validate arguments;
 if (ADR-0070 configuration command?) then (yes)
   :Validate scope and operation;
-  :Phase 1: report unavailable before bootstrap;
+  if (Export defaults?) then (yes)
+    :Export packaged catalogue without SQL;
+  elseif (Export installed backup?) then (yes)
+    :Require completed setup and AES key;
+    :Read selected scopes in one SQL transaction;
+    :Encrypt, verify and publish backup;
+  elseif (Check or synchronise preview?) then (yes)
+    :Read SQL configuration and report key differences;
+  else (pending)
+    :Report unavailable; no writes;
+  endif
 elseif (Help or About?) then (yes)
   :Display information without SQL Server;
 elseif (List plugins?) then (yes)

@@ -16,6 +16,8 @@ import com.towermarsh.opendata.config.ClasspathConfigurationPropertiesSource;
 import com.towermarsh.opendata.config.ConfigurationPasswordCipher;
 import com.towermarsh.opendata.config.ConfigurationRegistrationService;
 import com.towermarsh.opendata.config.ConfigurationDefaultsExporter;
+import com.towermarsh.opendata.config.ConfigurationBackupService;
+import java.time.Instant;
 import com.towermarsh.opendata.config.ConfigurationInspectionService;
 import java.nio.file.Path;
 import com.towermarsh.opendata.config.JdbcConfigurationPropertiesSource;
@@ -135,12 +137,12 @@ public class OpenDataApplication {
     }
 
     /**
-     * Dispatches the implemented non-destructive configuration commands.
+     * Dispatches release export, encrypted backup and read-only configuration inspection.
      * Remaining operations fail closed until transactional persistence exists.
      *
      * @param arguments parsed command
      * @return command status
-     * @throws IOException if release catalogue export fails
+     * @throws IOException if release catalogue or encrypted backup export fails
      */
     private static ExecutionStatus configurationManagement(CommandLineArguments arguments) throws IOException {
         switch (arguments.command()) {
@@ -149,6 +151,14 @@ public class OpenDataApplication {
                         arguments.configurationDirectory().orElse(Path.of("config", "defaults")),
                         arguments.applicationSelected(), arguments.pluginIds(), arguments.allPluginsRequested());
                 System.out.println("Release defaults exported to " + directory);
+                return ExecutionStatus.SUCCESS;
+            }
+            case EXPORT_CONFIG -> {
+                var target = arguments.configurationDirectory().orElseGet(() ->
+                        Path.of("config", "backups", "opendata-backup-" + Instant.now().toEpochMilli()));
+                var directory = new ConfigurationBackupService().export(target,
+                        arguments.applicationSelected(), arguments.pluginIds(), arguments.allPluginsRequested());
+                System.out.println("Verified encrypted configuration backup exported to " + directory);
                 return ExecutionStatus.SUCCESS;
             }
             case CHECK_CONFIG, SYNC_CONFIG -> {

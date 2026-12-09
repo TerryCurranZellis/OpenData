@@ -51,11 +51,24 @@ final class ConfigurationManagementComparison {
                 .toList();
     }
 
+    /**
+     * Identifies property metadata shown in the associated value row.
+     * @param key flattened key
+     * @return true for type, description or sensitivity metadata
+     */
     private static boolean metadata(String key) {
         return key.startsWith("property.") && (key.endsWith(".type")
                 || key.endsWith(".description") || key.endsWith(".sensitive"));
     }
 
+    /**
+     * Builds a masked comparison row for a single key.
+     * @param key property key
+     * @param current installed properties
+     * @param defaults release properties
+     * @param application whether this is application configuration
+     * @return safe comparison row
+     */
     private static ConfigurationManagementSnapshot.Row row(String key,
             Map<String, String> current, Map<String, String> defaults, boolean application) {
         var present = current.containsKey(key);
@@ -77,6 +90,13 @@ final class ConfigurationManagementComparison {
                 type, status, description);
     }
 
+    /**
+     * Formats a present or absent property without disclosing protected data.
+     * @param values source map
+     * @param key property key
+     * @param protectedValue whether the value must be masked
+     * @return display value
+     */
     private static String display(Map<String, String> values, String key, boolean protectedValue) {
         if (!values.containsKey(key)) {
             return "—";
@@ -85,6 +105,14 @@ final class ConfigurationManagementComparison {
                 : Objects.toString(values.get(key), "");
     }
 
+    /**
+     * Determines whether either source requires masking.
+     * @param key property key
+     * @param current installed properties
+     * @param defaults release properties
+     * @param application whether this is application configuration
+     * @return true when both displayed values must be masked
+     */
     private static boolean protectedValue(String key, Map<String, String> current,
             Map<String, String> defaults, boolean application) {
         var name = key.toLowerCase(Locale.ROOT);
@@ -109,6 +137,11 @@ final class ConfigurationManagementComparison {
                         current.get(name.substring(0, name.length() - 6) + ".sensitive")));
     }
 
+    /**
+     * Detects common embedded credential markers as a defensive precaution.
+     * @param value candidate raw property value
+     * @return true if a credential marker is detected
+     */
     private static boolean hasSecretText(String value) {
         if (value == null) {
             return false;

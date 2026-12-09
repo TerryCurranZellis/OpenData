@@ -201,7 +201,7 @@ public final class CommandLineArgumentsProcessor {
                 + lineSeparator
                 + "--parallelism accepts 1-64 and affects only run and dry-run execution."
                 + lineSeparator
-                + "ADR-0070 configuration management (export-defaults, check-config and sync-config --dry-run available):"
+                + "ADR-0070 configuration management (export-defaults, export-config, check-config and sync-config --dry-run available):"
                 + lineSeparator
                 + "  opendata --application --plugin all --export-defaults"
                 + lineSeparator
@@ -329,7 +329,7 @@ public final class CommandLineArgumentsProcessor {
                 };
                 result.addOption(Option.builder().longOpt(command.displayName())
                         .desc(description + switch (command) {
-                            case EXPORT_DEFAULTS, CHECK_CONFIG -> " Available.";
+                            case EXPORT_DEFAULTS, EXPORT_CONFIG, CHECK_CONFIG -> " Available.";
                             case SYNC_CONFIG -> " Preview only (--dry-run); writes not yet executable.";
                             default -> " Not yet executable in phase 3.";
                         }).get());

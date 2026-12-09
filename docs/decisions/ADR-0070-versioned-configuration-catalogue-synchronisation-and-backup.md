@@ -130,3 +130,53 @@ with conflict checks. Later batches connect synchronisation, registration/setup 
 GUI editing. Installed backup, import, reset, write-mode synchronisation and Apply
 remain unavailable. No database write path changed in this batch. The maintainer
 verified phase 2 locally; phase 3A requires fresh Maven and integration verification.
+
+## Phase 3B — Protected backup and transactional persistence foundation
+
+The CLI `--export-config` command and GUI File > Backup configuration / toolbar
+Backup (Ctrl+B) are operational. CLI supports application-only, named plugins,
+all registered plugins (including disabled), or combined scope. The GUI backs
+up the complete installation configuration. Neither performs ETL or changes
+configuration rows. Setup must already be complete and the installation AES
+key must be available.
+
+`JdbcConfigurationSnapshotStore` reads selected SQL configuration in a single
+transaction, locking registry and property ranges using UPDLOCK/HOLDLOCK.
+The snapshot preserves database server/name, scope, registry identity, enabled
+state, configuration version, all selected raw values and application encryption
+flags. It excludes provider data, run history, bootstrap file and key material.
+It is not a full SQL Server backup.
+
+The phase 3B backup format uses a single `configuration-backup.properties` in a
+new directory. Its public envelope contains a format identifier and one
+AES-256-GCM ciphertext; the authenticated payload contains the application
+version, UTC timestamp, database identity, scope and raw snapshot. All values,
+including any existing ciphertext and unencrypted plugin secrets, are protected
+before filesystem writes. No plaintext payload is written to staging. The
+existing external installation AES key is reused, never exported. The backup is
+read back, decrypted and compared with the captured snapshot before publication.
+Wrong keys, tampering and mismatched snapshots fail verification. Store backups
+in an administrator-controlled directory with restricted permissions (on Windows,
+the chosen parent's NTFS ACLs apply); keep the original key securely and separately.
+This format supersedes the proposed plaintext multi-file backup layout, not the
+release-default catalogue layout. Restore/import and reset remain unavailable.
+
+The new package-private additive persistence primitive re-reads the captured
+scope under locks, compares exact state and verifies the corresponding backup
+before any SQL INSERT. It permits only absent release defaults, preserves
+existing encryption flags and registry metadata, and rejects plugin changes
+requiring a full migration. A single transaction commits all requested additions
+or rolls back on failure. It does not yet implement updates, key removals,
+version advancement, provider-specific validation, restore or registration
+integration. It is deliberately not exposed as write-mode synchronisation.
+Phase 3C will implement those migration semantics on top of the transaction
+boundary. Existing registration and execution paths are unchanged.
+
+The added tests exercise encryption, verification, wrong keys, tampering,
+existing-directory refusal, stale snapshots, backup-required writes, absent
+application default insertion, replacement refusal and rollback using temporary
+files and mocked JDBC. Live SQL Server lock/concurrency behaviour and Maven
+acceptance remain to be verified locally. New or modified method and package
+Javadoc is updated in the affected configuration-management classes, including
+private helpers and JavaFX task callbacks. The screenshot plan distinguishes
+implemented captures from later phase requirements.

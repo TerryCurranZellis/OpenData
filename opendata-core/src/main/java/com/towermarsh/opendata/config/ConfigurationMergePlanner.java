@@ -85,6 +85,7 @@ final class ConfigurationMergePlanner {
     /**
      * Rejects conflicting legacy aliases instead of silently choosing and
      * discarding a different customised value during a proposed migration.
+     * @param installed raw installed plugin properties
      */
     private static void validateAliases(Map<String, String> installed) {
         for (var timeout : HttpTimeoutProperty.values()) {

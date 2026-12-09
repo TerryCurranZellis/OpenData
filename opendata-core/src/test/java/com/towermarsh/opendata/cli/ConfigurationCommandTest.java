@@ -128,7 +128,7 @@ class ConfigurationCommandTest {
         processor.printHelp(new PrintWriter(output));
         assertTrue(output.toString().contains("--sync-config"));
         assertTrue(output.toString().contains("--config-dir"));
-        assertTrue(output.toString().contains("sync-config --dry-run available"));
+        assertTrue(output.toString().contains("export-config, check-config and sync-config --dry-run available"));
     }
 
     /** Phase-one dispatch fails closed without resolving bootstrap or opening SQL Server. */

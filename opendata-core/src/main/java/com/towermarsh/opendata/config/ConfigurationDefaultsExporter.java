@@ -90,6 +90,12 @@ public final class ConfigurationDefaultsExporter {
         }
     }
 
+    /**
+     * Writes one UTF-8 catalogue properties file without overwriting existing data.
+     * @param file new file
+     * @param values release properties
+     * @throws IOException on write failure
+     */
     private static void write(Path file, Map<String, String> values) throws IOException {
         var properties = new Properties();
         properties.putAll(values);
@@ -98,6 +104,11 @@ public final class ConfigurationDefaultsExporter {
         }
     }
 
+    /**
+     * Removes an unpublished staging tree after an export failure.
+     * @param directory staging directory
+     * @throws IOException on cleanup failure
+     */
     private static void deleteStaging(Path directory) throws IOException {
         List<Path> paths;
         try (var stream = Files.walk(directory)) {
@@ -108,6 +119,10 @@ public final class ConfigurationDefaultsExporter {
         }
     }
 
+    /**
+     * Rejects plugin identifiers that could escape the export directory.
+     * @param id packaged plugin identifier
+     */
     private static void validateId(String id) {
         if (!id.matches("[a-z0-9][a-z0-9_-]*")) {
             throw new ConfigurationException("Invalid catalogue plugin identifier.");
@@ -117,6 +132,7 @@ public final class ConfigurationDefaultsExporter {
     /**
      * Refuses nonblank credential-like defaults rather than publishing or
      * silently substituting them. Only packaged release inputs reach here.
+     * @param values release property map
      */
     private static void validateReleaseValues(Map<String, String> values) {
         values.forEach((key, value) -> {

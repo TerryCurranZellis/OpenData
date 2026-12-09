@@ -71,6 +71,14 @@ public final class ConfigurationInspectionService {
         return List.copyOf(report);
     }
 
+    /**
+     * Appends key-only differences without exposing property values.
+     * @param report destination report
+     * @param scope scope display label
+     * @param installed stored property map
+     * @param defaults release default map
+     * @param proposed proposed merged map
+     */
     private static void describe(List<String> report, String scope, Map<String, String> installed,
             Map<String, String> defaults, Map<String, String> proposed) {
         report.add(scope + ":");

@@ -213,15 +213,24 @@ release catalogue. Choose an existing parent folder; OpenData creates a new
 timestamped child directory with the manifest and release property files.
 No installed settings or bootstrap credentials are exported.
 
-Synchronise, backup, restore, reset, apply and discard remain disabled pending
-transactional services. No pending edits or database writes are supported yet. Close (Ctrl+W) returns to the main
+File > Backup configuration (Ctrl+B) and the Backup toolbar icon now capture
+all installed application and registered plugin properties, including disabled
+plugins. Choose an existing, access-restricted parent folder. A background task
+creates a timestamped backup directory and verifies the encrypted backup before
+reporting completion. Retain the existing AES key separately. Neither export
+nor backup modifies database settings. Check, export and backup cannot overlap.
+
+Synchronise, restore, reset, apply and discard remain disabled pending
+migration and editing services. No pending edits or database writes are supported yet. Close (Ctrl+W) returns to the main
 window. The obsolete main-window Save button has been removed.
 
 ![OpenData settings — screenshot placeholder](../screenshots/gui-settings.png)
 
 **Screenshot to replace:** `gui-settings.png` — representative configuration
-rows, including database/execution/logging entries, with any sensitive value
-masked.
+rows, including database/execution/logging entries, the new enabled Backup
+command and masked sensitive values. Capture the additional configuration states
+listed in the [GUI screenshot plan](../development/gui-screenshot-plan.md) using
+an isolated test installation; pending features must not be depicted as working.
 
 ## 9. Executing plugins
 

@@ -17,6 +17,7 @@ import java.util.List;
  */
 record ConfigurationManagementSnapshot(List<Section> sections) {
 
+    /** Copies sections for immutable display. */
     ConfigurationManagementSnapshot {
         sections = List.copyOf(sections);
     }
@@ -31,10 +32,15 @@ record ConfigurationManagementSnapshot(List<Section> sections) {
      */
     record Section(String id, String name, String source, List<Row> rows) {
 
+        /** Copies the rows for immutable navigation. */
         Section {
             rows = List.copyOf(rows);
         }
 
+        /**
+         * Returns the section name for navigation tree display.
+         * @return display name
+         */
         @Override
         public String toString() {
             return name;

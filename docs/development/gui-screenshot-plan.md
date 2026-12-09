@@ -36,7 +36,7 @@ The first-run wizard has **three input/review steps and an additional progress s
 | [`gui-register-from-file.png`](../screenshots/gui-register-from-file.png) | FileChooser selecting a representative `.properties` plugin definition | GUI user guide: registration |
 | [`gui-plugin-administration-confirm.png`](../screenshots/gui-plugin-administration-confirm.png) | Enable/Disable/Unregister confirmation for selected plugin rows | GUI user guide: administration |
 | [`gui-plugin-detail.png`](../screenshots/gui-plugin-detail.png) | Read-only plugin details, with any sensitive values masked by the actual application | GUI user guide: plugin details |
-| [`gui-settings.png`](../screenshots/gui-settings.png) | Application configuration display without decrypted secrets | Administrator guide: settings |
+| [`gui-settings.png`](../screenshots/gui-settings.png) | Full Configuration Management window, Application selected, menu/toolbar with Check, Export and Backup enabled, comparison columns, status bar, secrets masked | GUI and administrator guides: settings |
 | [`gui-about-dialog.png`](../screenshots/gui-about-dialog.png) | About dialogue with 4.5.0 version, runtime and project information | GUI user guide: About |
 
 ## C. Execution, logs and help (6 images)
@@ -60,6 +60,39 @@ The first-run wizard has **three input/review steps and an additional progress s
 | [`gui-execution-log-failure.png`](../screenshots/gui-execution-log-failure.png) | Representative failed public-data run, diagnostic message and Close enabled | Separate disposable test with a controlled safe failure |
 
 **Total: 25 PNGs.** The previous 21 are reused, including both distinct confirmation dialogs, plus four new novice-guide states. All are required for the complete illustrated guide.
+
+## E. ADR-0070 additional configuration management captures
+
+Refresh the existing main-window, Settings and plugin-detail captures from the
+current build. The previous main-window Save button is removed. The following
+additional captures are planned; filenames are reserved until real PNGs are
+provided. Do not add broken image references to generated manuals or fabricate
+screenshots of unavailable actions.
+
+| Proposed filename | Required content | Documentation placement | Capture availability |
+|---|---|---|---|
+| `gui-config-effective-runtime.png` | Effective runtime selected; active/configured logging and masked DB credentials | GUI guide; configuration reference | Now |
+| `gui-config-plugin.png` | Registered plugin selected; installed/release versions, customised and catalogue-only rows, description | GUI guide; plugin properties reference | Now |
+| `gui-config-menu.png` | Configuration menu open, Check enabled, pending actions disabled | GUI guide; developer GUI architecture | Now |
+| `gui-config-export-directory.png` | Export defaults folder chooser with demonstration directory | GUI guide; configuration guide | Now |
+| `gui-config-export-complete.png` | Successful release defaults export confirmation | GUI guide; configuration guide | Now |
+| `gui-config-backup-directory.png` | Backup folder chooser in an access-restricted test location | GUI guide; security guide | Phase 3B after local verification |
+| `gui-config-backup-complete.png` | Successful verified encrypted backup confirmation and safe directory path | GUI guide; operations/security guide | Phase 3B after local verification |
+| `gui-config-backup-failure.png` | Generic safe backup error in disposable installation (e.g. unwritable destination) | Troubleshooting/security guide | Phase 3B after local verification |
+| `gui-config-sync-preview.png` | Proposed additions/migrations, customised values retained | Configuration and GUI guides | Phase 3C |
+| `gui-config-sync-complete.png` | Successful synchronisation and refreshed status | Configuration and GUI guides | Phase 3C |
+| `gui-config-edit-pending.png` | Editable nonsecret property and pending changes, Apply/Discard enabled | GUI guide | Phase 3D |
+| `gui-config-edit-validation.png` | Safe invalid-value validation without a database change | GUI guide; troubleshooting | Phase 3D |
+| `gui-config-restore-preview.png` | Backup scope/version confirmation, without raw secrets | GUI and security guides | Phase 3E |
+| `gui-config-reset-confirm.png` | Explicit destructive reset confirmation | Administrator guide | Phase 3E |
+| `gui-config-init-backup.png` | Successful initial snapshot during setup | First-run guide | Phase 3F |
+
+The original 25 screenshot paths remain mandatory; eight additional captures
+are ready or become ready after local phase 3B acceptance, with seven deferred
+to later phases. Capture a command-line backup/check example as text in manuals
+rather than a console screenshot. Do not capture decrypted backup contents,
+AES material, real account details or actual sensitive paths. Do not alter a
+working database merely to simulate an error.
 
 ## Capture checklist
 
