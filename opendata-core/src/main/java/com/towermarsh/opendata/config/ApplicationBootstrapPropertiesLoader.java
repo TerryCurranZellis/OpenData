@@ -5,7 +5,7 @@
 package com.towermarsh.opendata.config;
 
 import com.towermarsh.opendata.exception.ConfigurationException;
-import com.towermarsh.opendata.app.ApplicationInfo;
+import com.towermarsh.opendata.foundation.ApplicationIdentity;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -28,7 +28,7 @@ import java.util.Properties;
  * successful wizard run is the only operation that changes it to false.</p>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class ApplicationBootstrapPropertiesLoader {
 
@@ -98,7 +98,7 @@ public final class ApplicationBootstrapPropertiesLoader {
         }
         var properties = new ApplicationPropertyValues(values);
         return new ApplicationBootstrapProperties(
-                ApplicationInfo.current().version(),
+                ApplicationIdentity.current().version(),
                 properties.requiredText("database.url"),
                 properties.requiredText("database.user"),
                 passwordCipher.decrypt(properties.requiredText("database.password")),
@@ -153,7 +153,7 @@ public final class ApplicationBootstrapPropertiesLoader {
             Files.createDirectories(directory);
             temporary = Files.createTempFile(directory, "application-", ".properties.tmp");
             try (var writer = Files.newBufferedWriter(temporary, StandardCharsets.UTF_8)) {
-                output.store(writer, "OpenData bootstrap configuration v4.0.0");
+                output.store(writer, ApplicationIdentity.current().productName() + " bootstrap configuration");
             }
             try {
                 Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE,
@@ -208,7 +208,7 @@ public final class ApplicationBootstrapPropertiesLoader {
             try (var input
                     = Files.newInputStream(filePath); var reader
                     = new InputStreamReader(input, StandardCharsets.UTF_8)) {
-                return load(reader);
+                return ConfigurationPropertyReader.read(reader);
             } catch (IOException exception) {
                 throw new ConfigurationException("Unable to read bootstrap file: " + filePath, exception);
             }
@@ -217,25 +217,10 @@ public final class ApplicationBootstrapPropertiesLoader {
             if (input == null) {
                 throw new ConfigurationException("Application bootstrap resource was not found.");
             }
-            return load(new InputStreamReader(input, StandardCharsets.UTF_8));
+            return ConfigurationPropertyReader.read(new InputStreamReader(input, StandardCharsets.UTF_8));
         } catch (IOException exception) {
             throw new ConfigurationException("Unable to read bootstrap defaults.", exception);
         }
     }
 
-    /**
-     * Parses a standard UTF-8 Java properties stream.
-     *
-     * @param reader input reader
-     * @return lower-case-key map
-     * @throws IOException if the stream cannot be read
-     */
-    private static Map<String, String> load(InputStreamReader reader) throws IOException {
-        var properties = new Properties();
-        properties.load(reader);
-        Map<String, String> values = new LinkedHashMap<>();
-        properties.stringPropertyNames().forEach(name -> values.put(
-                name.trim().toLowerCase(java.util.Locale.ROOT), properties.getProperty(name).trim()));
-        return values;
-    }
 }

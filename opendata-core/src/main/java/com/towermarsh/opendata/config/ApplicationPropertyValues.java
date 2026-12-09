@@ -10,7 +10,6 @@ import com.towermarsh.opendata.foundation.ValidationRules;
 import com.towermarsh.opendata.foundation.PropertyParsers;
 import java.time.Duration;
 import java.util.LinkedHashMap;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
@@ -34,13 +33,13 @@ public final class ApplicationPropertyValues {
     public ApplicationPropertyValues(Map<String, String> values) {
         Objects.requireNonNull(values, "values");
         var normalised = new LinkedHashMap<String, String>();
-        values.forEach((key, value) -> normalised.put(normalise(key), value));
+        values.forEach((key, value) -> normalised.put(ConfigurationPropertyReader.normaliseKey(key), value));
         this.values = Map.copyOf(normalised);
     }
 
     /** Returns a required, trimmed text value. */
     public String requiredText(String name) {
-        var value = values.get(normalise(name));
+        var value = values.get(ConfigurationPropertyReader.normaliseKey(name));
         try {
             return ValidationRules.requireText(value, name);
         } catch (IllegalArgumentException exception) {
@@ -52,7 +51,7 @@ public final class ApplicationPropertyValues {
 
     /** Returns trimmed text or the supplied default when absent or blank. */
     public String text(String name, String defaultValue) {
-        var value = values.get(normalise(name));
+        var value = values.get(ConfigurationPropertyReader.normaliseKey(name));
         if (value == null || value.isBlank()) {
             return Objects.requireNonNull(defaultValue, "defaultValue").trim();
         }
@@ -90,7 +89,7 @@ public final class ApplicationPropertyValues {
             Function<? super String, ? extends T> parser, String expectedDescription) {
         Objects.requireNonNull(parser, "parser");
         ValidationRules.requireText(expectedDescription, "expectedDescription");
-        var value = values.get(normalise(name));
+        var value = values.get(ConfigurationPropertyReader.normaliseKey(name));
         if (value == null || value.isBlank()) {
             return defaultValue;
         }
@@ -104,17 +103,8 @@ public final class ApplicationPropertyValues {
 
     /** Returns whether a non-blank property is present. */
     public boolean contains(String name) {
-        var value = values.get(normalise(name));
+        var value = values.get(ConfigurationPropertyReader.normaliseKey(name));
         return value != null && !value.isBlank();
     }
 
-    /**
-     * Normalise.
-     *
-     * @param value value of value
-     * @return result of normalise
-     */
-    private static String normalise(String value) {
-        return Objects.requireNonNull(value, "property name").trim().toLowerCase(Locale.ROOT);
-    }
 }

@@ -13,6 +13,7 @@
  * <li>{@link ApplicationPropertyValues} &mdash; Typed, case-insensitive access to application configuration properties.</li>
  * <li>{@link ClasspathConfigurationPropertiesSource} &mdash; Loads configuration properties from packaged classpath resources.</li>
  * <li>{@link ConfigurationValidation} &mdash; Adapts shared validation to core configuration exceptions.</li>
+ * <li>{@link ConfigurationPropertyReader} &mdash; Shared properties decoding and case-insensitive key normalisation.</li>
  * <li>{@link ConfigurationRegistrationService} &mdash; Registers application configuration and validated plugin definitions in SQL Server, then updates the bootstrap file for database-backed operation.</li>
  * <li>{@link HttpTimeoutProperties} &mdash; Normalises HTTP timeout aliases and configuration-layer precedence.</li>
  * <li>{@link JdbcConfigurationPropertiesSource} &mdash; Loads and stores configuration properties in SQL Server.</li>

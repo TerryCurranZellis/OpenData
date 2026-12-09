@@ -48,3 +48,5 @@ Use shared JDK-only API `HttpRequests` and `HttpRetryPolicy` to retain module bo
 ## Removal of superseded configuration path
 
 The Phase-1 configuration service, loader, validator and associated records/enums have no active production callers. Remove the redundant stack, including its separate HTTP, working directory and batch defaults, and the obsolete Core module export. Retain external definition tests and active runtime, bootstrap, registration and provider validation. ADR-0021 remains historical evidence of the original design.
+
+Core bootstrap, packaged and external properties sources share `ConfigurationPropertyReader`. Conflicting keys that normalise to the same name are rejected rather than resolved arbitrarily. Identical aliases remain valid; no configured value is echoed in conflict diagnostics. Existing valid values and storage formats are unchanged.

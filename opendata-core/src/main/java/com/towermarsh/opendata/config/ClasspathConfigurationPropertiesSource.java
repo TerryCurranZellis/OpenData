@@ -9,19 +9,15 @@ import com.towermarsh.opendata.exception.ConfigurationException;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.LinkedHashMap;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Properties;
-import java.util.stream.Collectors;
 
 /**
  * Loads configuration properties from packaged classpath resources.
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class ClasspathConfigurationPropertiesSource
         implements ConfigurationPropertiesSource {
@@ -64,7 +60,7 @@ public final class ClasspathConfigurationPropertiesSource
      */
     @Override
     public Map<String, String> loadPluginProperties(String pluginId) {
-        var resourceName = PLUGIN_RESOURCE_PATTERN.formatted(normalise(pluginId));
+        var resourceName = PLUGIN_RESOURCE_PATTERN.formatted(ConfigurationPropertyReader.normaliseKey(pluginId));
         return loadRequiredResource(resourceName, false);
     }
 
@@ -86,16 +82,9 @@ public final class ClasspathConfigurationPropertiesSource
                 throw new ConfigurationException(
                         "Plugin properties resource was not found: " + resourceName);
             }
-            var properties = new Properties();
             try (var reader = new InputStreamReader(input, StandardCharsets.UTF_8)) {
-                properties.load(reader);
+                return ConfigurationPropertyReader.read(reader);
             }
-            return properties.stringPropertyNames().stream()
-                    .collect(Collectors.toMap(
-                            ClasspathConfigurationPropertiesSource::normalise,
-                            name -> properties.getProperty(name).trim(),
-                            (first, second) -> second,
-                            LinkedHashMap::new));
         } catch (IOException exception) {
             throw new ConfigurationException(
                     "Unable to read configuration resource: " + resourceName,
@@ -103,13 +92,4 @@ public final class ClasspathConfigurationPropertiesSource
         }
     }
 
-    /**
-     * Normalises one property key.
-     *
-     * @param value property key
-     * @return trimmed lower-case property key
-     */
-    private static String normalise(String value) {
-        return Objects.requireNonNull(value, "value").trim().toLowerCase(Locale.ROOT);
-    }
 }
