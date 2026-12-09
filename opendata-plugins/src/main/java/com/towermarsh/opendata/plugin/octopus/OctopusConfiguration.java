@@ -6,6 +6,7 @@
 package com.towermarsh.opendata.plugin.octopus;
 
 import com.towermarsh.opendata.config.model.PluginDefinition;
+import com.towermarsh.opendata.config.model.PluginDirectoryProperty;
 import com.towermarsh.opendata.validation.PluginPropertyValues;
 import java.nio.file.Path;
 import java.util.Objects;
@@ -21,22 +22,13 @@ import java.util.Objects;
  * @param archiveDirectory directory receiving successfully processed statements
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  * @since 2.0.0
  */
 public record OctopusConfiguration(
         Path inputDirectory,
         Path workingDirectory,
         Path archiveDirectory) {
-
-    /** Property key for the PDF input directory. */
-    public static final String PROP_INPUT_DIRECTORY = "input.directory";
-
-    /** Property key for the working directory. */
-    public static final String PROP_WORKING_DIRECTORY = "working.directory";
-
-    /** Property key for the archive directory. */
-    public static final String PROP_ARCHIVE_DIRECTORY = "archive.directory";
 
     /**
      * Validates record components.
@@ -65,8 +57,8 @@ public record OctopusConfiguration(
 
         var properties = new PluginPropertyValues(definition);
         return new OctopusConfiguration(
-                properties.requiredPath(PROP_INPUT_DIRECTORY),
-                properties.requiredPath(PROP_WORKING_DIRECTORY),
-                properties.requiredPath(PROP_ARCHIVE_DIRECTORY));
+                properties.requiredPath(PluginDirectoryProperty.INPUT.key()),
+                properties.requiredPath(PluginDirectoryProperty.WORKING.key()),
+                properties.requiredPath(PluginDirectoryProperty.ARCHIVE.key()));
     }
 }

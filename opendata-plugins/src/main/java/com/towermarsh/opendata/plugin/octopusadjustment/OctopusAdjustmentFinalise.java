@@ -9,8 +9,7 @@ import com.towermarsh.opendata.plugin.PluginMetrics;
 import com.towermarsh.opendata.plugin.octopusadjustment.extract.ExtractedOctopusAdjustment;
 import com.towermarsh.opendata.plugin.octopusadjustment.transform.OctopusAdjustmentParseResult;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
+import com.towermarsh.opendata.util.FileArchives;
 import java.util.List;
 import java.util.Objects;
 import java.util.logging.Level;
@@ -68,11 +67,8 @@ public class OctopusAdjustmentFinalise {
         }
 
         try {
-            Files.createDirectories(configuration.archiveDirectory());
-            for (var source : sources) {
-                var target = configuration.archiveDirectory().resolve(source.fileName());
-                Files.move(source.path(), target, StandardCopyOption.REPLACE_EXISTING);
-            }
+            FileArchives.moveAll(configuration.archiveDirectory(), sources,
+                    ExtractedOctopusAdjustment::path, ExtractedOctopusAdjustment::fileName);
         } catch (IOException exception) {
             LOGGER.log(
                     Level.WARNING,

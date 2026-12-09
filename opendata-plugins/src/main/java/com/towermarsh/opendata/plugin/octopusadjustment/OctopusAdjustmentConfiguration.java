@@ -6,6 +6,7 @@
 package com.towermarsh.opendata.plugin.octopusadjustment;
 
 import com.towermarsh.opendata.config.model.PluginDefinition;
+import com.towermarsh.opendata.config.model.PluginDirectoryProperty;
 import com.towermarsh.opendata.validation.PluginPropertyValues;
 import java.nio.file.Path;
 import java.util.Objects;
@@ -20,7 +21,7 @@ import java.util.regex.Pattern;
  * @param archiveDirectory post-commit archive directory
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  * @since 3.1.0
  */
 public record OctopusAdjustmentConfiguration(
@@ -31,12 +32,6 @@ public record OctopusAdjustmentConfiguration(
 
     /** Property key for the Octopus account-number filename prefix. */
     public static final String PROP_ACCOUNT_NUMBER = "account.number";
-    /** Property key for the source directory. */
-    public static final String PROP_INPUT_DIRECTORY = "input.directory";
-    /** Property key for the working directory. */
-    public static final String PROP_WORKING_DIRECTORY = "working.directory";
-    /** Property key for the archive directory. */
-    public static final String PROP_ARCHIVE_DIRECTORY = "archive.directory";
 
     private static final Pattern SAFE_ACCOUNT_NUMBER = Pattern.compile("[A-Za-z0-9][A-Za-z0-9-]*");
 
@@ -66,9 +61,9 @@ public record OctopusAdjustmentConfiguration(
         var properties = new PluginPropertyValues(definition);
         return new OctopusAdjustmentConfiguration(
                 properties.requiredText(PROP_ACCOUNT_NUMBER),
-                properties.requiredPath(PROP_INPUT_DIRECTORY),
-                properties.requiredPath(PROP_WORKING_DIRECTORY),
-                properties.requiredPath(PROP_ARCHIVE_DIRECTORY));
+                properties.requiredPath(PluginDirectoryProperty.INPUT.key()),
+                properties.requiredPath(PluginDirectoryProperty.WORKING.key()),
+                properties.requiredPath(PluginDirectoryProperty.ARCHIVE.key()));
     }
 
     /**

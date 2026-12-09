@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.towermarsh.opendata.config.model.PluginDefinition;
+import com.towermarsh.opendata.config.model.PluginDirectoryProperty;
 import com.towermarsh.opendata.config.model.PluginPropertyDefinition;
 import com.towermarsh.opendata.config.model.PluginPropertyType;
 import java.nio.file.Path;
@@ -20,7 +21,7 @@ import org.junit.jupiter.api.Test;
  * Tests shared typed property parsing for Octopus configuration.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  * @since 2.0.0
  */
 class OctopusConfigurationTest {
@@ -34,14 +35,14 @@ class OctopusConfigurationTest {
         var configuration = OctopusConfiguration.from(definition(
                 "octopus",
                 Map.of(
-                        OctopusConfiguration.PROP_INPUT_DIRECTORY, property(
-                                OctopusConfiguration.PROP_INPUT_DIRECTORY,
+                        PluginDirectoryProperty.INPUT.key(), property(
+                                PluginDirectoryProperty.INPUT.key(),
                                 " C:/Attachments/octopus "),
-                        OctopusConfiguration.PROP_WORKING_DIRECTORY, property(
-                                OctopusConfiguration.PROP_WORKING_DIRECTORY,
+                        PluginDirectoryProperty.WORKING.key(), property(
+                                PluginDirectoryProperty.WORKING.key(),
                                 "work/octopus"),
-                        OctopusConfiguration.PROP_ARCHIVE_DIRECTORY, property(
-                                OctopusConfiguration.PROP_ARCHIVE_DIRECTORY,
+                        PluginDirectoryProperty.ARCHIVE.key(), property(
+                                PluginDirectoryProperty.ARCHIVE.key(),
                                 "archive/octopus"))));
 
         assertEquals(Path.of("C:/Attachments/octopus"), configuration.inputDirectory());
@@ -66,10 +67,10 @@ class OctopusConfigurationTest {
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsMissingRequiredPath() {
         var properties = Map.of(
-                OctopusConfiguration.PROP_INPUT_DIRECTORY,
-                property(OctopusConfiguration.PROP_INPUT_DIRECTORY, "input"),
-                OctopusConfiguration.PROP_WORKING_DIRECTORY,
-                property(OctopusConfiguration.PROP_WORKING_DIRECTORY, "work"));
+                PluginDirectoryProperty.INPUT.key(),
+                property(PluginDirectoryProperty.INPUT.key(), "input"),
+                PluginDirectoryProperty.WORKING.key(),
+                property(PluginDirectoryProperty.WORKING.key(), "work"));
 
         assertThrows(IllegalArgumentException.class, () -> OctopusConfiguration.from(
                 definition("octopus", properties)));
@@ -82,12 +83,12 @@ class OctopusConfigurationTest {
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsBlankRequiredPath() {
         var properties = Map.of(
-                OctopusConfiguration.PROP_INPUT_DIRECTORY,
-                property(OctopusConfiguration.PROP_INPUT_DIRECTORY, "   "),
-                OctopusConfiguration.PROP_WORKING_DIRECTORY,
-                property(OctopusConfiguration.PROP_WORKING_DIRECTORY, "work"),
-                OctopusConfiguration.PROP_ARCHIVE_DIRECTORY,
-                property(OctopusConfiguration.PROP_ARCHIVE_DIRECTORY, "archive"));
+                PluginDirectoryProperty.INPUT.key(),
+                property(PluginDirectoryProperty.INPUT.key(), "   "),
+                PluginDirectoryProperty.WORKING.key(),
+                property(PluginDirectoryProperty.WORKING.key(), "work"),
+                PluginDirectoryProperty.ARCHIVE.key(),
+                property(PluginDirectoryProperty.ARCHIVE.key(), "archive"));
 
         assertThrows(IllegalArgumentException.class, () -> OctopusConfiguration.from(
                 definition("octopus", properties)));
@@ -100,12 +101,12 @@ class OctopusConfigurationTest {
      */
     private static Map<String, PluginPropertyDefinition> validProperties() {
         return Map.of(
-                OctopusConfiguration.PROP_INPUT_DIRECTORY,
-                property(OctopusConfiguration.PROP_INPUT_DIRECTORY, "input"),
-                OctopusConfiguration.PROP_WORKING_DIRECTORY,
-                property(OctopusConfiguration.PROP_WORKING_DIRECTORY, "work"),
-                OctopusConfiguration.PROP_ARCHIVE_DIRECTORY,
-                property(OctopusConfiguration.PROP_ARCHIVE_DIRECTORY, "archive"));
+                PluginDirectoryProperty.INPUT.key(),
+                property(PluginDirectoryProperty.INPUT.key(), "input"),
+                PluginDirectoryProperty.WORKING.key(),
+                property(PluginDirectoryProperty.WORKING.key(), "work"),
+                PluginDirectoryProperty.ARCHIVE.key(),
+                property(PluginDirectoryProperty.ARCHIVE.key(), "archive"));
     }
 
     /**

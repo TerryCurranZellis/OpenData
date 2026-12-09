@@ -24,6 +24,7 @@
  * <li>{@link EndpointType} &mdash; Semantic purpose of a configured endpoint.</li>
  * <li>{@link HttpTimeoutProperty} &mdash; Canonical HTTP timeout keys, defaults and legacy conversion.</li>
  * <li>{@link HttpMethod} &mdash; Supported HTTP request methods.</li>
+ * <li>{@link PluginDirectoryProperty} &mdash; Shared filesystem directory keys.</li>
  * <li>{@link PluginPropertyType} &mdash; Declared type of a plugin property value.</li>
  * </ul>
  *

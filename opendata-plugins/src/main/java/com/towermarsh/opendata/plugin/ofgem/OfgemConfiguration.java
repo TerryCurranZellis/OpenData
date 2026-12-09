@@ -7,6 +7,7 @@ package com.towermarsh.opendata.plugin.ofgem;
 
 import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
 import com.towermarsh.opendata.config.model.PluginDefinition;
+import com.towermarsh.opendata.config.model.PluginDirectoryProperty;
 import com.towermarsh.opendata.config.model.PluginEndpointDefinition;
 import com.towermarsh.opendata.validation.PluginPropertyValues;
 import com.towermarsh.opendata.foundation.ValidationRules;
@@ -111,7 +112,7 @@ public record OfgemConfiguration(
                 properties.httpTimeout(HttpTimeoutProperty.REQUEST_TIMEOUT, Duration.ofMinutes(2)),
                 properties.booleanValue("archive.original-file", true),
                 properties.path("download.working-directory", Path.of("work/ofgem")),
-                properties.path("archive.directory", Path.of("archive/ofgem")),
+                properties.path(PluginDirectoryProperty.ARCHIVE.key(), Path.of("archive/ofgem")),
                 properties.httpRetryPolicy());
     }
 
