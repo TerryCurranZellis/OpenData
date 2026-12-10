@@ -121,14 +121,22 @@ class ConfigurationCommandTest {
         }
     }
 
-    /** Checks help documents the new syntax and its current limitations. */
+    /** Checks help documents every management command and its confirmation contract independently of line wrapping. */
     @Test
     void documentsCurrentAvailability() {
         var output = new StringWriter();
         processor.printHelp(new PrintWriter(output));
-        assertTrue(output.toString().contains("--sync-config"));
-        assertTrue(output.toString().contains("--config-dir"));
-        assertTrue(output.toString().contains("import-config and reset-config available"));
+        var help = output.toString().replaceAll("\\s+", " ");
+        for (var command : PluginCommand.values()) {
+            if (command.configurationManagement()) {
+                assertTrue(help.contains("--" + command.displayName()), command.displayName());
+            }
+        }
+        assertTrue(help.contains("--config-dir"));
+        assertTrue(help.contains("import-config and reset-config available"));
+        assertTrue(help.contains("import/reset require --confirm unless --dry-run"));
+        assertTrue(help.contains("--import-config --config-dir backup --confirm"));
+        assertTrue(help.contains("--reset-config --confirm"));
     }
 
     /**

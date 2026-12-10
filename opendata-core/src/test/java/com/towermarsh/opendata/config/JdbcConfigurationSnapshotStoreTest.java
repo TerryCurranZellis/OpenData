@@ -28,7 +28,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Verifies the guarded additive persistence transaction without a live database.
+ * Verifies guarded configuration persistence and recovery without a live database.
  *
  * @author Terry Curran
  * @version 4.5.0
@@ -43,6 +43,9 @@ class JdbcConfigurationSnapshotStoreTest {
     @Mock private PreparedStatement identity;
     @Mock private PreparedStatement read;
     @Mock private PreparedStatement insert;
+    @Mock private PreparedStatement recoveryDelete;
+    @Mock private PreparedStatement recoveryInsert;
+    @Mock private PreparedStatement recoveryUpdate;
     @Mock private ResultSet identityRows;
     @Mock private ResultSet propertyRows;
 
@@ -287,12 +290,15 @@ class JdbcConfigurationSnapshotStoreTest {
         var plan = ConfigurationRecoveryPlanner.reset(expected);
         var codec = codec();
         var backup = codec.write(directory.resolve("reset-backup"), expected);
-        when(connection.prepareStatement(contains("UPDATE core.application_property"))).thenReturn(insert);
-        when(insert.executeUpdate()).thenReturn(1);
+        mockRecoveryStatements();
+        when(recoveryUpdate.executeUpdate()).thenReturn(1);
         new JdbcConfigurationSnapshotStore(database).recover(plan, backup, codec, new AesConfigurationPasswordCipher());
-        verify(insert).setString(1, "10");
-        verify(insert).setBoolean(2, false);
-        verify(insert).setString(3, "logging.file-count");
+        verify(recoveryUpdate).setString(1, "10");
+        verify(recoveryUpdate).setBoolean(2, false);
+        verify(recoveryUpdate).setString(3, "logging.file-count");
+        verify(recoveryUpdate).executeUpdate();
+        verify(recoveryDelete, never()).executeUpdate();
+        verify(recoveryInsert, never()).executeUpdate();
         verify(connection).commit();
         verify(connection, never()).rollback();
     }
@@ -308,10 +314,12 @@ class JdbcConfigurationSnapshotStoreTest {
         var plan = ConfigurationRecoveryPlanner.reset(expected);
         var codec = codec();
         var backup = codec.write(directory.resolve("reset-backup"), expected);
-        when(connection.prepareStatement(contains("UPDATE core.application_property"))).thenReturn(insert);
-        when(insert.executeUpdate()).thenThrow(new SQLException("simulated failure"));
+        mockRecoveryStatements();
+        when(recoveryUpdate.executeUpdate()).thenThrow(new SQLException("simulated failure"));
         assertThrows(DatabaseAccessException.class, () -> new JdbcConfigurationSnapshotStore(database)
                 .recover(plan, backup, codec, new AesConfigurationPasswordCipher()));
+        verify(recoveryDelete, never()).executeUpdate();
+        verify(recoveryInsert, never()).executeUpdate();
         verify(connection).rollback();
         verify(connection, never()).commit();
     }
@@ -332,6 +340,22 @@ class JdbcConfigurationSnapshotStoreTest {
                 .recover(plan, backup, codec, new AesConfigurationPasswordCipher()));
         verify(connection, never()).prepareStatement(contains("UPDATE core.application_property"));
         verify(connection).rollback();
+    }
+
+    /**
+     * Provides distinct statement mocks for the recovery transaction. All three
+     * statements are prepared eagerly even when only updates are needed.
+     *
+     * @throws SQLException if statement preparation fails
+     */
+    private void mockRecoveryStatements() throws SQLException {
+        // doReturn avoids evaluating other strict stubs for the same JDBC method.
+        org.mockito.Mockito.doReturn(recoveryDelete).when(connection)
+                .prepareStatement(contains("DELETE FROM core.application_property"));
+        org.mockito.Mockito.doReturn(recoveryInsert).when(connection)
+                .prepareStatement(contains("INSERT INTO core.application_property"));
+        org.mockito.Mockito.doReturn(recoveryUpdate).when(connection)
+                .prepareStatement(contains("UPDATE core.application_property"));
     }
 
     /**
