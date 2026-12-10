@@ -34,9 +34,11 @@ public final class ConfigurationValueProtection {
         if (name.contains("password") || name.contains("passwd") || name.contains("secret")
                 || name.contains("token") || name.contains("credential") || name.contains("api-key")
                 || name.contains("api_key") || name.contains("apikey") || name.contains("authorization")
-                || name.contains("cookie") || name.contains("account.number") || name.contains("aes-key")
+                || name.contains("cookie") || name.contains("account.number") || name.contains("account-number")
+                || name.contains("account_number") || name.contains("aes-key")
                 || name.contains("key-file") || name.contains(".header.") || name.contains(".query.")
-                || name.endsWith(".url") || name.endsWith(".uri")) {
+                || name.endsWith(".url") || name.endsWith(".uri") || name.endsWith("-url.value")
+                || name.endsWith(".url.value") || name.endsWith("-uri.value") || name.endsWith(".uri.value")) {
             return true;
         }
         if (containsSecretMarker(values.get(key))) {

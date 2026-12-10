@@ -37,8 +37,8 @@
     </properties>
 
     <modules>
-        <module>opendata-core</module>
         <module>opendata-api</module>
+        <module>opendata-core</module>
         <module>opendata-common</module>
         <module>opendata-plugins</module>
         <module>opendata-launcher</module>
@@ -147,7 +147,7 @@
                                     </requireMavenVersion>
                                     <requireJavaVersion>
                                         <version>[27,)</version>
-                                        <message>Full OpenData builds require JDK 26 or later (see Maven Enforcer requireJavaVersion); compiler release remains 24.</message>
+                                        <message>Full OpenData builds require JDK 27 or later (see Maven Enforcer requireJavaVersion); compiler release remains 24.</message>
                                     </requireJavaVersion>
                                 </rules>
                             </configuration>

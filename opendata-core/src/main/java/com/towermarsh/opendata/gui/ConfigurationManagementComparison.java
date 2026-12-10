@@ -43,12 +43,26 @@ final class ConfigurationManagementComparison {
      */
     static List<ConfigurationManagementSnapshot.Row> compare(Map<String, String> current,
             Map<String, String> defaults, boolean application) {
+        return compare(current, defaults, application, Set.of());
+    }
+
+    /**
+     * Compares values, also honouring the encryption flags captured from SQL.
+     *
+     * @param current installed properties
+     * @param defaults release properties
+     * @param application whether the scope is application-level
+     * @param encryptedKeys properties marked encrypted in the captured snapshot
+     * @return immutable masked comparison rows
+     */
+    static List<ConfigurationManagementSnapshot.Row> compare(Map<String, String> current,
+            Map<String, String> defaults, boolean application, Set<String> encryptedKeys) {
         var keys = new TreeSet<String>();
         keys.addAll(current.keySet());
         keys.addAll(defaults.keySet());
         return keys.stream()
                 .filter(key -> application || !metadata(key))
-                .map(key -> row(key, current, defaults, application))
+                .map(key -> row(key, current, defaults, application, encryptedKeys.contains(key)))
                 .toList();
     }
 
@@ -68,13 +82,14 @@ final class ConfigurationManagementComparison {
      * @param current installed properties
      * @param defaults release properties
      * @param application whether this is application configuration
+     * @param encrypted whether the SQL property is marked encrypted
      * @return safe comparison row
      */
     private static ConfigurationManagementSnapshot.Row row(String key,
-            Map<String, String> current, Map<String, String> defaults, boolean application) {
+            Map<String, String> current, Map<String, String> defaults, boolean application, boolean encrypted) {
         var present = current.containsKey(key);
         var available = defaults.containsKey(key);
-        var protectedValue = protectedValue(key, current, defaults, application);
+        var protectedValue = encrypted || protectedValue(key, current, defaults, application);
         var status = !present ? "Catalogue only" : !available ? "Installed only"
                 : protectedValue ? "Protected" : Objects.equals(current.get(key), defaults.get(key))
                 ? "Default" : "Customised";
@@ -119,11 +134,7 @@ final class ConfigurationManagementComparison {
         var name = key.toLowerCase(Locale.ROOT);
         if (ConfigurationDisplayMasker.shouldMask(key, current)
                 || ConfigurationDisplayMasker.shouldMask(key, defaults)
-                || name.contains("authorization") || name.contains("cookie")
-                || name.contains("account.number") || name.contains("aes-key")
-                || name.contains(".header.") || name.contains(".query.")
-                || name.endsWith(".url") || name.contains("uri")
-                || name.contains("key-file") || name.contains("credential")) {
+                || name.contains("uri")) {
             return true;
         }
         if (application) {

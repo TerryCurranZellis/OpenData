@@ -50,102 +50,6 @@ class JdbcConfigurationSnapshotStoreTest {
     @Mock private ResultSet propertyRows;
 
     /**
-     * Checks a verified matching snapshot permits an absent default insertion.
-     *
-     * @throws Exception on fixture or transaction failure
-     */
-    @Test
-    void commitsVerifiedAddition() throws Exception {
-        mockRead("20");
-        when(connection.prepareStatement(contains("INSERT INTO core.application_property"))).thenReturn(insert);
-        var expected = snapshot("20");
-        var codec = codec();
-        var backup = codec.write(directory.resolve("backup"), expected);
-        new JdbcConfigurationSnapshotStore(database).insertMissing(expected, additions(), Map.of(), backup, codec);
-        verify(insert).setString(1, "logging.append");
-        verify(insert).setString(2, "true");
-        verify(insert).executeBatch();
-        verify(connection).commit();
-        verify(connection).setAutoCommit(true);
-        verify(connection, never()).rollback();
-    }
-
-    /**
-     * Checks concurrent changes prevent any insertion even with a valid backup.
-     *
-     * @throws Exception on fixture failure
-     */
-    @Test
-    @SuppressWarnings("ThrowableResultIgnored")
-    void rejectsStaleSnapshot() throws Exception {
-        mockRead("30");
-        var expected = snapshot("20");
-        var codec = codec();
-        var backup = codec.write(directory.resolve("backup"), expected);
-        assertThrows(ConfigurationException.class, () -> new JdbcConfigurationSnapshotStore(database)
-                .insertMissing(expected, additions(), Map.of(), backup, codec));
-        verify(connection, never()).prepareStatement(contains("INSERT INTO"));
-        verify(connection, never()).commit();
-        verify(connection).rollback();
-    }
-
-    /**
-     * Checks a missing backup prevents any database mutation.
-     *
-     * @throws Exception on fixture failure
-     */
-    @Test
-    @SuppressWarnings("ThrowableResultIgnored")
-    void refusesWriteWithoutBackup() throws Exception {
-        mockRead("20");
-        var codec = codec();
-        assertThrows(IOException.class, () -> new JdbcConfigurationSnapshotStore(database)
-                .insertMissing(snapshot("20"), additions(), Map.of(), directory.resolve("missing"), codec));
-        verify(connection, never()).prepareStatement(contains("INSERT INTO"));
-        verify(connection, never()).commit();
-        verify(connection).rollback();
-    }
-
-    /**
-     * Checks a batch write failure rolls back rather than committing partial changes.
-     *
-     * @throws Exception on fixture failure
-     */
-    @Test
-    @SuppressWarnings("ThrowableResultIgnored")
-    void rollsBackFailedInsert() throws Exception {
-        mockRead("20");
-        when(connection.prepareStatement(contains("INSERT INTO core.application_property"))).thenReturn(insert);
-        when(insert.executeBatch()).thenThrow(new SQLException("simulated failure"));
-        var expected = snapshot("20");
-        var codec = codec();
-        var backup = codec.write(directory.resolve("backup"), expected);
-        assertThrows(DatabaseAccessException.class, () -> new JdbcConfigurationSnapshotStore(database)
-                .insertMissing(expected, additions(), Map.of(), backup, codec));
-        verify(connection).rollback();
-        verify(connection, never()).commit();
-        verify(connection).setAutoCommit(true);
-    }
-
-    /**
-     * Checks an existing property cannot be changed by the additive primitive.
-     *
-     * @throws Exception on fixture failure
-     */
-    @Test
-    @SuppressWarnings("ThrowableResultIgnored")
-    void refusesReplacement() throws Exception {
-        mockRead("20");
-        var expected = snapshot("20");
-        var codec = codec();
-        var backup = codec.write(directory.resolve("backup"), expected);
-        assertThrows(ConfigurationException.class, () -> new JdbcConfigurationSnapshotStore(database)
-                .insertMissing(expected, Map.of("logging.file-count", "10"), Map.of(), backup, codec));
-        verify(connection, never()).prepareStatement(contains("INSERT INTO"));
-        verify(connection).rollback();
-    }
-
-    /**
      * Verifies the live synchronisation transaction rejects a stale captured state
      * before attempting backup verification or any write.
      *
@@ -179,6 +83,24 @@ class JdbcConfigurationSnapshotStoreTest {
                 .synchronise(plan, directory.resolve("missing"), codec()));
         verify(connection, never()).prepareStatement(contains("INSERT INTO"));
         verify(connection, never()).commit();
+        verify(connection).rollback();
+    }
+
+    /**
+     * Verifies a modified preview cannot replace existing application values.
+     * @throws Exception on fixture failure
+     */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void rejectsModifiedSynchronisationPlan() throws Exception {
+        var expected = mockCompleteApplication();
+        var codec = codec();
+        var backup = codec.write(directory.resolve("sync-backup"), expected);
+        var plan = new ConfigurationSynchronisationPlan(expected, Map.of("logging.file-count", "10"),
+                Map.of(), java.util.List.of());
+        assertThrows(ConfigurationException.class, () -> new JdbcConfigurationSnapshotStore(database)
+                .synchronise(plan, backup, codec));
+        verify(connection, never()).prepareStatement(contains("INSERT INTO"));
         verify(connection).rollback();
     }
 

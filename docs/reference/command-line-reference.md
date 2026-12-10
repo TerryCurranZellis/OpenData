@@ -236,7 +236,7 @@ Server bootstrap credentials and the plugin-registry migration must be available
 command, so it requires `--plugin <id>`.
 
 
-## ADR-0070 configuration management — phase 3F
+## ADR-0070 configuration management — phase 3G
 
 Release-default export, encrypted installed backup, configuration check and
 synchronisation, authenticated restore and operational reset are available.
@@ -338,3 +338,5 @@ preserve spaces in a plugin definition filename.
 ## Historic electricity plugins (NESO)
 
 Execute independently with `opendata --plugin electric-demand --execute` or `opendata --plugin electric-supply --execute`; `--dry-run` is supported.
+
+Diagnostic `--detail` output now masks recognised credentials, encrypted values, account identifiers, URLs and explicitly sensitive values. It is not a plaintext configuration export; use the encrypted backup command for recovery.

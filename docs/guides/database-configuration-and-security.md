@@ -59,3 +59,5 @@ Phase 3F setup verifies an encrypted initial configuration backup using the expl
 Losing the AES key makes existing ciphertext unrecoverable. Key rotation is a separate migration: re-encrypt stored ciphertext before discarding the old key. Always validate the server TLS certificate for remote or production SQL Server connections.
 
 See the [first-run guide](first-run-initialisation.md) and [configuration reference](../reference/configuration-reference.md).
+
+Phase 3G shares defensive masking across CLI and GUI detail and configuration comparison. Known credential fields, sensitivity declarations and recognised embedded secret markers are masked, including AES ciphertext; captured application encryption flags also protect Settings rows. Credential-bearing records have redacted diagnostic strings. These checks do not make arbitrary custom property names safe for storing secrets. Keep backups encrypted, restrict the AES key and avoid disclosing raw SQL configuration.

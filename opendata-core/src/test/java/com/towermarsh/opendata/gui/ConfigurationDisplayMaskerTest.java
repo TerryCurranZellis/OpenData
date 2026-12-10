@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
  * Tests masking of sensitive values before they reach JavaFX dialogs.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 class ConfigurationDisplayMaskerTest {
 
@@ -52,6 +52,17 @@ class ConfigurationDisplayMaskerTest {
         assertTrue(ConfigurationDisplayMasker.shouldMask("database.password", values));
         assertFalse(ConfigurationDisplayMasker.shouldMask(
                 "property.location-key.value", values));
+    }
+
+    /** Masks embedded credentials, ciphertext and account-specific values in details. */
+    @Test
+    void masksRecognisedSecretsInDetails() {
+        var rows = ConfigurationDisplayMasker.entries(Map.of(
+                "property.location-name.value", "{aes}private-ciphertext",
+                "property.account.number.value", "private-account",
+                "endpoint.source.header.custom", "private-header",
+                "property.some-url.value", "https://example.test/?key=private-key"));
+        assertTrue(rows.stream().allMatch(entry -> "********".equals(entry.value())));
     }
 
     /**

@@ -407,3 +407,32 @@ preservation, identity conflicts, mandatory backups, additive transactions and
 initial backup publication/failure. Launcher tests exercise all six bundled
 definitions. Live SQL Server setup, Maven, SpotBugs and Javadoc generation
 require local acceptance. Phase 3G remains final review and acceptance.
+
+## Phase 3G — Final review and acceptance gate
+
+Static review of the configuration maintenance implementation identified
+duplicate installation guards and automatic backup naming, a superseded
+additive SQL primitive used only by early tests, and inconsistent diagnostic
+masking. Shared maintenance and protection helpers now centralise these rules.
+CLI detail and GUI detail/comparison mask declared sensitive values, recognised
+credential names and embedded markers including AES ciphertext. Settings also
+honours captured SQL encryption flags. Credential-bearing bootstrap, pool,
+setup and registration records have redacted diagnostic representations.
+These are defensive rules, not a general-purpose secret detector.
+
+The packaged catalogue can be empty for external-only installations; malformed
+indexes and explicit missing named definitions still fail. Restore validates
+saved enabled status against registry metadata. The superseded insertMissing
+transaction has been removed; regression tests exercise the real guarded
+synchronisation, registration, editing and recovery paths instead.
+
+The Maven reactor retains API/Core/Common/provider/launcher boundaries. The
+parent already requires JDK 27; its diagnostic and CI build/release JDK selection
+now match that requirement. The build workflow includes this feature branch
+and checks the renamed Electric package and configuration service Javadocs.
+Compiler release remains 24. Maven release coordinates remain unchanged until
+the owner performs release versioning.
+
+See [Phase 3G acceptance review](../development/ADR-0070-acceptance-review.md)
+for remaining local verification. Source changes are implemented, not a claim
+of successful live SQL Server, JavaFX, Maven or documentation acceptance.

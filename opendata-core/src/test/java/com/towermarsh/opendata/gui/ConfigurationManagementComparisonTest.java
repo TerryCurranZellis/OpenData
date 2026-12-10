@@ -73,6 +73,25 @@ class ConfigurationManagementComparisonTest {
         assertTrue(rows.stream().anyMatch(item -> item.current().equals("********")));
     }
 
+    /** Cipher markers and SQL encryption flags mask both sides, regardless of key name. */
+    @Test
+    void masksCiphertextAndEncryptedFlags() {
+        var rows = ConfigurationManagementComparison.compare(
+                Map.of("logging.file-count", "{aes}private-ciphertext", "logging.directory", "private-path"),
+                Map.of("logging.file-count", "10", "logging.directory", "logs"), true,
+                java.util.Set.of("logging.directory"));
+        assertEquals("Protected", row(rows, "logging.file-count").status());
+        assertEquals("********", row(rows, "logging.file-count").current());
+        assertEquals("********", row(rows, "logging.directory").defaultValue());
+        assertFalse(rows.toString().contains("private-"));
+    }
+
+    /**
+     * Finds one comparison row by its property key.
+     * @param rows comparison rows
+     * @param key property key
+     * @return matching row
+     */
     private static ConfigurationManagementSnapshot.Row row(
             List<ConfigurationManagementSnapshot.Row> rows, String key) {
         return rows.stream().filter(item -> item.property().equals(key)).findFirst().orElseThrow();

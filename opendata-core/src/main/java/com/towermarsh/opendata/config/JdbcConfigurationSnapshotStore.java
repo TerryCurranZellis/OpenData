@@ -117,36 +117,6 @@ final class JdbcConfigurationSnapshotStore {
     }
 
     /**
-     * Guarded persistence primitive for validated additions only. No existing
-     * value, encryption flag, registry row or configuration version is changed.
-     * The caller must supply a previously captured snapshot and its verified
-     * backup. This narrower primitive is retained for compatibility with phase-3B tests; synchronise uses the validated migration transaction.
-     *
-     * @param expected captured pre-change state
-     * @param applicationAdditions validated absent application keys
-     * @param pluginAdditions validated absent plugin keys grouped by id
-     * @param backup published backup directory
-     * @param backupFile backup codec using the installation key
-     * @throws IOException on backup verification or transaction failure
-     */
-    void insertMissing(ConfigurationDatabaseSnapshot expected, Map<String, String> applicationAdditions,
-            Map<String, Map<String, String>> pluginAdditions, Path backup,
-            ConfigurationBackupFile backupFile) throws IOException {
-        transaction(connection -> {
-            var current = read(connection, expected.applicationIncluded(),
-                    expected.plugins().keySet().stream().sorted().toList(), expected.allPlugins());
-            if (!expected.equals(current)) {
-                throw new ConfigurationException("Configuration changed since it was captured; check and back up again.");
-            }
-            backupFile.verify(backup, current);
-            validateAdditions(current, applicationAdditions, pluginAdditions);
-            insertApplication(connection, applicationAdditions);
-            insertPlugins(connection, pluginAdditions);
-            return null;
-        });
-    }
-
-    /**
      * Applies the exact previewed synchronisation plan in one transaction.
      * Replans the locked state and verifies the pre-change backup before
      * changing any rows. Unchanged properties and registry metadata remain intact.
@@ -505,48 +475,6 @@ final class JdbcConfigurationSnapshotStore {
             }
         }
         return new ConfigurationDatabaseSnapshot(server, name, application, allPlugins, settings, plugins);
-    }
-
-    /**
-     * Validates scope, absence and catalogue ownership before inserting anything.
-     * Plugin additions are restricted to typed property groups; identity,
-     * credentials, endpoints and registry changes are outside this primitive.
-     *
-     * @param current locked current state
-     * @param application application additions
-     * @param plugins plugin additions
-     */
-    private static void validateAdditions(ConfigurationDatabaseSnapshot current, Map<String, String> application,
-            Map<String, Map<String, String>> plugins) {
-        var catalogue = new ConfigurationCatalogue();
-        if (!application.isEmpty() && !current.applicationIncluded()) {
-            throw new ConfigurationException("Application configuration is outside the captured scope.");
-        }
-        application.forEach((key, value) -> {
-            if (current.application().containsKey(key)
-                    || !Objects.equals(catalogue.applicationDefaults().get(key), value)) {
-                throw new ConfigurationException("Only absent release application defaults may be inserted.");
-            }
-        });
-        plugins.forEach((id, additions) -> {
-            var state = current.plugins().get(id);
-            if (state == null) {
-                throw new ConfigurationException("Plugin is outside the captured scope.");
-            }
-            var release = catalogue.plugin(id).properties();
-            var planned = ConfigurationMergePlanner.plugin(state.properties(), release);
-            additions.forEach((key, value) -> {
-                if (!key.startsWith("property.") || state.properties().containsKey(key)
-                        || !Objects.equals(release.get(key), value) || !Objects.equals(planned.get(key), value)) {
-                    throw new ConfigurationException("Only absent validated release plugin properties may be inserted.");
-                }
-            });
-            var merged = new LinkedHashMap<>(state.properties());
-            merged.putAll(additions);
-            if (!merged.equals(planned)) {
-                throw new ConfigurationException("Plugin requires a complete migration plan before persistence.");
-            }
-        });
     }
 
     /**

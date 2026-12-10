@@ -2,7 +2,7 @@ name: Build and quality
 
 on:
   push:
-    branches: [ main, 'refactor/v4.1.0-review' ]
+    branches: [ main, 'refactor/v4.1.0-review', 'refactor/plugin-package-structure' ]
   pull_request:
   workflow_dispatch:
 
@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '26'
+          java-version: '27'
           cache: maven
       - name: Maven verification
         run: mvn --batch-mode --no-transfer-progress -Dquality.failOnViolation=true clean verify
@@ -35,7 +35,9 @@ jobs:
             com/towermarsh/opendata/config/model/AuthenticationType.html
             com/towermarsh/opendata/common/database/SqlScriptExecutor.html
             com/towermarsh/opendata/OpenData.html
-            com/towermarsh/opendata/plugin/neso/NesoCkanClient.html
+            com/towermarsh/opendata/config/ConfigurationRegistrationService.html
+            com/towermarsh/opendata/config/ConfigurationRecoveryService.html
+            com/towermarsh/opendata/plugin/electric/NesoCkanClient.html
             com/towermarsh/opendata/plugin/electricdemand/ElectricDemandPlugin.html
             com/towermarsh/opendata/plugin/electricsupply/ElectricSupplyPlugin.html
             com/towermarsh/opendata/plugin/octopus/common/transform/OctopusStatementParser.html
