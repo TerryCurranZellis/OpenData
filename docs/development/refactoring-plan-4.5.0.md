@@ -9,17 +9,17 @@ Review each row independently. Set decision to Approved, Rejected, Deferred or A
 
 | ID | Proposal | Evidence / risk | Recommendation | Decision | Reviewer notes |
 |---|---|---|---|---|---|
-| P6-001 | Consolidate compatible text validation via API ValidationRules | Source confirmed; medium: null, trim/strip, messages | Approve only behaviour-preserving subset | Proposed | |
-| P6-002 | Common three-count persistence result | Source confirmed; medium: Octopus negative counts, public type changes | Amend/assess caller compatibility | Proposed | |
-| P6-003 | API SHA-256 validation primitive | Source confirmed; medium: exception contract | Approve preserving behaviour | Proposed | |
-| P6-004 | Retain thin processed-file repositories | Already shared SQL; low | Retain | Proposed | |
-| P6-005 | Retain distinct metadata records | Source confirmed; domain distinctions | Retain | Proposed | |
-| P6-006 | Compare SQL identifier validation | Candidate; security-sensitive | Investigate only | Proposed | |
-| P6-007 | Retain application identity facade | ADR documents delegation | Retain; test packaging | Proposed | |
-| P6-008 | Audit remaining timeout/directory/default literals | Historical implementation documented | Investigate only | Proposed | |
-| P6-009 | Review Ofgem payment enum mapping | Candidate; domain semantics | Investigate only | Proposed | |
-| P6-010 | Audit Maven metadata | POM paths confirmed; contents not reviewed | Investigate only | Proposed | |
-| P6-011 | Flatten provider-local model/validate subpackages | Tree confirms remaining nested packages; ADR protects shared family hierarchies | Assess move impact first | Proposed | |
+| P6-001 | Consolidate compatible text validation via API ValidationRules | Source confirmed; medium: null, trim/strip, messages | Approve only behaviour-preserving subset | Proposed | Approved |
+| P6-002 | Common three-count persistence result | Source confirmed; medium: Octopus negative counts, public type changes | Amend/assess caller compatibility | Proposed | Approved |
+| P6-003 | API SHA-256 validation primitive | Source confirmed; medium: exception contract | Approve preserving behaviour | Proposed | Approved |
+| P6-004 | Retain thin processed-file repositories | Already shared SQL; low | Retain | Proposed | Approved |
+| P6-005 | Retain distinct metadata records | Source confirmed; domain distinctions | Retain | Proposed | Approved |
+| P6-006 | Compare SQL identifier validation | Candidate; security-sensitive | Investigate only | Proposed | Approved|
+| P6-007 | Retain application identity facade | ADR documents delegation | Retain; test packaging | Proposed |Approved |
+| P6-008 | Audit remaining timeout/directory/default literals | Historical implementation documented | Investigate only | Proposed | Deferred |
+| P6-009 | Review Ofgem payment enum mapping | Candidate; domain semantics | Investigate only | Proposed | Approved |
+| P6-010 | Audit Maven metadata | POM paths confirmed; contents not reviewed | Investigate only | Proposed | Approved |
+| P6-011 | Flatten provider-local model/validate subpackages | Tree confirms remaining nested packages; ADR protects shared family hierarchies | Assess move impact first | Proposed | Approved |
 
 ## Implementation sequence after approval
 1. Establish tests for current semantics (including null, Unicode whitespace, invalid hashes, negative and overflow counts).
