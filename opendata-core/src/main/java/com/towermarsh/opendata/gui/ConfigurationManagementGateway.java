@@ -33,7 +33,7 @@ import java.util.Map;
 
 /**
  * Loads safe installed and release configuration views and exports protected backups.
- * Delegates synchronisation to the shared Core services.
+ * Delegates synchronisation, editing and recovery to shared Core services.
  *
  * @author Terry Curran
  * @since 4.5.0
@@ -62,7 +62,8 @@ public final class ConfigurationManagementGateway {
                     ? source.loadApplicationProperties() : catalogue.loadApplicationProperties();
             sections.add(new ConfigurationManagementSnapshot.Section("application", "Application",
                     bootstrap.useDatabaseProperties() ? "SQL Server — stored properties" : "Classpath — stored properties",
-                    ConfigurationManagementComparison.compare(application, applicationDefaults, true)));
+                    ConfigurationManagementComparison.compare(application, applicationDefaults, true,
+                            session.encryptedApplicationKeys())));
             var runtime = ApplicationRuntimeConfiguration.load(
                     bootstrap.useDatabaseProperties() ? source : catalogue, Map.of());
             var effective = entries(bootstrap.useDatabaseProperties(), runtime).stream()
@@ -210,7 +211,7 @@ public final class ConfigurationManagementGateway {
                 "Database URL", ConfigurationDisplayMasker.MASKED_VALUE));
         result.add(new ConfigurationDisplayEntry(
                 "Database user", runtime.database().user()));
-        result.add(new ConfigurationDisplayEntry("Database password", "********"));
+        result.add(new ConfigurationDisplayEntry("Database password", ConfigurationDisplayMasker.MASKED_VALUE));
         result.add(new ConfigurationDisplayEntry(
                 "Database pool name", runtime.database().poolName()));
         result.add(new ConfigurationDisplayEntry(

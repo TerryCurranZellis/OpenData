@@ -23,7 +23,7 @@ import java.util.regex.Pattern;
  * @param trustServerCertificate whether to skip certificate-chain validation
  * @author Terry Curran
  * @since 4.0.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public record InitialisationRequest(
         String server,
@@ -124,6 +124,16 @@ public record InitialisationRequest(
             throw new IllegalArgumentException(label + " is required.");
         }
         return value;
+    }
+
+    /**
+     * Prevents accidental logging of either installation password.
+     *
+     * @return redacted installation request
+     */
+    @Override
+    public String toString() {
+        return "InitialisationRequest[protected]";
     }
 
 }

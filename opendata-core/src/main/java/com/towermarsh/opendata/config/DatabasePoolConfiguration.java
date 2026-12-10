@@ -66,4 +66,14 @@ public record DatabasePoolConfiguration(
         }
     }
 
+    /**
+     * Provides a diagnostic representation without JDBC URLs or credentials.
+     *
+     * @return redacted pool summary
+     */
+    @Override
+    public String toString() {
+        return "DatabasePoolConfiguration[protected]";
+    }
+
 }

@@ -50,12 +50,12 @@ public final class PluginRegistrationResolver {
     }
 
     /**
-     * Lists the packaged plugin catalogue in identifier order.
+     * Lists the packaged plugin catalogue in identifier order; an external-only installation has an empty catalogue.
      *
      * @return immutable packaged plugin descriptors
      */
     public List<PluginDescriptor> packagedPlugins() {
-        return new ClasspathPluginRegistry(classLoader).list();
+        return new ClasspathPluginRegistry(classLoader, true).list();
     }
 
     /**
@@ -75,6 +75,9 @@ public final class PluginRegistrationResolver {
      */
     public List<PluginRegistration> resolvePackaged(Collection<String> pluginIds) {
         Objects.requireNonNull(pluginIds, "pluginIds");
+        if (pluginIds.isEmpty()) {
+            return List.of();
+        }
         var catalog = new ClasspathPluginRegistry(classLoader);
         var source = new ClasspathConfigurationPropertiesSource(classLoader);
         var loader = new PropertiesPluginDefinitionLoader(source);

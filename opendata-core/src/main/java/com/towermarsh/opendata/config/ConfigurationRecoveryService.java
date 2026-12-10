@@ -8,11 +8,8 @@ import com.towermarsh.opendata.core.database.SQLServerResource;
 import com.towermarsh.opendata.exception.ConfigurationException;
 import java.io.IOException;
 import java.nio.file.Path;
-import java.time.Instant;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 
 /**
  * Shared CLI and GUI recovery operations. Preview is read-only; application
@@ -74,10 +71,9 @@ public final class ConfigurationRecoveryService {
             return Optional.empty();
         }
         var cipher = new AesConfigurationPasswordCipher();
-        var bootstrap = bootstrap(cipher, plan.before().applicationIncluded());
+        var bootstrap = ConfigurationMaintenance.bootstrap(cipher, plan.before().applicationIncluded());
         var codec = new ConfigurationBackupFile(cipher);
-        var target = Path.of("config", "backups", "opendata-" + plan.operation() + "-"
-                + Instant.now().toEpochMilli() + "-" + UUID.randomUUID());
+        var target = ConfigurationMaintenance.backupTarget(ApplicationBootstrapPropertiesLoader.DEFAULT_FILE, plan.operation());
         try (var database = SQLServerResource.initialise(bootstrap.toDatabasePoolConfiguration())) {
             var backup = codec.write(target, plan.before());
             new JdbcConfigurationSnapshotStore(database).recover(plan, backup, codec, cipher);
@@ -100,7 +96,7 @@ public final class ConfigurationRecoveryService {
         if (!application && !allPlugins && ids.isEmpty()) {
             throw new ConfigurationException("Select configuration to recover.");
         }
-        var bootstrap = bootstrap(cipher, application);
+        var bootstrap = ConfigurationMaintenance.bootstrap(cipher, application);
         try (var database = SQLServerResource.initialise(bootstrap.toDatabasePoolConfiguration())) {
             var snapshot = new JdbcConfigurationSnapshotStore(database).capture(application, ids, allPlugins);
             if (!application && snapshot.plugins().isEmpty()) {
@@ -110,22 +106,4 @@ public final class ConfigurationRecoveryService {
         }
     }
 
-    /**
-     * Resolves the installed database without permitting bootstrap changes.
-     *
-     * @param cipher installation cipher
-     * @param application include application scope
-     * @return resolved bootstrap
-     */
-    private static ApplicationBootstrapProperties bootstrap(ConfigurationPasswordCipher cipher, boolean application) {
-        var loader = new ApplicationBootstrapPropertiesLoader(cipher);
-        if (loader.initialisationRequested()) {
-            throw new ConfigurationException("Complete initial setup before recovery.");
-        }
-        var bootstrap = loader.load(Map.of());
-        if (application && !bootstrap.useDatabaseProperties()) {
-            throw new ConfigurationException("Application recovery requires database-backed settings.");
-        }
-        return bootstrap;
-    }
 }

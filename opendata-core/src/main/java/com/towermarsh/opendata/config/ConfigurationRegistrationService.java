@@ -9,11 +9,9 @@ import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.exception.ConfigurationException;
 import java.io.IOException;
 import java.nio.file.Path;
-import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.logging.Logger;
 
@@ -151,9 +149,6 @@ public final class ConfigurationRegistrationService {
      * @return new backup directory
      */
     private Path backupTarget(String purpose) {
-        var directory = Objects.requireNonNull(bootstrapLoader.filePath().toAbsolutePath().normalize().getParent(),
-                "configuration directory");
-        return directory.resolve("backups").resolve("opendata-" + purpose + "-"
-                + Instant.now().toEpochMilli() + "-" + UUID.randomUUID());
+        return ConfigurationMaintenance.backupTarget(bootstrapLoader.filePath(), purpose);
     }
 }

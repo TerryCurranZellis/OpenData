@@ -32,6 +32,8 @@
  * <li>{@link ConfigurationMergePlanner} &mdash; Pure additive merge and timeout alias migration planning.</li>
  * <li>{@link ConfigurationInspectionService} &mdash; Read-only installed configuration preview.</li>
  * <li>{@link ConfigurationPropertyReader} &mdash; Shared properties decoding and case-insensitive key normalisation.</li>
+ * <li>{@link ConfigurationMaintenance} &mdash; Shared installation guard and automatic backup paths.</li>
+ * <li>{@link ConfigurationValueProtection} &mdash; Shared diagnostic masking rules.</li>
  * <li>{@link ConfigurationRegistrationPlanner} &mdash; Plans additive installation seeding without replacing existing configuration.</li>
  * <li>{@link ConfigurationRegistrationService} &mdash; Insert-only registration, initial catalogue seeding and verified backups.</li>
  * <li>{@link HttpTimeoutProperties} &mdash; Normalises HTTP timeout aliases and configuration-layer precedence.</li>

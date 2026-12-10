@@ -9,7 +9,6 @@ import com.towermarsh.opendata.exception.ConfigurationException;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Exports a consistent, encrypted backup of selected installed SQL scopes.
@@ -37,14 +36,14 @@ public final class ConfigurationBackupService {
             throw new ConfigurationException("No configuration scope selected for backup.");
         }
         var cipher = new AesConfigurationPasswordCipher();
-        var loader = new ApplicationBootstrapPropertiesLoader(cipher);
-        if (loader.initialisationRequested()) {
-            throw new ConfigurationException("Complete initial setup before backing up installed configuration.");
-        }
-        var bootstrap = loader.load(Map.of());
+        // Backups may include SQL application rows even for a classpath-backed runtime.
+        var bootstrap = ConfigurationMaintenance.bootstrap(cipher, false);
         ConfigurationDatabaseSnapshot snapshot;
         try (var database = SQLServerResource.initialise(bootstrap.toDatabasePoolConfiguration())) {
             snapshot = new JdbcConfigurationSnapshotStore(database).capture(application, ids, allPlugins);
+        }
+        if (snapshot.applicationIncluded() && snapshot.application().isEmpty()) {
+            throw new ConfigurationException("No stored application configuration exists; select plugins only.");
         }
         if (!snapshot.applicationIncluded() && snapshot.plugins().isEmpty()) {
             throw new ConfigurationException("No registered configuration selected for backup.");

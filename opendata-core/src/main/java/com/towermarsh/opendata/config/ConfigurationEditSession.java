@@ -6,6 +6,8 @@ package com.towermarsh.opendata.config;
 
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Opaque captured configuration baseline for an editing session. Only
@@ -28,6 +30,19 @@ public final class ConfigurationEditSession {
     ConfigurationEditSession(ConfigurationDatabaseSnapshot baseline) {
         this.baseline = Objects.requireNonNull(baseline, "baseline");
         policy = new ConfigurationEditPolicy(baseline);
+    }
+
+    /**
+     * Returns only the names of SQL application properties marked encrypted.
+     * The captured ciphertext and raw encryption flags remain private.
+     *
+     * @return immutable set of protected property keys
+     */
+    public Set<String> encryptedApplicationKeys() {
+        return baseline.application().entrySet().stream()
+                .filter(entry -> entry.getValue().encrypted())
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toUnmodifiableSet());
     }
 
     /**

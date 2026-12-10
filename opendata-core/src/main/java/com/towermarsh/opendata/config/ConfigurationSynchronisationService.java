@@ -8,11 +8,8 @@ import com.towermarsh.opendata.core.database.SQLServerResource;
 import com.towermarsh.opendata.exception.ConfigurationException;
 import java.io.IOException;
 import java.nio.file.Path;
-import java.time.Instant;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 
 /**
  * Shared synchronisation workflow for CLI and GUI. Preview is read-only;
@@ -38,7 +35,7 @@ public final class ConfigurationSynchronisationService {
         if (!application && ids.isEmpty() && !allPlugins) {
             throw new ConfigurationException("Select configuration to synchronise.");
         }
-        var bootstrap = bootstrap(new AesConfigurationPasswordCipher(), application);
+        var bootstrap = ConfigurationMaintenance.bootstrap(new AesConfigurationPasswordCipher(), application);
         try (var database = SQLServerResource.initialise(bootstrap.toDatabasePoolConfiguration())) {
             var snapshot = new JdbcConfigurationSnapshotStore(database).capture(application, ids, allPlugins);
             return ConfigurationSynchronisationPlanner.plan(snapshot);
@@ -58,10 +55,9 @@ public final class ConfigurationSynchronisationService {
             return Optional.empty();
         }
         var cipher = new AesConfigurationPasswordCipher();
-        var bootstrap = bootstrap(cipher, plan.expected().applicationIncluded());
+        var bootstrap = ConfigurationMaintenance.bootstrap(cipher, plan.expected().applicationIncluded());
         var codec = new ConfigurationBackupFile(cipher);
-        var target = Path.of("config", "backups", "opendata-sync-"
-                + Instant.now().toEpochMilli() + "-" + UUID.randomUUID());
+        var target = ConfigurationMaintenance.backupTarget(ApplicationBootstrapPropertiesLoader.DEFAULT_FILE, "sync");
         try (var database = SQLServerResource.initialise(bootstrap.toDatabasePoolConfiguration())) {
             var store = new JdbcConfigurationSnapshotStore(database);
             var backup = codec.write(target, plan.expected());
@@ -70,24 +66,4 @@ public final class ConfigurationSynchronisationService {
         }
     }
 
-    /**
-     * Resolves the installation bootstrap without starting setup or permitting
-     * application synchronisation against a classpath-backed runtime.
-     *
-     * @param cipher existing installation cipher
-     * @param application whether application scope is selected
-     * @return resolved bootstrap
-     */
-    private static ApplicationBootstrapProperties bootstrap(ConfigurationPasswordCipher cipher,
-            boolean application) {
-        var loader = new ApplicationBootstrapPropertiesLoader(cipher);
-        if (loader.initialisationRequested()) {
-            throw new ConfigurationException("Complete initial setup before synchronising configuration.");
-        }
-        var bootstrap = loader.load(Map.of());
-        if (application && !bootstrap.useDatabaseProperties()) {
-            throw new ConfigurationException("Application synchronisation requires database-backed settings.");
-        }
-        return bootstrap;
-    }
 }

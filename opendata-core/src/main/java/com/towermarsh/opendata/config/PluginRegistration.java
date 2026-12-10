@@ -16,7 +16,7 @@ import java.util.Objects;
  * @param properties complete plugin definition properties
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public record PluginRegistration(
         PluginDescriptor descriptor,
@@ -26,5 +26,14 @@ public record PluginRegistration(
     public PluginRegistration {
         descriptor = Objects.requireNonNull(descriptor, "descriptor");
         properties = Map.copyOf(Objects.requireNonNull(properties, "properties"));
+    }
+    /**
+     * Prevents accidental diagnostic logging of raw configuration values.
+     *
+     * @return redacted registration summary
+     */
+    @Override
+    public String toString() {
+        return "PluginRegistration[id=" + descriptor.id() + ", properties=" + properties.size() + "]";
     }
 }

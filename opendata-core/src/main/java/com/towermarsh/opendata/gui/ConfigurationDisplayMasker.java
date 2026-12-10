@@ -6,7 +6,7 @@
 package com.towermarsh.opendata.gui;
 
 import java.util.List;
-import java.util.Locale;
+import com.towermarsh.opendata.config.ConfigurationValueProtection;
 import java.util.Map;
 import java.util.Objects;
 
@@ -19,7 +19,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 final class ConfigurationDisplayMasker {
 
@@ -32,10 +32,10 @@ final class ConfigurationDisplayMasker {
     }
 
     /**
-     * Entries.
+     * Builds sorted, masked display entries.
      *
-     * @param values value of values
-     * @return result of entries
+     * @param values raw properties
+     * @return safe display rows
      */
     static List<ConfigurationDisplayEntry> entries(Map<String, String> values) {
         var source = Map.copyOf(Objects.requireNonNull(values, "values"));
@@ -50,36 +50,13 @@ final class ConfigurationDisplayMasker {
     }
 
     /**
-     * Should mask.
+     * Determines whether a configuration value requires masking.
      *
-     * @param key input key
+     * @param key property key
      * @param values value of values
-     * @return result of should mask
+     * @return true when the value is protected
      */
     static boolean shouldMask(String key, Map<String, String> values) {
-        var normalised = Objects.requireNonNull(key, "key")
-                .trim().toLowerCase(Locale.ROOT);
-
-        if (normalised.contains("password")
-                || normalised.contains("passwd")
-                || normalised.contains("secret")
-                || normalised.contains("token")
-                || normalised.contains("credential")
-                || normalised.contains("api-key")
-                || normalised.contains("api_key")
-                || normalised.contains("apikey")) {
-            return true;
-        }
-
-        if (normalised.endsWith(".value")) {
-            var sensitiveKey = normalised.substring(0,
-                    normalised.length() - ".value".length()) + ".sensitive";
-            return values.entrySet().stream()
-                    .filter(entry -> entry.getKey().equalsIgnoreCase(sensitiveKey))
-                    .map(Map.Entry::getValue)
-                    .filter(Objects::nonNull)
-                    .anyMatch(value -> Boolean.parseBoolean(value.trim()));
-        }
-        return false;
+        return ConfigurationValueProtection.shouldMask(key, values);
     }
 }

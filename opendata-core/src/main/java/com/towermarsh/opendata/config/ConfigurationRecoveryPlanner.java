@@ -140,9 +140,10 @@ final class ConfigurationRecoveryPlanner {
                 if (!cipher.isEncrypted(property.value())) {
                     throw new ConfigurationException("Invalid saved application encryption flag.");
                 }
-                cipher.decrypt(property.value());
+                values.put(key, cipher.decrypt(property.value()));
+            } else {
+                values.put(key, property.value());
             }
-            values.put(key, property.value());
         });
         ConfigurationSynchronisationPlanner.validateApplication(values);
     }
@@ -164,7 +165,8 @@ final class ConfigurationRecoveryPlanner {
         if (!descriptor.implementationClass().equals(release.descriptor().implementationClass())
                 || !id.equals(raw.get("plugin.id"))
                 || !descriptor.implementationClass().equals(raw.get("plugin.implementation-class"))
-                || !Integer.toString(descriptor.configurationVersion()).equals(raw.getOrDefault("plugin.configuration-version", "1"))) {
+                || !Integer.toString(descriptor.configurationVersion()).equals(raw.getOrDefault("plugin.configuration-version", "1"))
+                || !Boolean.toString(descriptor.enabled()).equalsIgnoreCase(raw.getOrDefault("plugin.enabled", "true"))) {
             throw new ConfigurationException("Backup registry and plugin definition disagree for " + id);
         }
         ConfigurationMigrationRegistry.validate(id, before.descriptor().configurationVersion(),

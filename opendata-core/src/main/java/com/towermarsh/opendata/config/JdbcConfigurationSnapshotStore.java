@@ -18,8 +18,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Transaction-scoped reads and guarded synchronisation persistence for configuration
- * management. Existing registration paths remain separate until phase 3F.
+ * Transaction-scoped reads and guarded registration, synchronisation, editing and recovery persistence.
  *
  * @author Terry Curran
  * @since 4.5.0

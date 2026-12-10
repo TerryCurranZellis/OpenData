@@ -12,7 +12,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * Builds safe display rows for the phase-two read-only catalogue comparison.
+ * Builds safe display rows for the installed/release catalogue comparison.
  * Raw key differences are intentionally not interpreted as migration actions.
  *
  * @author Terry Curran
@@ -29,6 +29,7 @@ final class ConfigurationManagementComparison {
             "execution.max-parallel-plugins", "execution.shutdown-timeout-seconds",
             "logging.directory", "logging.file-limit-bytes", "logging.file-count", "logging.append");
 
+    /** Prevents instantiation of the static comparison utility. */
     private ConfigurationManagementComparison() {
     }
 
@@ -125,9 +126,6 @@ final class ConfigurationManagementComparison {
                 || name.contains("key-file") || name.contains("credential")) {
             return true;
         }
-        if (hasSecretText(current.get(key)) || hasSecretText(defaults.get(key))) {
-            return true;
-        }
         if (application) {
             return !SAFE_APPLICATION_KEYS.contains(name);
         }
@@ -137,19 +135,4 @@ final class ConfigurationManagementComparison {
                         current.get(name.substring(0, name.length() - 6) + ".sensitive")));
     }
 
-    /**
-     * Detects common embedded credential markers as a defensive precaution.
-     * @param value candidate raw property value
-     * @return true if a credential marker is detected
-     */
-    private static boolean hasSecretText(String value) {
-        if (value == null) {
-            return false;
-        }
-        var lower = value.toLowerCase(Locale.ROOT);
-        return lower.startsWith("{enc") || lower.contains("password=")
-                || lower.contains("token=") || lower.contains("secret=")
-                || lower.contains("authorization:") || lower.contains("bearer ")
-                || lower.contains("://") && (lower.contains("@") || lower.contains("?"));
-    }
 }

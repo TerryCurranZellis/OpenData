@@ -131,4 +131,14 @@ public record ApplicationBootstrapProperties(
                 properties.bool("use-database-properties", useDatabaseProperties));
     }
 
+    /**
+     * Provides a diagnostic representation without connection details or credentials.
+     *
+     * @return redacted bootstrap summary
+     */
+    @Override
+    public String toString() {
+        return "ApplicationBootstrapProperties[protected]";
+    }
+
 }

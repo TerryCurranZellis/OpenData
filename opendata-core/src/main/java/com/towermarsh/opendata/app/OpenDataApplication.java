@@ -15,6 +15,7 @@ import com.towermarsh.opendata.config.ApplicationRuntimeConfiguration;
 import com.towermarsh.opendata.config.ClasspathConfigurationPropertiesSource;
 import com.towermarsh.opendata.config.ConfigurationPasswordCipher;
 import com.towermarsh.opendata.config.ConfigurationRegistrationService;
+import com.towermarsh.opendata.config.ConfigurationValueProtection;
 import com.towermarsh.opendata.config.ConfigurationDefaultsExporter;
 import com.towermarsh.opendata.config.ConfigurationBackupService;
 import java.time.Instant;
@@ -233,7 +234,8 @@ public class OpenDataApplication {
         System.out.println();
 
         properties.forEach((key, value)
-                -> System.out.printf("%-35s = %s%n", key, value));
+                -> System.out.printf("%-35s = %s%n", key,
+                        ConfigurationValueProtection.shouldMask(key, properties) ? "********" : value));
 
         System.out.println();
         noteIgnoredParallelism(arguments);

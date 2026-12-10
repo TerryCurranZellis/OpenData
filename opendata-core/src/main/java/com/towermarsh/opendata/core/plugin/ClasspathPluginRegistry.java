@@ -35,9 +35,9 @@ import java.util.Properties;
  */
 public final class ClasspathPluginRegistry implements PluginRegistry {
 
-    private static String INDEX_RESOURCE
+    private static final String INDEX_RESOURCE
             = "config/plugins/index.properties";
-    private static String PLUGIN_RESOURCE_PATTERN
+    private static final String PLUGIN_RESOURCE_PATTERN
             = "config/plugins/%s.properties";
 
     private final Map<String, PluginDescriptor> plugins;
@@ -55,8 +55,19 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
      * @param classLoader class loader containing plugin resources
      */
     public ClasspathPluginRegistry(ClassLoader classLoader) {
+        this(classLoader, false);
+    }
+
+    /**
+     * Loads a catalogue, optionally permitting an external-only installation.
+     * Damaged or duplicate packaged indexes are still rejected.
+     *
+     * @param classLoader class loader containing plugin resources
+     * @param allowMissing whether an absent index means no packaged plugins
+     */
+    public ClasspathPluginRegistry(ClassLoader classLoader, boolean allowMissing) {
         Objects.requireNonNull(classLoader, "classLoader");
-        this.plugins = loadPlugins(classLoader);
+        this.plugins = loadPlugins(classLoader, allowMissing);
     }
 
     /**
@@ -109,9 +120,9 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
      * @return result of load plugins
      */
     private static Map<String, PluginDescriptor> loadPlugins(
-            ClassLoader classLoader) {
+            ClassLoader classLoader, boolean allowMissing) {
         var result = new LinkedHashMap<String, PluginDescriptor>();
-        var indexes = loadRequiredIndexes(classLoader);
+        var indexes = loadIndexes(classLoader, allowMissing);
 
         for (var entry : indexes.entrySet()) {
             Arrays.stream(required(entry.getValue(), "plugins").split(","))
@@ -156,7 +167,7 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
      * @param classLoader input class loader
      * @return result of load required indexes
      */
-    private static Map<String, Properties> loadRequiredIndexes(ClassLoader classLoader) {
+    private static Map<String, Properties> loadIndexes(ClassLoader classLoader, boolean allowMissing) {
         var indexes = new LinkedHashMap<String, Properties>();
         Enumeration<java.net.URL> resources;
         try {
@@ -173,7 +184,7 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
             indexes.put(resourceName, loadRequiredProperties(resourceName, resource));
         }
 
-        if (indexes.isEmpty()) {
+        if (indexes.isEmpty() && !allowMissing) {
             throw new PluginRegistryException(
                     "Plugin registry resource was not found: " + INDEX_RESOURCE);
         }

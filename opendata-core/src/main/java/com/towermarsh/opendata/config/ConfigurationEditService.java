@@ -9,12 +9,10 @@ import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.exception.ConfigurationException;
 import java.io.IOException;
 import java.nio.file.Path;
-import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 
 /**
  * Validates ordinary GUI edits and applies only explicitly changed existing
@@ -61,17 +59,9 @@ public final class ConfigurationEditService {
             return Optional.empty();
         }
         var cipher = new AesConfigurationPasswordCipher();
-        var loader = new ApplicationBootstrapPropertiesLoader(cipher);
-        if (loader.initialisationRequested()) {
-            throw new ConfigurationException("Complete initial setup before editing configuration.");
-        }
-        var bootstrap = loader.load(Map.of());
-        if (expected.applicationIncluded() && !bootstrap.useDatabaseProperties()) {
-            throw new ConfigurationException("Application edits require database-backed settings.");
-        }
+        var bootstrap = ConfigurationMaintenance.bootstrap(cipher, expected.applicationIncluded());
         var codec = new ConfigurationBackupFile(cipher);
-        var target = Path.of("config", "backups", "opendata-edit-"
-                + Instant.now().toEpochMilli() + "-" + UUID.randomUUID());
+        var target = ConfigurationMaintenance.backupTarget(ApplicationBootstrapPropertiesLoader.DEFAULT_FILE, "edit");
         try (var database = SQLServerResource.initialise(bootstrap.toDatabasePoolConfiguration())) {
             var backup = codec.write(target, expected);
             new JdbcConfigurationSnapshotStore(database).applyEdits(expected, scope, changes, backup, codec);

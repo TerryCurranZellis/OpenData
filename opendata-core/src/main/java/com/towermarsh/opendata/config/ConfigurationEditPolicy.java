@@ -5,7 +5,6 @@
 package com.towermarsh.opendata.config;
 
 import java.util.LinkedHashMap;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -142,13 +141,6 @@ final class ConfigurationEditPolicy {
      * @return true if no prohibited marker is present
      */
     static boolean safeValue(String value) {
-        if (value == null) {
-            return false;
-        }
-        var lower = value.toLowerCase(Locale.ROOT);
-        return !lower.contains("{aes}") && !lower.contains("{enc}") && !lower.contains("password=")
-                && !lower.contains("token=") && !lower.contains("secret=")
-                && !lower.contains("authorization:") && !lower.contains("bearer ")
-                && !(lower.contains("://") && (lower.contains("@") || lower.contains("?")));
+        return value != null && !ConfigurationValueProtection.containsSecretMarker(value);
     }
 }

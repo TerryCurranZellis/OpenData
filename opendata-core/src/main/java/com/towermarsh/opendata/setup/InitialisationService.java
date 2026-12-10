@@ -15,7 +15,6 @@ import com.towermarsh.opendata.config.PluginConfigurationDirectoryScanner;
 import com.towermarsh.opendata.config.PluginRegistration;
 import com.towermarsh.opendata.config.PluginRegistrationResolver;
 import com.towermarsh.opendata.core.database.SQLServerResource;
-import com.towermarsh.opendata.core.plugin.PluginRegistryException;
 import com.towermarsh.opendata.plugin.PluginDescriptor;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -137,17 +136,8 @@ public final class InitialisationService {
      */
     public List<PluginRegistration> resolvePlugins() {
         Map<String, PluginRegistration> registrations = new LinkedHashMap<>();
-        try {
-            for (var packaged : resolver.resolveAllPackaged()) {
-                registrations.put(packaged.descriptor().id(), packaged);
-            }
-        } catch (PluginRegistryException exception) {
-            // An external-only installation has no packaged registry index.
-            // Do not suppress damaged or inconsistent packaged indexes.
-            if (exception.getMessage() == null || !exception.getMessage().startsWith(
-                    "Plugin registry resource was not found: config/plugins/index.properties")) {
-                throw exception;
-            }
+        for (var packaged : resolver.resolveAllPackaged()) {
+            registrations.put(packaged.descriptor().id(), packaged);
         }
         Map<String, Path> paths = new LinkedHashMap<>();
         for (var file : scanner.scan()) {
