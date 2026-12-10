@@ -16,7 +16,7 @@ Review each row independently. Set decision to Approved, Rejected, Deferred or A
 | P6-005 | Retain distinct metadata records | Source confirmed; domain distinctions | Retain | Approved | Approved |
 | P6-006 | Compare SQL identifier validation | Candidate; security-sensitive | Investigate only | Approved | Approved |
 | P6-007 | Retain application identity facade | ADR documents delegation | Retain; test packaging | Approved | Approved |
-| P6-008 | Audit remaining timeout/directory/default literals | Historical implementation documented | Investigate only | Deferred | Deferred |
+| P6-008 | Audit remaining timeout/directory/default literals | Historical implementation documented | Investigate only | Deferred | Approved |
 | P6-009 | Review Ofgem payment enum mapping | Candidate; domain semantics | Investigate only | Approved | Approved |
 | P6-010 | Audit Maven metadata | POM paths confirmed; contents not reviewed | Investigate only | Approved | Approved |
 | P6-011 | Flatten provider-local model/validate subpackages | Tree confirms remaining nested packages; ADR protects shared family hierarchies | Assess move impact first | Approved | Approved |
@@ -69,9 +69,9 @@ The new generic method translates checked and unchecked conversion failures into
 
 | ID | Candidate | Evidence and proposed approach | Decision |
 |---|---|---|---|
-| P6-012 | Common FileArchives and PathDigestSupport | Both own JDK filesystem operations. Consider FileOperations for listing/counting/path names/archive moves, with digest computation either retained or moved into a cohesive digest helper. Preserve exception and archive contracts. | Proposed |
-| P6-013 | API HttpRequests and Common HttpRequestHeaders | Common header helper filters stale User-Agent and sets application identity; API already owns shared request execution. Consider API header application, preserving Core explicit override policy and existing header tests. No timeout/default changes (P6-008 deferred). | Proposed |
-| P6-014 | PluginPropertyType and PropertiesPluginDefinitionLoader | Loader has type switch covering 11 declared types; consider enum-owned conversion/validation or shared converter registry. Preserve blank handling, boolean diagnostic cause chain and persisted format; do not change types or defaults. | Proposed |
+| P6-012 | Common FileArchives and PathDigestSupport | Both own JDK filesystem operations. Consider FileOperations for listing/counting/path names/archive moves, with digest computation either retained or moved into a cohesive digest helper. Preserve exception and archive contracts. | Approved |
+| P6-013 | API HttpRequests and Common HttpRequestHeaders | Common header helper filters stale User-Agent and sets application identity; API already owns shared request execution. Consider API header application, preserving Core explicit override policy and existing header tests. No timeout/default changes (P6-008 deferred). | Approved |
+| P6-014 | PluginPropertyType and PropertiesPluginDefinitionLoader | Loader has type switch covering 11 declared types; consider enum-owned conversion/validation or shared converter registry. Preserve blank handling, boolean diagnostic cause chain and persisted format; do not change types or defaults. | Approved |
 | P6-015 | InitialisationRequest and SqlNames | Existing grammars differ: setup requires leading letter, general SQL names permit underscore. Covered by approved P6-006 in Batch 6.3; do not unify grammar silently. | Covered by P6-006 |
 | P6-016 | DiscoveryTextNormalizer / CollectionCopies / ExceptionMessages | Source reviewed: different responsibilities (search token policy, immutable collection copying, root cause traversal). Retain distinct, avoid generic utility dumping ground. | Proposed retain |
 
