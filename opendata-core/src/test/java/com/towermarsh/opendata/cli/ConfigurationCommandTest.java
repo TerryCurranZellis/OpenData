@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verifies the ADR-0070 phase-one CLI contract.
+ * Verifies the ADR-0070 configuration CLI contract.
  *
  * @author Terry Curran
  * @since 4.5.0
@@ -128,15 +128,19 @@ class ConfigurationCommandTest {
         processor.printHelp(new PrintWriter(output));
         assertTrue(output.toString().contains("--sync-config"));
         assertTrue(output.toString().contains("--config-dir"));
-        assertTrue(output.toString().contains("export-config, check-config and sync-config available"));
+        assertTrue(output.toString().contains("import-config and reset-config available"));
     }
 
-    /** Unimplemented restore/reset dispatch fails closed without opening SQL Server. */
+    /**
+     * Refuses an absent backup before any SQL connection is opened.
+     * @param directory temporary test directory
+     */
     @Test
-    void doesNotExecuteUnimplementedConfigurationOperations() throws Exception {
-        var arguments = processor.parse(new String[]{"--application", "--reset-config", "--confirm"});
-        assertEquals(ExecutionStatus.CONFIGURATION_ERROR,
-                new OpenDataApplication().start(arguments, processor));
+    @SuppressWarnings("ThrowableResultIgnored")
+    void rejectsMissingRestoreBackup(@TempDir Path directory) {
+        var arguments = processor.parse(new String[]{"--application", "--import-config",
+                "--config-dir", directory.resolve("missing").toString(), "--dry-run"});
+        assertThrows(java.io.IOException.class, () -> new OpenDataApplication().start(arguments, processor));
     }
     /** Executes the application-only default export without SQL Server. */
     @Test

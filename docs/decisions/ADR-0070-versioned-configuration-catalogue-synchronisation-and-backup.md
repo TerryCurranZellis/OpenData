@@ -293,3 +293,68 @@ Restore, reset, secure credential editing and registration/setup integration
 remain outside this batch. Backup restoration is still pending phase 3E.
 Maven, SpotBugs, Javadoc generation and live SQL transaction/JavaFX acceptance
 remain to be verified locally.
+
+## Phase 3E — Authenticated import, restore and operational reset
+
+`--import-config --config-dir <backup-directory>` and `--reset-config` are
+implemented. Both require an explicit scope and either `--dry-run` for a
+read-only preview or `--confirm` for writes. GUI File > Restore configuration
+(Ctrl+O) and its toolbar icon restore the selected Application, Plugins folder
+or individual registered plugin. Configuration > Reset selected operational
+values to defaults remains menu-only. Both preview the exact selected scope;
+Cancel is the default button and no write occurs without explicit confirmation.
+Pending ordinary edits must be applied or discarded before recovery.
+
+The format-one AES-GCM backup container remains unchanged. The new reader
+authenticates the entire payload using the original installation key, checks
+the format, creation timestamp, required scope and registry fields, and
+reconstructs the raw snapshot including encryption flags. The canonical
+snapshot representation must match the decoded fields. Ordinary release-default
+exports are not importable backups. The preview shows source application
+version and UTC creation time, affected keys, registry changes and plugin
+version transitions without printing property values.
+
+Restore is deliberately restricted to the same SQL Server identity and database,
+with coverage of every selected scope. Extra source scopes are not applied.
+Only already-registered plugins with matching implementation identities are
+restored. Saved application values and encryption flags, plugin properties,
+registry display metadata, enabled state and supported configuration versions
+are restored exactly; keys absent in the saved selected scope are removed.
+Application database routing and the database/classpath configuration-source
+switch must be unchanged. The existing runtime and provider validators check
+the proposed configuration; saved individually encrypted application values
+must also be decryptable. Saved credentials may require a corresponding
+database login at restart. A confirmed rollback to a supported earlier plugin
+version is permitted, unlike ordinary synchronisation. Unsupported versions
+and incompatible implementations fail closed. Changed external plugin
+definitions require a provider-specific recovery workflow; restore does not
+re-register plugins, create schemas, restore ETL data or modify bootstrap/key
+files. The source application version is informational; compatibility depends
+on the backup format, supported plugin configuration versions and validation.
+
+Reset intentionally covers the same allowlisted existing non-sensitive
+operational values as ordinary editing. It restores their packaged defaults,
+not credentials, account details, arbitrary SQL identifiers, endpoint or
+registry metadata, versions, encryption flags or unknown keys. Missing
+properties remain the responsibility of synchronisation. Bundled plugins must
+be at the current release configuration version. A selection containing an
+external plugin is rejected rather than silently partially reset. Review
+location, date and filesystem defaults carefully; they may differ from the
+installation's operational needs.
+
+Both operations create a new verified encrypted pre-change backup under
+`config/backups/opendata-restore-<timestamp>-<uuid>/` or
+`config/backups/opendata-reset-<timestamp>-<uuid>/`. The original source
+backup is never overwritten. The immutable plan is revalidated against the
+locked destination inside one transaction, after the pre-change backup has
+been authenticated and matched to the captured state. Only property
+differences are persisted. Registry metadata and versions are updated in the
+same transaction when restoration requires them. Failures roll back;
+stale state requires a fresh preview. No-op recovery writes nothing and
+creates no backup. Stop other OpenData processes during maintenance and
+restart for application-level changes.
+
+Phase 3E introduces no database schema or Maven dependency changes.
+The remaining work is initialisation/registration integration (3F) and
+final review/acceptance (3G). Maven, SpotBugs, Javadoc generation and live
+SQL Server/JavaFX acceptance remain to be verified locally.

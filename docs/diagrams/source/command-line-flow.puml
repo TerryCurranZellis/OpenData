@@ -20,8 +20,16 @@ if (ADR-0070 configuration command?) then (yes)
     else (preview/no changes)
       :Report key differences without writes;
     endif
-  else (pending)
-    :Report unavailable; no writes;
+  else (restore/reset)
+    :Authenticate source backup if restoring;
+    :Capture destination and validate recovery plan;
+    if (Confirmed write with changes?) then (yes)
+      :Create verified encrypted pre-change backup;
+      :Lock and revalidate destination;
+      :Commit validated property and registry differences;
+    else (preview/no changes)
+      :Report differences without writes;
+    endif
   endif
 elseif (Help or About?) then (yes)
   :Display information without SQL Server;

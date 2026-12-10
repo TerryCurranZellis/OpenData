@@ -86,11 +86,23 @@ key-only report. Resolve unsupported versions, conflicting timeout aliases
 or missing account settings before applying. Run
 `opendata --application --plugin all --sync-config` to create the verified
 AES-encrypted pre-change snapshot and commit the validated changes. Retain the
-backup and separate installation key; GUI/CLI restore remains pending. Repeat
+backup and separate installation key; GUI/CLI restore supports compatible same-database scopes. Repeat
 the preview to verify no changes remain and restart OpenData. On failure,
 check the log and inspect the current configuration before retrying; do not
 re-register a customised definition as a shortcut.
 
 ## Ordinary configuration changes
 
-Stop other OpenData instances. In Settings, Check and select a scope, edit supported existing values and review the Pending value column. Apply validates the whole selected scope and writes a verified encrypted pre-change backup under `config/backups/opendata-edit-<timestamp>-<uuid>/`. On failure, retain pending values for correction or discard and Check again if the baseline is stale. Verify the stored values and restart for application settings. Restore remains pending; keep a normal SQL Server backup.
+Stop other OpenData instances. In Settings, Check and select a scope, edit supported existing values and review the Pending value column. Apply validates the whole selected scope and writes a verified encrypted pre-change backup under `config/backups/opendata-edit-<timestamp>-<uuid>/`. On failure, retain pending values for correction or discard and Check again if the baseline is stale. Verify the stored values and restart for application settings. Keep a normal SQL Server backup independently of configuration recovery.
+
+## Configuration recovery
+
+Stop other OpenData instances and retain a normal database backup. Select the
+original encrypted configuration snapshot and run the selected restore command
+with `--dry-run`. Review affected keys and saved versions. If compatible,
+repeat with `--confirm`. A new verified pre-change backup is mandatory; retain
+it and the source. Use reset preview/confirmation only for supported installed
+operational settings, not credentials or registration. Verify the result and
+restart for application-level changes. On failure inspect the current
+configuration before retrying. A stale preview requires recapture; do not
+manually edit the encrypted container.

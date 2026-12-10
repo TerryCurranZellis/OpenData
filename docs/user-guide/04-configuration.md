@@ -54,7 +54,7 @@ provides equivalent Export defaults and Backup commands. Default exports
 contain no installation secrets; backups contain an authenticated encrypted
 snapshot, not editable plaintext property files. Keep the external AES key
 separately and protect backup directories. The backup is verified before
-publication. Synchronise is now available. Run a preview first; confirmed synchronisation creates a verified encrypted backup, preserves local settings and applies supported migrations atomically. Stop other OpenData processes during maintenance. Restore and reset are not available yet.
+publication. Synchronise is now available. Run a preview first; confirmed synchronisation creates a verified encrypted backup, preserves local settings and applies supported migrations atomically. Stop other OpenData processes during maintenance. Restore and operational reset are available with a preview, explicit confirmation and a verified pre-change backup.
 Do not re-register a customised plugin merely to add new release properties.
 
 ## Security and migrations
@@ -66,3 +66,7 @@ See the [full configuration reference](../reference/configuration-reference.md) 
 ### Editing installed configuration
 
 Open File > Settings, select Application or an individual synchronised bundled plugin, and double-click an eligible non-sensitive property (or use F2). Pending values are not persisted until Apply (Ctrl+S). Apply validates the selected scope and creates a verified encrypted backup before a guarded transaction. Discard clears pending edits only. Missing values, credentials and structural configuration are not editable through this ordinary editor. Restart OpenData after application-level changes.
+
+### Restoring or resetting installed configuration
+
+Use Settings > File > Restore configuration to select an authenticated encrypted backup for the selected scope, or Configuration > Reset selected operational values to defaults to replace supported installed non-sensitive values. Restore requires the original AES key and same database/registered implementation identities. Reset preserves protected settings, metadata and unknown keys. Neither operation recreates plugins or changes bootstrap files. Preview, confirm and retain the automatically created pre-change backup. Restart after application-level changes.

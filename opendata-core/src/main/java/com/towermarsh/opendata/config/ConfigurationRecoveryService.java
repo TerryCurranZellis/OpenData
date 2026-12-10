@@ -38,7 +38,12 @@ public final class ConfigurationRecoveryService {
             List<String> ids, boolean allPlugins) throws IOException {
         var cipher = new AesConfigurationPasswordCipher();
         var saved = new ConfigurationBackupFile(cipher).read(directory);
-        return ConfigurationRecoveryPlanner.restore(capture(cipher, application, ids, allPlugins), saved, cipher);
+        var plan = ConfigurationRecoveryPlanner.restore(capture(cipher, application, ids, allPlugins), saved.snapshot(), cipher);
+        var report = new java.util.ArrayList<String>();
+        report.add("Backup application version: " + saved.version());
+        report.add("Backup created (UTC): " + saved.createdAt());
+        report.addAll(plan.report());
+        return new ConfigurationRecoveryPlan(plan.before(), plan.after(), plan.operation(), report);
     }
 
     /**

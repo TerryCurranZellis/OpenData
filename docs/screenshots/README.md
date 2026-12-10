@@ -35,6 +35,8 @@ Before release, replace all mandatory placeholders; review every capture for cre
 
 All 25 PNGs are placeholders until replaced with reviewed actual captures. Use the same public-data demonstration and approved 4.5.0 build throughout.
 
-ADR-0070: refresh `gui-main-window.png` (no main-window Save button), `gui-settings.png` (Configuration Management with Check, Synchronise, Export and Backup) and `gui-plugin-detail.png` if changed. The [capture plan, section E](../development/gui-screenshot-plan.md#e-adr-0070-additional-configuration-management-captures) lists 15 additional reserved filenames, twelve current after phase 3D verification and three deferred. Additional files are not yet linked as images in manuals and no fabricated captures are included. Supply reviewed real PNGs before adding image references.
+ADR-0070: refresh `gui-main-window.png` (no main-window Save button), `gui-settings.png` (Configuration Management with Check, Synchronise, Export and Backup) and `gui-plugin-detail.png` if changed. The [capture plan, section E](../development/gui-screenshot-plan.md#e-adr-0070-additional-configuration-management-captures) lists 15 additional reserved filenames, fourteen current after phase 3E verification and one deferred. Additional files are not yet linked as images in manuals and no fabricated captures are included. Supply reviewed real PNGs before adding image references.
 
 Phase 3D: refresh the Settings and plugin configuration images with the Pending value column. Capture the two reserved editing screenshots after validating Apply/Discard and invalid-value handling locally.
+
+Phase 3E: refresh Settings and Configuration menu screenshots with Restore and Reset enabled when idle; capture the two reserved recovery confirmation screenshots after local verification. Only `gui-config-init-backup.png` remains deferred.

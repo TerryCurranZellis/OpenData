@@ -278,6 +278,63 @@ class JdbcConfigurationSnapshotStoreTest {
     }
 
     /**
+     * Verifies reset commits an existing operational replacement under locks.
+     * @throws Exception on fixture or transaction failure
+     */
+    @Test
+    void commitsRecoveryReset() throws Exception {
+        var expected = mockCompleteApplication();
+        var plan = ConfigurationRecoveryPlanner.reset(expected);
+        var codec = codec();
+        var backup = codec.write(directory.resolve("reset-backup"), expected);
+        when(connection.prepareStatement(contains("UPDATE core.application_property"))).thenReturn(insert);
+        when(insert.executeUpdate()).thenReturn(1);
+        new JdbcConfigurationSnapshotStore(database).recover(plan, backup, codec, new AesConfigurationPasswordCipher());
+        verify(insert).setString(1, "10");
+        verify(insert).setBoolean(2, false);
+        verify(insert).setString(3, "logging.file-count");
+        verify(connection).commit();
+        verify(connection, never()).rollback();
+    }
+
+    /**
+     * Checks recovery rollback after an existing-row update fails.
+     * @throws Exception on fixture failure
+     */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void rollsBackRecovery() throws Exception {
+        var expected = mockCompleteApplication();
+        var plan = ConfigurationRecoveryPlanner.reset(expected);
+        var codec = codec();
+        var backup = codec.write(directory.resolve("reset-backup"), expected);
+        when(connection.prepareStatement(contains("UPDATE core.application_property"))).thenReturn(insert);
+        when(insert.executeUpdate()).thenThrow(new SQLException("simulated failure"));
+        assertThrows(DatabaseAccessException.class, () -> new JdbcConfigurationSnapshotStore(database)
+                .recover(plan, backup, codec, new AesConfigurationPasswordCipher()));
+        verify(connection).rollback();
+        verify(connection, never()).commit();
+    }
+
+    /**
+     * Checks recovery refuses a stale destination before any SQL updates.
+     * @throws Exception on fixture failure
+     */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void refusesStaleRecovery() throws Exception {
+        mockRead("30");
+        var expected = snapshot("20");
+        var plan = new ConfigurationRecoveryPlan(expected, snapshot("10"), "restore", java.util.List.of());
+        var codec = codec();
+        var backup = codec.write(directory.resolve("restore-backup"), expected);
+        assertThrows(ConfigurationException.class, () -> new JdbcConfigurationSnapshotStore(database)
+                .recover(plan, backup, codec, new AesConfigurationPasswordCipher()));
+        verify(connection, never()).prepareStatement(contains("UPDATE core.application_property"));
+        verify(connection).rollback();
+    }
+
+    /**
      * Mocks a complete application snapshot missing just one release default.
      *
      * @return raw snapshot represented by the mock rows

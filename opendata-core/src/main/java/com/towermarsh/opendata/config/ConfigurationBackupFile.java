@@ -100,7 +100,7 @@ final class ConfigurationBackupFile {
      * @throws IOException if the file cannot be read or differs
      */
     void verify(Path directory, ConfigurationDatabaseSnapshot expected) throws IOException {
-        if (!read(directory).equals(expected)) {
+        if (!read(directory).snapshot().equals(expected)) {
             throw new ConfigurationException("Backup does not match the expected configuration snapshot.");
         }
     }
@@ -110,10 +110,10 @@ final class ConfigurationBackupFile {
      * the Core recovery boundary. Release catalogues are not backup files.
      *
      * @param directory backup directory
-     * @return validated decoded snapshot
+     * @return authenticated metadata and decoded snapshot
      * @throws IOException on read failure
      */
-    ConfigurationDatabaseSnapshot read(Path directory) throws IOException {
+    DecodedBackup read(Path directory) throws IOException {
         var outer = new Properties();
         try (var reader = Files.newBufferedReader(directory.resolve(FILE_NAME), StandardCharsets.UTF_8)) {
             outer.load(reader);
@@ -132,13 +132,29 @@ final class ConfigurationBackupFile {
                 || !(payload.remove("backup.created-at") instanceof String created)) {
             throw new ConfigurationException("Invalid authenticated backup metadata.");
         }
+        Instant timestamp;
         try {
-            Instant.parse(created);
+            timestamp = Instant.parse(created);
         } catch (RuntimeException exception) {
             throw new ConfigurationException("Invalid authenticated backup timestamp.");
         }
         var values = new java.util.LinkedHashMap<String, String>();
         payload.forEach((key, value) -> values.put((String) key, (String) value));
-        return ConfigurationBackupDecoder.decode(values);
+        return new DecodedBackup(version, timestamp, ConfigurationBackupDecoder.decode(values));
+    }
+
+    /**
+     * Authenticated backup content for internal recovery only.
+     * @param version source application version
+     * @param createdAt authenticated creation timestamp
+     * @param snapshot decoded configuration
+     */
+    record DecodedBackup(String version, Instant createdAt, ConfigurationDatabaseSnapshot snapshot) {
+
+        /** @return redacted diagnostic representation */
+        @Override
+        public String toString() {
+            return "DecodedBackup[protected]";
+        }
     }
 }

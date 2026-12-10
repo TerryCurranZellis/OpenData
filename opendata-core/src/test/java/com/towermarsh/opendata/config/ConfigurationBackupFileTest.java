@@ -51,6 +51,7 @@ class ConfigurationBackupFileTest {
         }
         assertFalse(snapshot.toString().contains("private-plugin-value"));
         codec.verify(target, snapshot);
+        assertEquals(snapshot, codec.read(target).snapshot());
         assertThrows(IOException.class, () -> codec.write(target, snapshot));
         assertThrows(ConfigurationException.class, () -> codec.verify(target, snapshot("changed-value")));
     }
@@ -111,6 +112,23 @@ class ConfigurationBackupFileTest {
         var codec = codec("key", (byte) 1);
         var root = directory.toAbsolutePath().getRoot();
         assertThrows(IOException.class, () -> codec.write(root, snapshot("secret")));
+    }
+
+    /** Rejects incomplete or ambiguous authenticated snapshot fields. */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void rejectsMalformedSnapshot() {
+        var original = snapshot("private-plugin-value");
+        var raw = new java.util.LinkedHashMap<>(original.payload());
+        assertEquals(original, ConfigurationBackupDecoder.decode(raw));
+        raw.remove("application.encrypted.blank");
+        assertThrows(ConfigurationException.class, () -> ConfigurationBackupDecoder.decode(raw));
+        raw.put("application.encrypted.blank", "false");
+        raw.put("unexpected.field", "value");
+        assertThrows(ConfigurationException.class, () -> ConfigurationBackupDecoder.decode(raw));
+        raw.remove("unexpected.field");
+        raw.put("scope.application", "invalid");
+        assertThrows(ConfigurationException.class, () -> ConfigurationBackupDecoder.decode(raw));
     }
 
     /**

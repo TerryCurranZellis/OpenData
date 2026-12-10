@@ -171,7 +171,7 @@ Unregister does not delete imported provider data or run history.
 
 ## Configuration management (4.5.0 development)
 
-ADR-0070 phase 3C supports release-default export, encrypted installed backup,
+ADR-0070 phase 3E supports release-default export, encrypted installed backup,
 installed configuration check and guarded synchronisation:
 
 ```text
@@ -189,7 +189,25 @@ requires the configured AES key. It writes a verified encrypted file in a new
 backup directory, defaulting to a timestamped child of `config/backups/`.
 Keep the key separately. Synchronisation creates its own verified backup before
 committing; run the preview first, stop other OpenData processes, and restart
-OpenData after application-level changes. Import and reset remain unavailable.
+OpenData after application-level changes.
+
+To restore selected configuration from an encrypted backup, preview first:
+
+```text
+opendata --application --import-config --config-dir "C:\OpenData\Backups\snapshot" --dry-run
+opendata --application --import-config --config-dir "C:\OpenData\Backups\snapshot" --confirm
+```
+
+To reset supported installed operational values:
+
+```text
+opendata --plugin ofgem --reset-config --dry-run
+opendata --plugin ofgem --reset-config --confirm
+```
+
+Both writes create a separate verified pre-change backup. Import requires the
+original AES key and same database identity. Reset retains protected properties,
+registry metadata and unknown keys. Neither operation recreates plugins.
 
 See the complete [Command-Line Reference](../reference/command-line-reference.md)
 or the Unix-style [`opendata(1)` manual page](../reference/opendata.1).

@@ -234,10 +234,10 @@ Server bootstrap credentials and the plugin-registry migration must be available
 command, so it requires `--plugin <id>`.
 
 
-## ADR-0070 configuration management — phase 3C
+## ADR-0070 configuration management — phase 3E
 
 Release-default export, encrypted installed backup, configuration check and
-synchronisation (including dry-run preview) are available. Import and reset remain reserved and fail closed.
+synchronisation, authenticated restore and operational reset are available.
 
 | Option | Purpose |
 |---|---|
@@ -246,8 +246,8 @@ synchronisation (including dry-run preview) are available. Import and reset rema
 | `--sync-config --dry-run` | Preview additive merge and known timeout migrations (available) |
 | `--sync-config` | Synchronise with automatic verified encrypted backup (available) |
 | `--export-config` | Verified encrypted installed configuration backup (available) |
-| `--import-config` | Restore backup (pending) |
-| `--reset-config` | Reset selected settings (pending) |
+| `--import-config` | Restore selected scopes from authenticated backup |
+| `--reset-config` | Reset supported existing operational values to release defaults |
 | `--application` | Include application scope |
 | `--config-dir <directory>` | Export destination or import source |
 | `--confirm` | Required for write-mode import or reset |
@@ -269,7 +269,7 @@ SQL Server access and the configured AES key. The single
 `configuration-backup.properties` contains an authenticated encrypted payload;
 no plaintext configuration is written. The key must be retained separately.
 The command reads the selected installed scopes, including disabled plugins,
-and does not modify configuration. Import/restore remains pending.
+and does not modify configuration.
 
 Check and synchronisation preview require an initialised installation. Reports
 contain keys and action categories, not values. No database rows or configuration
@@ -284,8 +284,25 @@ opendata --plugin ofgem --sync-config --dry-run
 opendata --plugin ofgem --sync-config
 ```
 
-Import requires a directory; import/reset require confirmation unless previewing.
-Import and reset are not yet executable. Normal
+Import requires the directory containing `configuration-backup.properties`,
+the original installation AES key, the same SQL Server/database and coverage
+of the selected scopes. Restore can replace or remove saved-scope properties
+and restore registry state and supported versions; incompatible definitions and
+database routing/source changes are refused. Reset only replaces supported
+existing non-sensitive operational values; protected and unknown properties
+are retained. Synchronise missing properties or older plugin versions first.
+Both commands require `--confirm` for writes or `--dry-run` for preview.
+Each non-empty write creates and verifies a separate encrypted pre-change backup.
+
+```text
+opendata --application --plugin all --import-config --config-dir "C:\OpenData\Backups\snapshot" --dry-run
+opendata --application --plugin all --import-config --config-dir "C:\OpenData\Backups\snapshot" --confirm
+opendata --plugin openmeteo --reset-config --dry-run
+opendata --plugin openmeteo --reset-config --confirm
+```
+
+Stop other OpenData processes before writing and retain normal SQL Server
+backups. Restart for application-level changes. Normal
 startup logging still occurs; internal status is not propagated to the OS.
 
 See [ADR-0070](../decisions/ADR-0070-versioned-configuration-catalogue-synchronisation-and-backup.md).

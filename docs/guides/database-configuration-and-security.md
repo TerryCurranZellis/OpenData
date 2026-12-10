@@ -36,13 +36,15 @@ configuration payload is encrypted using the existing external AES-256-GCM key
 before any file write, including values not individually encrypted in SQL Server.
 Backup directories must be access restricted, and the key must be backed up
 separately using an approved secure procedure. Never commit either. Wrong keys
-or tampered payloads fail verification. Restore is pending; retain normal SQL
+or tampered payloads fail verification. Restore is available for supported same-database scopes; retain normal SQL
 Server database backups and bootstrap/key backups. Configuration exports do not
 include provider data, run history or bootstrap/key files.
 
-Phase 3C synchronisation creates and verifies a pre-change encrypted snapshot before each non-empty transaction. A stale snapshot, failed verification or invalid migration prevents writes. Retain these backups even after a failed migration and keep normal SQL Server backups until restore is implemented. Stop other OpenData instances during configuration maintenance.
+Phase 3C synchronisation creates and verifies a pre-change encrypted snapshot before each non-empty transaction. A stale snapshot, failed verification or invalid migration prevents writes. Retain these backups even after a failed migration and keep normal SQL Server backups independently of configuration restore. Stop other OpenData instances during configuration maintenance.
 
 Phase 3D ordinary configuration editing also requires a verified encrypted pre-change snapshot and a locked stale-state check. Existing encryption flags, configuration versions and registry metadata remain unchanged. The GUI editor excludes credentials, protected properties and structural settings; it is not a secure credential entry mechanism. Retain automatic edit backups and the separate key.
+
+Phase 3E recovery authenticates the source backup and checks its scope and database identity before preview. Explicitly confirmed restore preserves saved encryption flags and values; saved database credentials must still be valid at restart. Database routing and configuration-source changes are refused. Operational reset never resets credentials or account details. Each operation requires a new verified encrypted pre-change backup. Retain the original AES key separately. Configuration recovery is not a replacement for SQL Server recovery.
 
 ## Upgrading existing installations
 

@@ -202,7 +202,7 @@ opendata --plugin octopus --enable
 opendata --plugin octopus --unregister
 .fi
 .SH CONFIGURATION MANAGEMENT
-ADR-0070 phase 3C supports:
+ADR-0070 phase 3E supports:
 .PP
 .nf
 opendata --application --plugin all --export-defaults
@@ -217,8 +217,11 @@ Select application, named plugins, all plugins, or both. The optional
 specifies a new export directory. Installed backups require completed setup
 and the configured AES key; the backup payload is encrypted and verified
 before publication. Keep the key separately. Synchronisation creates its own
-verified backup and commits validated changes transactionally. Restore and reset
-are not yet executable.
+verified backup and commits validated changes transactionally. Import requires
+an authenticated backup directory and compatible same-database scopes.
+Reset restores supported installed operational values only.
+Use --dry-run to preview or --confirm to authorise import/reset.
+Both operations create a verified pre-change backup before writing.
 .SH EXAMPLES
 Run the Ofgem plugin:
 .PP

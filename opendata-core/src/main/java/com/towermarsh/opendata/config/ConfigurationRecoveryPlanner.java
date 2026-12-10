@@ -90,7 +90,8 @@ final class ConfigurationRecoveryPlanner {
         if (current.applicationIncluded()) {
             var pending = new LinkedHashMap<String, String>();
             catalogue.applicationDefaults().forEach((key, value) -> {
-                if (session.policy().canEdit("application", key)) {
+                if (session.policy().canEdit("application", key)
+                        && !Objects.equals(value, session.policy().original("application", key))) {
                     pending.put(key, value);
                 }
             });
@@ -113,7 +114,8 @@ final class ConfigurationRecoveryPlanner {
             var scope = "plugin:" + id;
             var pending = new LinkedHashMap<String, String>();
             release.properties().forEach((key, value) -> {
-                if (session.policy().canEdit(scope, key)) {
+                if (session.policy().canEdit(scope, key)
+                        && !Objects.equals(value, session.policy().original(scope, key))) {
                     pending.put(key, value);
                 }
             });
@@ -198,6 +200,9 @@ final class ConfigurationRecoveryPlanner {
                 : "Reset supported installed operational values; protected and structural settings are retained.");
         if (current.applicationIncluded()) {
             report.add("Application:");
+            if (operation.equals("restore")) {
+                report.add("  Saved credentials may require matching database login credentials at restart.");
+            }
             describe(report, current.application(), application);
         }
         for (var id : current.plugins().keySet().stream().sorted().toList()) {

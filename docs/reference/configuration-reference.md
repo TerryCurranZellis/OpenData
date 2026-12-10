@@ -68,7 +68,7 @@ directory. Its envelope contains an AES-GCM encrypted payload preserving raw
 values, application encryption flags, registry metadata, scope, database identity,
 release version and UTC timestamp. A verified backup is not an editable import
 file or a complete SQL database backup. The existing external key is required
-and must be retained separately. Phase 3C exposes write-mode synchronisation; restore is still pending. See the [command-line reference](command-line-reference.md).
+and must be retained separately. Phase 3E exposes authenticated restore and operational reset. See the [command-line reference](command-line-reference.md).
 
 ## Versioned synchronisation
 
@@ -95,6 +95,24 @@ flags and versions are unchanged. The ordinary editor excludes credentials,
 endpoint/registry metadata, SQL identifiers, external plugins and missing
 properties. Use synchronisation to introduce new defaults. Restart after
 application-level changes.
+
+## Authenticated restore and operational reset
+
+Restore accepts the format-one encrypted installation backup, not a release
+catalogue. The authenticated snapshot must match the destination SQL Server
+and database, contain every selected scope, and use matching registered
+implementation identities. Exact selected property values and encryption flags,
+registry display metadata, enabled status and supported saved versions are
+restored; absent saved keys are removed. Database routing and configuration
+source cannot change. No plugin registration or schema creation takes place.
+External plugin changes require a separate provider-specific workflow.
+
+Reset restores only existing allowlisted operational values to release
+defaults. Credentials, encryption flags, endpoints, account identifiers,
+unknown keys, registry metadata and versions are retained. Synchronisation
+introduces missing settings and upgrades older definitions. Both recovery
+operations require explicit confirmation and a verified encrypted pre-change
+backup before a locked, validated transaction.
 
 ## Plugin registration sources
 

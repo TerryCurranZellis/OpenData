@@ -228,7 +228,7 @@ encrypted backup and commit the changes. Cancel leaves the configuration
 unchanged. No-op previews require no backup. Stale or invalid plans fail
 without a partial commit. Successful synchronisation reloads the table.
 Restart OpenData for application-level changes, and stop other OpenData
-processes during maintenance. Restore and reset remain disabled until their services are implemented.
+processes during maintenance.
 
 ### Editing configuration properties
 
@@ -372,3 +372,24 @@ are maintained in the
 [GUI screenshot plan](../development/gui-screenshot-plan.md). Screenshots are
 stored as PNG source assets under `docs/diagrams/source` and copied to the
 publication/generated area only after review.
+
+### Restoring configuration and resetting operational values
+
+Select Application, the Plugins folder or one registered plugin. Choose File >
+Restore configuration (Ctrl+O), or the Restore toolbar icon. Select the
+directory containing `configuration-backup.properties`. OpenData authenticates
+the backup and displays a key-only preview with its creation time, source
+application version and proposed configuration-version changes. Review the
+scope, then select Restore configuration to commit or Cancel to leave settings
+unchanged. The original key and matching database identity are required.
+Selected saved properties and registry state may be replaced or removed;
+unregistered plugins are not recreated.
+
+Configuration > Reset selected operational values to defaults previews replacement
+of supported existing non-sensitive settings. It is deliberately menu-only.
+Protected settings, account details and registry state remain unchanged.
+Review paths, location and dates before confirming the reset. Synchronise
+older plugin versions first. Apply or Discard pending edits before either
+operation. A separate verified pre-change backup is created before each
+non-empty write; successful recovery refreshes the display. Restart OpenData
+for application-level changes.

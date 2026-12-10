@@ -1,4 +1,4 @@
-# OpenData 4.5.0 GUI Screenshot Capture Plan
+| Phase 3E after local verification |# OpenData 4.5.0 GUI Screenshot Capture Plan
 
 **Document ID:** DEV-GUI-SCREENSHOTS-001  
 **Application baseline:** 4.5.0  
@@ -73,7 +73,7 @@ screenshots of unavailable actions.
 |---|---|---|---|
 | `gui-config-effective-runtime.png` | Effective runtime selected; active/configured logging and masked DB credentials | GUI guide; configuration reference | Now |
 | `gui-config-plugin.png` | Registered plugin selected; installed/release versions, customised and catalogue-only rows, description | GUI guide; plugin properties reference | Now |
-| `gui-config-menu.png` | Configuration menu open, Check and Synchronise enabled, Reset disabled | GUI guide; developer GUI architecture | Now |
+| `gui-config-menu.png` | Configuration menu open, Check, Synchronise and operational Reset enabled when idle | GUI guide; developer GUI architecture | Now |
 | `gui-config-export-directory.png` | Export defaults folder chooser with demonstration directory | GUI guide; configuration guide | Now |
 | `gui-config-export-complete.png` | Successful release defaults export confirmation | GUI guide; configuration guide | Now |
 | `gui-config-backup-directory.png` | Backup folder chooser in an access-restricted test location | GUI guide; security guide | Phase 3B after local verification |
@@ -83,12 +83,12 @@ screenshots of unavailable actions.
 | `gui-config-sync-complete.png` | Successful synchronisation and refreshed status | Configuration and GUI guides | Phase 3C |
 | `gui-config-edit-pending.png` | Editable nonsecret property and pending changes, Apply/Discard enabled | GUI guide | Phase 3D after local verification |
 | `gui-config-edit-validation.png` | Safe invalid-value validation without a database change | GUI guide; troubleshooting | Phase 3D |
-| `gui-config-restore-preview.png` | Backup scope/version confirmation, without raw secrets | GUI and security guides | Phase 3E |
+| `gui-config-restore-preview.png` | Backup scope/version confirmation, without raw secrets | GUI and security guides | Phase 3E after local verification |
 | `gui-config-reset-confirm.png` | Explicit destructive reset confirmation | Administrator guide | Phase 3E |
 | `gui-config-init-backup.png` | Successful initial snapshot during setup | First-run guide | Phase 3F |
 
-The original 25 screenshot paths remain mandatory; twelve additional captures
-are ready or become ready after local phase 3D acceptance, with three deferred
+The original 25 screenshot paths remain mandatory; fourteen additional captures
+are ready or become ready after local phase 3E acceptance, with one deferred
 to later phases. Capture a command-line backup/check example as text in manuals
 rather than a console screenshot. Do not capture decrypted backup contents,
 AES material, real account details or actual sensitive paths. Do not alter a
@@ -121,3 +121,5 @@ Use a disposable database and the public Ofgem plugin, not customer billing file
 For the phase 3C captures, use a disposable database with a prior supported plugin configuration version, a customised legacy timeout and a missing retry setting. Capture the scrollable confirmation report before pressing OK, then the success dialog (safe backup path) and refreshed version/status. A repeat synchronisation should show no changes. Do not use a production database to manufacture a migration or failure.
 
 For phase 3D, refresh `gui-settings.png` and `gui-config-plugin.png` to show the Pending value column. Capture `gui-config-edit-pending.png` with a staged non-sensitive value, the unchanged Current value, Pending status and enabled Apply/Discard. Capture `gui-config-edit-validation.png` after attempting an invalid value (for example logging.file-count=abc); include the safe error dialog and retained pending value. Use a disposable installation and discard the invalid edit. Optional supplementary captures: F2 edit dialog and dirty-close Apply/Discard/Cancel prompt. No extra mandatory filenames are introduced.
+
+For Phase 3E capture `gui-config-restore-preview.png` with an authenticated backup's creation time, source release and key-only version/scope report, and `gui-config-reset-confirm.png` with proposed operational replacements and Cancel as the default. Refresh `gui-settings.png` and `gui-config-menu.png` for the enabled Restore and menu-only Reset. Use a disposable test database and non-sensitive examples; never expose the key or decrypted values. The remaining initial backup capture is deferred until Phase 3F.
