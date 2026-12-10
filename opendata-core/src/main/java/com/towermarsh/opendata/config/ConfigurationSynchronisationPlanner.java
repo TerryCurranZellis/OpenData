@@ -176,12 +176,13 @@ final class ConfigurationSynchronisationPlanner {
         try {
             ApplicationRuntimeConfiguration.load(new ConfigurationPropertiesSource() {
                 /**
-                 * Supplies the proposed application properties.
-                 * @return merged values
+                 * Supplies an immutable copy of the proposed application properties.
+                 *
+                 * @return immutable merged application properties
                  */
                 @Override
                 public Map<String, String> loadApplicationProperties() {
-                    return proposed;
+                    return Map.copyOf(proposed);
                 }
 
                 /**
