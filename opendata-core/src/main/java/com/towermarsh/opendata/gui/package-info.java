@@ -16,8 +16,8 @@
  *
  * <h2>Classes</h2>
  * <ul>
- * <li>{@link ConfigurationManagementGateway} &mdash; Loads protected installed/default snapshots and delegates guarded editing.</li>
- * <li>{@link ConfigurationManagementController} &mdash; Configuration Management window, menu, toolbar and pending edits.</li>
+ * <li>{@link ConfigurationManagementGateway} &mdash; Loads protected installed/default snapshots and delegates guarded editing and recovery.</li>
+ * <li>{@link ConfigurationManagementController} &mdash; Configuration Management window, menu, toolbar, pending edits and recovery previews.</li>
  * <li>{@link ConfigurationManagementComparison} &mdash; Read-only comparison with defensive masking.</li>
  * <li>{@link ConfigurationDisplayMasker} &mdash; Converts configuration maps
  * into safe read-only GUI values.</li>

@@ -13,6 +13,10 @@
  * <li>{@link ApplicationPropertyValues} &mdash; Typed, case-insensitive access to application configuration properties.</li>
  * <li>{@link ClasspathConfigurationPropertiesSource} &mdash; Loads configuration properties from packaged classpath resources.</li>
  * <li>{@link ConfigurationValidation} &mdash; Adapts shared validation to core configuration exceptions.</li>
+ * <li>{@link ConfigurationRecoveryService} &mdash; Authenticated restore and operational reset workflow.</li>
+ * <li>{@link ConfigurationRecoveryPlan} &mdash; Opaque confirmed recovery preview.</li>
+ * <li>{@link ConfigurationRecoveryPlanner} &mdash; Validates same-database recovery and default reset.</li>
+ * <li>{@link ConfigurationBackupDecoder} &mdash; Strict authenticated snapshot decoder.</li>
  * <li>{@link ConfigurationEditSession} &mdash; Opaque baseline for ordinary configuration edits.</li>
  * <li>{@link ConfigurationEditPolicy} &mdash; Conservative operational property editing policy.</li>
  * <li>{@link ConfigurationEditService} &mdash; Validated transactional property updates with encrypted backup.</li>
@@ -22,7 +26,7 @@
  * <li>{@link ConfigurationMigrationRegistry} &mdash; Explicit supported configuration-version transitions.</li>
  * <li>{@link ConfigurationBackupService} &mdash; Exports encrypted, verified installed configuration backups.</li>
  * <li>{@link ConfigurationBackupFile} &mdash; Authenticated AES backup container and verification.</li>
- * <li>{@link JdbcConfigurationSnapshotStore} &mdash; Transactional configuration snapshots and guarded synchronisation and ordinary property updates.</li>
+ * <li>{@link JdbcConfigurationSnapshotStore} &mdash; Transactional configuration snapshots and guarded synchronisation, ordinary property updates and recovery.</li>
  * <li>{@link ConfigurationCatalogue} &mdash; Authoritative release defaults.</li>
  * <li>{@link ConfigurationDefaultsExporter} &mdash; Exports selected release defaults without database access.</li>
  * <li>{@link ConfigurationMergePlanner} &mdash; Pure additive merge and timeout alias migration planning.</li>

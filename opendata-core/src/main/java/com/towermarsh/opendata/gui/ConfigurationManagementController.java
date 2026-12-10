@@ -5,6 +5,7 @@
 package com.towermarsh.opendata.gui;
 
 import com.towermarsh.opendata.config.ConfigurationSynchronisationPlan;
+import com.towermarsh.opendata.config.ConfigurationRecoveryPlan;
 import com.towermarsh.opendata.config.ConfigurationEditSession;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -44,7 +45,7 @@ import javafx.stage.Window;
 
 /**
  * Configuration Management window. Loads read-only snapshots and exports
- * release defaults or encrypted installed backups on background tasks. Synchronisation previews and confirmed transactions use shared Core services. Ordinary non-sensitive edits are staged and committed with verified backup; restoration remains pending.
+ * release defaults or encrypted installed backups on background tasks. Synchronisation previews and confirmed transactions use shared Core services. Ordinary non-sensitive edits are staged and committed with verified backup; authenticated restore and operational reset use confirmed recovery plans.
  *
  * @author Terry Curran
  * @since 4.5.0
@@ -86,6 +87,9 @@ public final class ConfigurationManagementController {
     @FXML private Button backupButton;
     @FXML private MenuItem syncMenu;
     @FXML private Button syncButton;
+    @FXML private MenuItem restoreMenu;
+    @FXML private Button restoreButton;
+    @FXML private MenuItem resetMenu;
     @FXML private MenuItem editMenu;
     @FXML private MenuItem applyMenu;
     @FXML private MenuItem discardMenu;
@@ -196,6 +200,10 @@ public final class ConfigurationManagementController {
         discardMenu.disableProperty().bind(applyMenu.disableProperty());
         applyButton.disableProperty().bind(applyMenu.disableProperty());
         discardButton.disableProperty().bind(discardMenu.disableProperty());
+        restoreMenu.disableProperty().bind(syncMenu.disableProperty());
+        restoreButton.disableProperty().bind(restoreMenu.disableProperty());
+        resetMenu.disableProperty().bind(syncMenu.disableProperty());
+        restoreMenu.setAccelerator(KeyCombination.keyCombination("Shortcut+O"));
         applyMenu.setAccelerator(KeyCombination.keyCombination("Shortcut+S"));
         editMenu.setAccelerator(KeyCombination.keyCombination("F2"));
     }
@@ -486,6 +494,158 @@ public final class ConfigurationManagementController {
         OpenDataDialogs.error(stage, "Synchronisation failed",
                 "Check configuration versions, property validity, AES key and database access. "
                 + "Refresh the configuration before retrying. Retain any created backup.");
+    }
+
+    /** Selects an authenticated backup directory for the current scope. */
+    @FXML
+    private void onRestore() {
+        if (busy.get() || dirty.get() || !isSynchronisableScope()) {
+            return;
+        }
+        var chooser = new DirectoryChooser();
+        chooser.setTitle("Select encrypted configuration backup directory");
+        var folder = chooser.showDialog(stage);
+        if (folder != null) {
+            previewRecovery(Optional.of(folder.toPath()));
+        }
+    }
+
+    /** Previews the selected scope's supported operational defaults. */
+    @FXML
+    private void onReset() {
+        if (!busy.get() && !dirty.get() && isSynchronisableScope()) {
+            previewRecovery(Optional.empty());
+        }
+    }
+
+    /**
+     * Builds a read-only recovery preview off the FX thread.
+     *
+     * @param source backup directory for restore, or empty for reset
+     */
+    private void previewRecovery(Optional<Path> source) {
+        var selected = navigation.getSelectionModel().getSelectedItem();
+        if (selected == null || !isSynchronisableScope() || busy.get() || dirty.get()) {
+            return;
+        }
+        var scope = selected.getValue().id();
+        var operation = source.isPresent() ? "Restore configuration" : "Reset operational defaults";
+        busy.set(true);
+        stateLabel.setText("Preparing " + operation.toLowerCase(java.util.Locale.ROOT) + " preview…");
+        var task = new Task<ConfigurationRecoveryPlan>() {
+            /**
+             * Authenticates and validates the selected recovery operation.
+             * @return opaque preview
+             * @throws IOException on backup or database failure
+             */
+            @Override
+            protected ConfigurationRecoveryPlan call() throws IOException {
+                return source.isPresent() ? gateway.previewRestore(scope, source.orElseThrow())
+                        : gateway.previewReset(scope);
+            }
+        };
+        syncTask = task;
+        task.setOnSucceeded(event -> {
+            var plan = task.getValue();
+            if (confirmRecovery(operation, plan)) {
+                commitRecovery(operation, plan);
+            } else {
+                syncTask = null;
+                busy.set(false);
+                stateLabel.setText("No configuration changes made");
+            }
+        });
+        task.setOnFailed(event -> recoveryFailed(operation, task.getException()));
+        var worker = new Thread(task, "OpenData-GUI-RecoveryPreview");
+        worker.setDaemon(true);
+        worker.start();
+    }
+
+    /**
+     * Displays the exact selected-scope recovery report without exposing values.
+     * Cancel is the default action for a destructive operation.
+     *
+     * @param operation display label
+     * @param plan authenticated preview
+     * @return true only when changes exist and the user explicitly confirms
+     */
+    private boolean confirmRecovery(String operation, ConfigurationRecoveryPlan plan) {
+        var alert = new Alert(plan.hasChanges() ? Alert.AlertType.CONFIRMATION
+                : Alert.AlertType.INFORMATION);
+        alert.initOwner(stage);
+        alert.setTitle(operation + " — preview");
+        alert.setHeaderText(plan.hasChanges()
+                ? "Existing selected configuration will be replaced as shown. An encrypted pre-change backup is mandatory."
+                : "No configuration changes required.");
+        var report = new TextArea(String.join(System.lineSeparator(), plan.report()));
+        report.setEditable(false);
+        report.setWrapText(false);
+        report.setPrefColumnCount(90);
+        report.setPrefRowCount(22);
+        alert.getDialogPane().setContent(report);
+        alert.setResizable(true);
+        if (!plan.hasChanges()) {
+            alert.showAndWait();
+            return false;
+        }
+        var confirm = new ButtonType(operation, javafx.scene.control.ButtonBar.ButtonData.OK_DONE);
+        alert.getButtonTypes().setAll(confirm, ButtonType.CANCEL);
+        var confirmButton = (Button) alert.getDialogPane().lookupButton(confirm);
+        var cancelButton = (Button) alert.getDialogPane().lookupButton(ButtonType.CANCEL);
+        confirmButton.setDefaultButton(false);
+        cancelButton.setDefaultButton(true);
+        return alert.showAndWait().filter(confirm::equals).isPresent();
+    }
+
+    /**
+     * Commits the exact explicitly confirmed plan in a background task.
+     *
+     * @param operation display label
+     * @param plan confirmed plan
+     */
+    private void commitRecovery(String operation, ConfigurationRecoveryPlan plan) {
+        stateLabel.setText("Creating pre-change backup and applying recovery…");
+        var task = new Task<Optional<Path>>() {
+            /**
+             * Applies the guarded recovery transaction.
+             * @return verified backup path or empty for no changes
+             * @throws IOException on backup or transaction failure
+             */
+            @Override
+            protected Optional<Path> call() throws IOException {
+                return gateway.recover(plan);
+            }
+        };
+        syncTask = task;
+        task.setOnSucceeded(event -> {
+            var message = task.getValue().map(path -> "Verified pre-change backup: " + path
+                    + System.lineSeparator() + "Restart OpenData for application-level changes.")
+                    .orElse("No changes required.");
+            OpenDataDialogs.information(stage, operation + " complete", message);
+            syncTask = null;
+            busy.set(false);
+            onCheck();
+        });
+        task.setOnFailed(event -> recoveryFailed(operation, task.getException()));
+        var worker = new Thread(task, "OpenData-GUI-Recovery");
+        worker.setDaemon(true);
+        worker.start();
+    }
+
+    /**
+     * Reports a safe recovery failure without logging configuration values.
+     *
+     * @param operation display label
+     * @param failure background task failure
+     */
+    private void recoveryFailed(String operation, Throwable failure) {
+        syncTask = null;
+        busy.set(false);
+        stateLabel.setText(operation + " failed — check configuration before retrying");
+        LOGGER.warning(operation + " failed: " + failure.getClass().getSimpleName());
+        OpenDataDialogs.error(stage, operation + " failed",
+                "Check backup format, AES key, scope, database identity and supported plugin versions. "
+                + "Refresh the configuration before retrying and retain any pre-change backup.");
     }
 
     /**

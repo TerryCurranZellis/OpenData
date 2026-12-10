@@ -201,7 +201,7 @@ public final class CommandLineArgumentsProcessor {
                 + lineSeparator
                 + "--parallelism accepts 1-64 and affects only run and dry-run execution."
                 + lineSeparator
-                + "ADR-0070 configuration management (export-defaults, export-config, check-config and sync-config available):"
+                + "ADR-0070 configuration management (export-defaults, export-config, check-config and sync-config available; import-config and reset-config available):"
                 + lineSeparator
                 + "  opendata --application --plugin all --export-defaults"
                 + lineSeparator
@@ -324,14 +324,14 @@ public final class CommandLineArgumentsProcessor {
                     case IMPORT_CONFIG -> "Restore configuration from a backup; requires --config-dir.";
                     case CHECK_CONFIG -> "Compare installed configuration against release defaults.";
                     case SYNC_CONFIG -> "Add missing properties and migrate configuration without replacing local values.";
-                    case RESET_CONFIG -> "Reset selected configuration to defaults; requires confirmation.";
+                    case RESET_CONFIG -> "Reset supported installed operational values to defaults; requires confirmation.";
                     default -> throw new IllegalStateException("Unsupported configuration command: " + command);
                 };
                 result.addOption(Option.builder().longOpt(command.displayName())
                         .desc(description + switch (command) {
                             case EXPORT_DEFAULTS, EXPORT_CONFIG, CHECK_CONFIG -> " Available.";
-                            case SYNC_CONFIG -> " Available; preview with --dry-run.";
-                            default -> " Not yet executable in phase 3.";
+                            case SYNC_CONFIG, IMPORT_CONFIG, RESET_CONFIG -> " Available; preview with --dry-run.";
+                            default -> throw new IllegalStateException("Unsupported configuration command: " + command);
                         }).get());
             }
         }

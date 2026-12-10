@@ -116,6 +116,135 @@ final class JdbcConfigurationSnapshotStore {
     }
 
     /**
+     * Applies the confirmed recovery preview in one transaction. The source
+     * snapshot is already authenticated and held immutably in the plan.
+     * Revalidates it against the locked destination before performing writes.
+     *
+     * @param plan confirmed recovery plan
+     * @param backup verified pre-change backup
+     * @param codec backup container codec
+     * @param cipher installation cipher
+     * @throws IOException on backup or transaction failure
+     */
+    void recover(ConfigurationRecoveryPlan plan, Path backup, ConfigurationBackupFile codec,
+            ConfigurationPasswordCipher cipher) throws IOException {
+        transaction(connection -> {
+            var expected = plan.before();
+            var current = read(connection, expected.applicationIncluded(),
+                    expected.plugins().keySet().stream().sorted().toList(), expected.allPlugins());
+            if (!current.equals(expected)) {
+                throw new ConfigurationException("Configuration changed since preview; check and preview again.");
+            }
+            codec.verify(backup, current);
+            var validated = switch (plan.operation()) {
+                case "restore" -> ConfigurationRecoveryPlanner.restore(current, plan.after(), cipher);
+                case "reset" -> ConfigurationRecoveryPlanner.reset(current);
+                default -> throw new ConfigurationException("Unsupported recovery operation.");
+            };
+            if (!validated.after().equals(plan.after())) {
+                throw new ConfigurationException("Recovery plan changed since preview.");
+            }
+            if (current.applicationIncluded()) {
+                recoverApplication(connection, current.application(), validated.after().application());
+            }
+            for (var id : current.plugins().keySet().stream().sorted().toList()) {
+                var before = current.plugins().get(id);
+                var after = validated.after().plugins().get(id);
+                if (!before.equals(after)) {
+                    updatePlugin(connection, before, after);
+                    if (!before.descriptor().equals(after.descriptor())) {
+                        recoverRegistry(connection, after.descriptor());
+                    }
+                }
+            }
+            return null;
+        });
+    }
+
+    /**
+     * Restores selected application values and original encryption flags.
+     * Deletes only keys absent from the proposed snapshot.
+     *
+     * @param connection locked transaction connection
+     * @param before captured properties
+     * @param after validated replacement properties
+     * @throws SQLException on SQL failure or unexpected row count
+     */
+    private static void recoverApplication(Connection connection,
+            Map<String, ConfigurationDatabaseSnapshot.StoredProperty> before,
+            Map<String, ConfigurationDatabaseSnapshot.StoredProperty> after) throws SQLException {
+        if (before.equals(after)) {
+            return;
+        }
+        try (var remove = connection.prepareStatement("""
+                DELETE FROM core.application_property WHERE property_key = ?
+                """);
+                var insert = connection.prepareStatement("""
+                INSERT INTO core.application_property (property_key, property_value, is_encrypted, updated_at)
+                VALUES (?, ?, ?, SYSUTCDATETIME())
+                """);
+                var update = connection.prepareStatement("""
+                UPDATE core.application_property SET property_value = ?, is_encrypted = ?, updated_at = SYSUTCDATETIME()
+                WHERE property_key = ?
+                """)) {
+            for (var key : before.keySet().stream().sorted().toList()) {
+                if (!after.containsKey(key)) {
+                    remove.setString(1, key);
+                    requireOne(remove.executeUpdate());
+                }
+            }
+            for (var key : after.keySet().stream().sorted().toList()) {
+                var value = after.get(key);
+                if (!before.containsKey(key)) {
+                    insert.setString(1, key);
+                    insert.setString(2, value.value());
+                    insert.setBoolean(3, value.encrypted());
+                    requireOne(insert.executeUpdate());
+                } else if (!Objects.equals(before.get(key), value)) {
+                    update.setString(1, value.value());
+                    update.setBoolean(2, value.encrypted());
+                    update.setString(3, key);
+                    requireOne(update.executeUpdate());
+                }
+            }
+        }
+    }
+
+    /**
+     * Restores saved registry presentation metadata and enabled state after
+     * the property/version update. Implementation identity remains unchanged.
+     *
+     * @param connection locked transaction connection
+     * @param descriptor validated saved registry metadata
+     * @throws SQLException on SQL failure or missing registry entry
+     */
+    private static void recoverRegistry(Connection connection, PluginDescriptor descriptor) throws SQLException {
+        try (var statement = connection.prepareStatement("""
+                UPDATE core.plugin_registry SET display_name = ?, description = ?, is_enabled = ?,
+                    updated_at = SYSUTCDATETIME()
+                WHERE plugin_id = ? AND configuration_version = ?
+                """)) {
+            statement.setString(1, descriptor.displayName());
+            statement.setString(2, descriptor.description());
+            statement.setBoolean(3, descriptor.enabled());
+            statement.setString(4, descriptor.id());
+            statement.setInt(5, descriptor.configurationVersion());
+            requireOne(statement.executeUpdate());
+        }
+    }
+
+    /**
+     * Rejects unexpected affected row counts.
+     * @param count affected rows
+     * @throws SQLException unless exactly one row was affected
+     */
+    private static void requireOne(int count) throws SQLException {
+        if (count != 1) {
+            throw new SQLException("Expected configuration row was not changed.");
+        }
+    }
+
+    /**
      * Applies ordinary operational edits under the same snapshot and backup
      * boundary as synchronisation. Revalidates the complete proposed scope.
      *
@@ -222,6 +351,9 @@ final class JdbcConfigurationSnapshotStore {
             if (!additions.isEmpty()) {
                 insertPlugins(connection, Map.of(id, additions));
             }
+        }
+        if (before.descriptor().configurationVersion() == after.descriptor().configurationVersion()) {
+            return;
         }
         try (var statement = connection.prepareStatement("""
                 UPDATE core.plugin_registry SET configuration_version = ?, updated_at = SYSUTCDATETIME()

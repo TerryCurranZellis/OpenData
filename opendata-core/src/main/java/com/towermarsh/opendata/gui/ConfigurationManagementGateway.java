@@ -7,6 +7,8 @@ package com.towermarsh.opendata.gui;
 
 import com.towermarsh.opendata.config.ApplicationBootstrapPropertiesLoader;
 import com.towermarsh.opendata.config.ConfigurationCatalogue;
+import com.towermarsh.opendata.config.ConfigurationRecoveryPlan;
+import com.towermarsh.opendata.config.ConfigurationRecoveryService;
 import com.towermarsh.opendata.config.ConfigurationEditService;
 import com.towermarsh.opendata.config.ConfigurationEditSession;
 import com.towermarsh.opendata.config.ConfigurationSynchronisationService;
@@ -146,6 +148,44 @@ public final class ConfigurationManagementGateway {
     Optional<Path> apply(ConfigurationEditSession session, String scope,
             Map<String, String> pending) throws IOException {
         return new ConfigurationEditService().apply(session, scope, pending);
+    }
+
+    /**
+     * Authenticates and previews restoration of the selected installed scope.
+     *
+     * @param scope application, plugins or an individual plugin
+     * @param directory source backup directory
+     * @return opaque recovery preview
+     * @throws IOException on backup or snapshot failure
+     */
+    ConfigurationRecoveryPlan previewRestore(String scope, Path directory) throws IOException {
+        return new ConfigurationRecoveryService().previewRestore(directory, "application".equals(scope),
+                scope.startsWith("plugin:") ? List.of(scope.substring(7)) : List.of(),
+                "plugins".equals(scope));
+    }
+
+    /**
+     * Previews resetting supported installed values in the selected scope.
+     *
+     * @param scope selected configuration scope
+     * @return opaque recovery preview
+     * @throws IOException on snapshot failure
+     */
+    ConfigurationRecoveryPlan previewReset(String scope) throws IOException {
+        return new ConfigurationRecoveryService().previewReset("application".equals(scope),
+                scope.startsWith("plugin:") ? List.of(scope.substring(7)) : List.of(),
+                "plugins".equals(scope));
+    }
+
+    /**
+     * Applies an explicitly confirmed recovery preview.
+     *
+     * @param plan confirmed preview
+     * @return verified pre-change backup or empty for no changes
+     * @throws IOException on backup or transaction failure
+     */
+    Optional<Path> recover(ConfigurationRecoveryPlan plan) throws IOException {
+        return new ConfigurationRecoveryService().apply(plan);
     }
 
     /**

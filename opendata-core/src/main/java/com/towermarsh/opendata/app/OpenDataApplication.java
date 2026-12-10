@@ -20,6 +20,7 @@ import com.towermarsh.opendata.config.ConfigurationBackupService;
 import java.time.Instant;
 import com.towermarsh.opendata.config.ConfigurationInspectionService;
 import com.towermarsh.opendata.config.ConfigurationSynchronisationService;
+import com.towermarsh.opendata.config.ConfigurationRecoveryService;
 import java.nio.file.Path;
 import com.towermarsh.opendata.config.JdbcConfigurationPropertiesSource;
 import com.towermarsh.opendata.config.PluginRegistration;
@@ -139,11 +140,11 @@ public class OpenDataApplication {
 
     /**
      * Dispatches release export, encrypted backup, inspection and synchronisation.
-     * Restore and reset remain unavailable until their dedicated services exist.
+     * Restore and reset require a validated preview and explicit confirmation.
      *
      * @param arguments parsed command
      * @return command status
-     * @throws IOException if catalogue, backup or synchronisation I/O fails
+     * @throws IOException if catalogue, backup, synchronisation or recovery I/O fails
      */
     private static ExecutionStatus configurationManagement(CommandLineArguments arguments) throws IOException {
         switch (arguments.command()) {
@@ -176,6 +177,25 @@ public class OpenDataApplication {
                 var backup = service.apply(plan);
                 System.out.println(backup.map(path -> "Configuration synchronised. Verified backup: " + path)
                         .orElse("Configuration already current; no backup or writes required."));
+                return ExecutionStatus.SUCCESS;
+            }
+            case IMPORT_CONFIG, RESET_CONFIG -> {
+                var service = new ConfigurationRecoveryService();
+                var plan = arguments.command() == com.towermarsh.opendata.cli.PluginCommand.IMPORT_CONFIG
+                        ? service.previewRestore(arguments.configurationDirectory().orElseThrow(),
+                                arguments.applicationSelected(), arguments.pluginIds(), arguments.allPluginsRequested())
+                        : service.previewReset(arguments.applicationSelected(), arguments.pluginIds(), arguments.allPluginsRequested());
+                plan.report().forEach(System.out::println);
+                if (arguments.dryRun()) {
+                    System.out.println("Preview only. No configuration changes or backup writes.");
+                    return ExecutionStatus.SUCCESS;
+                }
+                if (!arguments.confirmed()) {
+                    return ExecutionStatus.CONFIGURATION_ERROR;
+                }
+                var backup = service.apply(plan);
+                System.out.println(backup.map(path -> "Configuration recovery complete. Verified pre-change backup: " + path)
+                        .orElse("No configuration changes required."));
                 return ExecutionStatus.SUCCESS;
             }
             default -> { }

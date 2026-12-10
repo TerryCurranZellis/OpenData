@@ -1,0 +1,70 @@
+/*
+ * Copyright © 2026 Terry Curran
+ * SPDX-License-Identifier: Apache-2.0
+ */
+package com.towermarsh.opendata.config;
+
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * Opaque recovery preview. Raw configuration is retained inside Core only.
+ *
+ * @author Terry Curran
+ * @since 4.5.0
+ * @version 4.5.0
+ */
+public final class ConfigurationRecoveryPlan {
+
+    private final ConfigurationDatabaseSnapshot before;
+    private final ConfigurationDatabaseSnapshot after;
+    private final String operation;
+    private final List<String> report;
+
+    /**
+     * Binds a validated recovery proposal to its captured destination.
+     *
+     * @param before original destination
+     * @param after proposed destination
+     * @param operation operation identifier
+     * @param report safe report lines
+     */
+    ConfigurationRecoveryPlan(ConfigurationDatabaseSnapshot before, ConfigurationDatabaseSnapshot after,
+            String operation, List<String> report) {
+        this.before = Objects.requireNonNull(before);
+        this.after = Objects.requireNonNull(after);
+        this.operation = Objects.requireNonNull(operation);
+        this.report = List.copyOf(report);
+    }
+
+    /**
+     * Returns a preview containing keys and version information, never values.
+     * @return immutable report
+     */
+    public List<String> report() {
+        return report;
+    }
+
+    /**
+     * Determines whether persistence is necessary.
+     * @return true if the destination would change
+     */
+    public boolean hasChanges() {
+        return !before.equals(after);
+    }
+
+    /** @return captured destination baseline */
+    ConfigurationDatabaseSnapshot before() {
+        return before;
+    }
+
+    /** @return validated proposed destination */
+    ConfigurationDatabaseSnapshot after() {
+        return after;
+    }
+
+    /** @return operation identifier for revalidation and backup naming */
+    String operation() {
+        return operation;
+    }
+}

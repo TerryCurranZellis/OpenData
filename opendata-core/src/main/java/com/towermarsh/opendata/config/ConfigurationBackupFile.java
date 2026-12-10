@@ -100,6 +100,20 @@ final class ConfigurationBackupFile {
      * @throws IOException if the file cannot be read or differs
      */
     void verify(Path directory, ConfigurationDatabaseSnapshot expected) throws IOException {
+        if (!read(directory).equals(expected)) {
+            throw new ConfigurationException("Backup does not match the expected configuration snapshot.");
+        }
+    }
+
+    /**
+     * Reads and authenticates a version-one backup. The result remains inside
+     * the Core recovery boundary. Release catalogues are not backup files.
+     *
+     * @param directory backup directory
+     * @return validated decoded snapshot
+     * @throws IOException on read failure
+     */
+    ConfigurationDatabaseSnapshot read(Path directory) throws IOException {
         var outer = new Properties();
         try (var reader = Files.newBufferedReader(directory.resolve(FILE_NAME), StandardCharsets.UTF_8)) {
             outer.load(reader);
@@ -114,10 +128,17 @@ final class ConfigurationBackupFile {
             payload.load(reader);
         }
         if (!FORMAT.equals(payload.remove("backup.format-version"))
-                || payload.remove("backup.application-version") == null
-                || payload.remove("backup.created-at") == null
-                || !payload.equals(expected.payload())) {
-            throw new ConfigurationException("Backup does not match the expected configuration snapshot.");
+                || !(payload.remove("backup.application-version") instanceof String version) || version.isBlank()
+                || !(payload.remove("backup.created-at") instanceof String created)) {
+            throw new ConfigurationException("Invalid authenticated backup metadata.");
         }
+        try {
+            Instant.parse(created);
+        } catch (RuntimeException exception) {
+            throw new ConfigurationException("Invalid authenticated backup timestamp.");
+        }
+        var values = new java.util.LinkedHashMap<String, String>();
+        payload.forEach((key, value) -> values.put((String) key, (String) value));
+        return ConfigurationBackupDecoder.decode(values);
     }
 }
