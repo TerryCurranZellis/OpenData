@@ -4,6 +4,8 @@
  */
 package com.towermarsh.opendata.gui;
 
+import com.towermarsh.opendata.foundation.ApplicationIdentity;
+
 import com.towermarsh.opendata.setup.InitialisationRequest;
 import com.towermarsh.opendata.setup.InitialisationService;
 import java.nio.file.Path;
@@ -116,7 +118,8 @@ public final class InitialisationWizard {
                 event.consume();
             }
         });
-        stage.setTitle("OpenData 4.0.0 — Initial configuration");
+        var identity = ApplicationIdentity.current();
+        stage.setTitle(identity.productName() + " " + identity.version() + " — Initial configuration");
         stage.setScene(new Scene(root, 690, 510));
         stage.setResizable(true);
         stage.show();

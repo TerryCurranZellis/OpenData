@@ -37,7 +37,7 @@ opendata --plugin all --dry-run --parallelism 3
 | `-p`, `--plugin` | Plugin id, repeated/comma-separated ids, or `all` |
 | `-x`, `--execute` | Explicitly authorise normal write-mode plugin execution |
 | `--detail` | Show stored configuration for exactly one named registered plugin |
-| `-r`, `--register` | Register selected packaged plugins or one plugin supplied by `--file` |
+| `-r`, `--register` | Register new packaged plugins or one plugin supplied by `--file`; existing matching registrations are retained |
 | `-u`, `--unregister` | Remove selected registered plugins and stored plugin properties |
 | `--remove` | Alias for `--unregister` |
 | `-e`, `--enable` | Enable selected registered plugins |
@@ -213,3 +213,5 @@ See the complete [Command-Line Reference](../reference/command-line-reference.md
 or the Unix-style [`opendata(1)` manual page](../reference/opendata.1).
 
 ---
+
+Registration is insert-only from phase 3F. Repeating `--register` for an existing matching implementation preserves its installed settings and enabled state; use `--sync-config` for release changes. New registration creates verified configuration backups where applicable. A different implementation identity requires a dedicated migration.

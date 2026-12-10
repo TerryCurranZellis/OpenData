@@ -9,8 +9,7 @@
 ## Flow and boundaries
 
 `OpenData.main` reads `init` from `ApplicationBootstrapPropertiesLoader`
-**before** accessing secrets or SQL Server. With `init=true` it launches
-JavaFX regardless of invocation type. `OpenDataGuiApplication.start` then
+**before** accessing secrets or SQL Server. With `init=true` it launches JavaFX for ordinary invocations; configuration-management commands are dispatched separately. `OpenDataGuiApplication.start` then
 shows `InitialisationWizard` instead of the normal splash/main window.
 
 JavaFX form validation produces immutable `InitialisationRequest`. A background
@@ -26,16 +25,16 @@ JavaFX `Task` calls `InitialisationService.initialise`, which performs:
    `003-create-configuration-store.sql`, `003a-create-plugin-registry.sql`
    and `006-create-plugin-run-audit.sql`, using the API `SqlBatchParser` GO
    batch splitter.
-4. `SqlServerInitialiser.installPluginSchemas`: invoke each plugin's
-   `RegisterPlugin` hook using the administrator connection, allowing its
-   DDL and `GRANT` statements.
-5. `SQLServerResource` + `JdbcConfigurationPropertiesSource`: persist application
-   runtime settings and AES ciphertext. `JdbcPluginRegistry.register` writes
-   each disabled plugin and properties; `setEnabled(false)` ensures disabled
-   status even when retrying against an existing row.
-6. `ApplicationBootstrapPropertiesLoader.completeInitialisation` writes the
-   configured deployment properties through an atomic temporary file and
-   switches `init=false`. This is the final success marker.
+4. The shared registration service captures SQL configuration and plans insert-only
+   seeding from the release catalogue; existing configuration is retained and
+   backed up before any changes.
+5. The administrator installs schemas for new plugins only. The guarded snapshot
+   store locks, compares and verifies the captured baseline and inserts missing
+   application settings and new disabled registry definitions in one transaction.
+6. The service reads committed configuration and publishes a verified encrypted
+   initial backup, including on a no-change retry. Only then does
+   `ApplicationBootstrapPropertiesLoader.completeInitialisation` write the
+   bootstrap and clear `init`.
 7. JavaFX **Finish** loads the main application view; no plugin execution.
 
 The `setup` package is in `opendata-core`; no plugin depends on it. API owns

@@ -46,6 +46,8 @@ Phase 3D ordinary configuration editing also requires a verified encrypted pre-c
 
 Phase 3E recovery authenticates the source backup and checks its scope and database identity before preview. Explicitly confirmed restore preserves saved encryption flags and values; saved database credentials must still be valid at restart. Database routing and configuration-source changes are refused. Operational reset never resets credentials or account details. Each operation requires a new verified encrypted pre-change backup. Retain the original AES key separately. Configuration recovery is not a replacement for SQL Server recovery.
 
+Phase 3F setup verifies an encrypted initial configuration backup using the explicitly chosen installation AES key before clearing init. Existing setup retries require matching installation credentials and preserve stored values and encryption flags. Registration creates pre-change and post-registration backups where applicable, without exporting the key or administrator credentials. A backup failure after SQL commit requires inspection and retry; never replace the original key.
+
 ## Upgrading existing installations
 
 1. Back up the SQL Server database, writable deployment `config/application.properties` and existing encryption material securely.

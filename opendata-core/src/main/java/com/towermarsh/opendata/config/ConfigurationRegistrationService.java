@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.logging.Logger;
@@ -117,17 +118,16 @@ public final class ConfigurationRegistrationService {
         var codec = new ConfigurationBackupFile(cipher);
         if (!before.equals(after)) {
             // A completely empty installation has no recoverable pre-change scope.
-            if (!before.application().isEmpty() || !before.plugins().isEmpty()) {
-                var backupState = before.application().isEmpty()
-                        ? new ConfigurationDatabaseSnapshot(before.server(), before.database(),
-                                false, true, java.util.Map.of(), before.plugins()) : before;
-                var backup = codec.write(backupTarget("registration-before"), backupState);
-                progress.accept("Verified pre-registration configuration backup: " + backup);
+            var previous = ConfigurationRegistrationPlanner.backupScope(before);
+            Optional<Path> backup = Optional.empty();
+            if (previous.isPresent()) {
+                backup = Optional.of(codec.write(backupTarget("registration-before"), previous.orElseThrow()));
+                progress.accept("Verified pre-registration configuration backup: " + backup.orElseThrow());
             }
             if (!pending.isEmpty()) {
                 installSchemas.accept(pending);
             }
-            store.registerNew(before, after);
+            store.registerNew(before, after, backup, codec);
             progress.accept("Committed " + pending.size() + " new plugin registration(s) and any missing installation settings.");
         } else {
             progress.accept("Existing configuration retained; no registration changes required.");
@@ -150,8 +150,10 @@ public final class ConfigurationRegistrationService {
      * @param purpose backup operation label
      * @return new backup directory
      */
-    private static Path backupTarget(String purpose) {
-        return Path.of("config", "backups", "opendata-" + purpose + "-"
+    private Path backupTarget(String purpose) {
+        var directory = Objects.requireNonNull(bootstrapLoader.filePath().toAbsolutePath().normalize().getParent(),
+                "configuration directory");
+        return directory.resolve("backups").resolve("opendata-" + purpose + "-"
                 + Instant.now().toEpochMilli() + "-" + UUID.randomUUID());
     }
 }

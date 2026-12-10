@@ -9,6 +9,8 @@ participant "JavaFX InitialisationWizard" as Wizard
 participant "InitialisationService" as Service
 participant "SqlServerInitialiser" as Initialiser
 participant "Plugin definition discovery" as Discovery
+participant "ConfigurationRegistrationService" as Register
+collections "Encrypted configuration backup" as Backup
 database "SQL Server" as Database
 collections "config/application.properties" as Properties
 
@@ -26,8 +28,19 @@ alt init=true
   Initialiser --> Service: Provisioned database
   Service -> Discovery: Load packaged and external plugin definitions
   Discovery --> Service: Validated plugin definitions
-  Service -> Database: Install schemas and register disabled plugins
-  Database --> Service: Registration results
+  Service -> Register: Seed catalogue and new disabled registrations
+  Register -> Database: Capture configuration
+  opt Existing configuration and changes
+    Register -> Backup: Verify pre-change backup
+  end
+  Register -> Initialiser: Install schemas for new plugins
+  Initialiser -> Database: Plugin DDL
+  Register -> Database: Lock, compare and insert missing rows
+  Database --> Register: Commit
+  Register -> Database: Read committed configuration
+  Register -> Backup: Publish verified initial backup
+  Backup --> Register: Verified directory
+  Register --> Service: Registration and backup complete
   Service -> Properties: Persist encrypted credentials, AES key path, init=false
   Properties --> Service: Saved configuration
   Service --> Wizard: Success and progress log

@@ -358,3 +358,52 @@ Phase 3E introduces no database schema or Maven dependency changes.
 The remaining work is initialisation/registration integration (3F) and
 final review/acceptance (3G). Maven, SpotBugs, Javadoc generation and live
 SQL Server/JavaFX acceptance remain to be verified locally.
+
+## Phase 3F — First-run installation and insert-only registration
+
+Setup, CLI Register and GUI Register/Register from File now share
+`ConfigurationRegistrationService`, `ConfigurationRegistrationPlanner` and
+the guarded snapshot store. Application seeding uses `ConfigurationCatalogue`;
+packaged plugin definitions use the same validated resolver. Explicit deployed
+definitions retain precedence for new registrations. Bootstrap-only init and
+AES key-location settings are not seeded into SQL; legacy rows are retained.
+
+Setup and transition to SQL-backed configuration insert missing values only.
+Existing routing, login, configuration source and encrypted password must match
+the installation using the original AES key. Ordinary SQL-backed registration
+preserves existing application settings. Existing matching plugin implementations
+are retained completely, including custom values, metadata, versions and enabled
+state. Conflicting implementations are rejected. Use Synchronise, editing or
+compatible restore for installed values; Register from File is no longer a
+replacement operation. New wizard registrations are disabled; ordinary new
+registrations use the supplied enabled flag. The destructive registry replacement
+method has been removed.
+
+The service captures the full installation, plans additions, verifies a
+pre-change encrypted backup when recoverable configuration exists and changes
+are proposed, and installs schemas only for new definitions. The locked SQL
+transaction checks the captured state and backup and rejects any existing-row
+replacement. Missing application values and new registry/property rows commit
+together. DDL, login provisioning, backup publication and bootstrap file
+replacement are outside that transaction. After commit a fresh snapshot must
+match the proposal. Setup always publishes a verified initial backup (including
+a no-change retry) before clearing init. If backup publication or bootstrap
+completion fails after SQL commit, retry with the same connection and original
+key; committed rows are retained. Ordinary registration publishes a verified
+post-registration snapshot when changes occur; no-op SQL-backed registration
+does not rewrite the bootstrap or create backups. A post-commit backup failure
+is reported; inspect SQL and explicitly back up before proceeding. Restoring
+a pre-registration backup does not unregister newly added plugins.
+
+The backup directory is adjacent to the deployment bootstrap under backups/
+(normally config/backups/). Unique names begin opendata-registration-before-,
+opendata-registration- or opendata-initial-. The existing format-one encrypted
+container is used; administrator credentials and key material are excluded.
+The wizard progress log reports the initial backup path before Finish.
+No ETL is executed. The wizard title uses the running application identity.
+
+Regression tests cover catalogue seeding with an explicit key, retry
+preservation, identity conflicts, mandatory backups, additive transactions and
+initial backup publication/failure. Launcher tests exercise all six bundled
+definitions. Live SQL Server setup, Maven, SpotBugs and Javadoc generation
+require local acceptance. Phase 3G remains final review and acceptance.

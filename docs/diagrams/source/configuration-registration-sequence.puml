@@ -10,12 +10,13 @@ participant PropertiesFileConfigurationPropertiesSource as ExternalFile
 participant ConfigurationRegistrationService as Register
 participant JdbcPluginRegistry as Registry
 participant "plugin.<id>.RegisterPlugin" as RegisterPlugin
-participant JdbcConfigurationPropertiesSource as Properties
+participant JdbcConfigurationSnapshotStore as Store
+collections "Encrypted backups" as Backup
 participant SQLServerResource as SQL
 
 Operator -> Application : --plugin id|all --register [--file complete-plugin.properties]
 Application -> Bootstrap : load bootstrap and decrypt password
-Bootstrap -> Cipher : decrypt when {enc}
+Bootstrap -> Cipher : decrypt AES credential
 Application -> SQL : initialise connection
 alt external file supplied
   Application -> ExternalFile : load exactly one complete named definition
@@ -23,15 +24,27 @@ else packaged definition(s)
   Application -> Catalogue : resolve named/repeated/all definitions
 end
 Application -> Register : register(bootstrap, selected definitions)
-Register -> Cipher : encrypt database password
-Register -> Properties : save application properties
-Properties -> SQL : core.application_property
-loop each selected plugin
-  Register -> Registry : installPluginSchema(descriptor)
-  Registry -> RegisterPlugin : register(database)
-  RegisterPlugin -> SQL : create schema and tables if missing
-  Register -> Registry : upsert metadata and replace properties
-  Registry -> SQL : core.plugin_registry + core.plugin_property
+Register -> Store : capture complete installation
+Store -> SQL : read application and plugin registry
+Register -> Register : plan missing properties and new definitions
+alt changes required
+  opt existing recoverable configuration
+    Register -> Backup : publish verified pre-change backup
+  end
+  loop new plugins only
+    Register -> Registry : installPluginSchema(descriptor)
+    Registry -> RegisterPlugin : register(database)
+    RegisterPlugin -> SQL : create schema and tables if missing
+  end
+  Register -> Store : registerNew(baseline, proposal, backup)
+  Store -> SQL : lock, compare, verify backup and insert missing rows
+  SQL --> Store : commit
+  Register -> Store : capture committed snapshot
+  Register -> Backup : publish verified post-registration backup
+else already registered
+  Register -> Register : retain stored configuration
 end
-Register -> Bootstrap : store encrypted bootstrap and database mode=true
+opt transition to database-backed configuration
+  Register -> Bootstrap : store encrypted bootstrap after verification
+end
 @enduml

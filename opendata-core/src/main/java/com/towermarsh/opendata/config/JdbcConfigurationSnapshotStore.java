@@ -59,9 +59,12 @@ final class JdbcConfigurationSnapshotStore {
      *
      * @param expected original complete installation snapshot
      * @param proposed additive registration proposal
-     * @throws IOException on transaction failure
+     * @param backup verified backup when existing configuration is present
+     * @param codec authenticated backup codec
+     * @throws IOException on backup verification or transaction failure
      */
-    void registerNew(ConfigurationDatabaseSnapshot expected, ConfigurationDatabaseSnapshot proposed) throws IOException {
+    void registerNew(ConfigurationDatabaseSnapshot expected, ConfigurationDatabaseSnapshot proposed,
+            java.util.Optional<Path> backup, ConfigurationBackupFile codec) throws IOException {
         transaction(connection -> {
             var current = read(connection, true, List.of(), true);
             if (!current.equals(expected)) {
@@ -72,6 +75,11 @@ final class JdbcConfigurationSnapshotStore {
                     || !proposed.application().entrySet().containsAll(current.application().entrySet())
                     || !proposed.plugins().entrySet().containsAll(current.plugins().entrySet())) {
                 throw new ConfigurationException("Registration must not replace existing configuration.");
+            }
+            var previous = ConfigurationRegistrationPlanner.backupScope(current);
+            if (previous.isPresent()) {
+                codec.verify(backup.orElseThrow(() -> new ConfigurationException(
+                        "Existing configuration requires a verified pre-registration backup.")), previous.orElseThrow());
             }
             recoverApplication(connection, current.application(), proposed.application());
             for (var id : proposed.plugins().keySet().stream().sorted().toList()) {

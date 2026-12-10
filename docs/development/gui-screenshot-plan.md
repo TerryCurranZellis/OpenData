@@ -1,4 +1,4 @@
-| Phase 3E after local verification |# OpenData 4.5.0 GUI Screenshot Capture Plan
+# OpenData 4.5.0 GUI Screenshot Capture Plan
 
 **Document ID:** DEV-GUI-SCREENSHOTS-001  
 **Application baseline:** 4.5.0  
@@ -85,11 +85,10 @@ screenshots of unavailable actions.
 | `gui-config-edit-validation.png` | Safe invalid-value validation without a database change | GUI guide; troubleshooting | Phase 3D |
 | `gui-config-restore-preview.png` | Backup scope/version confirmation, without raw secrets | GUI and security guides | Phase 3E after local verification |
 | `gui-config-reset-confirm.png` | Explicit destructive reset confirmation | Administrator guide | Phase 3E |
-| `gui-config-init-backup.png` | Successful initial snapshot during setup | First-run guide | Phase 3F |
+| `gui-config-init-backup.png` | Successful initial snapshot during setup | First-run guide | Phase 3F after local verification |
 
-The original 25 screenshot paths remain mandatory; fourteen additional captures
-are ready or become ready after local phase 3E acceptance, with one deferred
-to later phases. Capture a command-line backup/check example as text in manuals
+The original 25 screenshot paths remain mandatory; all 15 additional captures
+are available after local Phase 3F acceptance (40 planned images total). Capture a command-line backup/check example as text in manuals
 rather than a console screenshot. Do not capture decrypted backup contents,
 AES material, real account details or actual sensitive paths. Do not alter a
 working database merely to simulate an error.
@@ -116,10 +115,12 @@ to check replacements.
 
 ## Suggested capture order for the novice walkthrough
 
-Use a disposable database and the public Ofgem plugin, not customer billing files. Capture wizard steps and first-run disabled table first, then selection/detail, Enable confirmation and enabled table, Dry-run confirmation, running/completed execution, normal Execute confirmation and post-run table. Capture settings, logs, About, Help and startup separately as needed. Registration discovery may report no new plugins after initialisation; capture an actual discovery confirmation in an isolated test environment with an approved unregistered definition, not by altering a working production database. Capture initialisation failure and execution failure in separate controlled tests. Use a non-personal weather location and redact sensitive file paths, account information and other identifiers. The current InitialisationWizard source still has a hard-coded 4.0.0 title; correct or explicitly resolve this version-label discrepancy before final capture.
+Use a disposable database and the public Ofgem plugin, not customer billing files. Capture wizard steps and first-run disabled table first, then selection/detail, Enable confirmation and enabled table, Dry-run confirmation, running/completed execution, normal Execute confirmation and post-run table. Capture settings, logs, About, Help and startup separately as needed. Registration discovery may report no new plugins after initialisation; capture an actual discovery confirmation in an isolated test environment with an approved unregistered definition, not by altering a working production database. Capture initialisation failure and execution failure in separate controlled tests. Use a non-personal weather location and redact sensitive file paths, account information and other identifiers. The InitialisationWizard title now uses the running application identity; verify it during final capture.
 
 For the phase 3C captures, use a disposable database with a prior supported plugin configuration version, a customised legacy timeout and a missing retry setting. Capture the scrollable confirmation report before pressing OK, then the success dialog (safe backup path) and refreshed version/status. A repeat synchronisation should show no changes. Do not use a production database to manufacture a migration or failure.
 
 For phase 3D, refresh `gui-settings.png` and `gui-config-plugin.png` to show the Pending value column. Capture `gui-config-edit-pending.png` with a staged non-sensitive value, the unchanged Current value, Pending status and enabled Apply/Discard. Capture `gui-config-edit-validation.png` after attempting an invalid value (for example logging.file-count=abc); include the safe error dialog and retained pending value. Use a disposable installation and discard the invalid edit. Optional supplementary captures: F2 edit dialog and dirty-close Apply/Discard/Cancel prompt. No extra mandatory filenames are introduced.
 
-For Phase 3E capture `gui-config-restore-preview.png` with an authenticated backup's creation time, source release and key-only version/scope report, and `gui-config-reset-confirm.png` with proposed operational replacements and Cancel as the default. Refresh `gui-settings.png` and `gui-config-menu.png` for the enabled Restore and menu-only Reset. Use a disposable test database and non-sensitive examples; never expose the key or decrypted values. The remaining initial backup capture is deferred until Phase 3F.
+For Phase 3E capture `gui-config-restore-preview.png` with an authenticated backup's creation time, source release and key-only version/scope report, and `gui-config-reset-confirm.png` with proposed operational replacements and Cancel as the default. Refresh `gui-settings.png` and `gui-config-menu.png` for the enabled Restore and menu-only Reset. Use a disposable test database and non-sensitive examples; never expose the key or decrypted values. The initial backup capture is available after Phase 3F verification.
+
+For Phase 3F, capture `gui-config-init-backup.png` showing the wizard progress log with `Verified initial configuration backup:` and the safe destination path before `init=false` completion. Refresh `gui-init-review.png`, `gui-init-progress.png`, `gui-init-success.png` and `gui-main-window-first-run.png` using a fresh disposable database. The successful progress screen should show the backup, final bootstrap completion and enabled Finish button; do not expose the key or real credentials. No extra mandatory paths are added.

@@ -63,10 +63,10 @@ This page defines the account OpenData will use after setup. It is separate from
 
 1. Review the server, port, database name, application login, encryption key path and certificate option.
 2. Check that this is the intended database. If any detail is incorrect, select **Back** and correct it.
-3. Read the notice explaining that discovered plugins will remain disabled.
+3. Read the notice explaining that new registrations will be disabled and existing registrations retained.
 4. Select **Initialise** only when you are satisfied.
 
-OpenData uses the temporary administrator account to create or reuse the database and login, prepare its configuration and audit tables, install available plugin database objects, register the plugins and save the encrypted application configuration. Existing database objects are retained on a retry, but setup is not a single all-or-nothing database transaction.
+OpenData uses the temporary administrator account to create or reuse the database and login, prepare its configuration and audit tables, install available plugin database objects, register new plugins and seed missing release defaults without overwriting existing settings. Setup verifies an encrypted initial backup before saving the bootstrap. Database objects and existing settings are retained on retry; DDL and the bootstrap are outside the configuration transaction.
 
 ## Follow the installation progress
 
@@ -74,11 +74,11 @@ OpenData uses the temporary administrator account to create or reuse the databas
 
 The **Configuring OpenData** page displays an installation log. Read the messages as they appear. Do not close the application or interrupt SQL Server while setup is active; the wizard disables the relevant controls.
 
-When setup succeeds, the log reports the number of registered disabled plugins. With an unmodified installation containing the supplied plugin JAR, expect six.
+When setup succeeds, the log reports the processed definitions and verified initial backup directory. With a fresh database and the supplied plugin JAR, expect six new disabled registrations. Keep the backup and original AES key separately.
 
 ![Initial configuration — successful installation](../screenshots/gui-init-success.png)
 
-1. Confirm that the log reports successful registration and no setup failure.
+1. Confirm successful registration, a verified initial configuration backup and no setup failure.
 2. Select **Finish — Open OpenData**.
 3. Allow the ordinary main window to load.
 4. Check that the six supplied plugins appear and that each is disabled. Do not enable every plugin automatically.
@@ -96,6 +96,6 @@ The wizard reports the error and does not finish initialisation. The normal appl
 1. Read the last error and note the failed operation.
 2. Select **Close** after the operation finishes.
 3. Ask the administrator to correct the problem: for example, the server may be unavailable, the SQL password incorrect, permissions insufficient, a certificate untrusted or a configuration/key folder unwritable.
-4. Restart the application and repeat the wizard using the same approved installation details once the cause has been corrected.
+4. Restart the application and repeat the wizard using the same approved installation details and original AES key once the cause has been corrected.
 
 Do not delete database objects, replace an existing key or manually mark setup complete to get past an error. The administrator should inspect any partially created database before retrying. Refer to the [technical first-run guide](../guides/first-run-initialisation.md) for recovery details.

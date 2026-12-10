@@ -37,7 +37,7 @@ one named plugin because it displays the stored configuration for one plugin.
 | `-p` | `--plugin <id\|all>` | Select one plugin, repeated plugin ids, comma-separated ids, or `all` |
 | `-x` | `--execute` | Explicitly authorise normal write-mode plugin execution |
 | — | `--detail` | Display the stored configuration for exactly one named registered plugin |
-| `-r` | `--register` | Register or replace selected plugin definitions and configuration |
+| `-r` | `--register` | Register new plugin definitions; retain existing matching registrations |
 | `-u` | `--unregister` | Remove selected plugins and their stored plugin configuration |
 | — | `--remove` | Alias for `--unregister` |
 | `-e` | `--enable` | Enable selected registered plugins |
@@ -179,11 +179,13 @@ The external file uses the same unprefixed format as
 present on the runtime classpath, and the class must implement
 `OpenDataPlugin`.
 
-Registration writes metadata to `core.plugin_registry`, replaces the selected
-plugin's rows in `core.plugin_property`, refreshes application configuration,
-and rewrites the bootstrap file for database-backed configuration. Re-registering
-an existing plugin updates metadata and properties but preserves its current
-enabled/disabled registry status.
+Registration inserts new definitions and retains existing matching registrations
+and SQL-backed application settings unchanged. Different implementation identities
+are rejected. New definitions commit after schema installation, with verified
+pre-change and post-registration backups where applicable. A transition to
+database-backed configuration seeds missing settings and rewrites the bootstrap
+only after verification. Use `--sync-config` rather than re-registration to
+reconcile installed definitions.
 
 After registration, use `--detail` to inspect the stored configuration:
 
@@ -234,7 +236,7 @@ Server bootstrap credentials and the plugin-registry migration must be available
 command, so it requires `--plugin <id>`.
 
 
-## ADR-0070 configuration management — phase 3E
+## ADR-0070 configuration management — phase 3F
 
 Release-default export, encrypted installed backup, configuration check and
 synchronisation, authenticated restore and operational reset are available.

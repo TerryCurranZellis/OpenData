@@ -359,6 +359,86 @@ class JdbcConfigurationSnapshotStoreTest {
     }
 
     /**
+     * Checks insert-only registration refuses a proposal that replaces a stored value.
+     * @throws Exception on fixture failure
+     */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void rejectsRegistrationReplacement() throws Exception {
+        mockRead("20");
+        mockEmptyRegistry();
+        var expected = new ConfigurationDatabaseSnapshot("server", "OpenData", true, true,
+                snapshot("20").application(), Map.of());
+        var replacement = new ConfigurationDatabaseSnapshot("server", "OpenData", true, true,
+                snapshot("10").application(), Map.of());
+        assertThrows(ConfigurationException.class, () -> new JdbcConfigurationSnapshotStore(database)
+                .registerNew(expected, replacement, java.util.Optional.empty(), codec()));
+        verify(connection, never()).prepareStatement(contains("UPDATE core.application_property"));
+        verify(connection).rollback();
+        verify(connection, never()).commit();
+    }
+
+    /**
+     * Checks registration cannot insert into an existing installation without
+     * its matching encrypted pre-change backup.
+     * @throws Exception on fixture failure
+     */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void registrationRequiresPreChangeBackup() throws Exception {
+        mockRead("20");
+        mockEmptyRegistry();
+        var expected = new ConfigurationDatabaseSnapshot("server", "OpenData", true, true,
+                snapshot("20").application(), Map.of());
+        var values = new java.util.LinkedHashMap<>(expected.application());
+        values.put("logging.append", new ConfigurationDatabaseSnapshot.StoredProperty("true", false));
+        var proposed = new ConfigurationDatabaseSnapshot("server", "OpenData", true, true, values, Map.of());
+        assertThrows(ConfigurationException.class, () -> new JdbcConfigurationSnapshotStore(database)
+                .registerNew(expected, proposed, java.util.Optional.empty(), codec()));
+        verify(connection, never()).prepareStatement(contains("INSERT INTO core.application_property"));
+        verify(connection).rollback();
+    }
+
+    /**
+     * Checks a backed-up additive registration commits only the missing row.
+     * @throws Exception on fixture or transaction failure
+     */
+    @Test
+    void commitsBackedUpRegistration() throws Exception {
+        mockRead("20");
+        mockEmptyRegistry();
+        var expected = new ConfigurationDatabaseSnapshot("server", "OpenData", true, true,
+                snapshot("20").application(), Map.of());
+        var values = new java.util.LinkedHashMap<>(expected.application());
+        values.put("logging.append", new ConfigurationDatabaseSnapshot.StoredProperty("true", false));
+        var proposed = new ConfigurationDatabaseSnapshot("server", "OpenData", true, true, values, Map.of());
+        var codec = codec();
+        var backup = codec.write(directory.resolve("registration-before"), expected);
+        mockRecoveryStatements();
+        when(recoveryInsert.executeUpdate()).thenReturn(1);
+        new JdbcConfigurationSnapshotStore(database).registerNew(expected, proposed,
+                java.util.Optional.of(backup), codec);
+        verify(recoveryInsert).setString(1, "logging.append");
+        verify(recoveryInsert).setString(2, "true");
+        verify(recoveryInsert).setBoolean(3, false);
+        verify(recoveryDelete, never()).executeUpdate();
+        verify(recoveryUpdate, never()).executeUpdate();
+        verify(connection).commit();
+    }
+
+    /**
+     * Mocks the locked registry lookup with no installed plugins.
+     * @throws SQLException on mock setup failure
+     */
+    private void mockEmptyRegistry() throws SQLException {
+        var registry = org.mockito.Mockito.mock(PreparedStatement.class);
+        var rows = org.mockito.Mockito.mock(ResultSet.class);
+        org.mockito.Mockito.doReturn(registry).when(connection)
+                .prepareStatement(contains("plugin_registry WITH (UPDLOCK, HOLDLOCK)"));
+        when(registry.executeQuery()).thenReturn(rows);
+    }
+
+    /**
      * Mocks a complete application snapshot missing just one release default.
      *
      * @return raw snapshot represented by the mock rows

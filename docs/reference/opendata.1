@@ -107,7 +107,8 @@ effective only for normal and dry-run execution.
 Enable FINE java.util.logging output.
 .TP
 .BR -r ", " --register
-Register or replace selected plugin definitions and configuration.
+Register new plugin definitions; retain existing matching registrations. Use
+--sync-config for release changes.
 .TP
 .BR -u ", " --unregister
 Remove selected plugins and their stored plugin configuration.
@@ -202,7 +203,7 @@ opendata --plugin octopus --enable
 opendata --plugin octopus --unregister
 .fi
 .SH CONFIGURATION MANAGEMENT
-ADR-0070 phase 3E supports:
+ADR-0070 phase 3F supports:
 .PP
 .nf
 opendata --application --plugin all --export-defaults

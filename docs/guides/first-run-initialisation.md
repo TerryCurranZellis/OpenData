@@ -1,7 +1,7 @@
-# OpenData 4.0.0: first-run configuration wizard
+# OpenData: first-run configuration wizard
 
 **Document ID:** GUIDE-INIT-040  
-**Release:** 4.0.0  
+**Release:** 4.5.0  
 **Applies to:** SQL Server installations running the JavaFX desktop application  
 **Documentation version:** 4.0.0. Core selects JavaFX 27; full builds require JDK 26+.
 
@@ -18,10 +18,7 @@ application.use-database-properties=false
 The shipped resource inside the core JAR also has `init=true`, so a first run
 without a writable file opens the wizard. The path is relative to the process
 working directory (the NetBeans project working directory can differ from the
-repository root). The wizard runs **before** the normal GUI or CLI requests.
-It is not a command-line option. A desktop session with JavaFX is required.
-While `init=true`, even a command-line invocation opens the GUI wizard; a
-headless session fails with an explanation instead of attempting SQL access.
+repository root). The wizard runs before ordinary GUI or CLI requests. Configuration-management commands are routed separately: release-default export works before setup; installed configuration commands require completed setup. A desktop session with JavaFX is required.
 
 ## Before starting
 
@@ -48,12 +45,13 @@ headless session fails with an explanation instead of attempting SQL access.
 3. **Review / initialise:** confirm the database name, user and key location.
    Setup creates the database (if absent), core schema, configuration tables,
    registry, run-audit table, and `opendata_app` role. It grants the application
-   login database access, installs all discovered plugin schemas using the
-   temporary administrator connection, then persists plugin definitions with
+   login database access, installs schemas for new definitions using the temporary administrator connection,
+   seeds missing release defaults and inserts new plugin definitions with
    both `core.plugin_registry.is_enabled=0` and
    `core.plugin_property.plugin.enabled=false`.
-4. **Finish:** the wizard writes the encrypted database password and key file
-   location to the deployment properties file, changes `init=false`, and opens
+4. **Finish:** setup verifies an encrypted initial configuration backup under
+   `config/backups/opendata-initial-<timestamp>-<uuid>/`. Only then does the wizard
+   write the encrypted database password and key file location to the deployment properties file, changes `init=false`, and opens
    the ordinary OpenData GUI. **No plugin runs automatically.** Enable plugins
    individually after verifying configuration.
 
@@ -89,13 +87,13 @@ written to `core.application_property` with `is_encrypted=1`.
 If setup fails while creating SQL tables or registering plugins, the wizard
 reports the failed operation, **does not set `init=false`**, and does not launch
 the main GUI. SQL Server DDL and registration cannot be rolled back as a single
-cross-database transaction. The schema scripts and registry upserts are intended
-to be safe to retry; inspect partial database objects, correct the problem, and
+cross-database transaction. Schema scripts and insert-only configuration registration are intended to be safe to retry. Existing settings are retained; conflicting credentials or implementation identities are rejected. inspect partial database objects, correct the problem, and
 start the wizard again. Existing SQL logins and valid AES key files are not
 recreated or overwritten. An existing database is not deleted.
 
-If all SQL operations succeed but the final properties-file write fails, fix
-file permissions and rerun. Do **not** edit `init=false` manually until the
+If SQL commits but initial backup or final properties-file publication fails, fix
+permissions and rerun using the same database, credentials and original AES key.
+Committed configuration is retained and a verified initial backup is required. Do **not** edit `init=false` manually until the
 registry and bootstrap values have been checked.
 
 ## Upgrade from OpenData 3.x
@@ -135,7 +133,7 @@ SELECT [property_key], [is_encrypted]
 FROM [core].[application_property] WHERE [property_key] = 'database.password';
 ```
 
-All plugin enabled values should be `0`/`false` until an operator enables them.
+On a fresh database all plugin enabled values should be `0`/`false` until an operator enables them. A retry retains existing enabled state.
 
 ## Screenshots and architecture diagram
 
@@ -148,6 +146,7 @@ For this first-run guide, capture the following actual application views:
 - `gui-init-review.png`: Step 3, review and confirmation;
 - `gui-init-progress.png`: asynchronous setup progress;
 - `gui-init-success.png`: successful completion;
+- `gui-config-init-backup.png`: verified initial backup in the progress log (link after the real capture is supplied);
 - `gui-init-failure.png`: representative safe failure and recovery.
 
 The following illustrations use temporary placeholders until approved captures

@@ -39,7 +39,7 @@ minimum supported OpenData runtime remains Java 24.
 
 If `init=true`, the first-run wizard appears before ordinary application use.
 It has a database-server page, application credentials/AES key page, confirmation
-page, and asynchronous progress/completion view. It registers plugins disabled
+page, and asynchronous progress/completion view. It registers new plugins disabled, preserves existing registrations and verifies an encrypted initial backup
 and sets `init=false` only on successful setup. Capture the seven mandatory
 wizard images from the [screenshot plan](../development/gui-screenshot-plan.md).
 
@@ -151,8 +151,7 @@ at least one discovered plugin id/name/source file and the OK/Cancel buttons.
 Choose **Register > Register from File** to open the JavaFX file chooser. Select
 one complete plugin `.properties` file from an accessible folder. OpenData reads
 and validates the definition before registration. This route can be used with a
-file outside the normal configuration folders and follows the existing registry
-replacement behaviour for an already registered id.
+file outside the normal configuration folders. An existing matching implementation is retained unchanged, including customised properties and enabled state; conflicting implementations are rejected. Use Settings to synchronise or edit existing properties. New registrations create verified configuration backups.
 
 ![OpenData register from file — screenshot placeholder](../screenshots/gui-register-from-file.png)
 

@@ -10,20 +10,31 @@ participant JdbcPluginRegistry as Registry
 participant PluginRegistrarLocator as Locator
 participant "plugin.<id>.RegisterPlugin" as RegisterPlugin
 participant SqlScriptExecutor as Runner
+participant JdbcConfigurationSnapshotStore as Store
+collections "Encrypted backups" as Backup
 database "SQL Server" as DB
 
 Operator -> Entry : choose plugin or properties file
 Entry -> Resolver : resolve definition
 Resolver -> Resolver : validate properties and\nplugin.implementation-class on classpath
 Entry -> Service : register(bootstrap, registrations)
-loop each plugin
+Service -> Store : capture installed configuration
+Service -> Service : plan new registrations only
+opt existing configuration and changes
+  Service -> Backup : publish verified pre-change backup
+end
+loop each new plugin
   Service -> Registry : installPluginSchema(descriptor)
   Registry -> Locator : install(descriptor, database)
   Locator -> RegisterPlugin : instantiate <implementation package>.RegisterPlugin
   Locator -> RegisterPlugin : register(database)
   RegisterPlugin -> Runner : run sql/plugins/<id>.sql
   Runner -> DB : each GO batch (IF ... IS NULL guards)
-  Service -> Registry : register(descriptor, properties)
-  Registry -> DB : core.plugin_registry + core.plugin_property
+end
+opt configuration changes required
+  Service -> Store : guarded insert-only transaction
+  Store -> DB : insert missing properties and registry definitions
+  DB --> Store : commit
+  Service -> Backup : verify committed configuration snapshot
 end
 @enduml

@@ -31,3 +31,5 @@ Preserve existing SQL schemas, logins and AES key files for retry safety.
   than an IDE source folder. Existing installations require migration.
 - API and core have explicit JPMS descriptors, and GUI package injection is
   opened to JavaFX FXML.
+
+**Amendment (ADR-0070, Phase 3F):** New registrations are disabled; existing registrations and SQL settings are preserved on retries. Missing settings are seeded from the shared release catalogue, new rows are inserted transactionally, and an encrypted initial configuration backup is verified before setting `init=false`. See ADR-0070 for failure and recovery semantics.

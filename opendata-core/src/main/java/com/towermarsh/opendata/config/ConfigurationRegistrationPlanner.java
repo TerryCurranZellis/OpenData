@@ -75,6 +75,24 @@ final class ConfigurationRegistrationPlanner {
     }
 
     /**
+     * Selects a recoverable pre-change scope, excluding an unseeded application
+     * table. A completely empty installation has no configuration to back up.
+     *
+     * @param before full captured installation
+     * @return recoverable snapshot, or empty if there are no stored values
+     */
+    static java.util.Optional<ConfigurationDatabaseSnapshot> backupScope(ConfigurationDatabaseSnapshot before) {
+        if (!before.application().isEmpty()) {
+            return java.util.Optional.of(before);
+        }
+        if (!before.plugins().isEmpty()) {
+            return java.util.Optional.of(new ConfigurationDatabaseSnapshot(before.server(), before.database(),
+                    false, true, Map.of(), before.plugins()));
+        }
+        return java.util.Optional.empty();
+    }
+
+    /**
      * Seeds missing operational defaults and installation identity. Existing
      * connection credentials must match before completing or switching setup;
      * neither an existing SQL password nor an encryption flag is replaced.
@@ -96,7 +114,8 @@ final class ConfigurationRegistrationPlanner {
             }
         } else {
             var encrypted = cipher.encrypt(bootstrap.databasePassword());
-            if (!cipher.isEncrypted(encrypted)) {
+            if (!cipher.isEncrypted(encrypted)
+                    || !Objects.equals(cipher.decrypt(encrypted), bootstrap.databasePassword())) {
                 throw new ConfigurationException("An encrypted application password is required.");
             }
             application.put("database.password", new ConfigurationDatabaseSnapshot.StoredProperty(encrypted, true));

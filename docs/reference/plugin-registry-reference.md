@@ -52,15 +52,13 @@ Packaged registration loads definitions through
 `ClasspathConfigurationPropertiesSource`. External registration uses
 `PropertiesFileConfigurationPropertiesSource`. In both cases
 `PropertiesPluginDefinitionLoader` validates the file before
-`JdbcPluginRegistry` stores metadata and properties.
+`ConfigurationRegistrationService` and the guarded snapshot store insert new metadata and properties.
 
 In the source tree, each provider owns its definition and shares the consolidated catalogue
 index under
 `opendata-plugins/src/main/resources/config/plugins`.
 
-For an existing registry row, registration refreshes metadata and configuration
-but preserves the current enabled/disabled state. A new row uses the
-`plugin.enabled` value from the definition.
+Existing matching registrations retain all stored settings, metadata, version and enabled state. A different implementation is rejected. New rows use the definition's enabled flag (wizard registrations are disabled), with verified backups where applicable. Use synchronisation, editing or restoration for existing configuration.
 
 ## Runtime selection
 

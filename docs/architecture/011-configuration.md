@@ -4,7 +4,7 @@
 > For the current first-run workflow, read
 > [First-run configuration wizard](../guides/first-run-initialisation.md)
 > and [First-run architecture](../architecture/030-first-run-initialisation.md).
-> With `init=true`, the GUI wizard runs before CLI commands.
+> With `init=true`, the GUI wizard runs before ordinary CLI commands. Release-default export is independent of setup.
 
 
 **Document ID:** ARCH-011  
@@ -29,7 +29,7 @@ new Version 4.0.0 installations.
 
 With `init=true`, the JavaFX wizard validates SQL Server and application
 credentials, selects or creates the AES key, provisions core and plugin tables,
-registers discovered plugins disabled and finally writes `init=false`.
+seeds missing release defaults, registers new plugins disabled, verifies the encrypted initial backup and finally writes `init=false`.
 Administrator credentials are temporary and must not be retained.
 See the [initialisation guide](../guides/first-run-initialisation.md).
 
@@ -64,11 +64,9 @@ Without `--file`, selected definitions come from the packaged catalogue. With
 properties file. The external `plugin.id` must match the selected id. `--file`
 is not an invocation override.
 
-Re-registration replaces stored properties and metadata but preserves the
-existing enabled/disabled status. A first registration uses `plugin.enabled`.
+Registration is insert-only. Matching existing implementations retain all stored settings, metadata, version and enabled state; a conflict is rejected. New registration uses `plugin.enabled`, except during setup. Use synchronisation, editing or compatible restore for installed configuration.
 
 ## Failure boundary
 
-Application-property writes, per-plugin registry transactions and bootstrap-file
-rewrite are not one distributed transaction. Operators must inspect both SQL
+Missing application properties and new registry definitions commit in one guarded transaction. DDL, backup publication and bootstrap-file replacement are outside that transaction. Operators must inspect both SQL
 Server and the bootstrap file after interrupted registration.

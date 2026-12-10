@@ -106,3 +106,7 @@ operational settings, not credentials or registration. Verify the result and
 restart for application-level changes. On failure inspect the current
 configuration before retrying. A stale preview requires recapture; do not
 manually edit the encrypted container.
+
+## Initialisation and new plugin registration
+
+On fresh setup, verify the progress log contains `Verified initial configuration backup:` before Finish. Retain the initial encrypted backup and separate AES key. If backup or bootstrap publication fails after SQL commit, correct the issue and retry with the same connection and key; existing values are preserved. Stop other OpenData instances during maintenance. New plugin registration is insert-only; repeated registration of an existing matching implementation is a no-op. Use synchronisation for release changes. A pre-registration restore does not remove newly registered plugins.
