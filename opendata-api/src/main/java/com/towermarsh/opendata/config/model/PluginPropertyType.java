@@ -7,7 +7,6 @@ package com.towermarsh.opendata.config.model;
 
 import com.towermarsh.opendata.foundation.DataValues;
 import java.math.BigDecimal;
-import java.net.URI;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -61,7 +60,7 @@ public enum PluginPropertyType {
     /**
      * URI
      */
-    URI(URI::create),
+    URI(java.net.URI::create),
     
     /**
      * ISO-8601 local date (yyyy-MM-dd).
