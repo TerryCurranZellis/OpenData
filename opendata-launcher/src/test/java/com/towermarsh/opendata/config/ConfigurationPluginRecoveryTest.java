@@ -46,6 +46,23 @@ class ConfigurationPluginRecoveryTest {
                 new AesConfigurationPasswordCipher()));
     }
 
+    /** Rejects a backup whose stored enabled property conflicts with the registry. */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void refusesInconsistentEnabledStatus() {
+        var release = new ConfigurationCatalogue().plugin("openmeteo");
+        var current = snapshot(release, 3, true, "8");
+        var saved = snapshot(release, 3, false, "6");
+        var state = saved.plugins().get("openmeteo");
+        var raw = new LinkedHashMap<>(state.properties());
+        raw.put("plugin.enabled", "true");
+        var inconsistent = new ConfigurationDatabaseSnapshot(saved.server(), saved.database(),
+                false, false, Map.of(), Map.of("openmeteo",
+                        new ConfigurationDatabaseSnapshot.PluginState(state.descriptor(), raw)));
+        assertThrows(ConfigurationException.class, () -> ConfigurationRecoveryPlanner.restore(
+                current, inconsistent, new AesConfigurationPasswordCipher()));
+    }
+
     /** Resets retry settings without changing registry, version or unknown properties. */
     @Test
     void resetsOnlyEligiblePluginValues() {
