@@ -41,3 +41,18 @@ Retry policy refinement: default five retries (six attempts), configurable up to
 Configuration source cleanup: `ConfigurationPropertyReader` owns Java properties decoding for the three Core file/resource sources. Conflicting case-insensitive keys fail explicitly; identical values remain accepted. Bootstrap file comments no longer hardcode version 4.0.0; the bootstrap loader obtains its version directly from API application identity. Application property lookup uses the same key normalisation.
 
 Filesystem cleanup: API `PluginDirectoryProperty` owns the existing `input.directory`, `working.directory` and `archive.directory` keys. The Octopus configurations no longer declare duplicate constants; Ofgem shares the archive key while retaining its existing download-specific working directory key. Common `FileArchives.moveAll` replaces duplicate Octopus post-commit archive loops, retains replacement and stop-on-failure behaviour, and rejects filenames that can escape the archive directory. No persisted property names or retry settings have changed.
+
+
+## Phase 6.0 review supplement (10 December 2026)
+Baseline 367e96019035017e22206ef9fd1c966d3b4e3561. Prior implementation history retained above; not a new acceptance result.
+
+| ID | Evidence | Ownership / next step |
+|---|---|---|
+| P6-003 | SourceFileMetadata and ExtractedOctopusAdjustment use identical SHA-256 regex | API pure validation candidate; preserve per-caller semantics |
+| P6-006 | InitialisationRequest SQL_IDENTIFIER regex and existing API SqlNames | Compare accepted grammars before reuse; security-sensitive, not approved |
+| P6-007 | ApplicationIdentity and ApplicationInfo expose current/version; ADR documents delegation | Retain facade; verify actual metadata in IDE and packaged runs |
+| P6-008 | HttpTimeoutProperty, HttpRetryPolicy, PluginDirectoryProperty already exist | Retain canonical keys and provider overrides; audit remaining literals and persisted aliases before proposing changes |
+| P6-009 | PaymentMethod, TariffType, WmoWeatherCode in API; OfgemPaymentMethod in provider | Compare mappings and business semantics; no automatic enum replacement |
+| P6-010 | Parent and module POM files | Review dependency/plugin management; no version upgrades proposed without evidence |
+
+Full literal/SQL/resource audit remains outstanding. No database key migration, timeout change or global Constants class is proposed.

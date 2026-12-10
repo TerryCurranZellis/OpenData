@@ -1,0 +1,28 @@
+# Module dependency review
+
+**Baseline:** `367e96019035017e22206ef9fd1c966d3b4e3561` (main)  
+**Target:** 4.5.0 — ADR-0069 Phase 6.0  
+**Status:** Draft for review; no implementation authorised.  
+**Date:** 10 December 2026
+
+## Governing architecture (ARCH-005)
+
+| Consumer | Allowed internal dependencies |
+|---|---|
+| API | None |
+| Common | API |
+| Core | API |
+| Plugins | API, Common |
+| Launcher | API, Core, Common, Plugins |
+
+Core and Common must remain independent; runtime scope is not an exception. Shared electric and octopus.common family packages are explicitly retained in ADR-0069. Provider-to-provider implementation imports are forbidden. API precedes dependants in the reactor; Core/Common relative order is not a dependency. Launcher is last.
+
+## Proposal impact
+- P6-001 and P6-003: pure JDK validation in API foundation; no Common import into Core. Preserve local exception adapters.
+- P6-002: Common JDBC or provider-neutral persistence abstraction only if no Core consumer requires it; otherwise reconsider API contract. No new dependency edge.
+- P6-004/005: retain provider-owned wrappers and distinct records; no cross-provider references.
+- P6-006–010: retain existing ownership until implementation/source review confirms compatibility.
+- P6-011: flatten provider-local nested model/validate packages only if approved; preserve shared family packages, update imports, tests, module exports if applicable, docs/templates and reflective/resource references.
+
+## Required verification
+Inspect every module POM and descriptor and compile imports before any move. Run ModuleBoundariesTest, JavadocInventoryTest and full reactor `mvn -Dquality.failOnViolation=true clean verify`. Compare package inventories and ensure launcher-only provider assembly. Dry-run must not write provider data, audit rows or archives. No tests run in this review; actual POM/import graph has not yet been independently validated.
