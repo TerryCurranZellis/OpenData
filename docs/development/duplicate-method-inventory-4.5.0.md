@@ -1264,3 +1264,7 @@
 
 ## Post-baseline note
 Phase 6.1 consolidates ValidationRules and PropertyParsers into API DataValues and replaces Common ValueParser with DataValues.Parser<T>. The preceding inventory intentionally represents the baseline commit, not the current branch. Regenerate from fresh Javadoc after strict verification.
+
+
+## Batch 6.2 update (4.5.0)
+Common JDBC `PersistenceResult` replaces four provider persistence records and provides `toMetrics(read)`. The two-count `JdbcUpsertResult` and API `PluginMetrics` retain distinct contracts. Processed-file adapters and source metadata records remain distinct. No new module dependencies. Generated Javadoc and full verification pending.

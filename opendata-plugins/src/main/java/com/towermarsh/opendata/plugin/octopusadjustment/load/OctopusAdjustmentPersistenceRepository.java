@@ -5,6 +5,8 @@
  */
 package com.towermarsh.opendata.plugin.octopusadjustment.load;
 
+import com.towermarsh.opendata.common.database.jdbc.PersistenceResult;
+
 import com.towermarsh.opendata.plugin.octopus.common.load.ElectricityRecordUpsertAdapter;
 import com.towermarsh.opendata.plugin.octopus.common.load.GasRecordUpsertAdapter;
 import com.towermarsh.opendata.plugin.octopus.common.load.OctopusBillingTarget;
@@ -58,7 +60,7 @@ public final class OctopusAdjustmentPersistenceRepository {
      * @return persistence counts
      * @since 3.1.0
      */
-    public OctopusAdjustmentPersistenceResult save(
+    public PersistenceResult save(
             OctopusAdjustmentParseResult batch,
             UUID runId) {
         Objects.requireNonNull(batch, "batch");
@@ -77,7 +79,7 @@ public final class OctopusAdjustmentPersistenceRepository {
      * @return result of persist batch
      * @throws SQLException if persist batch fails
      */
-    private static OctopusAdjustmentPersistenceResult persistBatch(
+    private static PersistenceResult persistBatch(
             Connection connection,
             OctopusAdjustmentParseResult batch,
             UUID runId) throws SQLException {
@@ -97,7 +99,7 @@ public final class OctopusAdjustmentPersistenceRepository {
         }
 
         var total = electricity.plus(gas);
-        return new OctopusAdjustmentPersistenceResult(
+        return new PersistenceResult(
                 total.inserted(),
                 total.updated(),
                 0);

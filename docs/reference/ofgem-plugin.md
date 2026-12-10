@@ -10,7 +10,7 @@
 |---|---|
 | `OfgemConfiguration` | typed endpoint, file, timeout and archive settings |
 | `OfgemPersistenceRepository` | transactional provenance and period replacement |
-| `OfgemPersistenceResult` | inserted, updated and skipped counts |
+| `PersistenceResult` | inserted, updated and skipped counts |
 
 ## Shared dependencies
 

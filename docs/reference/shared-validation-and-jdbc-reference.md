@@ -204,3 +204,7 @@ to zero. Provider-specific SQL and date/business-key mappings remain local.
 
 ## Phase 6.1h consolidation (4.5.0)
 Common FileOperations replaces FileArchives and PathDigestSupport; API HttpRequests.applyHeaders replaces Common HttpRequestHeaders; PluginPropertyType owns conversion functions for declared configuration types. SqlNames shares bounded SQL identifier validation while setup preserves its stricter leading-letter policy. No defaults or module edges changed. Verification and generated Javadoc refresh pending.
+
+
+## Batch 6.2 update (4.5.0)
+Common JDBC `PersistenceResult` replaces four provider persistence records and provides `toMetrics(read)`. The two-count `JdbcUpsertResult` and API `PluginMetrics` retain distinct contracts. Processed-file adapters and source metadata records remain distinct. No new module dependencies. Generated Javadoc and full verification pending.

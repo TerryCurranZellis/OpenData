@@ -17,7 +17,7 @@
  *
  * <h2>Records</h2>
  * <ul>
- * <li>{@link OctopusPersistenceResult} &mdash; results of loading the octopus data</li>
+ * <li>{@link com.towermarsh.opendata.common.database.jdbc.PersistenceResult} &mdash; results of loading the octopus data</li>
  * </ul>
  *
  * @author Terry Curran

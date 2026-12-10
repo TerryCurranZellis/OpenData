@@ -14,7 +14,7 @@
  *
  * <h2>Records</h2>
  * <ul>
- * <li>{@link OfgemPersistenceResult} &mdash; Persistence counts returned to the generic plugin coordinator.</li>
+ * <li>{@link com.towermarsh.opendata.common.database.jdbc.PersistenceResult} &mdash; Persistence counts returned to the generic plugin coordinator.</li>
  * </ul>
  *
  * @author Terry Curran

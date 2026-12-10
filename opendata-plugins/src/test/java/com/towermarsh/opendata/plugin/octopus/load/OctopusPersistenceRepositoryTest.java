@@ -5,6 +5,8 @@
  */
 package com.towermarsh.opendata.plugin.octopus.load;
 
+import com.towermarsh.opendata.common.database.jdbc.PersistenceResult;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -36,7 +38,7 @@ import org.junit.jupiter.api.Test;
  * Tests Octopus integration with the shared transaction and upsert framework.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  * @since 2.0.0
  */
 class OctopusPersistenceRepositoryTest {
@@ -51,7 +53,7 @@ class OctopusPersistenceRepositoryTest {
 
         var result = repository.save(batch(), UUID.randomUUID());
 
-        assertEquals(new OctopusPersistenceResult(2, 0, 0), result);
+        assertEquals(new PersistenceResult(2, 0, 0), result);
         assertEquals(1, jdbc.electricityInserts);
         assertEquals(1, jdbc.gasInserts);
         assertEquals(1, jdbc.statementMerges);
@@ -70,7 +72,7 @@ class OctopusPersistenceRepositoryTest {
 
         var result = repository.save(batch(), UUID.randomUUID());
 
-        assertEquals(new OctopusPersistenceResult(0, 2, 0), result);
+        assertEquals(new PersistenceResult(0, 2, 0), result);
         assertEquals(1, jdbc.electricityUpdates);
         assertEquals(1, jdbc.gasUpdates);
         assertEquals(1, jdbc.statementMerges);

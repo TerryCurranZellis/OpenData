@@ -14,7 +14,7 @@
 | `OfgemPriceCapPeriod` | Effective period, display text, current flag and source-column metadata |
 | `OfgemPriceCapLevel` | One dimensional annual GBP amount with worksheet/cell lineage |
 | `OfgemPriceCapWorkbookData` | Immutable complete extraction result |
-| `OfgemPersistenceResult` | Inserted, updated and skipped load counts |
+| `PersistenceResult` | Inserted, updated and skipped load counts |
 
 ## Fact key
 

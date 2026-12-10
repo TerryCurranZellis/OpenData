@@ -29,7 +29,7 @@
 | `OctopusAdjustmentPersistenceRepository` | Transactional adjustment persistence |
 | `AdjustmentElectricityRecordUpsertAdapter` | Adjustment electricity SQL and bindings |
 | `AdjustmentGasRecordUpsertAdapter` | Adjustment gas SQL and bindings |
-| `OctopusAdjustmentPersistenceResult` | Insert/update/skip counts |
+| `PersistenceResult` | Insert/update/skip counts |
 | `OctopusAdjustmentFinalise` | Post-commit archive and completion reporting |
 
 Exact class decomposition may be reduced during implementation where direct

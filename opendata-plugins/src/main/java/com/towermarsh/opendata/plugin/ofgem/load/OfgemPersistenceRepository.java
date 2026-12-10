@@ -5,6 +5,8 @@
  */
 package com.towermarsh.opendata.plugin.ofgem.load;
 
+import com.towermarsh.opendata.common.database.jdbc.PersistenceResult;
+
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.common.database.jdbc.JdbcBatchExecutor;
@@ -60,7 +62,7 @@ public final class OfgemPersistenceRepository {
      * @return persistence statistics
      * @since 2.0.0
      */
-    public OfgemPersistenceResult persist(
+    public PersistenceResult persist(
             PluginDefinition definition,
             ResolvedDownload download,
             OfgemPriceCapWorkbookData data) {
@@ -84,7 +86,7 @@ public final class OfgemPersistenceRepository {
      * @throws SQLException if persist fails
      * @throws IOException if persist fails
      */
-    private static OfgemPersistenceResult persist(
+    private static PersistenceResult persist(
             Connection connection,
             PluginDefinition definition,
             ResolvedDownload download,
@@ -118,7 +120,7 @@ public final class OfgemPersistenceRepository {
                 data.levels());
         completeRun(connection, ingestionRunId, data.levels().size(), inserted);
 
-        return new OfgemPersistenceResult(
+        return new PersistenceResult(
                 existingPeriodId == null ? inserted : 0,
                 updated,
                 0);

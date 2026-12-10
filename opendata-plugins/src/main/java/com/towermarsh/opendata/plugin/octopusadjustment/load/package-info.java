@@ -16,7 +16,7 @@
  *
  * <h2>Records</h2>
  * <ul>
- * <li>{@link com.towermarsh.opendata.plugin.octopusadjustment.load.OctopusAdjustmentPersistenceResult}
+ * <li>{@link com.towermarsh.opendata.plugin.octopusadjustment.load.com.towermarsh.opendata.common.database.jdbc.PersistenceResult}
  * &mdash; Insert, update and skip counts.</li>
  * </ul>
  *

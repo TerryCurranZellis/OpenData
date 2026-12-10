@@ -10,7 +10,7 @@
 |---|---|
 | `OctopusConfiguration` | required input, working and archive paths |
 | `OctopusPersistenceRepository` | atomic energy-row and statement-ledger persistence |
-| `OctopusPersistenceResult` | combined inserted, updated and skipped counts |
+| `PersistenceResult` | combined inserted, updated and skipped counts |
 
 ## Internal typed adapters
 

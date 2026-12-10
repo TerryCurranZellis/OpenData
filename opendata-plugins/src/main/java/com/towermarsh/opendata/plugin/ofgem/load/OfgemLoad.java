@@ -14,7 +14,7 @@ import java.util.Objects;
  * Loads transformed Ofgem records into the configured database tables.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public class OfgemLoad {
 
@@ -39,6 +39,6 @@ public class OfgemLoad {
         }
         var result = new OfgemPersistenceRepository(context.database())
                 .persist(context.definition(), download, data);
-        return new PluginMetrics(read, result.inserted(), result.updated(), result.skipped());
+        return result.toMetrics(read);
     }
 }

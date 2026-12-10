@@ -5,6 +5,8 @@
  */
 package com.towermarsh.opendata.plugin.openmeteo.load;
 
+import com.towermarsh.opendata.common.database.jdbc.PersistenceResult;
+
 import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.common.database.jdbc.JdbcBatchExecutor;
 import com.towermarsh.opendata.common.database.jdbc.JdbcTransactionTemplate;
@@ -52,7 +54,7 @@ public final class OpenMeteoRepository {
      * @return persistence result summary
      * @since 2.0.0
      */
-    public OpenMeteoPersistenceResult save(
+    public PersistenceResult save(
             OpenMeteoConfiguration configuration,
             List<DailyWeatherRecord> records,
             UUID runId) {
@@ -60,7 +62,7 @@ public final class OpenMeteoRepository {
         Objects.requireNonNull(records, "records");
         Objects.requireNonNull(runId, "runId");
         if (records.isEmpty()) {
-            return new OpenMeteoPersistenceResult(0, 0, 0);
+            return new PersistenceResult(0, 0, 0);
         }
 
         return transactions.execute(
@@ -79,7 +81,7 @@ public final class OpenMeteoRepository {
      * @return result of save
      * @throws SQLException if save fails
      */
-    private static OpenMeteoPersistenceResult save(
+    private static PersistenceResult save(
             Connection connection,
             OpenMeteoConfiguration configuration,
             List<DailyWeatherRecord> records,
@@ -112,7 +114,7 @@ public final class OpenMeteoRepository {
                 runId);
         var skipped = records.size() - inserted - updated;
 
-        return new OpenMeteoPersistenceResult(
+        return new PersistenceResult(
                 inserted,
                 updated,
                 Math.max(0, skipped));

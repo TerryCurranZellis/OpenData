@@ -10,7 +10,7 @@
 |---|---|
 | `OpenMeteoConfiguration` | typed API, location, date and SQL settings |
 | `OpenMeteoRepository` | locked, staged and set-based persistence |
-| `OpenMeteoPersistenceResult` | inserted, updated and skipped counts |
+| `PersistenceResult` | inserted, updated and skipped counts |
 
 ## Shared dependencies
 

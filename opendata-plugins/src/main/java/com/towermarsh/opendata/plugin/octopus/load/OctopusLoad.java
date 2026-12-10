@@ -47,6 +47,6 @@ public class OctopusLoad {
             return PluginMetrics.ZERO;
         }
         var saved = new OctopusPersistenceRepository(context.database()).save(result, context.runId());
-        return new PluginMetrics(result.totalRecords(), saved.inserted(), saved.updated(), saved.skipped());
+        return saved.toMetrics(result.totalRecords());
     }
 }

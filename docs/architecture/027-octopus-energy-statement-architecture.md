@@ -57,7 +57,7 @@ different identifiers and columns. The abstraction removes duplicated control
 flow without hiding provider SQL or using reflection-generated statements.
 
 The two `JdbcUpsertResult` values are combined before constructing
-`OctopusPersistenceResult`.
+`PersistenceResult`.
 
 ## Statement ledger
 

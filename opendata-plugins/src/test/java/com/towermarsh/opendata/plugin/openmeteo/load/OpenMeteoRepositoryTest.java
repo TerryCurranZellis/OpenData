@@ -5,6 +5,8 @@
  */
 package com.towermarsh.opendata.plugin.openmeteo.load;
 
+import com.towermarsh.opendata.common.database.jdbc.PersistenceResult;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -38,7 +40,7 @@ import org.junit.jupiter.api.Test;
  * Tests Open-Meteo integration with the shared JDBC transaction and batch helpers.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  * @since 2.0.0
  */
 class OpenMeteoRepositoryTest {
@@ -51,12 +53,12 @@ class OpenMeteoRepositoryTest {
         DatabaseResourceManager database = mock(DatabaseResourceManager.class);
         OpenMeteoRepository repository = new OpenMeteoRepository(database);
 
-        OpenMeteoPersistenceResult result = repository.save(
+        PersistenceResult result = repository.save(
                 configuration(2),
                 List.of(),
                 UUID.randomUUID());
 
-        assertEquals(new OpenMeteoPersistenceResult(0, 0, 0), result);
+        assertEquals(new PersistenceResult(0, 0, 0), result);
         verifyNoInteractions(database);
     }
 
@@ -73,7 +75,7 @@ class OpenMeteoRepositoryTest {
         when(fixture.updateDailyStatement.executeUpdate()).thenReturn(0);
         when(fixture.insertDailyStatement.executeUpdate()).thenReturn(1);
 
-        OpenMeteoPersistenceResult result = fixture.repository.save(
+        PersistenceResult result = fixture.repository.save(
                 fixture.configuration,
                 List.of(record(1)),
                 UUID.randomUUID());
@@ -104,7 +106,7 @@ class OpenMeteoRepositoryTest {
         when(fixture.updateDailyStatement.executeUpdate()).thenReturn(0);
         when(fixture.insertDailyStatement.executeUpdate()).thenReturn(3);
 
-        OpenMeteoPersistenceResult result = fixture.repository.save(
+        PersistenceResult result = fixture.repository.save(
                 fixture.configuration,
                 List.of(record(1), record(2), record(3)),
                 UUID.randomUUID());

@@ -14,7 +14,7 @@
  *
  * <h2>Records</h2>
  * <ul>
- * <li>{@link OpenMeteoPersistenceResult} &mdash; SQL Server row counts for one Open-Meteo load.</li>
+ * <li>{@link com.towermarsh.opendata.common.database.jdbc.PersistenceResult} &mdash; SQL Server row counts for one Open-Meteo load.</li>
  * </ul>
  *
  * @author Terry Curran

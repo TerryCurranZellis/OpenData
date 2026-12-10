@@ -36,7 +36,7 @@ This is a first review pack, not a completed exhaustive semantic audit. Source i
 | Batch | Proposals | Status |
 |---|---|---|
 | 6.1 | P6-001, P6-003; parsing review | Implemented subset; verification pending |
-| 6.2 | P6-002, P6-004, P6-005 | Approved, pending |
+| 6.2 | P6-002, P6-004, P6-005 | Implemented / retain decisions; verification pending |
 | 6.3 | P6-006 | Approved investigation |
 | 6.4 | P6-009 | Approved investigation |
 | 6.5 | P6-007, P6-010 | Approved, pending |
@@ -88,3 +88,17 @@ Batch 6.1 is implemented for the identified subset, not an exhaustive parsing au
 | P6-016 | DiscoveryTextNormalizer, CollectionCopies and ExceptionMessages retained after source comparison. | Review complete; no code change |
 
 No module dependency or persisted configuration changes. Public filesystem helper removals require rebuilding external plugins. Default-branch code search plus branch source inspection identified callers; full compile and repository grep remain required. Generated Javadoc must be refreshed; historical ADRs and inventory snapshots preserve their original names. P6-008 remains deferred.
+
+## Batch 6.2 — Persistence results and generic data handling
+
+**Baseline:** 4294fb01a5fd050f4a2b8ba2847f16c6733e6380. Maintainer confirmed preceding code valid on 10 December 2026.
+
+| ID | Outcome | Status |
+|---|---|---|
+| P6-002 | Four provider-specific three-count records replaced by Common JDBC PersistenceResult; repositories, loaders, tests and active references migrated. | Implemented; verification pending |
+| P6-004 | Retain provider-specific processed-file repository adapters. Both already delegate SQL and key normalisation to JdbcCompletedFileKeys. | Review complete; retain |
+| P6-005 | Retain SourceFileMetadata and the two extracted Octopus records, whose URI, date, text and validation contracts differ. Shared validation already delegated to DataValues. | Review complete; retain |
+
+PersistenceResult.toMetrics(read) preserves the caller's actual read count, without assuming that it equals inserted + updated + skipped. Counts remain long. The common constructor rejects negative counts; this intentionally tightens the former Octopus record (which had no guard), but its sole production constructor obtains inserted/updated from validated JdbcUpsertResult and uses zero skipped. OpenMeteo's negative-count diagnostic loses its trailing period. JdbcUpsertResult remains a separate two-count execution result with checked addition; PluginMetrics remains the API execution contract. Electric loaders already use generic JdbcUpsertExecutor.executePrepared; no transaction, SQL, dry-run or locking changes. Ofgem replacement and OpenMeteo staging are not equivalent to row-by-row upserts.
+
+Regression tests cover negative counts, independent read counts and large long values. Existing repository tests migrated. External plugins using removed types must update imports and recompile. Full Maven, SpotBugs, Checkstyle and generated Javadoc verification pending; no new dependencies or database changes.

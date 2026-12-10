@@ -5,6 +5,8 @@
  */
 package com.towermarsh.opendata.plugin.ofgem.load;
 
+import com.towermarsh.opendata.common.database.jdbc.PersistenceResult;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -37,7 +39,7 @@ import org.junit.jupiter.api.io.TempDir;
  * Tests Ofgem integration with the shared JDBC transaction and batch helpers.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  * @since 2.0.0
  */
 class OfgemPersistenceRepositoryTest {
@@ -129,7 +131,7 @@ class OfgemPersistenceRepositoryTest {
         when(data.period()).thenReturn(period);
         when(data.levels()).thenReturn(List.of(level));
 
-        OfgemPersistenceResult result = new OfgemPersistenceRepository(database)
+        PersistenceResult result = new OfgemPersistenceRepository(database)
                 .persist(definition, download, data);
 
         assertEquals(1L, result.inserted());

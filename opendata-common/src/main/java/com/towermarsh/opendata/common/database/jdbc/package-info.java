@@ -22,6 +22,7 @@
  * <h2>Records</h2>
  * <ul>
  * <li>{@link JdbcUpsertResult} &mdash; Summary of one generic JDBC upsert operation.</li>
+ * <li>{@link PersistenceResult} &mdash; shared provider persistence counts and conversion to execution metrics.</li>
  * </ul>
  *
  * <h2>Interfaces</h2>

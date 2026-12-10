@@ -15,7 +15,7 @@ import java.util.Objects;
  * Loads transformed Open-Meteo records into the database.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public class OpenMeteoLoad {
 
@@ -37,6 +37,6 @@ public class OpenMeteoLoad {
         }
         var result = new OpenMeteoRepository(context.database())
                 .save(configuration, records, context.runId());
-        return new PluginMetrics(read, result.inserted(), result.updated(), result.skipped());
+        return result.toMetrics(read);
     }
 }
