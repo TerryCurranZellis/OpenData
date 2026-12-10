@@ -38,9 +38,6 @@ public record InitialisationRequest(
         boolean trustServerCertificate) {
 
     /**
-     * Accepted SQL identifiers for database and application login names.
-     */
-    /**
      * Restricts the JDBC URL host component to avoid property injection.
      */
     private static final Pattern SERVER_NAME = Pattern.compile("[A-Za-z0-9._-]+|[0-9a-fA-F:]+");

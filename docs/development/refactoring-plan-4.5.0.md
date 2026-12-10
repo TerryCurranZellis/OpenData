@@ -37,7 +37,7 @@ This is a first review pack, not a completed exhaustive semantic audit. Source i
 |---|---|---|
 | 6.1 | P6-001, P6-003; parsing review | Implemented subset; verification pending |
 | 6.2 | P6-002, P6-004, P6-005 | Implemented / retain decisions; verification pending |
-| 6.3 | P6-006 | Approved investigation |
+| 6.3 | P6-006 | Implemented; verification pending |
 | 6.4 | P6-009 | Approved investigation |
 | 6.5 | P6-007, P6-010 | Approved, pending |
 | 6.6 | P6-011 | Approved assessment |
@@ -102,3 +102,7 @@ No module dependency or persisted configuration changes. Public filesystem helpe
 PersistenceResult.toMetrics(read) preserves the caller's actual read count, without assuming that it equals inserted + updated + skipped. Counts remain long. The common constructor rejects negative counts; this intentionally tightens the former Octopus record (which had no guard), but its sole production constructor obtains inserted/updated from validated JdbcUpsertResult and uses zero skipped. OpenMeteo's negative-count diagnostic loses its trailing period. JdbcUpsertResult remains a separate two-count execution result with checked addition; PluginMetrics remains the API execution contract. Electric loaders already use generic JdbcUpsertExecutor.executePrepared; no transaction, SQL, dry-run or locking changes. Ofgem replacement and OpenMeteo staging are not equivalent to row-by-row upserts.
 
 Regression tests cover negative counts, independent read counts and large long values. Existing repository tests migrated. External plugins using removed types must update imports and recompile. Full Maven, SpotBugs, Checkstyle and generated Javadoc verification pending; no new dependencies or database changes.
+
+## Batch 6.3 — SQL identifier validation (P6-006 / P6-015)
+
+Maintainer confirmed readiness following Batch 6.2. Reviewed SqlNames, InitialisationRequest, SqlServerInitialiser, SqlServerRepository, JdbcCompletedFileKeys, OpenMeteoConfiguration and OpenMeteoRepository. P6-015 already consolidated identifier grammar. This batch removes SqlServerInitialiser's unchecked private bracket-quoting helper and uses SqlNames.quote for database creation, login/user creation and setup script database substitution. Setup still requires a leading letter and uses strip; general SQL names permit a leading underscore. Password escaping, hostname checks, fixed SQL and parameter binding are unchanged. Removed orphaned setup Javadoc. Added boundary and malformed identifier tests. No SQL resource, schema, configuration or dependency changes. Full reactor and live setup verification pending.

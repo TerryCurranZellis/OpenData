@@ -9,6 +9,7 @@ import com.towermarsh.opendata.database.SqlBatchParser;
 import com.towermarsh.opendata.config.PluginRegistration;
 import com.towermarsh.opendata.core.plugin.PluginRegistrarLocator;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
+import com.towermarsh.opendata.foundation.SqlNames;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
@@ -26,7 +27,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
  *
  * @author Terry Curran
  * @since 4.0.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class SqlServerInitialiser {
 
@@ -164,7 +165,7 @@ public final class SqlServerInitialiser {
             }
         }
         try (var sql = master.createStatement()) {
-            sql.execute("CREATE DATABASE " + identifier(db));
+            sql.execute("CREATE DATABASE " + SqlNames.quote(db, "database"));
         }
     }
 
@@ -194,7 +195,7 @@ public final class SqlServerInitialiser {
         }
         // SQL Server CREATE LOGIN forbids bind placeholders in the PASSWORD DDL.
         // Escape the SQL literal and restrict the login to a validated identifier.
-        var command = "CREATE LOGIN " + identifier(request.applicationUser())
+        var command = "CREATE LOGIN " + SqlNames.quote(request.applicationUser(), "applicationUser")
                 + " WITH PASSWORD = N'" + request.applicationPassword().replace("'", "''")
                 + "', CHECK_POLICY = ON, CHECK_EXPIRATION = OFF";
         try (var sql = master.createStatement()) {
@@ -212,7 +213,7 @@ public final class SqlServerInitialiser {
      */
     private static void createApplicationUser(
             Connection connection, InitialisationRequest request) throws SQLException {
-        var login = identifier(request.applicationUser());
+        var login = SqlNames.quote(request.applicationUser(), "applicationUser");
         try (var statement = connection.createStatement()) {
             statement.execute("IF DATABASE_PRINCIPAL_ID(N'" + request.applicationUser()
                     + "') IS NULL CREATE USER " + login + " FOR LOGIN " + login);
@@ -245,7 +246,7 @@ public final class SqlServerInitialiser {
                 throw new ConfigurationException("Missing core SQL setup resource: " + resource);
             }
             script = new String(source.readAllBytes(), StandardCharsets.UTF_8)
-                    .replace("USE [OpenData];", "USE " + identifier(dbName) + ";");
+                    .replace("USE [OpenData];", "USE " + SqlNames.quote(dbName, "database") + ";");
         } catch (IOException exception) {
             throw new ConfigurationException("Unable to read core SQL setup resource " + resource, exception);
         }
@@ -261,13 +262,4 @@ public final class SqlServerInitialiser {
         }
     }
 
-    /**
-     * Quotes a validated SQL identifier.
-     *
-     * @param value database or login identifier
-     * @return bracket-delimited identifier
-     */
-    private static String identifier(String value) {
-        return "[" + value + "]";
-    }
 }

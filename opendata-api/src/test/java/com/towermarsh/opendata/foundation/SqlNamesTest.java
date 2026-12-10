@@ -6,6 +6,8 @@
 package com.towermarsh.opendata.foundation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 
@@ -49,5 +51,31 @@ class SqlNamesTest {
         assertEquals("[dbo].[table_1]", SqlNames.qualify("dbo", "table_1"));
         assertThrows(IllegalArgumentException.class,
                 () -> SqlNames.requireSafe("table;drop", "table"));
+    }
+
+    /** Verifies the shared grammar at the maximum identifier length. */
+    @Test
+    void enforcesIdentifierLengthAndLeadingCharacter() {
+        var maximum = "A".repeat(128);
+        assertEquals("[" + maximum + "]", SqlNames.quote(maximum, "database"));
+        assertTrue(SqlNames.isSafeIdentifier("_table", true));
+        assertFalse(SqlNames.isSafeIdentifier("_table", false));
+        assertFalse(SqlNames.isSafeIdentifier(null, true));
+        assertFalse(SqlNames.isSafeIdentifier("", true));
+        assertThrows(IllegalArgumentException.class,
+                () -> SqlNames.quote("A".repeat(129), "database"));
+        assertThrows(IllegalArgumentException.class,
+                () -> SqlNames.quote("1table", "table"));
+    }
+
+    /** Rejects malformed qualified identifiers and SQL metacharacters. */
+    @Test
+    void rejectsMalformedIdentifierComponents() {
+        for (var name : java.util.List.of(".table", "dbo.", "dbo.table.extra",
+                "dbo.[table]", "dbo.table--", "dbo.table/*x*/",
+                "dbo.table;SELECT 1", "dbo.table name", "dbo.table'")) {
+            assertThrows(IllegalArgumentException.class,
+                    () -> SqlNames.quoteQualifiedTable(name));
+        }
     }
 }

@@ -208,3 +208,7 @@ Common FileOperations replaces FileArchives and PathDigestSupport; API HttpReque
 
 ## Batch 6.2 update (4.5.0)
 Common JDBC `PersistenceResult` replaces four provider persistence records and provides `toMetrics(read)`. The two-count `JdbcUpsertResult` and API `PluginMetrics` retain distinct contracts. Processed-file adapters and source metadata records remain distinct. No new module dependencies. Generated Javadoc and full verification pending.
+
+
+## Batch 6.3 (4.5.0)
+SqlNames is the shared identifier grammar and bracket-quoting implementation for Core setup, generic repositories and provider JDBC paths. Setup retains its stricter leading-letter policy; passwords and JDBC hosts have separate validation. SqlServerInitialiser delegates quoting to SqlNames. No module dependency changes; full verification pending.
