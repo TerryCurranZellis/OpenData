@@ -65,8 +65,7 @@ public record PluginDescriptor(
             String value,
             String fieldName) {
 
-        Objects.requireNonNull(value, fieldName);
-        return ValidationRules.require(value.trim(), text -> !text.isEmpty(),
+        return ValidationRules.requireTrimmedNonEmpty(value, fieldName,
                 fieldName + " must not be blank.");
     }
 }

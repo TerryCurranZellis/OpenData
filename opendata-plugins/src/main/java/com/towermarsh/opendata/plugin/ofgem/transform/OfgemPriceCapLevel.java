@@ -57,7 +57,6 @@ public record OfgemPriceCapLevel(
      * @return result of require text
      */
     private static String requireText( String value, String name) {
-        return ValidationRules.require(value, text -> !text.isBlank(),
-                name + " cannot be blank").trim();
+        return ValidationRules.requireTrimmedNonBlank(value, name + " cannot be blank");
     }
 }

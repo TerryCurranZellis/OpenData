@@ -52,8 +52,7 @@ public final class ValidationRules {
         if (maximumLength < 1) {
             throw new IllegalArgumentException("maximumLength must be positive");
         }
-        var result = require(value, text -> !text.isBlank(),
-                name + " must not be blank").trim();
+        var result = requireTrimmedNonBlank(value, name + " must not be blank");
         if (result.length() > maximumLength) {
             throw new IllegalArgumentException(
                     name + " must not exceed " + maximumLength + " characters");
@@ -211,5 +210,41 @@ public final class ValidationRules {
         if (!seen.add(key)) {
             throw duplicateError.apply(key);
         }
+    }
+
+    /**
+     * Validates non-blank text before applying legacy trim normalisation.
+     * @param value candidate text
+     * @param message validation failure message
+     * @return trimmed text
+     * @since 4.5.0
+     */
+    public static String requireTrimmedNonBlank(String value, String message) {
+        return require(value, text -> !text.isBlank(), message).trim();
+    }
+
+    /**
+     * Requires non-null text and checks emptiness after legacy trimming.
+     * @param value candidate text
+     * @param name field name for null diagnostics
+     * @param message validation failure message
+     * @return trimmed text
+     * @since 4.5.0
+     */
+    public static String requireTrimmedNonEmpty(String value, String name, String message) {
+        return require(Objects.requireNonNull(value, name).trim(),
+                text -> !text.isEmpty(), message);
+    }
+
+    /**
+     * Normalises and validates a previously checked SHA-256 digest.
+     * @param value non-null digest text
+     * @param message validation failure message
+     * @return lowercase hexadecimal digest
+     * @since 4.5.0
+     */
+    public static String requireSha256(String value, String message) {
+        var normalised = value.toLowerCase(java.util.Locale.ROOT);
+        return require(normalised, text -> text.matches("[0-9a-f]{64}"), message);
     }
 }

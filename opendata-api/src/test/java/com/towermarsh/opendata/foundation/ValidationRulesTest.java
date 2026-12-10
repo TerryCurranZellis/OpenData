@@ -71,4 +71,29 @@ class ValidationRulesTest {
         assertThrows(java.io.IOException.class,
                 () -> ValidationRules.requireUnique(seen, "key", java.io.IOException::new));
     }
+
+    @Test
+    void preservesDistinctTextValidationContracts() {
+        assertEquals("value", ValidationRules.requireTrimmedNonBlank(" value ", "invalid"));
+        assertEquals("value", ValidationRules.requireTrimmedNonEmpty(" value ", "field", "invalid"));
+        assertEquals("invalid", assertThrows(IllegalArgumentException.class,
+                () -> ValidationRules.requireTrimmedNonBlank(null, "invalid")).getMessage());
+        assertEquals("field", assertThrows(NullPointerException.class,
+                () -> ValidationRules.requireTrimmedNonEmpty(null, "field", "invalid")).getMessage());
+        assertThrows(IllegalArgumentException.class,
+                () -> ValidationRules.requireTrimmedNonBlank("\u2003", "invalid"));
+        assertEquals("\u2003", ValidationRules.requireTrimmedNonEmpty("\u2003", "field", "invalid"));
+        assertEquals("", ValidationRules.requireTrimmedNonBlank("\u0000", "invalid"));
+        assertThrows(IllegalArgumentException.class,
+                () -> ValidationRules.requireTrimmedNonEmpty("\u0000", "field", "invalid"));
+    }
+
+    @Test
+    void normalisesSha256AndRetainsCallerDiagnostics() {
+        assertEquals("ab".repeat(32), ValidationRules.requireSha256("AB".repeat(32), "invalid"));
+        assertEquals("invalid", assertThrows(IllegalArgumentException.class,
+                () -> ValidationRules.requireSha256("g".repeat(64), "invalid")).getMessage());
+        assertThrows(IllegalArgumentException.class,
+                () -> ValidationRules.requireSha256("a".repeat(63), "invalid"));
+    }
 }

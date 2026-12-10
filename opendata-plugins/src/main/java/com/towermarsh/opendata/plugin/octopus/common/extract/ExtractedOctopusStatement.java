@@ -56,7 +56,6 @@ public record ExtractedOctopusStatement(
      * @return a valid string
      */
     private static String requireText( String value, String name) {
-        return ValidationRules.require(Objects.requireNonNull(value, name).trim(),
-                text -> !text.isEmpty(), name + " must not be blank");
+        return ValidationRules.requireTrimmedNonEmpty(value, name, name + " must not be blank");
     }
 }

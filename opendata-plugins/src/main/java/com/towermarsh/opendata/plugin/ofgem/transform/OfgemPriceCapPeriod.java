@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.ofgem.transform;
 
+import com.towermarsh.opendata.foundation.ValidationRules;
 import java.time.LocalDate;
 import java.util.Objects;
 
@@ -17,7 +18,7 @@ import java.util.Objects;
  * @param current whether the period is marked as current
   *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public record OfgemPriceCapPeriod(
         String periodName,
@@ -48,9 +49,6 @@ public record OfgemPriceCapPeriod(
      * @return result of require text
      */
     private static String requireText( String value, String name) {
-        if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException(name + " cannot be blank");
-        }
-        return value.trim();
+        return ValidationRules.requireTrimmedNonBlank(value, name + " cannot be blank");
     }
 }
