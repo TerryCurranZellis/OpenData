@@ -5,6 +5,12 @@
 package com.towermarsh.opendata.gui;
 
 import com.towermarsh.opendata.config.ConfigurationSynchronisationPlan;
+import com.towermarsh.opendata.config.ConfigurationEditSession;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import javafx.scene.control.TextInputDialog;
+import javafx.scene.control.TableRow;
+import javafx.beans.property.SimpleBooleanProperty;
 import java.io.IOException;
 import java.util.Optional;
 import javafx.scene.control.Alert;
@@ -38,7 +44,7 @@ import javafx.stage.Window;
 
 /**
  * Configuration Management window. Loads read-only snapshots and exports
- * release defaults or encrypted installed backups on background tasks. Synchronisation previews and confirmed transactions use shared Core services. Editing and restoration remain pending.
+ * release defaults or encrypted installed backups on background tasks. Synchronisation previews and confirmed transactions use shared Core services. Ordinary non-sensitive edits are staged and committed with verified backup; restoration remains pending.
  *
  * @author Terry Curran
  * @since 4.5.0
@@ -52,6 +58,11 @@ public final class ConfigurationManagementController {
     private Task<ConfigurationManagementSnapshot> loadTask;
     private Task<Path> exportTask;
     private Task<?> syncTask;
+    private ConfigurationEditSession editSession;
+    private final Map<String, String> pending = new LinkedHashMap<>();
+    private final SimpleBooleanProperty dirty = new SimpleBooleanProperty(false);
+    private String editScope;
+    private boolean closeAfterApply;
 
     @FXML private TreeView<ConfigurationManagementSnapshot.Section> navigation;
     @FXML private TableView<ConfigurationManagementSnapshot.Row> properties;
@@ -74,6 +85,12 @@ public final class ConfigurationManagementController {
     @FXML private Button backupButton;
     @FXML private MenuItem syncMenu;
     @FXML private Button syncButton;
+    @FXML private MenuItem editMenu;
+    @FXML private MenuItem applyMenu;
+    @FXML private MenuItem discardMenu;
+    @FXML private Button applyButton;
+    @FXML private Button discardButton;
+    @FXML private TableColumn<ConfigurationManagementSnapshot.Row, String> pendingColumn;
 
     /**
      * Opens the shared Settings window, owned by the main window.
@@ -108,8 +125,9 @@ public final class ConfigurationManagementController {
             }
         }
         window.setOnCloseRequest(event -> {
-            if (controller.exportTask != null || controller.syncTask != null) {
+            if (controller.exportTask != null || controller.syncTask != null || controller.dirty.get()) {
                 event.consume();
+                controller.onClose();
             }
         });
         window.setOnHidden(event -> controller.cancelLoad());
@@ -117,14 +135,26 @@ public final class ConfigurationManagementController {
         window.showAndWait();
     }
 
-    /** Configures the read-only table, navigation and accelerators. */
+    /** Configures the property table, editing actions, navigation and accelerators. */
     @FXML
     private void initialize() {
         propertyColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().property()));
         currentColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().current()));
         defaultColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().defaultValue()));
         typeColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().type()));
-        statusColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().status()));
+        pendingColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(
+                pending.getOrDefault(cell.getValue().property(), "—")));
+        statusColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(
+                pending.containsKey(cell.getValue().property()) ? "Pending" : cell.getValue().status()));
+        properties.setRowFactory(table -> {
+            var row = new TableRow<ConfigurationManagementSnapshot.Row>();
+            row.setOnMouseClicked(event -> {
+                if (event.getClickCount() == 2 && !row.isEmpty() && canEditSelected()) {
+                    onEditProperty();
+                }
+            });
+            return row;
+        });
         properties.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         properties.setEditable(false);
         navigation.setShowRoot(false);
@@ -135,24 +165,34 @@ public final class ConfigurationManagementController {
                         : selected.description().isBlank() ? "No release description available." : selected.description()));
         checkMenu.setAccelerator(KeyCombination.keyCombination("F5"));
         closeMenu.setAccelerator(KeyCombination.keyCombination("Shortcut+W"));
-        checkButton.disableProperty().bind(checkMenu.disableProperty());
+        checkButton.disableProperty().bind(checkMenu.disableProperty().or(dirty));
         exportButton.disableProperty().bind(exportMenu.disableProperty());
-        exportMenu.disableProperty().bind(checkMenu.disableProperty());
+        exportMenu.disableProperty().bind(checkMenu.disableProperty().or(dirty));
         exportMenu.setAccelerator(KeyCombination.keyCombination("Shortcut+E"));
         backupButton.disableProperty().bind(backupMenu.disableProperty());
-        backupMenu.disableProperty().bind(checkMenu.disableProperty());
+        backupMenu.disableProperty().bind(checkMenu.disableProperty().or(dirty));
         backupMenu.setAccelerator(KeyCombination.keyCombination("Shortcut+B"));
         syncMenu.setAccelerator(KeyCombination.keyCombination("Shortcut+Shift+S"));
         syncButton.disableProperty().bind(syncMenu.disableProperty());
         syncMenu.disableProperty().bind(Bindings.createBooleanBinding(() ->
-                checkMenu.isDisable() || !isSynchronisableScope(), checkMenu.disableProperty(),
+                checkMenu.isDisable() || dirty.get() || !isSynchronisableScope(), checkMenu.disableProperty(), dirty,
                 navigation.getSelectionModel().selectedItemProperty()));
+        navigation.disableProperty().bind(dirty.or(checkMenu.disableProperty()));
+        editMenu.disableProperty().bind(Bindings.createBooleanBinding(() -> !canEditSelected(),
+                checkMenu.disableProperty(), properties.getSelectionModel().selectedItemProperty(),
+                navigation.getSelectionModel().selectedItemProperty()));
+        applyMenu.disableProperty().bind(checkMenu.disableProperty().or(dirty.not()));
+        discardMenu.disableProperty().bind(applyMenu.disableProperty());
+        applyButton.disableProperty().bind(applyMenu.disableProperty());
+        discardButton.disableProperty().bind(discardMenu.disableProperty());
+        applyMenu.setAccelerator(KeyCombination.keyCombination("Shortcut+S"));
+        editMenu.setAccelerator(KeyCombination.keyCombination("F2"));
     }
 
     /** Reloads the installed/default snapshot without making configuration changes. */
     @FXML
     private void onCheck() {
-        if (loadTask != null || exportTask != null || syncTask != null) {
+        if (loadTask != null || exportTask != null || syncTask != null || dirty.get()) {
             return;
         }
         checkMenu.setDisable(true);
@@ -161,9 +201,10 @@ public final class ConfigurationManagementController {
             /**
              * Loads a protected configuration snapshot off the FX thread.
              * @return safe display snapshot
+             * @throws IOException on snapshot transaction failure
              */
             @Override
-            protected ConfigurationManagementSnapshot call() {
+            protected ConfigurationManagementSnapshot call() throws IOException {
                 return gateway.load();
             }
         };
@@ -172,7 +213,7 @@ public final class ConfigurationManagementController {
             if (task == loadTask) {
                 loadTask = null;
                 installSnapshot(task.getValue());
-                stateLabel.setText("Ready — select a scope to preview synchronisation");
+                stateLabel.setText("Ready — double-click a supported property to edit");
                 checkMenu.setDisable(false);
             }
         });
@@ -197,6 +238,7 @@ public final class ConfigurationManagementController {
      * @param snapshot safe display snapshot
      */
     private void installSnapshot(ConfigurationManagementSnapshot snapshot) {
+        editSession = snapshot.editSession();
         var previous = navigation.getSelectionModel().getSelectedItem();
         var selectedId = previous == null ? "application" : previous.getValue().id();
         var root = new TreeItem<>(new ConfigurationManagementSnapshot.Section("root", "Configuration", "", List.of()));
@@ -217,7 +259,8 @@ public final class ConfigurationManagementController {
         root.setExpanded(true);
         plugins.setExpanded(true);
         navigation.setRoot(root);
-        navigation.getSelectionModel().select(selected == null ? root.getChildren().getFirst() : selected);
+        navigation.getSelectionModel().select("plugins".equals(selectedId) ? plugins
+                : selected == null ? root.getChildren().getFirst() : selected);
     }
 
     /**
@@ -323,7 +366,7 @@ public final class ConfigurationManagementController {
     private void onSynchronise() {
         var selected = navigation.getSelectionModel().getSelectedItem();
         if (selected == null || !isSynchronisableScope() || loadTask != null
-                || exportTask != null || syncTask != null) {
+                || exportTask != null || syncTask != null || dirty.get()) {
             return;
         }
         var scope = selected.getValue().id();
@@ -433,10 +476,155 @@ public final class ConfigurationManagementController {
                 + "Refresh the configuration before retrying. Retain any created backup.");
     }
 
-    /** Closes the management window unless an export or synchronisation is in progress. */
+    /**
+     * Checks whether the selected row is eligible under the captured baseline.
+     *
+     * @return true when ordinary editing is permitted
+     */
+    private boolean canEditSelected() {
+        var section = navigation.getSelectionModel().getSelectedItem();
+        var row = properties.getSelectionModel().getSelectedItem();
+        return !checkMenu.isDisable() && editSession != null && section != null && row != null
+                && ("Default".equals(row.status()) || "Customised".equals(row.status()))
+                && editSession.canEdit(section.getValue().id(), row.property(), row.current());
+    }
+
+    /** Stages a supported property using a dialog without modifying SQL Server. */
+    @FXML
+    private void onEditProperty() {
+        if (!canEditSelected()) {
+            return;
+        }
+        var selected = properties.getSelectionModel().getSelectedItem();
+        var section = navigation.getSelectionModel().getSelectedItem();
+        if (selected == null || section == null) {
+            return;
+        }
+        var dialog = new TextInputDialog(pending.getOrDefault(selected.property(), selected.current()));
+        dialog.initOwner(stage);
+        dialog.setTitle("Edit configuration property");
+        dialog.setHeaderText(selected.property());
+        dialog.setContentText("Pending value" + (selected.type().isBlank() ? "" : " (" + selected.type() + ")"));
+        dialog.showAndWait().ifPresent(value -> {
+            var proposed = value.trim();
+            if (proposed.equals(selected.current())) {
+                pending.remove(selected.property());
+            } else {
+                editScope = section.getValue().id();
+                pending.put(selected.property(), proposed);
+            }
+            refreshPending();
+        });
+    }
+
+    /** Refreshes pending-value presentation and enables applicable commands. */
+    private void refreshPending() {
+        dirty.set(!pending.isEmpty());
+        properties.refresh();
+        stateLabel.setText(dirty.get() ? pending.size() + " pending change(s) — Apply or Discard"
+                : "Ready — no pending changes");
+        if (!dirty.get()) {
+            editScope = null;
+        }
+    }
+
+    /** Discards uncommitted changes following explicit confirmation. */
+    @FXML
+    private void onDiscard() {
+        if (!dirty.get() || checkMenu.isDisable()) {
+            return;
+        }
+        var alert = new Alert(Alert.AlertType.CONFIRMATION,
+                "Discard all pending changes? No database values will be changed.",
+                ButtonType.OK, ButtonType.CANCEL);
+        alert.initOwner(stage);
+        alert.setTitle("Discard pending changes");
+        if (alert.showAndWait().filter(ButtonType.OK::equals).isPresent()) {
+            pending.clear();
+            refreshPending();
+        }
+    }
+
+    /** Validates and commits pending changes in a background transaction. */
+    @FXML
+    private void onApply() {
+        if (!dirty.get() || checkMenu.isDisable() || editSession == null || editScope == null) {
+            return;
+        }
+        var session = editSession;
+        var scope = editScope;
+        var changes = Map.copyOf(pending);
+        checkMenu.setDisable(true);
+        stateLabel.setText("Validating pending changes and creating encrypted backup…");
+        var task = new Task<Optional<Path>>() {
+            /**
+             * Validates and commits the selected pending changes.
+             *
+             * @return verified backup directory or empty for a no-op
+             * @throws IOException on backup or transaction failure
+             */
+            @Override
+            protected Optional<Path> call() throws IOException {
+                return gateway.apply(session, scope, changes);
+            }
+        };
+        syncTask = task;
+        task.setOnSucceeded(event -> {
+            pending.clear();
+            refreshPending();
+            var message = task.getValue().map(path -> "Verified backup: " + path
+                    + System.lineSeparator() + "Restart OpenData for application-level changes.")
+                    .orElse("No changes required.");
+            OpenDataDialogs.information(stage, "Configuration changes applied", message);
+            syncTask = null;
+            checkMenu.setDisable(false);
+            if (closeAfterApply) {
+                closeAfterApply = false;
+                stage.close();
+            } else {
+                onCheck();
+            }
+        });
+        task.setOnFailed(event -> {
+            closeAfterApply = false;
+            syncTask = null;
+            checkMenu.setDisable(false);
+            stateLabel.setText("Apply failed — pending changes retained");
+            LOGGER.warning("Configuration edit failed: " + task.getException().getClass().getSimpleName());
+            OpenDataDialogs.error(stage, "Unable to apply configuration",
+                    "Validation, backup or database checks failed. Review property types and limits. "
+                    + "If configuration has changed elsewhere, discard edits and use Check. "
+                    + "Retain any backup and verify the database before retrying.");
+        });
+        var worker = new Thread(task, "OpenData-GUI-ConfigurationApply");
+        worker.setDaemon(true);
+        worker.start();
+    }
+
+    /** Handles close requests without silently losing pending changes. */
     @FXML
     private void onClose() {
-        if (exportTask == null && syncTask == null) {
+        if (exportTask != null || syncTask != null) {
+            return;
+        }
+        if (!dirty.get()) {
+            stage.close();
+            return;
+        }
+        var apply = new ButtonType("Apply");
+        var discard = new ButtonType("Discard");
+        var alert = new Alert(Alert.AlertType.CONFIRMATION,
+                "Apply or discard the pending configuration changes before closing?",
+                apply, discard, ButtonType.CANCEL);
+        alert.initOwner(stage);
+        alert.setTitle("Unsaved configuration changes");
+        var choice = alert.showAndWait().orElse(ButtonType.CANCEL);
+        if (choice.equals(apply)) {
+            closeAfterApply = true;
+            onApply();
+        } else if (choice.equals(discard)) {
+            pending.clear();
+            refreshPending();
             stage.close();
         }
     }

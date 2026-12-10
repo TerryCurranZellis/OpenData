@@ -20,8 +20,10 @@
                     <MenuItem fx:id="closeMenu" text="Close" onAction="#onClose"/>
                 </Menu>
                 <Menu text="Edit">
-                    <MenuItem fx:id="applyMenu" text="Apply changes" disable="true"/>
-                    <MenuItem fx:id="discardMenu" text="Discard pending changes" disable="true"/>
+                    <MenuItem fx:id="editMenu" text="Edit selected property…" onAction="#onEditProperty" disable="true"/>
+                    <SeparatorMenuItem/>
+                    <MenuItem fx:id="applyMenu" text="Apply changes" onAction="#onApply" disable="true"/>
+                    <MenuItem fx:id="discardMenu" text="Discard pending changes" onAction="#onDiscard" disable="true"/>
                 </Menu>
                 <Menu text="Configuration">
                     <MenuItem fx:id="checkMenu" text="Check configuration" onAction="#onCheck"/>
@@ -38,8 +40,8 @@
                 <Button fx:id="backupButton" accessibleText="Backup configuration" styleClass="toolbar-button" onAction="#onBackup"><graphic><SVGPath content="M3 6 C3 1 21 1 21 6 C21 11 3 11 3 6 Z M3 6 V12 C3 16 14 16 14 14 M3 12 V18 C3 22 14 22 14 20 M18 12 V21 M15 18 L18 21 L21 18" stroke="#b37b24" strokeWidth="1.8" strokeLineCap="ROUND" strokeLineJoin="ROUND" fill="TRANSPARENT"/></graphic><tooltip><Tooltip text="Backup installed configuration (encrypted)"/></tooltip></Button>
                 <Button fx:id="restoreButton" accessibleText="Restore configuration" styleClass="toolbar-button"  disable="true"><graphic><SVGPath content="M4 4 H20 V8 H4 Z M6 8 V21 H18 V8 M12 17 V11 M9 14 L12 11 L15 14" stroke="#875ac2" strokeWidth="1.8" strokeLineCap="ROUND" strokeLineJoin="ROUND" fill="TRANSPARENT"/></graphic><tooltip><Tooltip text="Restore configuration — available in phase 3"/></tooltip></Button>
                 <Separator orientation="VERTICAL"/>
-                <Button fx:id="applyButton" accessibleText="Apply changes" styleClass="toolbar-button"  disable="true"><graphic><ImageView fitWidth="24" fitHeight="24" preserveRatio="true"><image><Image url="@icons/save.png"/></image></ImageView></graphic><tooltip><Tooltip text="Apply changes — available in phase 3"/></tooltip></Button>
-                <Button fx:id="discardButton" accessibleText="Discard changes" styleClass="toolbar-button"  disable="true"><graphic><SVGPath content="M4 5 V12 H11 M4 12 C6 3 20 5 20 14 C20 20 12 22 8 18" stroke="#c08020" strokeWidth="1.8" strokeLineCap="ROUND" strokeLineJoin="ROUND" fill="TRANSPARENT"/></graphic><tooltip><Tooltip text="Discard changes — available in phase 3"/></tooltip></Button>
+                <Button fx:id="applyButton" accessibleText="Apply changes" styleClass="toolbar-button" onAction="#onApply" disable="true"><graphic><ImageView fitWidth="24" fitHeight="24" preserveRatio="true"><image><Image url="@icons/save.png"/></image></ImageView></graphic><tooltip><Tooltip text="Apply pending changes (Ctrl+S)"/></tooltip></Button>
+                <Button fx:id="discardButton" accessibleText="Discard changes" styleClass="toolbar-button" onAction="#onDiscard" disable="true"><graphic><SVGPath content="M4 5 V12 H11 M4 12 C6 3 20 5 20 14 C20 20 12 22 8 18" stroke="#c08020" strokeWidth="1.8" strokeLineCap="ROUND" strokeLineJoin="ROUND" fill="TRANSPARENT"/></graphic><tooltip><Tooltip text="Discard pending changes"/></tooltip></Button>
                 <Separator orientation="VERTICAL"/>
                 <Button fx:id="closeButton" accessibleText="Close" styleClass="toolbar-button" onAction="#onClose" ><graphic><ImageView fitWidth="24" fitHeight="24" preserveRatio="true"><image><Image url="@icons/exit.png"/></image></ImageView></graphic><tooltip><Tooltip text="Close"/></tooltip></Button>
             </ToolBar>
@@ -56,11 +58,12 @@
                 <padding><Insets top="12" bottom="12" left="12" right="12"/></padding>
                 <Label fx:id="scopeLabel" text="Configuration" styleClass="about-product-title"/>
                 <Label fx:id="sourceLabel" wrapText="true"/>
-                <Label text="Comparison, export, backup and synchronisation are available. Editing and restore remain pending." wrapText="true"/>
+                <Label text="Double-click a supported installed property or use Edit > Edit selected property (F2). Apply or discard pending edits before changing scope." wrapText="true"/>
                 <TableView fx:id="properties" VBox.vgrow="ALWAYS" styleClass="plugin-table" editable="false">
                     <columns>
                         <TableColumn fx:id="propertyColumn" text="Property" prefWidth="250"/>
                         <TableColumn fx:id="currentColumn" text="Current" prefWidth="185"/>
+                        <TableColumn fx:id="pendingColumn" text="Pending value" prefWidth="160"/>
                         <TableColumn fx:id="defaultColumn" text="Release default" prefWidth="170"/>
                         <TableColumn fx:id="typeColumn" text="Type" prefWidth="85"/>
                         <TableColumn fx:id="statusColumn" text="Status" prefWidth="110"/>

@@ -7,6 +7,8 @@ package com.towermarsh.opendata.gui;
 
 import com.towermarsh.opendata.config.ApplicationBootstrapPropertiesLoader;
 import com.towermarsh.opendata.config.ConfigurationCatalogue;
+import com.towermarsh.opendata.config.ConfigurationEditService;
+import com.towermarsh.opendata.config.ConfigurationEditSession;
 import com.towermarsh.opendata.config.ConfigurationSynchronisationService;
 import com.towermarsh.opendata.config.ConfigurationSynchronisationPlan;
 import java.util.Optional;
@@ -40,16 +42,19 @@ public final class ConfigurationManagementGateway {
     /**
      * Loads application configuration and all registered plugins off the FX thread.
      *
-     * @return display-only snapshot
+     * @return display snapshot and opaque editing baseline
+     * @throws IOException on snapshot transaction failure
      */
-    ConfigurationManagementSnapshot load() {
+    ConfigurationManagementSnapshot load() throws IOException {
         var bootstrap = new ApplicationBootstrapPropertiesLoader(new AesConfigurationPasswordCipher())
                 .load(Map.of());
         var catalogue = new ClasspathConfigurationPropertiesSource();
         var releaseCatalogue = new ConfigurationCatalogue();
         var applicationDefaults = releaseCatalogue.applicationDefaults();
         var sections = new ArrayList<ConfigurationManagementSnapshot.Section>();
+        ConfigurationEditSession session;
         try (var database = SQLServerResource.initialise(bootstrap.toDatabasePoolConfiguration())) {
+            session = new ConfigurationEditService().capture(database, bootstrap.useDatabaseProperties());
             var source = new JdbcConfigurationPropertiesSource(database);
             var application = bootstrap.useDatabaseProperties()
                     ? source.loadApplicationProperties() : catalogue.loadApplicationProperties();
@@ -80,7 +85,7 @@ public final class ConfigurationManagementGateway {
                         ConfigurationManagementComparison.compare(source.loadPluginProperties(plugin.id()), defaults, false)));
             }
         }
-        return new ConfigurationManagementSnapshot(sections);
+        return new ConfigurationManagementSnapshot(sections, session);
     }
 
     /**
@@ -127,6 +132,20 @@ public final class ConfigurationManagementGateway {
      */
     Optional<Path> synchronise(ConfigurationSynchronisationPlan plan) throws IOException {
         return new ConfigurationSynchronisationService().apply(plan);
+    }
+
+    /**
+     * Validates and persists pending ordinary edits against the captured baseline.
+     *
+     * @param session captured editing session
+     * @param scope selected configuration scope
+     * @param pending proposed property values
+     * @return verified backup directory, or empty for no changes
+     * @throws IOException on backup or transaction failure
+     */
+    Optional<Path> apply(ConfigurationEditSession session, String scope,
+            Map<String, String> pending) throws IOException {
+        return new ConfigurationEditService().apply(session, scope, pending);
     }
 
     /**

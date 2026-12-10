@@ -135,7 +135,7 @@ final class ConfigurationSynchronisationPlanner {
      * @param definition proposed parsed definition
      * @throws ReflectiveOperationException if the validation hook fails
      */
-    private static void validateProvider(PluginDescriptor descriptor, PluginDefinition definition)
+    static void validateProvider(PluginDescriptor descriptor, PluginDefinition definition)
             throws ReflectiveOperationException {
         var implementation = Class.forName(descriptor.implementationClass(), false,
                 Thread.currentThread().getContextClassLoader());
@@ -172,7 +172,7 @@ final class ConfigurationSynchronisationPlanner {
      *
      * @param proposed complete merged application values
      */
-    private static void validateApplication(Map<String, String> proposed) {
+    static void validateApplication(Map<String, String> proposed) {
         try {
             ApplicationRuntimeConfiguration.load(new ConfigurationPropertiesSource() {
                 /**

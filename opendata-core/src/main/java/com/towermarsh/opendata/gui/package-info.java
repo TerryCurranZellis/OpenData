@@ -16,7 +16,7 @@
  *
  * <h2>Classes</h2>
  * <ul>
- * <li>{@link ConfigurationManagementGateway} &mdash; Loads protected read-only installed/default snapshots.</li>
+ * <li>{@link ConfigurationManagementGateway} &mdash; Loads protected installed/default snapshots and delegates guarded editing.</li>
  * <li>{@link ConfigurationManagementController} &mdash; Configuration Management window, menu and toolbar.</li>
  * <li>{@link ConfigurationManagementComparison} &mdash; Read-only comparison with defensive masking.</li>
  * <li>{@link ConfigurationDisplayMasker} &mdash; Converts configuration maps

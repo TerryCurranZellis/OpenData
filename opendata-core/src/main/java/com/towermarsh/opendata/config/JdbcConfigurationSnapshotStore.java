@@ -116,6 +116,68 @@ final class JdbcConfigurationSnapshotStore {
     }
 
     /**
+     * Applies ordinary operational edits under the same snapshot and backup
+     * boundary as synchronisation. Revalidates the complete proposed scope.
+     *
+     * @param expected captured single-scope state
+     * @param scope selected scope
+     * @param changes changed existing values
+     * @param backup published backup directory
+     * @param codec authenticated backup codec
+     * @throws IOException on backup or transaction failure
+     */
+    void applyEdits(ConfigurationDatabaseSnapshot expected, String scope, Map<String, String> changes,
+            Path backup, ConfigurationBackupFile codec) throws IOException {
+        transaction(connection -> {
+            var current = read(connection, expected.applicationIncluded(),
+                    expected.plugins().keySet().stream().sorted().toList(), expected.allPlugins());
+            if (!expected.equals(current)) {
+                throw new ConfigurationException("Configuration changed since Check; discard pending edits and reload.");
+            }
+            codec.verify(backup, current);
+            var validated = ConfigurationEditService.validate(new ConfigurationEditSession(current), scope, changes);
+            if (!validated.equals(changes)) {
+                throw new ConfigurationException("Pending edits no longer match the validated values.");
+            }
+            updateEditedValues(connection, scope, validated);
+            return null;
+        });
+    }
+
+    /**
+     * Updates existing property values only, preserving encryption flags,
+     * registry metadata and configuration versions.
+     *
+     * @param connection locked transaction connection
+     * @param scope application or plugin scope
+     * @param changes validated replacements
+     * @throws SQLException on SQL failure or missing row
+     */
+    private static void updateEditedValues(Connection connection, String scope,
+            Map<String, String> changes) throws SQLException {
+        var application = "application".equals(scope);
+        var sql = application ? """
+                UPDATE core.application_property SET property_value = ?, updated_at = SYSUTCDATETIME()
+                WHERE property_key = ? AND is_encrypted = 0
+                """ : """
+                UPDATE core.plugin_property SET property_value = ?, updated_at = SYSUTCDATETIME()
+                WHERE property_key = ? AND plugin_id = ?
+                """;
+        try (var statement = connection.prepareStatement(sql)) {
+            for (var key : changes.keySet().stream().sorted().toList()) {
+                statement.setString(1, changes.get(key));
+                statement.setString(2, key);
+                if (!application) {
+                    statement.setString(3, scope.substring(7));
+                }
+                if (statement.executeUpdate() != 1) {
+                    throw new SQLException("Expected editable property was not updated.");
+                }
+            }
+        }
+    }
+
+    /**
      * Applies only the validated key-level differences and version change.
      * Registry enabled status, display metadata and implementation are not updated.
      *

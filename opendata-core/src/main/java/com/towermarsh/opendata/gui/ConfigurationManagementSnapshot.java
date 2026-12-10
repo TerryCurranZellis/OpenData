@@ -5,17 +5,19 @@
 package com.towermarsh.opendata.gui;
 
 import java.util.List;
+import com.towermarsh.opendata.config.ConfigurationEditSession;
 
 /**
  * Immutable, display-only configuration snapshot. Values are masked before
  * crossing the gateway boundary; this is not a migration plan or backup.
  *
  * @param sections available configuration scopes
+ * @param editSession opaque editing baseline
  * @author Terry Curran
  * @since 4.5.0
  * @version 4.5.0
  */
-record ConfigurationManagementSnapshot(List<Section> sections) {
+record ConfigurationManagementSnapshot(List<Section> sections, ConfigurationEditSession editSession) {
 
     /** Copies sections for immutable display. */
     ConfigurationManagementSnapshot {

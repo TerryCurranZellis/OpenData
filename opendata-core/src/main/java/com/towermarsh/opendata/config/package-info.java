@@ -13,6 +13,9 @@
  * <li>{@link ApplicationPropertyValues} &mdash; Typed, case-insensitive access to application configuration properties.</li>
  * <li>{@link ClasspathConfigurationPropertiesSource} &mdash; Loads configuration properties from packaged classpath resources.</li>
  * <li>{@link ConfigurationValidation} &mdash; Adapts shared validation to core configuration exceptions.</li>
+ * <li>{@link ConfigurationEditSession} &mdash; Opaque baseline for ordinary configuration edits.</li>
+ * <li>{@link ConfigurationEditPolicy} &mdash; Conservative operational property editing policy.</li>
+ * <li>{@link ConfigurationEditService} &mdash; Validated transactional property updates with encrypted backup.</li>
  * <li>{@link ConfigurationSynchronisationService} &mdash; Shared preview and guarded synchronisation workflow.</li>
  * <li>{@link ConfigurationSynchronisationPlan} &mdash; Opaque validated plan and safe key-level report.</li>
  * <li>{@link ConfigurationSynchronisationPlanner} &mdash; Provider and application validation before persistence.</li>
