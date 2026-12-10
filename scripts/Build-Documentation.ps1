@@ -29,7 +29,7 @@ $parameters = @{
     Document       = $Document
     Format         = $Format
     FailOnWarning  = $FailOnWarning
-    RenderDiagrams = $false
+    RenderDiagrams = $true
     ReferenceDoc   = $ReferenceDoc
 }
 

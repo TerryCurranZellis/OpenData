@@ -405,7 +405,7 @@ Install HTML Help Workshop or add hhc.exe to PATH.
       $destinationFileName = (Split-Path -Path $source -Leaf).ToLowerInvariant()
       $destination = Join-Path -Path $destinationDirectory -ChildPath $destinationFileName
       Copy-Item -LiteralPath $source -Destination $destination -Force
-      Write-Output -InputObject ('Synchronised notice: {0}' -f $destination)
+      Write-Output -InputObject ('Synchronised notice: {0}' -f (Split-Path -Path $destination -Leaf))
     }
   }
   #-------------------------------------------------------------------------------
@@ -1797,12 +1797,12 @@ Install HTML Help Workshop or add hhc.exe to PATH.
     $config = Read-DocumentationConfig -Root $Root
     if ($Manifest.IncludeInventory) {
       $inventory = New-DocumentInventory -Root $Root -Manifest $Manifest
-      Write-Output -InputObject ('Created source inventory {0}' -f $inventory)
+      $null = Write-Output -InputObject ('Created source inventory {0}' -f (Split-Path -Path $inventory -Leaf))
     }
 
     $manual = Merge-Documentation -Root $Root -Manifest $Manifest
     if ($OutputFormat -eq 'None') {
-      Write-Output -InputObject ('Created {0}' -f $manual)
+      $null = Write-Output -InputObject ('Created {0}' -f (Split-Path -Path $manual -Leaf))
       return
     }
 
@@ -1853,7 +1853,7 @@ Install HTML Help Workshop or add hhc.exe to PATH.
         $output = Join-Path -Path $build -ChildPath (
         '{0}.{1}' -f (Get-OutputBaseName -Manifest $Manifest), $extension)
 
-        Write-Output -InputObject ('Creating {0}' -f $output)
+        Write-Output -InputObject ('Creating {0}' -f (Split-Path -Path $output -Leaf))
         switch ($item) {
           'Html' {
             Invoke-DocumentationNativeCommand -Executable 'pandoc' `
