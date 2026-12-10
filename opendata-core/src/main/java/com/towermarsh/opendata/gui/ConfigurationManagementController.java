@@ -60,6 +60,7 @@ public final class ConfigurationManagementController {
     private Task<?> syncTask;
     private ConfigurationEditSession editSession;
     private final Map<String, String> pending = new LinkedHashMap<>();
+    private final SimpleBooleanProperty busy = new SimpleBooleanProperty(false);
     private final SimpleBooleanProperty dirty = new SimpleBooleanProperty(false);
     private String editScope;
     private boolean closeAfterApply;
@@ -141,7 +142,16 @@ public final class ConfigurationManagementController {
         propertyColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().property()));
         currentColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().current()));
         defaultColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().defaultValue()));
-        typeColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().type()));
+        typeColumn.setCellValueFactory(cell -> {
+            var row = cell.getValue();
+            var section = navigation.getSelectionModel().getSelectedItem();
+            var type = row.type();
+            if (type.isBlank() && editSession != null && section != null
+                    && editSession.canEdit(section.getValue().id(), row.property(), row.current())) {
+                type = editSession.type(section.getValue().id(), row.property());
+            }
+            return new ReadOnlyStringWrapper(type);
+        });
         pendingColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(
                 pending.getOrDefault(cell.getValue().property(), "—")));
         statusColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(
@@ -165,23 +175,24 @@ public final class ConfigurationManagementController {
                         : selected.description().isBlank() ? "No release description available." : selected.description()));
         checkMenu.setAccelerator(KeyCombination.keyCombination("F5"));
         closeMenu.setAccelerator(KeyCombination.keyCombination("Shortcut+W"));
-        checkButton.disableProperty().bind(checkMenu.disableProperty().or(dirty));
+        checkMenu.disableProperty().bind(busy.or(dirty));
+        checkButton.disableProperty().bind(checkMenu.disableProperty());
         exportButton.disableProperty().bind(exportMenu.disableProperty());
-        exportMenu.disableProperty().bind(checkMenu.disableProperty().or(dirty));
+        exportMenu.disableProperty().bind(busy.or(dirty));
         exportMenu.setAccelerator(KeyCombination.keyCombination("Shortcut+E"));
         backupButton.disableProperty().bind(backupMenu.disableProperty());
-        backupMenu.disableProperty().bind(checkMenu.disableProperty().or(dirty));
+        backupMenu.disableProperty().bind(busy.or(dirty));
         backupMenu.setAccelerator(KeyCombination.keyCombination("Shortcut+B"));
         syncMenu.setAccelerator(KeyCombination.keyCombination("Shortcut+Shift+S"));
         syncButton.disableProperty().bind(syncMenu.disableProperty());
         syncMenu.disableProperty().bind(Bindings.createBooleanBinding(() ->
-                checkMenu.isDisable() || dirty.get() || !isSynchronisableScope(), checkMenu.disableProperty(), dirty,
+                busy.get() || dirty.get() || !isSynchronisableScope(), busy, dirty,
                 navigation.getSelectionModel().selectedItemProperty()));
-        navigation.disableProperty().bind(dirty.or(checkMenu.disableProperty()));
+        navigation.disableProperty().bind(dirty.or(busy));
         editMenu.disableProperty().bind(Bindings.createBooleanBinding(() -> !canEditSelected(),
-                checkMenu.disableProperty(), properties.getSelectionModel().selectedItemProperty(),
+                busy, properties.getSelectionModel().selectedItemProperty(),
                 navigation.getSelectionModel().selectedItemProperty()));
-        applyMenu.disableProperty().bind(checkMenu.disableProperty().or(dirty.not()));
+        applyMenu.disableProperty().bind(busy.or(dirty.not()));
         discardMenu.disableProperty().bind(applyMenu.disableProperty());
         applyButton.disableProperty().bind(applyMenu.disableProperty());
         discardButton.disableProperty().bind(discardMenu.disableProperty());
@@ -195,7 +206,8 @@ public final class ConfigurationManagementController {
         if (loadTask != null || exportTask != null || syncTask != null || dirty.get()) {
             return;
         }
-        checkMenu.setDisable(true);
+        busy.set(true);
+        editSession = null;
         stateLabel.setText("Checking installed properties…");
         var task = new Task<ConfigurationManagementSnapshot>() {
             /**
@@ -214,13 +226,13 @@ public final class ConfigurationManagementController {
                 loadTask = null;
                 installSnapshot(task.getValue());
                 stateLabel.setText("Ready — double-click a supported property to edit");
-                checkMenu.setDisable(false);
+                busy.set(false);
             }
         });
         task.setOnFailed(event -> {
             if (task == loadTask) {
                 loadTask = null;
-                checkMenu.setDisable(false);
+                busy.set(false);
                 stateLabel.setText("Check failed — displayed values may be stale");
                 // Do not log raw configuration or exception messages at this GUI boundary.
                 LOGGER.warning("Configuration snapshot failed: " + task.getException().getClass().getSimpleName());
@@ -301,7 +313,7 @@ public final class ConfigurationManagementController {
      * @param backup true for an installed backup, false for release defaults
      */
     private void export(boolean backup) {
-        if (loadTask != null || exportTask != null || syncTask != null) {
+        if (loadTask != null || exportTask != null || syncTask != null || dirty.get()) {
             return;
         }
         var chooser = new DirectoryChooser();
@@ -314,7 +326,7 @@ public final class ConfigurationManagementController {
         var name = (backup ? "opendata-backup-" : "opendata-defaults-") + Instant.now().toEpochMilli();
         var target = folder.toPath().resolve(name);
         var operation = backup ? "Encrypted configuration backup" : "Release defaults export";
-        checkMenu.setDisable(true);
+        busy.set(true);
         stateLabel.setText(operation + " in progress…");
         var task = new Task<Path>() {
             /**
@@ -330,13 +342,13 @@ public final class ConfigurationManagementController {
         exportTask = task;
         task.setOnSucceeded(event -> {
             exportTask = null;
-            checkMenu.setDisable(false);
+            busy.set(false);
             stateLabel.setText(operation + " complete");
             OpenDataDialogs.information(stage, operation + " complete", task.getValue().toString());
         });
         task.setOnFailed(event -> {
             exportTask = null;
-            checkMenu.setDisable(false);
+            busy.set(false);
             stateLabel.setText(operation + " failed");
             LOGGER.warning(operation + " failed: " + task.getException().getClass().getSimpleName());
             OpenDataDialogs.error(stage, operation + " failed",
@@ -370,7 +382,7 @@ public final class ConfigurationManagementController {
             return;
         }
         var scope = selected.getValue().id();
-        checkMenu.setDisable(true);
+        busy.set(true);
         stateLabel.setText("Preparing synchronisation preview…");
         var task = new Task<ConfigurationSynchronisationPlan>() {
             /**
@@ -390,7 +402,7 @@ public final class ConfigurationManagementController {
                 commitSynchronisation(plan);
             } else {
                 syncTask = null;
-                checkMenu.setDisable(false);
+                busy.set(false);
                 stateLabel.setText("No configuration changes made");
             }
         });
@@ -452,7 +464,7 @@ public final class ConfigurationManagementController {
                     .orElse("No configuration changes required.");
             OpenDataDialogs.information(stage, "Configuration synchronised", message);
             syncTask = null;
-            checkMenu.setDisable(false);
+            busy.set(false);
             onCheck();
         });
         task.setOnFailed(event -> synchronisationFailed(task.getException()));
@@ -468,7 +480,7 @@ public final class ConfigurationManagementController {
      */
     private void synchronisationFailed(Throwable failure) {
         syncTask = null;
-        checkMenu.setDisable(false);
+        busy.set(false);
         stateLabel.setText("Synchronisation failed — check configuration before retrying");
         LOGGER.warning("Configuration synchronisation failed: " + failure.getClass().getSimpleName());
         OpenDataDialogs.error(stage, "Synchronisation failed",
@@ -484,7 +496,7 @@ public final class ConfigurationManagementController {
     private boolean canEditSelected() {
         var section = navigation.getSelectionModel().getSelectedItem();
         var row = properties.getSelectionModel().getSelectedItem();
-        return !checkMenu.isDisable() && editSession != null && section != null && row != null
+        return !busy.get() && editSession != null && section != null && row != null
                 && ("Default".equals(row.status()) || "Customised".equals(row.status()))
                 && editSession.canEdit(section.getValue().id(), row.property(), row.current());
     }
@@ -504,9 +516,14 @@ public final class ConfigurationManagementController {
         dialog.initOwner(stage);
         dialog.setTitle("Edit configuration property");
         dialog.setHeaderText(selected.property());
-        dialog.setContentText("Pending value" + (selected.type().isBlank() ? "" : " (" + selected.type() + ")"));
+        var type = editSession.type(section.getValue().id(), selected.property());
+        dialog.setContentText("Pending value (" + type + ")");
         dialog.showAndWait().ifPresent(value -> {
             var proposed = value.trim();
+            if (!editSession.acceptsOrdinaryValue(proposed)) {
+                OpenDataDialogs.error(stage, "Unsupported property value", "Use ordinary non-sensitive values only. Credentials must use their dedicated configuration workflow.");
+                return;
+            }
             if (proposed.equals(selected.current())) {
                 pending.remove(selected.property());
             } else {
@@ -531,7 +548,7 @@ public final class ConfigurationManagementController {
     /** Discards uncommitted changes following explicit confirmation. */
     @FXML
     private void onDiscard() {
-        if (!dirty.get() || checkMenu.isDisable()) {
+        if (!dirty.get() || busy.get()) {
             return;
         }
         var alert = new Alert(Alert.AlertType.CONFIRMATION,
@@ -548,13 +565,13 @@ public final class ConfigurationManagementController {
     /** Validates and commits pending changes in a background transaction. */
     @FXML
     private void onApply() {
-        if (!dirty.get() || checkMenu.isDisable() || editSession == null || editScope == null) {
+        if (!dirty.get() || busy.get() || editSession == null || editScope == null) {
             return;
         }
         var session = editSession;
         var scope = editScope;
         var changes = Map.copyOf(pending);
-        checkMenu.setDisable(true);
+        busy.set(true);
         stateLabel.setText("Validating pending changes and creating encrypted backup…");
         var task = new Task<Optional<Path>>() {
             /**
@@ -577,7 +594,7 @@ public final class ConfigurationManagementController {
                     .orElse("No changes required.");
             OpenDataDialogs.information(stage, "Configuration changes applied", message);
             syncTask = null;
-            checkMenu.setDisable(false);
+            busy.set(false);
             if (closeAfterApply) {
                 closeAfterApply = false;
                 stage.close();
@@ -588,7 +605,7 @@ public final class ConfigurationManagementController {
         task.setOnFailed(event -> {
             closeAfterApply = false;
             syncTask = null;
-            checkMenu.setDisable(false);
+            busy.set(false);
             stateLabel.setText("Apply failed — pending changes retained");
             LOGGER.warning("Configuration edit failed: " + task.getException().getClass().getSimpleName());
             OpenDataDialogs.error(stage, "Unable to apply configuration",

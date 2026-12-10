@@ -81,14 +81,14 @@ screenshots of unavailable actions.
 | `gui-config-backup-failure.png` | Generic safe backup error in disposable installation (e.g. unwritable destination) | Troubleshooting/security guide | Phase 3B after local verification |
 | `gui-config-sync-preview.png` | Proposed additions/migrations, customised values retained | Configuration and GUI guides | Phase 3C after local verification |
 | `gui-config-sync-complete.png` | Successful synchronisation and refreshed status | Configuration and GUI guides | Phase 3C |
-| `gui-config-edit-pending.png` | Editable nonsecret property and pending changes, Apply/Discard enabled | GUI guide | Phase 3D |
+| `gui-config-edit-pending.png` | Editable nonsecret property and pending changes, Apply/Discard enabled | GUI guide | Phase 3D after local verification |
 | `gui-config-edit-validation.png` | Safe invalid-value validation without a database change | GUI guide; troubleshooting | Phase 3D |
 | `gui-config-restore-preview.png` | Backup scope/version confirmation, without raw secrets | GUI and security guides | Phase 3E |
 | `gui-config-reset-confirm.png` | Explicit destructive reset confirmation | Administrator guide | Phase 3E |
 | `gui-config-init-backup.png` | Successful initial snapshot during setup | First-run guide | Phase 3F |
 
-The original 25 screenshot paths remain mandatory; ten additional captures
-are ready or become ready after local phase 3C acceptance, with five deferred
+The original 25 screenshot paths remain mandatory; twelve additional captures
+are ready or become ready after local phase 3D acceptance, with three deferred
 to later phases. Capture a command-line backup/check example as text in manuals
 rather than a console screenshot. Do not capture decrypted backup contents,
 AES material, real account details or actual sensitive paths. Do not alter a
@@ -119,3 +119,5 @@ to check replacements.
 Use a disposable database and the public Ofgem plugin, not customer billing files. Capture wizard steps and first-run disabled table first, then selection/detail, Enable confirmation and enabled table, Dry-run confirmation, running/completed execution, normal Execute confirmation and post-run table. Capture settings, logs, About, Help and startup separately as needed. Registration discovery may report no new plugins after initialisation; capture an actual discovery confirmation in an isolated test environment with an approved unregistered definition, not by altering a working production database. Capture initialisation failure and execution failure in separate controlled tests. Use a non-personal weather location and redact sensitive file paths, account information and other identifiers. The current InitialisationWizard source still has a hard-coded 4.0.0 title; correct or explicitly resolve this version-label discrepancy before final capture.
 
 For the phase 3C captures, use a disposable database with a prior supported plugin configuration version, a customised legacy timeout and a missing retry setting. Capture the scrollable confirmation report before pressing OK, then the success dialog (safe backup path) and refreshed version/status. A repeat synchronisation should show no changes. Do not use a production database to manufacture a migration or failure.
+
+For phase 3D, refresh `gui-settings.png` and `gui-config-plugin.png` to show the Pending value column. Capture `gui-config-edit-pending.png` with a staged non-sensitive value, the unchanged Current value, Pending status and enabled Apply/Discard. Capture `gui-config-edit-validation.png` after attempting an invalid value (for example logging.file-count=abc); include the safe error dialog and retained pending value. Use a disposable installation and discard the invalid edit. Optional supplementary captures: F2 edit dialog and dirty-close Apply/Discard/Cancel prompt. No extra mandatory filenames are introduced.

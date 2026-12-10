@@ -62,3 +62,7 @@ Do not re-register a customised plugin merely to add new release properties.
 Do not expose the database password, AES key, SQL administrator credential, API tokens or customer billing data in source control or screenshots. The historical `{enc}`/RSA ciphertext format is not supported by the AES reader. Follow [Database access security](../guides/database-configuration-and-security.md) and [First-run migration guidance](../guides/first-run-initialisation.md) for upgrades; do not reset `init=true` on a functioning production database.
 
 See the [full configuration reference](../reference/configuration-reference.md) and [plugin properties reference](../reference/plugin-properties-reference.md).
+
+### Editing installed configuration
+
+Open File > Settings, select Application or an individual synchronised bundled plugin, and double-click an eligible non-sensitive property (or use F2). Pending values are not persisted until Apply (Ctrl+S). Apply validates the selected scope and creates a verified encrypted backup before a guarded transaction. Discard clears pending edits only. Missing values, credentials and structural configuration are not editable through this ordinary editor. Restart OpenData after application-level changes.

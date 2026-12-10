@@ -45,6 +45,28 @@ public final class ConfigurationEditSession {
     }
 
     /**
+     * Returns the declared type of an eligible property for the input prompt.
+     *
+     * @param scope selected configuration scope
+     * @param key flattened property key
+     * @return declared type or empty for an unsupported property
+     */
+    public String type(String scope, String key) {
+        return policy.type(scope, key);
+    }
+
+    /**
+     * Rejects common credential markers before staging an ordinary GUI value.
+     * Complete type and cross-property validation occurs at Apply.
+     *
+     * @param value candidate non-sensitive value
+     * @return true if no prohibited marker is present
+     */
+    public boolean acceptsOrdinaryValue(String value) {
+        return ConfigurationEditPolicy.safeValue(value);
+    }
+
+    /**
      * Returns the captured subset for one selected editable scope.
      *
      * @param scope application or plugin-prefixed identifier

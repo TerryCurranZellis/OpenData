@@ -220,6 +220,64 @@ class JdbcConfigurationSnapshotStoreTest {
     }
 
     /**
+     * Verifies ordinary editing updates only the intended existing property.
+     *
+     * @throws Exception on fixture or transaction failure
+     */
+    @Test
+    void commitsOrdinaryEdit() throws Exception {
+        var expected = mockCompleteApplication();
+        var codec = codec();
+        var backup = codec.write(directory.resolve("edit-backup"), expected);
+        when(connection.prepareStatement(contains("UPDATE core.application_property"))).thenReturn(insert);
+        when(insert.executeUpdate()).thenReturn(1);
+        new JdbcConfigurationSnapshotStore(database).applyEdits(expected, "application",
+                Map.of("logging.file-count", "30"), backup, codec);
+        verify(insert).setString(1, "30");
+        verify(insert).setString(2, "logging.file-count");
+        verify(insert).executeUpdate();
+        verify(connection).commit();
+        verify(connection, never()).rollback();
+    }
+
+    /**
+     * Checks a failed ordinary edit rolls back all pending changes.
+     *
+     * @throws Exception on fixture failure
+     */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void rollsBackOrdinaryEdit() throws Exception {
+        var expected = mockCompleteApplication();
+        var codec = codec();
+        var backup = codec.write(directory.resolve("edit-backup"), expected);
+        when(connection.prepareStatement(contains("UPDATE core.application_property"))).thenReturn(insert);
+        when(insert.executeUpdate()).thenThrow(new SQLException("simulated failure"));
+        assertThrows(DatabaseAccessException.class, () -> new JdbcConfigurationSnapshotStore(database)
+                .applyEdits(expected, "application", Map.of("logging.file-count", "30"), backup, codec));
+        verify(connection).rollback();
+        verify(connection, never()).commit();
+    }
+
+    /**
+     * Checks a stale edit cannot write, even when a backup exists.
+     *
+     * @throws Exception on fixture failure
+     */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void rejectsStaleEdit() throws Exception {
+        mockRead("30");
+        var expected = snapshot("20");
+        var codec = codec();
+        var backup = codec.write(directory.resolve("edit-backup"), expected);
+        assertThrows(ConfigurationException.class, () -> new JdbcConfigurationSnapshotStore(database)
+                .applyEdits(expected, "application", Map.of("logging.file-count", "40"), backup, codec));
+        verify(connection, never()).prepareStatement(contains("UPDATE core.application_property"));
+        verify(connection).rollback();
+    }
+
+    /**
      * Mocks a complete application snapshot missing just one release default.
      *
      * @return raw snapshot represented by the mock rows

@@ -90,3 +90,7 @@ backup and separate installation key; GUI/CLI restore remains pending. Repeat
 the preview to verify no changes remain and restart OpenData. On failure,
 check the log and inspect the current configuration before retrying; do not
 re-register a customised definition as a shortcut.
+
+## Ordinary configuration changes
+
+Stop other OpenData instances. In Settings, Check and select a scope, edit supported existing values and review the Pending value column. Apply validates the whole selected scope and writes a verified encrypted pre-change backup under `config/backups/opendata-edit-<timestamp>-<uuid>/`. On failure, retain pending values for correction or discard and Check again if the baseline is stale. Verify the stored values and restart for application settings. Restore remains pending; keep a normal SQL Server backup.

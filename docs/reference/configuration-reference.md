@@ -84,6 +84,18 @@ are retained. An encrypted backup is mandatory before any writes; a no-op
 creates no backup. See ADR-0070 for the full rules. Application synchronisation
 is additive only, and requires SQL-backed configuration.
 
+## Ordinary configuration editing
+
+The Settings window supports non-sensitive installed operational values for
+SQL-backed application configuration and current-version bundled plugins.
+Pending edits are scoped to one application/plugin and validated together.
+Apply writes only changed existing values, after a verified encrypted backup
+and a locked baseline check. The property metadata, enabled state, encryption
+flags and versions are unchanged. The ordinary editor excludes credentials,
+endpoint/registry metadata, SQL identifiers, external plugins and missing
+properties. Use synchronisation to introduce new defaults. Restart after
+application-level changes.
+
 ## Plugin registration sources
 
 ### Packaged definition

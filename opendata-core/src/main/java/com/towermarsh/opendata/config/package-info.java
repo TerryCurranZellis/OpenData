@@ -22,7 +22,7 @@
  * <li>{@link ConfigurationMigrationRegistry} &mdash; Explicit supported configuration-version transitions.</li>
  * <li>{@link ConfigurationBackupService} &mdash; Exports encrypted, verified installed configuration backups.</li>
  * <li>{@link ConfigurationBackupFile} &mdash; Authenticated AES backup container and verification.</li>
- * <li>{@link JdbcConfigurationSnapshotStore} &mdash; Transactional configuration snapshots and guarded additive persistence.</li>
+ * <li>{@link JdbcConfigurationSnapshotStore} &mdash; Transactional configuration snapshots and guarded synchronisation and ordinary property updates.</li>
  * <li>{@link ConfigurationCatalogue} &mdash; Authoritative release defaults.</li>
  * <li>{@link ConfigurationDefaultsExporter} &mdash; Exports selected release defaults without database access.</li>
  * <li>{@link ConfigurationMergePlanner} &mdash; Pure additive merge and timeout alias migration planning.</li>

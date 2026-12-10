@@ -243,3 +243,53 @@ implemented in this batch. Restore still requires phase 3E, so retain ordinary
 SQL Server backups as well. Maven, SpotBugs, Javadoc rendering and live database
 migration acceptance remain pending local verification. Do not merge before
 reviewing these results.
+
+## Phase 3D — Ordinary configuration editing
+
+The Configuration Management window now supports editing existing non-sensitive
+operational values for one Application or individual bundled plugin scope at a
+time. Double-click an eligible row or choose Edit > Edit selected property
+(F2). Current remains the stored value; Pending value and Pending status show
+uncommitted changes separately. Multiple edits within the selected scope can
+be staged together, including coupled pool settings. Re-entering the original
+value removes its pending edit.
+
+The Core `ConfigurationEditSession` retains an opaque consistent baseline
+captured during Check. The GUI only receives eligibility and type information,
+and verifies the displayed stored value against the baseline before permitting
+an edit. `ConfigurationEditPolicy` uses an explicit allowlist of installed
+operational properties; database credentials, URLs, account numbers, endpoint
+and registry metadata, arbitrary SQL identifiers, encrypted or sensitive
+properties, missing properties, external plugins and Effective runtime are
+not editable. Bundled plugins must have current matching configuration versions
+and types; synchronise first if necessary. Supported examples include pool
+sizes, execution and logging settings, timeout/retry settings, dates, weather
+location, batch limits and provider directories. Account and credential changes
+require a dedicated secure workflow. Common credential markers are rejected
+before staging and again at Apply; this is not a general secret detection system.
+
+Apply (Ctrl+S) validates the complete selected scope using the existing runtime
+and provider validation paths, without running ETL. Changes are trimmed; ordinary
+blank inputs are rejected except the optional plugin end date. No changes are
+made to property metadata, registration state, encryption flags or configuration
+versions. A verified encrypted backup of the selected pre-change scope is
+created under `config/backups/opendata-edit-<timestamp>-<uuid>/` before any
+writes. The transaction locks and compares the baseline, verifies the backup,
+revalidates the proposed changes and updates only the existing selected property
+values. Any mismatch or failure rolls back the transaction; the backup remains
+available. No-op edits require no backup. There is no new SQL schema.
+
+While pending values exist, navigation, Check, export, backup and Synchronise
+are unavailable; the user must Apply or Discard first. Apply and Discard are
+enabled only while dirty and idle. Discard requires confirmation and never
+writes SQL. Closing a dirty window offers Apply, Discard or Cancel. The GUI
+runs Apply off the application thread, prevents conflicting operations and
+closing during persistence, reloads on success, and retains pending edits
+on failure. For stale configuration, discard and Check again. Application-level
+changes require restart. Other OpenData processes should be stopped during
+configuration maintenance.
+
+Restore, reset, secure credential editing and registration/setup integration
+remain outside this batch. Backup restoration is still pending phase 3E.
+Maven, SpotBugs, Javadoc generation and live SQL transaction/JavaFX acceptance
+remain to be verified locally.

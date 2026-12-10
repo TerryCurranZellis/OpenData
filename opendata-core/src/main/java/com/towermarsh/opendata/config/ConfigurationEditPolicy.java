@@ -70,7 +70,7 @@ final class ConfigurationEditPolicy {
                     && value != null && !value.encrypted() && safeValue(value.value());
         }
         if (!scope.startsWith("plugin:") || !key.startsWith("property.") || !key.endsWith(".value")
-                || !PLUGIN.contains(key.substring(9, key.length() - 6))) {
+                || key.length() <= 15 || !PLUGIN.contains(key.substring(9, key.length() - 6))) {
             return false;
         }
         var id = scope.substring(7);
@@ -93,6 +93,28 @@ final class ConfigurationEditPolicy {
                 && !"true".equalsIgnoreCase(raw.get(prefix + ".sensitive"))
                 && !"true".equalsIgnoreCase(defaults.get(prefix + ".sensitive"))
                 && safeValue(raw.get(key)) && safeValue(defaults.get(key));
+    }
+
+    /**
+     * Resolves the declared input type for an eligible key.
+     *
+     * @param scope selected configuration scope
+     * @param key flattened property key
+     * @return declared type or empty for an unsupported property
+     */
+    String type(String scope, String key) {
+        if (!canEdit(scope, key)) {
+            return "";
+        }
+        if ("application".equals(scope)) {
+            return switch (key) {
+                case "logging.directory" -> "PATH";
+                case "logging.append" -> "BOOLEAN";
+                default -> "INTEGER";
+            };
+        }
+        return releases.get(scope.substring(7)).properties()
+                .get(key.substring(0, key.length() - 6) + ".type");
     }
 
     /**

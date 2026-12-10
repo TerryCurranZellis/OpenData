@@ -42,6 +42,8 @@ include provider data, run history or bootstrap/key files.
 
 Phase 3C synchronisation creates and verifies a pre-change encrypted snapshot before each non-empty transaction. A stale snapshot, failed verification or invalid migration prevents writes. Retain these backups even after a failed migration and keep normal SQL Server backups until restore is implemented. Stop other OpenData instances during configuration maintenance.
 
+Phase 3D ordinary configuration editing also requires a verified encrypted pre-change snapshot and a locked stale-state check. Existing encryption flags, configuration versions and registry metadata remain unchanged. The GUI editor excludes credentials, protected properties and structural settings; it is not a secure credential entry mechanism. Retain automatic edit backups and the separate key.
+
 ## Upgrading existing installations
 
 1. Back up the SQL Server database, writable deployment `config/application.properties` and existing encryption material securely.

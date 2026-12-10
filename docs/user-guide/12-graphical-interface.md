@@ -228,8 +228,31 @@ encrypted backup and commit the changes. Cancel leaves the configuration
 unchanged. No-op previews require no backup. Stale or invalid plans fail
 without a partial commit. Successful synchronisation reloads the table.
 Restart OpenData for application-level changes, and stop other OpenData
-processes during maintenance. Restore, reset, apply and discard remain
-disabled until their services are implemented. Close (Ctrl+W) returns to the main
+processes during maintenance. Restore and reset remain disabled until their services are implemented.
+
+### Editing configuration properties
+
+Select Application or an individual synchronised bundled plugin. Double-click
+an eligible installed property or select Edit > Edit selected property (F2).
+Enter a non-sensitive value of the indicated type. The Current column retains
+the stored value; Pending value and Status show staged edits. Edit several
+properties in the same scope if they must be changed together.
+
+Use Edit > Apply changes (Ctrl+S) or the Apply toolbar icon to validate and
+commit the selected changes. OpenData creates and verifies an encrypted
+pre-change backup before performing a transaction. On success the table
+refreshes; restart OpenData for application-level settings. On failure the
+pending values remain available for correction. If another administrator
+changed the configuration, discard and Check again rather than overwriting.
+
+Use Discard to clear pending changes after confirmation. Closing with pending
+changes offers Apply, Discard or Cancel. Other configuration commands and
+scope selection are disabled until the pending edits have been resolved.
+
+Protected values, credentials, account numbers, structural settings, missing
+properties and Effective runtime remain read-only. Synchronise an older plugin
+configuration before editing it. Stop other OpenData processes during
+maintenance and retain ordinary database backups. Close (Ctrl+W) returns to the main
 window. The obsolete main-window Save button has been removed.
 
 ![OpenData settings — screenshot placeholder](../screenshots/gui-settings.png)

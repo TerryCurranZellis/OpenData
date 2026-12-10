@@ -100,6 +100,9 @@ public final class ConfigurationEditService {
                 throw new ConfigurationException("Property is not eligible for ordinary editing: " + key);
             }
             var normalised = value.trim();
+            if (normalised.isEmpty() && !"property.end-date.value".equals(key)) {
+                throw new ConfigurationException("Enter a nonblank value for " + key);
+            }
             if (!normalised.equals(session.policy().original(scope, key))) {
                 changes.put(key, normalised);
             }
