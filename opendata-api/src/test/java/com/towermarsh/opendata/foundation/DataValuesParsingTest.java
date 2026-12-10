@@ -54,7 +54,8 @@ class DataValuesParsingTest {
     /** Verifies typed conversions preserve the supplied input. */
     @Test
     void convertsUsingGenericParser() {
-        assertEquals(42, DataValues.parse("42", Integer::parseInt, IllegalArgumentException::new));
+        var result = DataValues.parse("42", Integer::parseInt, IllegalArgumentException::new);
+        assertEquals(42, result);
         assertEquals(new java.math.BigDecimal("12.30"),
                 DataValues.parse("12.30", java.math.BigDecimal::new, IllegalArgumentException::new));
         assertEquals(" text ", DataValues.parse(" text ", value -> value, IllegalArgumentException::new));
