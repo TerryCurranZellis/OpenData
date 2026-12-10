@@ -9,15 +9,12 @@ import com.towermarsh.opendata.app.ApplicationInfo;
 import com.towermarsh.opendata.config.AesConfigurationPasswordCipher;
 import com.towermarsh.opendata.config.ApplicationBootstrapProperties;
 import com.towermarsh.opendata.config.ApplicationBootstrapPropertiesLoader;
-import com.towermarsh.opendata.config.ApplicationRuntimeConfiguration;
-import com.towermarsh.opendata.config.ClasspathConfigurationPropertiesSource;
 import com.towermarsh.opendata.config.ConfigurationPasswordCipher;
-import com.towermarsh.opendata.config.JdbcConfigurationPropertiesSource;
+import com.towermarsh.opendata.config.ConfigurationRegistrationService;
 import com.towermarsh.opendata.config.PluginConfigurationDirectoryScanner;
 import com.towermarsh.opendata.config.PluginRegistration;
 import com.towermarsh.opendata.config.PluginRegistrationResolver;
 import com.towermarsh.opendata.core.database.SQLServerResource;
-import com.towermarsh.opendata.core.plugin.JdbcPluginRegistry;
 import com.towermarsh.opendata.core.plugin.PluginRegistryException;
 import com.towermarsh.opendata.plugin.PluginDescriptor;
 import java.io.IOException;
@@ -38,10 +35,10 @@ import java.util.function.Consumer;
 /**
  * Coordinates first-run configuration, SQL database provisioning and disabled
  * plugin registration. It is independent of JavaFX to permit headless tests.
- * The init flag is only cleared after every database operation succeeds.
+ * The init flag is cleared only after successful persistence and a verified initial backup.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class InitialisationService {
 
@@ -81,13 +78,13 @@ public final class InitialisationService {
     }
 
     /**
-     * Installs and registers all validated available plugins, always disabled.
-     * The only persisted secrets are AES-encrypted application credentials;
-     * server administrator credentials are never written to disk or SQL.
+     * Installs and registers validated available plugins, disabling new registrations
+     * and retaining any existing registrations unchanged. Administrator credentials
+     * are never persisted; an authenticated encrypted backup precedes completion.
      *
      * @param request validated wizard input
      * @param progress callback used to populate the wizard progress log
-     * @return identifiers of registered disabled plugins
+     * @return identifiers of requested validated plugins
      */
     public List<String> initialise(
             InitialisationRequest request,
@@ -110,31 +107,16 @@ public final class InitialisationService {
                 request.applicationPassword(),
                 true);
         sqlInitialiser.initialise(request, progress);
-        sqlInitialiser.installPluginSchemas(request, registrations, progress);
         progress.accept("Connecting using the newly configured application login...");
         try (var database
                 = SQLServerResource.initialise(bootstrap.toDatabasePoolConfiguration())) {
-            var registry
-                    = new JdbcPluginRegistry(database);
-            progress.accept("Recording OpenData application settings...");
-            var values
-                    = new LinkedHashMap<>(ApplicationRuntimeConfiguration.defaultPropertyValues());
-            values.putAll(new ClasspathConfigurationPropertiesSource().loadApplicationProperties());
-            values.put("application.version", ApplicationInfo.current().version());
-            values.put("application.use-database-properties", "true");
-            values.put("database.url", bootstrap.databaseUrl());
-            values.put("database.user", bootstrap.databaseUser());
-            values.put("database.password", cipher.encrypt(bootstrap.databasePassword()));
-            values.put("security.aes-key-file", request.aesKeyFile().toString());
-            values.put("init", "false");
-            new JdbcConfigurationPropertiesSource(database)
-                    .saveApplicationProperties(values, List.of("database.password"));
-            for (var registration : registrations) {
-                var disabled = asDisabled(registration);
-                progress.accept("Registering " + disabled.descriptor().id() + " (disabled)...");
-                registry.register(disabled.descriptor(), disabled.properties());
-                registry.setEnabled(disabled.descriptor().id(), false);
-            }
+            progress.accept("Seeding missing settings from the release catalogue...");
+            new ConfigurationRegistrationService(database, loader, cipher).initialise(
+                    bootstrap, registrations.stream().map(InitialisationService::asDisabled).toList(),
+                    pending -> sqlInitialiser.installPluginSchemas(request, pending, progress), progress);
+        } catch (IOException exception) {
+            throw new ConfigurationException("Unable to complete initial configuration backup. "
+                    + "Correct the problem and retry with the same installation settings and AES key.", exception);
         }
         progress.accept("Saving encrypted bootstrap settings and clearing init flag...");
         // The loader provided by the caller need not use the same cipher as the
@@ -143,7 +125,7 @@ public final class InitialisationService {
                 loader.filePath(),
                 Thread.currentThread().getContextClassLoader(), cipher)
                 .completeInitialisation(bootstrap, request.aesKeyFile());
-        progress.accept("Initialisation completed. All plugins are disabled.");
+        progress.accept("Initialisation completed. New plugins are disabled; existing registrations retained.");
         return registrations.stream().map(r -> r.descriptor().id()).toList();
     }
 

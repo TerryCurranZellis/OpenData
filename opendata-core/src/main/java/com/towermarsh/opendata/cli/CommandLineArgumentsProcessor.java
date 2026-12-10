@@ -274,7 +274,7 @@ public final class CommandLineArgumentsProcessor {
                 .get());
         result.addOption(Option.builder("r")
                 .longOpt("register")
-                .desc("Register or replace the selected plugin definitions.")
+                .desc("Register new plugin definitions; existing matching registrations are retained.")
                 .get());
         result.addOption(Option.builder("u")
                 .longOpt("unregister")

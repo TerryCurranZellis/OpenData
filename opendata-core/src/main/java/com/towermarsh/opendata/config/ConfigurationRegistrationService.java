@@ -1,88 +1,157 @@
 /*
  * Copyright © 2026 Terry Curran
- *
  * SPDX-License-Identifier: Apache-2.0
  */
 package com.towermarsh.opendata.config;
 
 import com.towermarsh.opendata.core.plugin.JdbcPluginRegistry;
-import java.util.LinkedHashMap;
+import com.towermarsh.opendata.database.DatabaseResourceManager;
+import com.towermarsh.opendata.exception.ConfigurationException;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.logging.Logger;
 
 /**
- * Registers application configuration and validated plugin definitions in SQL
- * Server, then updates the bootstrap file for database-backed operation.
+ * Shared insert-only registration workflow for CLI, GUI and first-run setup.
+ * Existing operational values, registry versions and enabled state are retained.
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class ConfigurationRegistrationService {
 
-    private final ConfigurationPropertiesSource applicationFileSource;
-    private final JdbcConfigurationPropertiesSource databaseSource;
-    private final JdbcPluginRegistry pluginRegistry;
+    private static final Logger LOGGER = Logger.getLogger(ConfigurationRegistrationService.class.getName());
+    private final DatabaseResourceManager database;
     private final ApplicationBootstrapPropertiesLoader bootstrapLoader;
-    private final ConfigurationPasswordCipher passwordCipher;
+    private final ConfigurationPasswordCipher cipher;
 
     /**
-     * Creates the registration service.
+     * Creates the service with a caller-owned configuration database.
      *
-     * @param applicationFileSource classpath application property source
-     * @param databaseSource database-backed property source
-     * @param pluginRegistry persistent plugin registry
-     * @param bootstrapLoader bootstrap file loader
-     * @param passwordCipher password cipher
+     * @param database configuration resource manager
+     * @param bootstrapLoader writable installation settings
+     * @param cipher installation AES cipher
      */
-    public ConfigurationRegistrationService(
-            ConfigurationPropertiesSource applicationFileSource,
-            JdbcConfigurationPropertiesSource databaseSource,
-            JdbcPluginRegistry pluginRegistry,
-            ApplicationBootstrapPropertiesLoader bootstrapLoader,
-            ConfigurationPasswordCipher passwordCipher) {
-        this.applicationFileSource = Objects.requireNonNull(
-                applicationFileSource, "applicationFileSource");
-        this.databaseSource = Objects.requireNonNull(databaseSource, "databaseSource");
-        this.pluginRegistry = Objects.requireNonNull(pluginRegistry, "pluginRegistry");
+    public ConfigurationRegistrationService(DatabaseResourceManager database,
+            ApplicationBootstrapPropertiesLoader bootstrapLoader, ConfigurationPasswordCipher cipher) {
+        this.database = Objects.requireNonNull(database, "database");
         this.bootstrapLoader = Objects.requireNonNull(bootstrapLoader, "bootstrapLoader");
-        this.passwordCipher = Objects.requireNonNull(passwordCipher, "passwordCipher");
+        this.cipher = Objects.requireNonNull(cipher, "cipher");
     }
 
     /**
-     * Registers or replaces the selected plugins and refreshes application
-     * configuration in the database.
+     * Registers new definitions using the application account for DDL.
+     * Existing identifiers with matching implementations are a no-op.
+     * Synchronise, edit or restore must be used for existing configuration.
      *
-     * @param bootstrapProperties resolved bootstrap properties with plain password
-     * @param plugins validated plugins to register
+     * @param bootstrap resolved bootstrap connection
+     * @param plugins validated definitions
      */
-    public void register(
-            ApplicationBootstrapProperties bootstrapProperties,
-            List<PluginRegistration> plugins) {
-        Objects.requireNonNull(bootstrapProperties, "bootstrapProperties");
-        Objects.requireNonNull(plugins, "plugins");
-        if (plugins.isEmpty()) {
+    public void register(ApplicationBootstrapProperties bootstrap, List<PluginRegistration> plugins) {
+        if (bootstrapLoader.initialisationRequested()) {
+            throw new ConfigurationException("Complete initial setup before registering plugins.");
+        }
+        try {
+            var registry = new JdbcPluginRegistry(database);
+            execute(bootstrap, plugins, false,
+                    pending -> pending.forEach(plugin -> registry.installPluginSchema(plugin.descriptor())),
+                    LOGGER::info);
+            if (!bootstrap.useDatabaseProperties()) {
+                bootstrapLoader.store(bootstrap.withUseDatabaseProperties(true));
+            }
+        } catch (IOException exception) {
+            throw new ConfigurationException("Registration backup or configuration I/O failed; inspect the database before retrying.", exception);
+        }
+    }
+
+    /**
+     * Seeds first-run configuration and publishes the initial encrypted backup.
+     * The caller must clear the bootstrap init flag only after this returns.
+     *
+     * @param bootstrap newly configured application connection
+     * @param plugins validated definitions (new wizard registrations disabled)
+     * @param installSchemas callback using temporary administrator privileges
+     * @param progress safe status callback
+     * @throws IOException if a backup or transaction fails
+     */
+    public void initialise(ApplicationBootstrapProperties bootstrap, List<PluginRegistration> plugins,
+            Consumer<List<PluginRegistration>> installSchemas, Consumer<String> progress) throws IOException {
+        execute(bootstrap, plugins, true, installSchemas, progress);
+    }
+
+    /**
+     * Plans and installs only missing definitions, then commits all new
+     * configuration rows together. DDL is deliberately outside that transaction.
+     * A retry after backup or bootstrap failure never replaces committed rows.
+     *
+     * @param bootstrap resolved connection
+     * @param plugins requested definitions
+     * @param setup whether first-run setup is active
+     * @param installSchemas installer for new definitions only
+     * @param progress safe status callback
+     * @throws IOException on snapshot or backup I/O failure
+     */
+    private void execute(ApplicationBootstrapProperties bootstrap, List<PluginRegistration> plugins,
+            boolean setup, Consumer<List<PluginRegistration>> installSchemas, Consumer<String> progress) throws IOException {
+        Objects.requireNonNull(bootstrap, "bootstrap");
+        Objects.requireNonNull(installSchemas, "installSchemas");
+        Objects.requireNonNull(progress, "progress");
+        var requested = List.copyOf(plugins);
+        if (requested.isEmpty() && !setup) {
             throw new IllegalArgumentException("At least one plugin must be supplied for registration.");
         }
+        var store = new JdbcConfigurationSnapshotStore(database);
+        var before = store.capture(true, List.of(), true);
+        var seed = setup || !bootstrap.useDatabaseProperties() || before.application().isEmpty();
+        var after = ConfigurationRegistrationPlanner.plan(before, bootstrap, requested, cipher, seed);
+        var pending = requested.stream().filter(plugin -> !before.plugins().containsKey(plugin.descriptor().id())).toList();
+        requested.stream().filter(plugin -> before.plugins().containsKey(plugin.descriptor().id()))
+                .forEach(plugin -> progress.accept("Retaining registered plugin " + plugin.descriptor().id()
+                        + " unchanged. Use Synchronise for release changes."));
+        var codec = new ConfigurationBackupFile(cipher);
+        if (!before.equals(after)) {
+            // A completely empty installation has no recoverable pre-change scope.
+            if (!before.application().isEmpty() || !before.plugins().isEmpty()) {
+                var backupState = before.application().isEmpty()
+                        ? new ConfigurationDatabaseSnapshot(before.server(), before.database(),
+                                false, true, java.util.Map.of(), before.plugins()) : before;
+                var backup = codec.write(backupTarget("registration-before"), backupState);
+                progress.accept("Verified pre-registration configuration backup: " + backup);
+            }
+            if (!pending.isEmpty()) {
+                installSchemas.accept(pending);
+            }
+            store.registerNew(before, after);
+            progress.accept("Committed " + pending.size() + " new plugin registration(s) and any missing installation settings.");
+        } else {
+            progress.accept("Existing configuration retained; no registration changes required.");
+        }
+        // Setup and classpath-to-database transition require a verified committed
+        // snapshot even on retries. Normal registration also saves the new state.
+        if (setup || seed || !before.equals(after)) {
+            var committed = store.capture(true, List.of(), true);
+            if (!committed.equals(after)) {
+                throw new ConfigurationException("Configuration changed during registration; inspect and retry.");
+            }
+            var backup = codec.write(backupTarget(setup ? "initial" : "registration"), committed);
+            progress.accept((setup ? "Verified initial configuration backup: " : "Verified configuration backup: ") + backup);
+        }
+    }
 
-        var applicationProperties = new LinkedHashMap<>(
-                ApplicationRuntimeConfiguration.defaultPropertyValues());
-        applicationProperties.putAll(applicationFileSource.loadApplicationProperties());
-        applicationProperties.put("application.version", bootstrapProperties.applicationVersion());
-        applicationProperties.put("application.use-database-properties", "true");
-        applicationProperties.put("database.url", bootstrapProperties.databaseUrl());
-        applicationProperties.put("database.user", bootstrapProperties.databaseUser());
-        applicationProperties.put(
-                "database.password",
-                passwordCipher.encrypt(bootstrapProperties.databasePassword()));
-
-        databaseSource.saveApplicationProperties(
-                applicationProperties,
-                List.of("database.password"));
-        plugins.forEach(plugin -> {
-            pluginRegistry.installPluginSchema(plugin.descriptor());
-            pluginRegistry.register(plugin.descriptor(), plugin.properties());
-        });
-        bootstrapLoader.store(bootstrapProperties.withUseDatabaseProperties(true));
+    /**
+     * Creates a unique destination under the existing backup convention.
+     *
+     * @param purpose backup operation label
+     * @return new backup directory
+     */
+    private static Path backupTarget(String purpose) {
+        return Path.of("config", "backups", "opendata-" + purpose + "-"
+                + Instant.now().toEpochMilli() + "-" + UUID.randomUUID());
     }
 }

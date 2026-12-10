@@ -414,7 +414,7 @@ public final class OpenDataMainController {
                 "Registering plugin from " + file.getFileName() + "...",
                 () -> pluginAdministration.registerFromFile(file),
                 pluginId -> {
-                    LOGGER.log(Level.INFO, "Registered plugin from file: {0}", pluginId);
+                    LOGGER.log(Level.INFO, "Registered or retained plugin from file: {0}", pluginId);
                     refreshPluginTable();
                 },
                 "Unable to register plugin from file"));

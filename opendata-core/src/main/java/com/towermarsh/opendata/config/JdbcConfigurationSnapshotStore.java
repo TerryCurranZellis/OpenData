@@ -53,6 +53,63 @@ final class JdbcConfigurationSnapshotStore {
     }
 
     /**
+     * Inserts missing installation properties and new registry definitions
+     * under the same locks as synchronisation. Rejects intervening changes
+     * and any proposal that would modify an existing value or registration.
+     *
+     * @param expected original complete installation snapshot
+     * @param proposed additive registration proposal
+     * @throws IOException on transaction failure
+     */
+    void registerNew(ConfigurationDatabaseSnapshot expected, ConfigurationDatabaseSnapshot proposed) throws IOException {
+        transaction(connection -> {
+            var current = read(connection, true, List.of(), true);
+            if (!current.equals(expected)) {
+                throw new ConfigurationException("Configuration changed during registration; retry.");
+            }
+            if (!proposed.applicationIncluded() || !proposed.allPlugins()
+                    || !current.server().equals(proposed.server()) || !current.database().equals(proposed.database())
+                    || !proposed.application().entrySet().containsAll(current.application().entrySet())
+                    || !proposed.plugins().entrySet().containsAll(current.plugins().entrySet())) {
+                throw new ConfigurationException("Registration must not replace existing configuration.");
+            }
+            recoverApplication(connection, current.application(), proposed.application());
+            for (var id : proposed.plugins().keySet().stream().sorted().toList()) {
+                if (!current.plugins().containsKey(id)) {
+                    insertRegistration(connection, proposed.plugins().get(id));
+                }
+            }
+            return null;
+        });
+    }
+
+    /**
+     * Inserts a previously absent registry row and its complete definition.
+     *
+     * @param connection locked transaction connection
+     * @param state validated new registration
+     * @throws SQLException if registry or property insertion fails
+     */
+    private static void insertRegistration(Connection connection,
+            ConfigurationDatabaseSnapshot.PluginState state) throws SQLException {
+        var descriptor = state.descriptor();
+        try (var statement = connection.prepareStatement("""
+                INSERT INTO core.plugin_registry
+                    (plugin_id, display_name, description, implementation_class, is_enabled, configuration_version)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """)) {
+            statement.setString(1, descriptor.id());
+            statement.setString(2, descriptor.displayName());
+            statement.setString(3, descriptor.description());
+            statement.setString(4, descriptor.implementationClass());
+            statement.setBoolean(5, descriptor.enabled());
+            statement.setInt(6, descriptor.configurationVersion());
+            requireOne(statement.executeUpdate());
+        }
+        insertPlugins(connection, Map.of(descriptor.id(), state.properties()));
+    }
+
+    /**
      * Guarded persistence primitive for validated additions only. No existing
      * value, encryption flag, registry row or configuration version is changed.
      * The caller must supply a previously captured snapshot and its verified

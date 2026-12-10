@@ -8,7 +8,7 @@
  *
  * <h2>Classes</h2>
  * <ul>
- * <li>{@link InitialisationService} &mdash; Coordinates schema setup, plugin registration and bootstrap configuration.</li>
+ * <li>{@link InitialisationService} &mdash; Coordinates schema setup, insert-only plugin registration, verified initial backup and bootstrap completion.</li>
  * <li>{@link SqlServerInitialiser} &mdash; Creates SQL Server objects and application login.</li>
  * </ul>
  *
@@ -19,6 +19,6 @@
  *
  * @author Terry Curran
  * @since 4.0.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 package com.towermarsh.opendata.setup;

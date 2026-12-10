@@ -333,7 +333,6 @@ public class OpenDataApplication {
             ConfigurationPasswordCipher passwordCipher,
             DatabaseResourceManager database,
             JdbcPluginRegistry registeredPlugins) {
-        var classpathSource = new ClasspathConfigurationPropertiesSource();
         var resolver = new PluginRegistrationResolver();
         List<PluginRegistration> registrations;
         if (arguments.pluginFile().isPresent()) {
@@ -345,12 +344,7 @@ public class OpenDataApplication {
             registrations = resolver.resolvePackaged(arguments.pluginIds());
         }
 
-        new ConfigurationRegistrationService(
-                classpathSource,
-                new JdbcConfigurationPropertiesSource(database),
-                registeredPlugins,
-                bootstrapLoader,
-                passwordCipher)
+        new ConfigurationRegistrationService(database, bootstrapLoader, passwordCipher)
                 .register(bootstrap, registrations);
 
         registrations.forEach((var registration) -> {
@@ -361,7 +355,7 @@ public class OpenDataApplication {
                                 + registration.descriptor().id());
                     });
             LOGGER.info(String.format(
-                    "Registered plugin: %s (%s)%n",
+                    "Registered or retained plugin: %s (%s)%n",
                     actual.id(),
                     actual.enabled() ? "enabled" : "disabled"));
         });

@@ -9,7 +9,7 @@
  * <h2>Classes</h2>
  * <ul>
  * <li>{@link ClasspathPluginRegistry} &mdash; Packaged plugin catalogue backed by an explicit classpath index.</li>
- * <li>{@link JdbcPluginRegistry} &mdash; Persistent SQL Server plugin registry and administration service.</li>
+ * <li>{@link JdbcPluginRegistry} &mdash; Persistent SQL Server plugin registry and enable/disable/unregister operations; new registration uses the guarded configuration service.</li>
  * <li>{@link JdbcPluginRunAudit} &mdash; SQL Server implementation of the generic plugin-run audit.</li>
  * <li>{@link NoOpPluginRunAudit} &mdash; Audit implementation for dry runs and tests.</li>
  * <li>{@link PluginExceptionHandler} &mdash; Converts plugin stage failures into the framework's standard plugin exception.</li>
@@ -40,6 +40,6 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 package com.towermarsh.opendata.core.plugin;

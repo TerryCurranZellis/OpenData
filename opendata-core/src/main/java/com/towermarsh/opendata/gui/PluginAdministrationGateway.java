@@ -7,10 +7,8 @@ package com.towermarsh.opendata.gui;
 
 import com.towermarsh.opendata.config.ApplicationBootstrapProperties;
 import com.towermarsh.opendata.config.ApplicationBootstrapPropertiesLoader;
-import com.towermarsh.opendata.config.ClasspathConfigurationPropertiesSource;
 import com.towermarsh.opendata.config.ConfigurationPasswordCipher;
 import com.towermarsh.opendata.config.ConfigurationRegistrationService;
-import com.towermarsh.opendata.config.JdbcConfigurationPropertiesSource;
 import com.towermarsh.opendata.config.PluginConfigurationDirectoryScanner;
 import com.towermarsh.opendata.config.PluginRegistration;
 import com.towermarsh.opendata.config.PluginRegistrationResolver;
@@ -43,7 +41,7 @@ import java.util.function.Function;
  * remains unchanged.</p>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class PluginAdministrationGateway {
 
@@ -159,7 +157,7 @@ public final class PluginAdministrationGateway {
     }
 
     /**
-     * Registers or replaces one plugin using a complete external properties
+     * Registers a new plugin or retains an existing matching implementation using a complete external properties
      * file selected by the user. The plugin identifier is read from the file's
      * {@code plugin.id} property.
      *
@@ -230,12 +228,7 @@ public final class PluginAdministrationGateway {
     private static void register(
             AdministrationContext context,
             List<PluginRegistration> registrations) {
-        new ConfigurationRegistrationService(
-                new ClasspathConfigurationPropertiesSource(),
-                new JdbcConfigurationPropertiesSource(context.database()),
-                context.registry(),
-                context.bootstrapLoader(),
-                context.passwordCipher())
+        new ConfigurationRegistrationService(context.database(), context.bootstrapLoader(), context.passwordCipher())
                 .register(context.bootstrap(), registrations);
     }
 

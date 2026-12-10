@@ -13,22 +13,21 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Persistent SQL Server plugin registry and administration service.
+ * Persistent SQL Server plugin registry and lifecycle administration service.
+ * New registrations are persisted through the guarded configuration registration service.
  *
  * <p>Plugin metadata is stored in {@code core.plugin_registry}; complete
  * definition properties are stored in {@code core.plugin_property}.</p>
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class JdbcPluginRegistry implements PluginRegistry {
 
@@ -41,11 +40,6 @@ public final class JdbcPluginRegistry implements PluginRegistry {
     private static final String SELECT_ONE_SQL = """
             SELECT [plugin_id], [display_name], [description],
                    [implementation_class], [is_enabled], [configuration_version]
-              FROM [core].[plugin_registry]
-             WHERE [plugin_id] = ?
-            """;
-    private static final String SELECT_ENABLED_SQL = """
-            SELECT [is_enabled]
               FROM [core].[plugin_registry]
              WHERE [plugin_id] = ?
             """;
@@ -63,33 +57,8 @@ public final class JdbcPluginRegistry implements PluginRegistry {
                 VALUES (source.[plugin_id], source.[property_key],
                         source.[property_value], source.[updated_at]);
             """;
-    private static final String UPSERT_REGISTRY_SQL = """
-            MERGE [core].[plugin_registry] AS target
-            USING (SELECT ? AS [plugin_id], ? AS [display_name], ? AS [description],
-                          ? AS [implementation_class], ? AS [is_enabled],
-                          ? AS [configuration_version], ? AS [updated_at]) AS source
-               ON target.[plugin_id] = source.[plugin_id]
-            WHEN MATCHED THEN
-                UPDATE SET [display_name] = source.[display_name],
-                           [description] = source.[description],
-                           [implementation_class] = source.[implementation_class],
-                           [configuration_version] = source.[configuration_version],
-                           [updated_at] = source.[updated_at]
-            WHEN NOT MATCHED THEN
-                INSERT ([plugin_id], [display_name], [description],
-                        [implementation_class], [is_enabled],
-                        [configuration_version], [registered_at], [updated_at])
-                VALUES (source.[plugin_id], source.[display_name], source.[description],
-                        source.[implementation_class], source.[is_enabled],
-                        source.[configuration_version], source.[updated_at], source.[updated_at]);
-            """;
     private static final String DELETE_PROPERTIES_SQL = """
             DELETE FROM [core].[plugin_property] WHERE [plugin_id] = ?
-            """;
-    private static final String INSERT_PROPERTY_SQL = """
-            INSERT INTO [core].[plugin_property]
-                   ([plugin_id], [property_key], [property_value], [updated_at])
-            VALUES (?, ?, ?, ?)
             """;
     private static final String DELETE_REGISTRY_SQL = """
             DELETE FROM [core].[plugin_registry] WHERE [plugin_id] = ?
@@ -172,31 +141,6 @@ public final class JdbcPluginRegistry implements PluginRegistry {
     }
 
     /**
-     * Registers or replaces one plugin and its complete property set.
-     *
-     * @param descriptor plugin metadata
-     * @param properties complete plugin definition properties
-     */
-    public void register(
-            PluginDescriptor descriptor,
-            Map<String, String> properties) {
-        Objects.requireNonNull(descriptor, "descriptor");
-        Objects.requireNonNull(properties, "properties");
-        try (var connection = database.getConnection()) {
-            inTransaction(connection, () -> {
-                upsertDescriptor(connection, descriptor);
-                var persistedEnabled = readEnabled(connection, descriptor.id());
-                Map<String, String> persistedProperties = new LinkedHashMap<>(properties);
-                persistedProperties.put("plugin.enabled", Boolean.toString(persistedEnabled));
-                replaceProperties(connection, descriptor.id(), persistedProperties);
-            });
-        } catch (SQLException exception) {
-            throw new DatabaseAccessException(
-                    "Unable to register plugin: " + descriptor.id(), exception);
-        }
-    }
-
-    /**
      * Runs the plugin's own {@code RegisterPlugin} hook so that its database
      * schema and tables exist before the plugin is recorded as registered.
      *
@@ -260,11 +204,11 @@ public final class JdbcPluginRegistry implements PluginRegistry {
     }
 
     /**
-     * Returns read descriptor.
+     * Maps a registry result row to its immutable descriptor.
      *
-     * @param resultSet input result set
-     * @return result of read descriptor
-     * @throws SQLException if read descriptor fails
+     * @param resultSet current registry result row
+     * @return registered plugin descriptor
+     * @throws SQLException if the registry row cannot be read
      */
     private static PluginDescriptor readDescriptor(ResultSet resultSet)
             throws SQLException {
@@ -278,36 +222,13 @@ public final class JdbcPluginRegistry implements PluginRegistry {
     }
 
     /**
-     * Returns read enabled.
+     * Keeps the stored enabled property consistent with the registry flag.
      *
-     * @param connection input connection
+     * @param connection transaction connection
      * @param pluginId requested plugin id
-     * @return result of read enabled
-     * @throws SQLException if read enabled fails
-     */
-    private static boolean readEnabled(
-            Connection connection,
-            String pluginId) throws SQLException {
-        try (var statement = connection.prepareStatement(SELECT_ENABLED_SQL)) {
-            statement.setString(1, pluginId);
-            try (var resultSet = statement.executeQuery()) {
-                if (!resultSet.next()) {
-                    throw new PluginRegistryException(
-                            "Registered plugin could not be read back: " + pluginId);
-                }
-                return resultSet.getBoolean(1);
-            }
-        }
-    }
-
-    /**
-     * Upsert enabled property.
-     *
-     * @param connection input connection
-     * @param pluginId requested plugin id
-     * @param enabled input enabled
-     * @param updatedAt input updated at
-     * @throws SQLException if upsert enabled property fails
+     * @param enabled requested enabled flag
+     * @param updatedAt modification timestamp
+     * @throws SQLException if the property cannot be persisted
      */
     private static void upsertEnabledProperty(
             Connection connection,
@@ -323,63 +244,11 @@ public final class JdbcPluginRegistry implements PluginRegistry {
     }
 
     /**
-     * Upsert descriptor.
+     * Executes a registry lifecycle operation within a JDBC transaction.
      *
      * @param connection input connection
-     * @param descriptor input descriptor
-     * @throws SQLException if upsert descriptor fails
-     */
-    private static void upsertDescriptor(
-            Connection connection,
-            PluginDescriptor descriptor) throws SQLException {
-        try (var statement = connection.prepareStatement(UPSERT_REGISTRY_SQL)) {
-            var updatedAt = LocalDateTime.now();
-            statement.setString(1, descriptor.id());
-            statement.setString(2, descriptor.displayName());
-            statement.setString(3, descriptor.description());
-            statement.setString(4, descriptor.implementationClass());
-            statement.setBoolean(5, descriptor.enabled());
-            statement.setInt(6, descriptor.configurationVersion());
-            statement.setObject(7, updatedAt);
-            statement.executeUpdate();
-        }
-    }
-
-    /**
-     * Replace properties.
-     *
-     * @param connection input connection
-     * @param pluginId requested plugin id
-     * @param properties input properties
-     * @throws SQLException if replace properties fails
-     */
-    private static void replaceProperties(
-            Connection connection,
-            String pluginId,
-            Map<String, String> properties) throws SQLException {
-        try (var delete = connection.prepareStatement(DELETE_PROPERTIES_SQL)) {
-            delete.setString(1, pluginId);
-            delete.executeUpdate();
-        }
-        try (var insert = connection.prepareStatement(INSERT_PROPERTY_SQL)) {
-            var updatedAt = LocalDateTime.now();
-            for (var entry : properties.entrySet()) {
-                insert.setString(1, pluginId);
-                insert.setString(2, entry.getKey());
-                insert.setString(3, entry.getValue());
-                insert.setObject(4, updatedAt);
-                insert.addBatch();
-            }
-            insert.executeBatch();
-        }
-    }
-
-    /**
-     * In transaction.
-     *
-     * @param connection input connection
-     * @param work input work
-     * @throws SQLException if in transaction fails
+     * @param work operation to execute
+     * @throws SQLException if the database operation fails
      */
     private static void inTransaction(
             Connection connection,
@@ -402,10 +271,10 @@ public final class JdbcPluginRegistry implements PluginRegistry {
     }
 
     /**
-     * Normalise id.
+     * Normalises a requested plugin identifier for registry lookup.
      *
      * @param pluginId requested plugin id
-     * @return result of normalise id
+     * @return lowercase, trimmed identifier
      */
     private static String normaliseId(String pluginId) {
         var result = Objects.requireNonNull(pluginId, "pluginId")
@@ -419,9 +288,9 @@ public final class JdbcPluginRegistry implements PluginRegistry {
     @FunctionalInterface
     private interface SqlWork {
         /**
-         * Run.
+         * Executes the registry transaction work.
          *
-         * @throws SQLException if run fails
+         * @throws SQLException if the operation fails
          */
         void run() throws SQLException;
     }

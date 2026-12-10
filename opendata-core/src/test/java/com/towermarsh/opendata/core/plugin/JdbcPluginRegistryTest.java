@@ -5,12 +5,10 @@
  */
 package com.towermarsh.opendata.core.plugin;
 
-import com.towermarsh.opendata.plugin.PluginDescriptor;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.contains;
-import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -19,7 +17,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -28,7 +25,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /** Tests persistent plugin registry reads and status changes.
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 @ExtendWith(MockitoExtension.class)
 class JdbcPluginRegistryTest {
@@ -44,11 +41,7 @@ class JdbcPluginRegistryTest {
     @Mock
     private PreparedStatement registryStatement;
     @Mock
-    private PreparedStatement enabledQueryStatement;
-    @Mock
     private PreparedStatement deleteStatement;
-    @Mock
-    private PreparedStatement insertStatement;
     @Mock
     private ResultSet resultSet;
 
@@ -86,42 +79,6 @@ class JdbcPluginRegistryTest {
         assertEquals("ofgem", plugins.get(0).id());
         assertFalse(plugins.get(0).enabled());
         assertEquals(2, plugins.get(0).configurationVersion());
-    }
-
-    /**
-     * Verifies that the implementation registration preserves existing disabled status in stored properties.
-     *
-     * @throws Exception if registration preserves existing disabled status in stored properties fails
-     */
-    @Test
-    void registrationPreservesExistingDisabledStatusInStoredProperties() throws Exception {
-        when(connection.prepareStatement(contains("MERGE [core].[plugin_registry]")))
-                .thenReturn(registryStatement);
-        when(connection.prepareStatement(contains("SELECT [is_enabled]")))
-                .thenReturn(enabledQueryStatement);
-        when(enabledQueryStatement.executeQuery()).thenReturn(resultSet);
-        when(resultSet.next()).thenReturn(true);
-        when(resultSet.getBoolean(1)).thenReturn(false);
-        when(connection.prepareStatement(contains("DELETE FROM [core].[plugin_property]")))
-                .thenReturn(deleteStatement);
-        when(connection.prepareStatement(contains("INSERT INTO [core].[plugin_property]")))
-                .thenReturn(insertStatement);
-
-        new JdbcPluginRegistry(database).register(
-                new PluginDescriptor(
-                        "example",
-                        "Example",
-                        "Example plugin",
-                        "example.ExamplePlugin",
-                        true,
-                        1),
-                Map.of(
-                        "plugin.id", "example",
-                        "plugin.enabled", "true",
-                        "dataset.id", "example-data"));
-
-        verify(insertStatement, atLeastOnce()).setString(3, "false");
-        verify(connection).commit();
     }
 
     /**

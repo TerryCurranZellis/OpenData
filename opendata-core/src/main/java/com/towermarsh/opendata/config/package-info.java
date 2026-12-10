@@ -32,7 +32,8 @@
  * <li>{@link ConfigurationMergePlanner} &mdash; Pure additive merge and timeout alias migration planning.</li>
  * <li>{@link ConfigurationInspectionService} &mdash; Read-only installed configuration preview.</li>
  * <li>{@link ConfigurationPropertyReader} &mdash; Shared properties decoding and case-insensitive key normalisation.</li>
- * <li>{@link ConfigurationRegistrationService} &mdash; Registers application configuration and validated plugin definitions in SQL Server, then updates the bootstrap file for database-backed operation.</li>
+ * <li>{@link ConfigurationRegistrationPlanner} &mdash; Plans additive installation seeding without replacing existing configuration.</li>
+ * <li>{@link ConfigurationRegistrationService} &mdash; Insert-only registration, initial catalogue seeding and verified backups.</li>
  * <li>{@link HttpTimeoutProperties} &mdash; Normalises HTTP timeout aliases and configuration-layer precedence.</li>
  * <li>{@link JdbcConfigurationPropertiesSource} &mdash; Loads and stores configuration properties in SQL Server.</li>
  * <li>{@link PluginConfigurationDirectoryScanner} &mdash; Locates plugin definition property files in OpenData configuration folders.</li>

@@ -38,7 +38,7 @@ import javafx.stage.Stage;
  *
  * @author Terry Curran
  * @since 4.0.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class InitialisationWizard {
 
@@ -205,8 +205,8 @@ public final class InitialisationWizard {
                     + "\nAES key file: " + keyPath.getText()
                     + "\nTLS: " + (trustCertificate.isSelected() ? "self-signed certificate trusted" : "certificate verified")
                     + "\n\nCreates the core tables, discovers and registers installed plugins, "
-                    + "and disables every registered plugin.\n\n"
-                    + "Existing database objects are retained on a retry.");
+                    + "and disables newly registered plugins.\n\n"
+                    + "Existing configuration is retained on a retry. An encrypted initial backup must be verified before setup completes.");
         }
         root.setCenter(pages.get(page));
         heading.setText(switch (page) {
@@ -218,7 +218,7 @@ public final class InitialisationWizard {
         guidance.setText(switch (page) {
             case 0 -> "Use an SQL-authenticated administrator with CREATE DATABASE and CREATE LOGIN rights.";
             case 1 -> "The administrator password is not stored. The application password is encrypted with AES-256-GCM.";
-            case 2 -> "The database and plugin tables will be created. All discovered plugins will remain disabled.";
+            case 2 -> "The database and new plugin tables will be created. New registrations are disabled.";
             default -> "Do not close the application while SQL Server is being configured.";
         });
         back.setDisable(page == 0 || page == 3);
@@ -314,7 +314,10 @@ public final class InitialisationWizard {
         busy.set(true);
         cancel.setDisable(true);
         var work = new Task<List<String>>() {
-            /** Performs database work and reports progress safely to JavaFX. */
+            /**
+             * Performs database and backup work and reports progress safely to JavaFX.
+             * @return processed plugin identifiers
+             */
             @Override
             protected List<String> call() {
                 return service.initialise(request, message -> Platform.runLater(
@@ -324,7 +327,7 @@ public final class InitialisationWizard {
         work.setOnSucceeded(event -> {
             busy.set(false);
             successful = true;
-            log.appendText("Registered " + work.getValue().size() + " disabled plugin(s)." + System.lineSeparator());
+            log.appendText("Processed " + work.getValue().size() + " validated plugin definition(s)." + System.lineSeparator());
             next.setText("Finish — Open OpenData");
             next.setDisable(false);
             cancel.setDisable(true);
