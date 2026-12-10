@@ -209,7 +209,8 @@ public final class InitialisationWizard {
                     + "\nTLS: " + (trustCertificate.isSelected() ? "self-signed certificate trusted" : "certificate verified")
                     + "\n\nCreates the core tables, discovers and registers installed plugins, "
                     + "and disables newly registered plugins.\n\n"
-                    + "Existing configuration is retained on a retry. An encrypted initial backup must be verified before setup completes.");
+                    + "Existing configuration is retained on a retry. "
+                    + "An encrypted initial backup must be verified before setup completes.");
         }
         root.setCenter(pages.get(page));
         heading.setText(switch (page) {

@@ -1,5 +1,6 @@
 /*
  * Copyright © 2026 Terry Curran
+ *
  * SPDX-License-Identifier: Apache-2.0
  */
 package com.towermarsh.opendata.gui;
@@ -45,7 +46,10 @@ import javafx.stage.Window;
 
 /**
  * Configuration Management window. Loads read-only snapshots and exports
- * release defaults or encrypted installed backups on background tasks. Synchronisation previews and confirmed transactions use shared Core services. Ordinary non-sensitive edits are staged and committed with verified backup; authenticated restore and operational reset use confirmed recovery plans.
+ * release defaults or encrypted installed backups on background tasks.
+ * Synchronisation previews and confirmed transactions use shared Core services.
+ * Ordinary non-sensitive edits are staged and committed with verified backup;
+ * authenticated restore and operational reset use confirmed recovery plans.
  *
  * @author Terry Curran
  * @since 4.5.0
@@ -66,36 +70,66 @@ public final class ConfigurationManagementController {
     private String editScope;
     private boolean closeAfterApply;
 
-    @FXML private TreeView<ConfigurationManagementSnapshot.Section> navigation;
-    @FXML private TableView<ConfigurationManagementSnapshot.Row> properties;
-    @FXML private TableColumn<ConfigurationManagementSnapshot.Row, String> propertyColumn;
-    @FXML private TableColumn<ConfigurationManagementSnapshot.Row, String> currentColumn;
-    @FXML private TableColumn<ConfigurationManagementSnapshot.Row, String> defaultColumn;
-    @FXML private TableColumn<ConfigurationManagementSnapshot.Row, String> typeColumn;
-    @FXML private TableColumn<ConfigurationManagementSnapshot.Row, String> statusColumn;
-    @FXML private Label scopeLabel;
-    @FXML private Label sourceLabel;
-    @FXML private Label descriptionLabel;
-    @FXML private Label stateLabel;
-    @FXML private Label countLabel;
-    @FXML private MenuItem checkMenu;
-    @FXML private Button checkButton;
-    @FXML private MenuItem closeMenu;
-    @FXML private MenuItem exportMenu;
-    @FXML private Button exportButton;
-    @FXML private MenuItem backupMenu;
-    @FXML private Button backupButton;
-    @FXML private MenuItem syncMenu;
-    @FXML private Button syncButton;
-    @FXML private MenuItem restoreMenu;
-    @FXML private Button restoreButton;
-    @FXML private MenuItem resetMenu;
-    @FXML private MenuItem editMenu;
-    @FXML private MenuItem applyMenu;
-    @FXML private MenuItem discardMenu;
-    @FXML private Button applyButton;
-    @FXML private Button discardButton;
-    @FXML private TableColumn<ConfigurationManagementSnapshot.Row, String> pendingColumn;
+    @FXML
+    private TreeView<ConfigurationManagementSnapshot.Section> navigation;
+    @FXML
+    private TableView<ConfigurationManagementSnapshot.Row> properties;
+    @FXML
+    private TableColumn<ConfigurationManagementSnapshot.Row, String> propertyColumn;
+    @FXML
+    private TableColumn<ConfigurationManagementSnapshot.Row, String> currentColumn;
+    @FXML
+    private TableColumn<ConfigurationManagementSnapshot.Row, String> defaultColumn;
+    @FXML
+    private TableColumn<ConfigurationManagementSnapshot.Row, String> typeColumn;
+    @FXML
+    private TableColumn<ConfigurationManagementSnapshot.Row, String> statusColumn;
+    @FXML
+    private Label scopeLabel;
+    @FXML
+    private Label sourceLabel;
+    @FXML
+    private Label descriptionLabel;
+    @FXML
+    private Label stateLabel;
+    @FXML
+    private Label countLabel;
+    @FXML
+    private MenuItem checkMenu;
+    @FXML
+    private Button checkButton;
+    @FXML
+    private MenuItem closeMenu;
+    @FXML
+    private MenuItem exportMenu;
+    @FXML
+    private Button exportButton;
+    @FXML
+    private MenuItem backupMenu;
+    @FXML
+    private Button backupButton;
+    @FXML
+    private MenuItem syncMenu;
+    @FXML
+    private Button syncButton;
+    @FXML
+    private MenuItem restoreMenu;
+    @FXML
+    private Button restoreButton;
+    @FXML
+    private MenuItem resetMenu;
+    @FXML
+    private MenuItem editMenu;
+    @FXML
+    private MenuItem applyMenu;
+    @FXML
+    private MenuItem discardMenu;
+    @FXML
+    private Button applyButton;
+    @FXML
+    private Button discardButton;
+    @FXML
+    private TableColumn<ConfigurationManagementSnapshot.Row, String> pendingColumn;
 
     /**
      * Opens the shared Settings window, owned by the main window.
@@ -140,7 +174,10 @@ public final class ConfigurationManagementController {
         window.showAndWait();
     }
 
-    /** Configures the property table, editing actions, navigation and accelerators. */
+    /**
+     * Configures the property table, editing actions, navigation and
+     * accelerators.
+     */
     @FXML
     private void initialize() {
         propertyColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().property()));
@@ -172,10 +209,10 @@ public final class ConfigurationManagementController {
         properties.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         properties.setEditable(false);
         navigation.setShowRoot(false);
-        navigation.getSelectionModel().selectedItemProperty().addListener((observable, previous, selected) ->
-                showSection(selected == null ? null : selected.getValue()));
-        properties.getSelectionModel().selectedItemProperty().addListener((observable, previous, selected) ->
-                descriptionLabel.setText(selected == null ? "Select a property to see its description."
+        navigation.getSelectionModel().selectedItemProperty().addListener((observable, previous, selected)
+                -> showSection(selected == null ? null : selected.getValue()));
+        properties.getSelectionModel().selectedItemProperty().addListener((observable, previous, selected)
+                -> descriptionLabel.setText(selected == null ? "Select a property to see its description."
                         : selected.description().isBlank() ? "No release description available." : selected.description()));
         checkMenu.setAccelerator(KeyCombination.keyCombination("F5"));
         closeMenu.setAccelerator(KeyCombination.keyCombination("Shortcut+W"));
@@ -189,8 +226,8 @@ public final class ConfigurationManagementController {
         backupMenu.setAccelerator(KeyCombination.keyCombination("Shortcut+B"));
         syncMenu.setAccelerator(KeyCombination.keyCombination("Shortcut+Shift+S"));
         syncButton.disableProperty().bind(syncMenu.disableProperty());
-        syncMenu.disableProperty().bind(Bindings.createBooleanBinding(() ->
-                busy.get() || dirty.get() || !isSynchronisableScope(), busy, dirty,
+        syncMenu.disableProperty().bind(Bindings.createBooleanBinding(()
+                -> busy.get() || dirty.get() || !isSynchronisableScope(), busy, dirty,
                 navigation.getSelectionModel().selectedItemProperty()));
         navigation.disableProperty().bind(dirty.or(busy));
         editMenu.disableProperty().bind(Bindings.createBooleanBinding(() -> !canEditSelected(),
@@ -208,7 +245,10 @@ public final class ConfigurationManagementController {
         editMenu.setAccelerator(KeyCombination.keyCombination("F2"));
     }
 
-    /** Reloads the installed/default snapshot without making configuration changes. */
+    /**
+     * Reloads the installed/default snapshot without making configuration
+     * changes.
+     */
     @FXML
     private void onCheck() {
         if (loadTask != null || exportTask != null || syncTask != null || dirty.get()) {
@@ -220,6 +260,7 @@ public final class ConfigurationManagementController {
         var task = new Task<ConfigurationManagementSnapshot>() {
             /**
              * Loads a protected configuration snapshot off the FX thread.
+             *
              * @return safe display snapshot
              * @throws IOException on snapshot transaction failure
              */
@@ -255,6 +296,7 @@ public final class ConfigurationManagementController {
 
     /**
      * Rebuilds navigation while retaining the selected scope where possible.
+     *
      * @param snapshot safe display snapshot
      */
     private void installSnapshot(ConfigurationManagementSnapshot snapshot) {
@@ -285,6 +327,7 @@ public final class ConfigurationManagementController {
 
     /**
      * Displays the selected scope and updates the status counts.
+     *
      * @param section selected section, or null when no section is selected
      */
     private void showSection(ConfigurationManagementSnapshot.Section section) {
@@ -302,13 +345,18 @@ public final class ConfigurationManagementController {
         descriptionLabel.setText("Select a property to see its description.");
     }
 
-    /** Opens the parent-folder chooser for release catalogue export. */
+    /**
+     * Opens the parent-folder chooser for release catalogue export.
+     */
     @FXML
     private void onExportDefaults() {
         export(false);
     }
 
-    /** Opens the parent-folder chooser for a complete encrypted installed backup. */
+    /**
+     * Opens the parent-folder chooser for a complete encrypted installed
+     * backup.
+     */
     @FXML
     private void onBackup() {
         export(true);
@@ -339,6 +387,7 @@ public final class ConfigurationManagementController {
         var task = new Task<Path>() {
             /**
              * Performs the selected export off the JavaFX application thread.
+             *
              * @return published directory
              * @throws IOException on export failure
              */
@@ -369,7 +418,9 @@ public final class ConfigurationManagementController {
     }
 
     /**
-     * Determines whether the selected navigation item represents a stored scope.
+     * Determines whether the selected navigation item represents a stored
+     * scope.
+     *
      * @return true for application, all plugins or one registered plugin
      */
     private boolean isSynchronisableScope() {
@@ -381,7 +432,10 @@ public final class ConfigurationManagementController {
         return "application".equals(id) || "plugins".equals(id) || id.startsWith("plugin:");
     }
 
-    /** Captures a fresh validated plan for the selected scope on a background task. */
+    /**
+     * Captures a fresh validated plan for the selected scope on a background
+     * task.
+     */
     @FXML
     private void onSynchronise() {
         var selected = navigation.getSelectionModel().getSelectedItem();
@@ -395,6 +449,7 @@ public final class ConfigurationManagementController {
         var task = new Task<ConfigurationSynchronisationPlan>() {
             /**
              * Captures and validates the selected configuration.
+             *
              * @return opaque validated plan
              * @throws IOException on snapshot failure
              */
@@ -448,7 +503,8 @@ public final class ConfigurationManagementController {
     }
 
     /**
-     * Commits the exact confirmed plan off the FX thread and refreshes on success.
+     * Commits the exact confirmed plan off the FX thread and refreshes on
+     * success.
      *
      * @param plan previously confirmed plan
      */
@@ -457,6 +513,7 @@ public final class ConfigurationManagementController {
         var task = new Task<Optional<Path>>() {
             /**
              * Creates the verified backup and commits the locked transaction.
+             *
              * @return backup directory, or empty for a no-op
              * @throws IOException on backup or transaction failure
              */
@@ -496,7 +553,9 @@ public final class ConfigurationManagementController {
                 + "Refresh the configuration before retrying. Retain any created backup.");
     }
 
-    /** Selects an authenticated backup directory for the current scope. */
+    /**
+     * Selects an authenticated backup directory for the current scope.
+     */
     @FXML
     private void onRestore() {
         if (busy.get() || dirty.get() || !isSynchronisableScope()) {
@@ -510,7 +569,9 @@ public final class ConfigurationManagementController {
         }
     }
 
-    /** Previews the selected scope's supported operational defaults. */
+    /**
+     * Previews the selected scope's supported operational defaults.
+     */
     @FXML
     private void onReset() {
         if (!busy.get() && !dirty.get() && isSynchronisableScope()) {
@@ -535,6 +596,7 @@ public final class ConfigurationManagementController {
         var task = new Task<ConfigurationRecoveryPlan>() {
             /**
              * Authenticates and validates the selected recovery operation.
+             *
              * @return opaque preview
              * @throws IOException on backup or database failure
              */
@@ -562,8 +624,8 @@ public final class ConfigurationManagementController {
     }
 
     /**
-     * Displays the exact selected-scope recovery report without exposing values.
-     * Cancel is the default action for a destructive operation.
+     * Displays the exact selected-scope recovery report without exposing
+     * values. Cancel is the default action for a destructive operation.
      *
      * @param operation display label
      * @param plan authenticated preview
@@ -608,6 +670,7 @@ public final class ConfigurationManagementController {
         var task = new Task<Optional<Path>>() {
             /**
              * Applies the guarded recovery transaction.
+             *
              * @return verified backup path or empty for no changes
              * @throws IOException on backup or transaction failure
              */
@@ -661,7 +724,9 @@ public final class ConfigurationManagementController {
                 && editSession.canEdit(section.getValue().id(), row.property(), row.current());
     }
 
-    /** Stages a supported property using a dialog without modifying SQL Server. */
+    /**
+     * Stages a supported property using a dialog without modifying SQL Server.
+     */
     @FXML
     private void onEditProperty() {
         if (!canEditSelected()) {
@@ -681,7 +746,9 @@ public final class ConfigurationManagementController {
         dialog.showAndWait().ifPresent(value -> {
             var proposed = value.trim();
             if (!editSession.acceptsOrdinaryValue(proposed)) {
-                OpenDataDialogs.error(stage, "Unsupported property value", "Use ordinary non-sensitive values only. Credentials must use their dedicated configuration workflow.");
+                OpenDataDialogs.error(stage, 
+                        "Unsupported property value", 
+                        "Use ordinary non-sensitive values only. Credentials must use their dedicated configuration workflow.");
                 return;
             }
             if (proposed.equals(selected.current())) {
@@ -694,7 +761,9 @@ public final class ConfigurationManagementController {
         });
     }
 
-    /** Refreshes pending-value presentation and enables applicable commands. */
+    /**
+     * Refreshes pending-value presentation and enables applicable commands.
+     */
     private void refreshPending() {
         dirty.set(!pending.isEmpty());
         properties.refresh();
@@ -705,7 +774,9 @@ public final class ConfigurationManagementController {
         }
     }
 
-    /** Discards uncommitted changes following explicit confirmation. */
+    /**
+     * Discards uncommitted changes following explicit confirmation.
+     */
     @FXML
     private void onDiscard() {
         if (!dirty.get() || busy.get()) {
@@ -722,7 +793,9 @@ public final class ConfigurationManagementController {
         }
     }
 
-    /** Validates and commits pending changes in a background transaction. */
+    /**
+     * Validates and commits pending changes in a background transaction.
+     */
     @FXML
     private void onApply() {
         if (!dirty.get() || busy.get() || editSession == null || editScope == null) {
@@ -778,7 +851,9 @@ public final class ConfigurationManagementController {
         worker.start();
     }
 
-    /** Handles close requests without silently losing pending changes. */
+    /**
+     * Handles close requests without silently losing pending changes.
+     */
     @FXML
     private void onClose() {
         if (exportTask != null || syncTask != null) {
@@ -806,7 +881,9 @@ public final class ConfigurationManagementController {
         }
     }
 
-    /** Cancels an outstanding read-only snapshot when the window closes. */
+    /**
+     * Cancels an outstanding read-only snapshot when the window closes.
+     */
     private void cancelLoad() {
         if (loadTask != null) {
             loadTask.cancel();

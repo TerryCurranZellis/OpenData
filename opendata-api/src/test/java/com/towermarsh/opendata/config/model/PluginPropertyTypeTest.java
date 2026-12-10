@@ -27,8 +27,8 @@ class PluginPropertyTypeTest {
     @Test
     void convertsEveryDeclaredType() {
         assertEquals(" raw ", PluginPropertyType.STRING.parse(" raw "));
-        assertEquals(Integer.valueOf(42), PluginPropertyType.INTEGER.parse("42"));
-        assertEquals(Long.valueOf(2147483648L), PluginPropertyType.LONG.parse("2147483648"));
+        assertEquals(42, PluginPropertyType.INTEGER.parse("42"));
+        assertEquals(2147483648L, PluginPropertyType.LONG.parse("2147483648"));
         assertEquals(Boolean.TRUE, PluginPropertyType.BOOLEAN.parse(" YES "));
         assertEquals(Boolean.FALSE, PluginPropertyType.BOOLEAN.parse("off"));
         assertEquals(new BigDecimal("12.30"), PluginPropertyType.DECIMAL.parse("12.30"));
@@ -43,6 +43,7 @@ class PluginPropertyTypeTest {
 
     /** Verifies conversion rejects malformed values without silently using defaults. */
     @Test
+    @SuppressWarnings("ThrowableResultIgnored")
     void rejectsInvalidValues() {
         assertThrows(IllegalArgumentException.class, () -> PluginPropertyType.BOOLEAN.parse("unknown"));
         assertThrows(NumberFormatException.class, () -> PluginPropertyType.INTEGER.parse("2147483648"));

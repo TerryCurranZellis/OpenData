@@ -62,15 +62,14 @@
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/exception/PluginException.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/ApplicationIdentity.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/CollectionCopies.java'
+'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/DataValues.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/DiscoveryTextNormalizer.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/DurationFormatter.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/ExceptionMessages.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/HttpRequests.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/HttpRetryPolicy.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/package-info.java'
-'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/PropertyParsers.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/SqlNames.java'
-'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/ValidationRules.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/plugin/OpenDataPlugin.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/plugin/package-info.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/plugin/PluginDescriptor.java'
@@ -256,16 +255,13 @@
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-common/src/main/java/com/towermarsh/opendata/download/strategy/DirectHttpDownloadStrategy.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-common/src/main/java/com/towermarsh/opendata/download/strategy/HtmlLinkDiscoveryStrategy.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-common/src/main/java/com/towermarsh/opendata/download/strategy/HtmlLinkResolver.java'
-'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-common/src/main/java/com/towermarsh/opendata/download/strategy/HttpRequestHeaders.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-common/src/main/java/com/towermarsh/opendata/download/strategy/package-info.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-common/src/main/java/com/towermarsh/opendata/download/strategy/ResolvedDownload.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-common/src/main/java/com/towermarsh/opendata/util/DateTimeParsers.java'
-'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-common/src/main/java/com/towermarsh/opendata/util/FileArchives.java'
+'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-common/src/main/java/com/towermarsh/opendata/util/FileOperations.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-common/src/main/java/com/towermarsh/opendata/util/package-info.java'
-'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-common/src/main/java/com/towermarsh/opendata/util/PathDigestSupport.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-common/src/main/java/com/towermarsh/opendata/validation/package-info.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-common/src/main/java/com/towermarsh/opendata/validation/PluginPropertyValues.java'
-'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-common/src/main/java/com/towermarsh/opendata/validation/ValueParser.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/electric/NesoCkanClient.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/electric/NesoCsv.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/electric/NesoExtraction.java'
@@ -390,11 +386,11 @@
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/openmeteo/transform/validate/package-info.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-launcher/src/main/java/com/towermarsh/opendata/launcher/OpenDataLauncher.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-launcher/src/main/java/com/towermarsh/opendata/launcher/package-info.java'
-C:\Users\terry\Documents\NetBeansProjects\opendata\opendata-api\target\opendata-api-4.4.0.jar = 1796918352491
-C:\Users\terry\Documents\NetBeansProjects\opendata\opendata-core\target\opendata-core-4.4.0.jar = 1796918359694
-C:\Users\terry\Documents\NetBeansProjects\opendata\opendata-common\target\opendata-common-4.4.0.jar = 1796918361090
-C:\Users\terry\Documents\NetBeansProjects\opendata\opendata-plugins\target\opendata-plugins-4.4.0.jar = 1796918364425
-C:\Users\terry\Documents\NetBeansProjects\opendata\opendata-launcher\target\opendata-launcher-4.4.0.jar = 1796918365136
+C:\Users\terry\Documents\NetBeansProjects\opendata\opendata-api\target\opendata-api-4.4.0.jar = 1796945043456
+C:\Users\terry\Documents\NetBeansProjects\opendata\opendata-core\target\opendata-core-4.4.0.jar = 1796945051656
+C:\Users\terry\Documents\NetBeansProjects\opendata\opendata-common\target\opendata-common-4.4.0.jar = 1796945053915
+C:\Users\terry\Documents\NetBeansProjects\opendata\opendata-plugins\target\opendata-plugins-4.4.0.jar = 1796945064195
+C:\Users\terry\Documents\NetBeansProjects\opendata\opendata-launcher\target\opendata-launcher-4.4.0.jar = 1796945065443
 C:\Users\terry\.m2\repository\org\apache\commons\commons-pool2\2.13.1\commons-pool2-2.13.1.jar = 1781453001547
 C:\Users\terry\.m2\repository\com\fasterxml\jackson\core\jackson-core\2.23.0\jackson-core-2.23.0.jar = 1796239485295
 C:\Users\terry\.m2\repository\org\apache\poi\poi\6.0.0\poi-6.0.0.jar = 1796239485858
@@ -433,19 +429,19 @@ C:\Users\terry\.m2\repository\com\google\code\findbugs\jsr305\3.0.2\jsr305-3.0.2
 C:\Users\terry\.m2\repository\org\apache\pdfbox\pdfbox\3.0.8\pdfbox-3.0.8.jar = 1786052057391
 C:\Users\terry\.m2\repository\org\apache\pdfbox\pdfbox-io\3.0.8\pdfbox-io-3.0.8.jar = 1786052057439
 C:\Users\terry\.m2\repository\org\apache\pdfbox\fontbox\3.0.8\fontbox-3.0.8.jar = 1786052057618
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\allclasses-index.html = 1796918387345
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\allpackages-index.html = 1796918387353
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\constant-values.html = 1796918385349
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\element-list = 1796918384386
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\help-doc.html = 1796918387712
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\index-all.html = 1796918387700
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\index.html = 1796918387079
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\member-search-index.js = 1796918387389
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\module-search-index.js = 1796918387357
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\overview-summary.html = 1796918387707
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\overview-tree.html = 1796918387073
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\package-search-index.js = 1796918387363
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\search.html = 1796918387704
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\serialized-form.html = 1796918385371
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\tag-search-index.js = 1796918387395
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\type-search-index.js = 1796918387371
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\allclasses-index.html = 1796945082877
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\allpackages-index.html = 1796945082883
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\constant-values.html = 1796945081073
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\element-list = 1796945080306
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\help-doc.html = 1796945083108
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\index-all.html = 1796945083098
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\index.html = 1796945082686
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\member-search-index.js = 1796945082900
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\module-search-index.js = 1796945082885
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\overview-summary.html = 1796945083103
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\overview-tree.html = 1796945082680
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\package-search-index.js = 1796945082887
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\search.html = 1796945083100
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\serialized-form.html = 1796945081086
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\tag-search-index.js = 1796945082903
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\type-search-index.js = 1796945082892

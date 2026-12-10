@@ -21,9 +21,10 @@ class UnavailableDatabaseResourceManagerTest {
      * Verifies that the implementation rejects database access.
      */
     @Test
+    @SuppressWarnings("ThrowableResultIgnored")
     void rejectsDatabaseAccess() {
-        var database = new UnavailableDatabaseResourceManager();
-        assertThrows(DatabaseException.class, database::getConnection);
-        database.close();
+        try (var database = new UnavailableDatabaseResourceManager()) {
+            assertThrows(DatabaseException.class, database::getConnection);
+        }
     }
 }

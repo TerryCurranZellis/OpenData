@@ -65,7 +65,8 @@ public final class ConfigurationRegistrationService {
                 bootstrapLoader.store(bootstrap.withUseDatabaseProperties(true));
             }
         } catch (IOException exception) {
-            throw new ConfigurationException("Registration backup or configuration I/O failed; inspect the database before retrying.", exception);
+            throw new ConfigurationException(
+                    "Registration backup or configuration I/O failed; inspect the database before retrying.", exception);
         }
     }
 

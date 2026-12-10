@@ -29,6 +29,7 @@ class ValidationPredicateTest {
 
     /** Verifies invalid values and null predicates are distinguished. */
     @Test
+    @SuppressWarnings("ThrowableResultIgnored")
     void rejectsInvalidValues() {
         assertEquals("invalid", assertThrows(IllegalArgumentException.class,
                 () -> DataValues.require("", text -> !text.isBlank(), "invalid")).getMessage());

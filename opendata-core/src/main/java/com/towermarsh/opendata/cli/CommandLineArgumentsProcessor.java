@@ -201,7 +201,8 @@ public final class CommandLineArgumentsProcessor {
                 + lineSeparator
                 + "--parallelism accepts 1-64 and affects only run and dry-run execution."
                 + lineSeparator
-                + "ADR-0070 configuration management (export-defaults, export-config, check-config and sync-config available; import-config and reset-config available):"
+                + "ADR-0070 configuration management (export-defaults, export-config, check-config and sync-config available; "
+                + "import-config and reset-config available):"
                 + lineSeparator
                 + "  opendata --application --plugin all --export-defaults"
                 + lineSeparator

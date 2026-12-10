@@ -30,6 +30,7 @@ class SqlNamesTest {
      * Verifies that the implementation rejects unsafe sql names.
      */
     @Test
+    @SuppressWarnings("ThrowableResultIgnored")
     void rejectsUnsafeSqlNames() {
         assertThrows(IllegalArgumentException.class,
                 () -> SqlNames.quoteQualifiedTable("dbo.readings;DROP TABLE users"));
@@ -41,6 +42,7 @@ class SqlNamesTest {
 
     /** Verifies the operations formerly exposed by the Common facade. */
     @Test
+    @SuppressWarnings("ThrowableResultIgnored")
     void validatesAndQuotesSingleIdentifiers() {
         assertEquals("table_1", SqlNames.requireSafe(" table_1 ", "table"));
         assertEquals("[table_1]", SqlNames.quote("table_1", "table"));

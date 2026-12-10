@@ -44,13 +44,16 @@ final class ConfigurationRecoveryPlanner {
                 || !saved.plugins().keySet().containsAll(current.plugins().keySet())) {
             throw new ConfigurationException("Backup does not contain every selected configuration scope.");
         }
-        var application = current.applicationIncluded() ? saved.application() : Map.<String, ConfigurationDatabaseSnapshot.StoredProperty>of();
+        var application = current.applicationIncluded() 
+                ? saved.application() 
+                : Map.<String, ConfigurationDatabaseSnapshot.StoredProperty>of();
         if (current.applicationIncluded()) {
             // A backup may contain old connection settings; do not redirect a
             // running installation to another database or change its bootstrap mode.
             for (var key : List.of("database.url", "application.use-database-properties")) {
                 if (!Objects.equals(current.application().get(key), application.get(key))) {
-                    throw new ConfigurationException("Backup changes database routing or configuration source; manual recovery is required.");
+                    throw new ConfigurationException(
+                            "Backup changes database routing or configuration source; manual recovery is required.");
                 }
             }
             validateApplication(application, cipher);

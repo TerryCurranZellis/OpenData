@@ -25,8 +25,12 @@ class SqlBatchParserTest {
      */
     @Test
     void splitsAtStandaloneCaseInsensitiveGoSeparators() {
-        var script = "CREATE TABLE dbo.A (Id int);\n Go \n"
-                + "INSERT INTO dbo.A VALUES (1);\nGO\n";
+        var script = """
+                     CREATE TABLE dbo.A (Id int);
+                      Go 
+                     INSERT INTO dbo.A VALUES (1);
+                     GO
+                     """;
         assertEquals(List.of("CREATE TABLE dbo.A (Id int);",
                 "INSERT INTO dbo.A VALUES (1);"), SqlBatchParser.batches(script));
     }
@@ -36,8 +40,15 @@ class SqlBatchParserTest {
      */
     @Test
     void skipsBlankAndCommentOnlyBatches() {
-        var script = "-- initial remark\nGO\n/* no executable statements */\nGO\n"
-                + "SELECT 1;\nGO\n-- trailing note\n";
+        var script = """
+                     -- initial remark
+                     GO
+                     /* no executable statements */
+                     GO
+                     SELECT 1;
+                     GO
+                     -- trailing note
+                     """;
         assertEquals(List.of("SELECT 1;"), SqlBatchParser.batches(script));
     }
 
