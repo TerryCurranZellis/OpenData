@@ -50,3 +50,29 @@ API ValidationRules owns two explicit legacy text contracts and SHA-256 normalis
 Parsing review: ApplicationPropertyValues returns typed defaults without conversion and catches RuntimeException; PluginPropertyValues parses textual defaults, supports checked ValueParser exceptions and uses different missing-value/diagnostic rules. Both already use API PropertyParsers for booleans. CsvFields and NesoCsv already share generic nullable conversion; NESO comma/null rules are local. No new single-caller abstraction or parser behavioural change in this batch. Further source/call-site review needed to identify safe parsing consolidation.
 
 Maven, SpotBugs, Checkstyle and Javadoc generation have not been run. Batch 6.1 is not verified; regenerate Javadoc after successful build. Maintainer approval recorded in ea5d544.
+
+## Revised Batch 6.1 — DataValues consolidation (approved by maintainer)
+
+| Task | Scope | Status |
+|---|---|---|
+| 6.1a | Shared text and hash validation | Implemented in 5ff9316; verification pending |
+| 6.1b | Merge ValidationRules and PropertyParsers into API DataValues | Implemented; verification pending |
+| 6.1c | Generic checked parser and date/time review | DataValues.Parser<T> replaces Common ValueParser; DateTimeParsers retained for its multi-format and UTC policy |
+| 6.1d | Core and Common property conversion | Implemented shared DataValues.parse; typed defaults, missing values, diagnostics retained |
+| 6.1e | Provider parsing | Octopus and Ofgem monetary conversion now uses DataValues.parse with contextual failures; NESO missing/comma rules remain local; further source review pending |
+| 6.1f | Remove superseded classes | ValidationRules, PropertyParsers and ValueParser removed; identified callers migrated; full compile pending |
+| 6.1g | Tests, Javadoc, docs | Source Javadocs, package inventories, focused tests and active references updated; generated Javadoc and strict Maven verify pending |
+
+The new generic method translates checked and unchecked conversion failures into the caller's chosen exception type, retaining original causes. No new module dependency, database migration, default change or SQL identifier grammar change. Direct code search used the default branch plus known Phase 6.1a changes; a full repository grep/compile is required to confirm no references were missed. The public class/interface removals require recompilation of external plugins; no compatibility facade retained. DateTimeParsers retains explicit format ordering, strict resolution and UTC fallback; do not replace ISO-only configuration semantics with flexible dataset parsing. Historical inventories and ADRs retain their original names.
+
+### Additional consolidation candidates (not yet authorised for implementation)
+
+| ID | Candidate | Evidence and proposed approach | Decision |
+|---|---|---|---|
+| P6-012 | Common FileArchives and PathDigestSupport | Both own JDK filesystem operations. Consider FileOperations for listing/counting/path names/archive moves, with digest computation either retained or moved into a cohesive digest helper. Preserve exception and archive contracts. | Proposed |
+| P6-013 | API HttpRequests and Common HttpRequestHeaders | Common header helper filters stale User-Agent and sets application identity; API already owns shared request execution. Consider API header application, preserving Core explicit override policy and existing header tests. No timeout/default changes (P6-008 deferred). | Proposed |
+| P6-014 | PluginPropertyType and PropertiesPluginDefinitionLoader | Loader has type switch covering 11 declared types; consider enum-owned conversion/validation or shared converter registry. Preserve blank handling, boolean diagnostic cause chain and persisted format; do not change types or defaults. | Proposed |
+| P6-015 | InitialisationRequest and SqlNames | Existing grammars differ: setup requires leading letter, general SQL names permit underscore. Covered by approved P6-006 in Batch 6.3; do not unify grammar silently. | Covered by P6-006 |
+| P6-016 | DiscoveryTextNormalizer / CollectionCopies / ExceptionMessages | Source reviewed: different responsibilities (search token policy, immutable collection copying, root cause traversal). Retain distinct, avoid generic utility dumping ground. | Proposed retain |
+
+Batch 6.1 is implemented for the identified subset, not an exhaustive parsing audit. Run strict reactor build before Batch 6.2. Additional candidates require review, not automatic implementation.

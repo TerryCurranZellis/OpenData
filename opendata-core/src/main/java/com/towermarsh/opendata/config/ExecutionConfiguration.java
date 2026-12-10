@@ -6,7 +6,7 @@
 package com.towermarsh.opendata.config;
 
 import com.towermarsh.opendata.exception.ConfigurationException;
-import com.towermarsh.opendata.foundation.ValidationRules;
+import com.towermarsh.opendata.foundation.DataValues;
 import java.time.Duration;
 
 /** 
@@ -24,9 +24,9 @@ public record ExecutionConfiguration(int maxParallelPlugins, Duration shutdownTi
      */
     public ExecutionConfiguration {
         try {
-            maxParallelPlugins = ValidationRules.requireRange(
+            maxParallelPlugins = DataValues.requireRange(
                     maxParallelPlugins, 1, 64, "execution.max-parallel-plugins");
-            shutdownTimeout = ValidationRules.requirePositive(
+            shutdownTimeout = DataValues.requirePositive(
                     shutdownTimeout, "execution.shutdown-timeout-seconds");
         } catch (IllegalArgumentException exception) {
             throw new ConfigurationException(exception.getMessage(), exception);

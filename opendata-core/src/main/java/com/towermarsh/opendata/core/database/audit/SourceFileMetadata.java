@@ -5,7 +5,7 @@
  */
 package com.towermarsh.opendata.core.database.audit;
 
-import com.towermarsh.opendata.foundation.ValidationRules;
+import com.towermarsh.opendata.foundation.DataValues;
 import java.net.URI;
 import java.time.Instant;
 import java.util.Objects;
@@ -48,7 +48,7 @@ public record SourceFileMetadata(
         if (sizeBytes < 0) {
             throw new IllegalArgumentException("sizeBytes cannot be negative");
         }
-        sha256 = ValidationRules.requireSha256(requireText(sha256, "sha256"),
+        sha256 = DataValues.requireSha256(requireText(sha256, "sha256"),
                 "sha256 must contain 64 hexadecimal characters");
         Objects.requireNonNull(downloadedAt, "downloadedAt");
     }
@@ -61,6 +61,6 @@ public record SourceFileMetadata(
      * @return trimmed text value
      */
     private static String requireText(String value, String name) {
-        return ValidationRules.requireTrimmedNonBlank(value, name + " cannot be blank");
+        return DataValues.requireTrimmedNonBlank(value, name + " cannot be blank");
     }
 }

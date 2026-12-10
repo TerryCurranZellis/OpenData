@@ -16,7 +16,7 @@ replace every `Example` symbol.
 New plugins must begin with the shared Version 3.0.0 infrastructure:
 
 - `PluginPropertyValues` for typed registered properties;
-- `ValidationRules` for domain-independent rules;
+- `DataValues` for domain-independent rules;
 - `SqlIdentifiers` when configuration controls SQL identifiers;
 - `JdbcTransactionTemplate` for write transactions;
 - `JdbcBatchExecutor` for parameterised batches; and

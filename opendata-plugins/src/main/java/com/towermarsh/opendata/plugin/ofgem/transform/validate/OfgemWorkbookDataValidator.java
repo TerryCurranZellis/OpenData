@@ -6,7 +6,7 @@
 package com.towermarsh.opendata.plugin.ofgem.transform.validate;
 
 import com.towermarsh.opendata.exception.ImportException;
-import com.towermarsh.opendata.foundation.ValidationRules;
+import com.towermarsh.opendata.foundation.DataValues;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapWorkbookData;
 import java.util.HashSet;
 import java.util.Objects;
@@ -35,7 +35,7 @@ public class OfgemWorkbookDataValidator {
         Set<String> businessKeys = new HashSet<>();
         for (var level : data.levels()) {
             var sourceCell = level.sourceSheet() + '!' + level.sourceCell();
-            ValidationRules.requireUnique(sourceCells, sourceCell,
+            DataValues.requireUnique(sourceCells, sourceCell,
                     key -> new ImportException("Duplicate Ofgem source cell: " + key));
             var businessKey = String.join(
                     "|",
@@ -44,7 +44,7 @@ public class OfgemWorkbookDataValidator {
                     level.tariffTypeCode(),
                     level.consumptionBasisCode(),
                     Boolean.toString(level.vatIncluded()));
-            ValidationRules.requireUnique(businessKeys, businessKey,
+            DataValues.requireUnique(businessKeys, businessKey,
                     key -> new ImportException("Duplicate Ofgem price-cap row: " + key));
         }
         return data;

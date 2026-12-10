@@ -6,7 +6,7 @@
 package com.towermarsh.opendata.config;
 
 import com.towermarsh.opendata.exception.ConfigurationException;
-import com.towermarsh.opendata.foundation.ValidationRules;
+import com.towermarsh.opendata.foundation.DataValues;
 
 /**
  * Adapts foundational validation to core configuration exception contracts.
@@ -30,7 +30,7 @@ final class ConfigurationValidation {
      */
     static String requireText(String value, String name) {
         try {
-            return ValidationRules.requireText(value, name);
+            return DataValues.requireText(value, name);
         } catch (IllegalArgumentException exception) {
             throw new ConfigurationException(name + " must not be blank.", exception);
         }

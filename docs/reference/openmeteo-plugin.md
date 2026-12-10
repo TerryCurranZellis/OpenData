@@ -14,7 +14,7 @@
 
 ## Shared dependencies
 
-Configuration uses `PluginPropertyValues`, `ValidationRules` and
+Configuration uses `PluginPropertyValues`, `DataValues` and
 `SqlIdentifiers`. Persistence uses `JdbcTransactionTemplate`,
 `JdbcBatchExecutor` and a `JdbcConnectionCleanup` callback.
 

@@ -23,7 +23,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
-import com.towermarsh.opendata.foundation.ValidationRules;
+import com.towermarsh.opendata.foundation.DataValues;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Pattern;
@@ -672,13 +672,10 @@ public class OctopusStatementParser {
      */
     private static BigDecimal requiredDecimal( String value, String fieldName) {
         var text = requiredText(value, fieldName);
-        try {
-            return new BigDecimal(text);
-        } catch (NumberFormatException exception) {
-            throw new IllegalArgumentException(
-                    "Octopus field '%s' must be a decimal: %s".formatted(fieldName, text),
-                    exception);
-        }
+        return DataValues.parse(text, BigDecimal::new,
+                exception -> new IllegalArgumentException(
+                        "Octopus field '%s' must be a decimal: %s".formatted(fieldName, text),
+                        exception));
     }
 
     /**
@@ -690,7 +687,7 @@ public class OctopusStatementParser {
      */
     private static String requiredText( String value, String fieldName) {
         var result = value == null ? "" : value.trim();
-        return ValidationRules.require(result, text -> !text.isBlank(),
+        return DataValues.require(result, text -> !text.isBlank(),
                 "Octopus field '%s' is required.".formatted(fieldName));
     }
 

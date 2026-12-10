@@ -6,7 +6,7 @@
 package com.towermarsh.opendata.config;
 
 import com.towermarsh.opendata.exception.ConfigurationException;
-import com.towermarsh.opendata.foundation.ValidationRules;
+import com.towermarsh.opendata.foundation.DataValues;
 import java.nio.file.Path;
 import java.util.Objects;
 
@@ -28,9 +28,9 @@ public record LoggingConfiguration(Path directory, int fileLimitBytes, int fileC
     public LoggingConfiguration {
         Objects.requireNonNull(directory, "directory");
         try {
-            fileLimitBytes = ValidationRules.requireRange(
+            fileLimitBytes = DataValues.requireRange(
                     fileLimitBytes, 1024, Integer.MAX_VALUE, "logging.file-limit-bytes");
-            fileCount = ValidationRules.requireRange(fileCount, 1, 100, "logging.file-count");
+            fileCount = DataValues.requireRange(fileCount, 1, 100, "logging.file-count");
         } catch (IllegalArgumentException exception) {
             throw new ConfigurationException(exception.getMessage(), exception);
         }

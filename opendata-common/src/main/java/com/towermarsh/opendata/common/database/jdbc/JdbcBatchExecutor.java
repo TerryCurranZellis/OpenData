@@ -5,7 +5,7 @@
  */
 package com.towermarsh.opendata.common.database.jdbc;
 
-import com.towermarsh.opendata.foundation.ValidationRules;
+import com.towermarsh.opendata.foundation.DataValues;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -47,10 +47,10 @@ public final class JdbcBatchExecutor {
             int batchSize,
             JdbcStatementBinder<? super T> binder) throws SQLException {
         Objects.requireNonNull(connection, "connection");
-        ValidationRules.require(sql, value -> !value.isBlank(), "sql must not be blank");
+        DataValues.require(sql, value -> !value.isBlank(), "sql must not be blank");
         Objects.requireNonNull(records, "records");
         Objects.requireNonNull(binder, "binder");
-        ValidationRules.require(batchSize, value -> value > 0, "batchSize must be positive");
+        DataValues.require(batchSize, value -> value > 0, "batchSize must be positive");
 
         try (var statement = connection.prepareStatement(sql)) {
             var pending = 0;

@@ -5,7 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.ofgem.transform;
 
-import com.towermarsh.opendata.foundation.ValidationRules;
+import com.towermarsh.opendata.foundation.DataValues;
 import java.math.BigDecimal;
 import java.util.Objects;
 
@@ -57,6 +57,6 @@ public record OfgemPriceCapLevel(
      * @return result of require text
      */
     private static String requireText( String value, String name) {
-        return ValidationRules.requireTrimmedNonBlank(value, name + " cannot be blank");
+        return DataValues.requireTrimmedNonBlank(value, name + " cannot be blank");
     }
 }

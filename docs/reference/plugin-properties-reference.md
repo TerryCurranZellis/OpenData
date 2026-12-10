@@ -109,7 +109,7 @@ var requestTimeout = properties.httpTimeout(HttpTimeoutProperty.REQUEST_TIMEOUT)
 
 Supported shared conversions include text, integer, long, double,
 `BigDecimal`, boolean, ISO-8601 duration, ISO local date, time and date-time, path and URI. A plugin may
-supply `ValueParser<T>` for a provider-specific type.
+supply `DataValues.Parser<T>` for a provider-specific type.
 
 Boolean values accept `true`, `false`, `yes`, `no`, `1`, `0`, `on` and `off`
 case-insensitively.

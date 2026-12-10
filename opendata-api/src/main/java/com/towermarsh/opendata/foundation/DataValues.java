@@ -7,24 +7,26 @@ package com.towermarsh.opendata.foundation;
 
 import java.time.Duration;
 import java.time.LocalDate;
+import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
- * Reusable validation rules for configuration and transformed records.
+ * Shared data conversion, normalisation and validation for configuration and records.
  *
  * @author Terry Curran
- * @since 4.1.0
+ * @since 4.5.0
  * @version 4.5.0
  */
-public final class ValidationRules {
+public final class DataValues {
 
     /**
-     * Creates a validation rules instance.
+     * Prevents instantiation.
      */
-    private ValidationRules() {
+    private DataValues() {
         // Utility class.
     }
 
@@ -244,7 +246,86 @@ public final class ValidationRules {
      * @since 4.5.0
      */
     public static String requireSha256(String value, String message) {
-        var normalised = value.toLowerCase(java.util.Locale.ROOT);
+        var normalised = value.toLowerCase(Locale.ROOT);
         return require(normalised, text -> text.matches("[0-9a-f]{64}"), message);
+    }
+
+    /**
+     * Recognises the supported boolean aliases without imposing a missing-value policy.
+     *
+     * @param value non-null property text
+     * @return parsed boolean, or empty for an unsupported token
+     */
+    public static Optional<Boolean> booleanValue(String value) {
+        return switch (Objects.requireNonNull(value, "value").trim().toLowerCase(Locale.ROOT)) {
+            case "true", "yes", "1", "on" -> Optional.of(true);
+            case "false", "no", "0", "off" -> Optional.of(false);
+            default -> Optional.empty();
+        };
+    }
+
+    /**
+     * Parses a supported boolean alias.
+     *
+     * @param value property text
+     * @return parsed boolean
+     * @throws IllegalArgumentException for unsupported tokens
+     */
+    public static boolean parseBoolean(String value) {
+        return booleanValue(value).orElseThrow(
+                () -> new IllegalArgumentException("Unsupported boolean value"));
+    }
+
+    /**
+     * Returns trimmed text when it is not empty after trimming.
+     * Unlike isBlank, this retains non-ASCII whitespace not removed by trim.
+     *
+     * @param value nullable property text
+     * @return optional trimmed text
+     */
+    public static Optional<String> trimmedNonEmpty(String value) {
+        return Optional.ofNullable(value).map(String::trim).filter(text -> !text.isEmpty());
+    }
+
+    /**
+     * Converts supplied text while preserving the caller's error context.
+     * Input normalisation and missing-value policy belong to the caller.
+     *
+     * @param <T> converted type
+     * @param <E> translated exception type
+     * @param value supplied text
+     * @param parser conversion operation
+     * @param invalid exception translator
+     * @return converted value
+     * @throws E if the conversion fails
+     * @since 4.5.0
+     */
+    public static <T, E extends Exception> T parse(String value, Parser<? extends T> parser,
+            Function<? super Exception, ? extends E> invalid) throws E {
+        Objects.requireNonNull(parser, "parser");
+        Objects.requireNonNull(invalid, "invalid");
+        try {
+            return parser.parse(value);
+        } catch (Exception exception) {
+            throw invalid.apply(exception);
+        }
+    }
+
+    /**
+     * A conversion that may report a checked failure.
+     * @param <T> converted type
+     * @since 4.5.0
+     * @version 4.5.0
+     */
+    @FunctionalInterface
+    public interface Parser<T> {
+
+        /**
+         * Converts supplied text.
+         * @param value text to convert
+         * @return converted value
+         * @throws Exception if conversion fails
+         */
+        T parse(String value) throws Exception;
     }
 }

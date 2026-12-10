@@ -6,7 +6,7 @@
 package com.towermarsh.opendata.plugin.octopus.common.transform.model;
 
 import java.util.Objects;
-import com.towermarsh.opendata.foundation.ValidationRules;
+import com.towermarsh.opendata.foundation.DataValues;
 
 /**
  * Shared text validation for Octopus billing records.
@@ -28,7 +28,7 @@ final class BillingRecordValidation {
      */
     static String normaliseText(String value, String fieldName, boolean blankAllowed) {
         var result = Objects.requireNonNull(value, fieldName).trim();
-        return ValidationRules.require(result, text -> blankAllowed || !text.isBlank(),
+        return DataValues.require(result, text -> blankAllowed || !text.isBlank(),
                 fieldName + " must not be blank");
     }
 }

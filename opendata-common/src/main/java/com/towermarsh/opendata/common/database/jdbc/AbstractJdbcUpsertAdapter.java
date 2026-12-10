@@ -5,7 +5,7 @@
  */
 package com.towermarsh.opendata.common.database.jdbc;
 
-import com.towermarsh.opendata.foundation.ValidationRules;
+import com.towermarsh.opendata.foundation.DataValues;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
@@ -45,9 +45,9 @@ public abstract class AbstractJdbcUpsertAdapter<T, C>
             String existsSql,
             String insertSql,
             String updateSql) {
-        this.existsSql = ValidationRules.requireText(existsSql, "existsSql");
-        this.insertSql = ValidationRules.requireText(insertSql, "insertSql");
-        this.updateSql = ValidationRules.requireText(updateSql, "updateSql");
+        this.existsSql = DataValues.requireText(existsSql, "existsSql");
+        this.insertSql = DataValues.requireText(insertSql, "insertSql");
+        this.updateSql = DataValues.requireText(updateSql, "updateSql");
     }
 
     /**

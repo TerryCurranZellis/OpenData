@@ -23,7 +23,7 @@
 
 ## Shared configuration and identifiers
 
-The configuration uses `PluginPropertyValues`, `ValidationRules` and
+The configuration uses `PluginPropertyValues`, `DataValues` and
 `SqlIdentifiers`. Configurable schema/table names are validated before they are
 placed into SQL text. The deprecated
 `OpenMeteoConfiguration.sqlIdentifier(...)` delegate exists only for source

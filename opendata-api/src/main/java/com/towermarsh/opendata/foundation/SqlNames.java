@@ -35,7 +35,7 @@ public final class SqlNames {
      * @return validated identifier
      */
     public static String requireSafe(String value, String name) {
-        var result = ValidationRules.requireText(value, name, 128);
+        var result = DataValues.requireText(value, name, 128);
         if (!SAFE_IDENTIFIER.matcher(result).matches()) {
             throw new IllegalArgumentException(name + " is not a safe SQL identifier: " + result);
         }
@@ -71,7 +71,7 @@ public final class SqlNames {
      * @return safe SQL expression for the table name
      */
     public static String quoteQualifiedTable(String tableName) {
-        var parts = ValidationRules.requireText(tableName, "tableName").split("\\.", -1);
+        var parts = DataValues.requireText(tableName, "tableName").split("\\.", -1);
         return switch (parts.length) {
             case 1 -> quote(parts[0], "table");
             case 2 -> qualify(parts[0], parts[1]);

@@ -6,7 +6,7 @@
 package com.towermarsh.opendata.core.plugin;
 
 import com.towermarsh.opendata.plugin.PluginDescriptor;
-import com.towermarsh.opendata.foundation.PropertyParsers;
+import com.towermarsh.opendata.foundation.DataValues;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -289,7 +289,7 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
             Properties properties,
             String key) {
 
-        return PropertyParsers.trimmedNonEmpty(properties.getProperty(key))
+        return DataValues.trimmedNonEmpty(properties.getProperty(key))
                 .orElseThrow(() -> new PluginRegistryException(
                 "Required registry property is missing: " + key));
     }
@@ -312,7 +312,7 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
             return defaultValue;
         }
 
-        return PropertyParsers.booleanValue(value).orElseThrow(
+        return DataValues.booleanValue(value).orElseThrow(
                 () -> new PluginRegistryException(
                         "Invalid boolean value for '%s': %s".formatted(key, value)));
     }

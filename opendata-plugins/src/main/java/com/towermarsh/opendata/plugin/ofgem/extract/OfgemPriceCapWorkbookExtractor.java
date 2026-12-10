@@ -14,6 +14,7 @@ import com.towermarsh.opendata.domain.energy.TariffType;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemConsumptionBasis;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapWorkbookData;
 import java.io.IOException;
+import com.towermarsh.opendata.foundation.DataValues;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -381,16 +382,14 @@ public class OfgemPriceCapWorkbookExtractor {
                 .replace("£", "")
                 .replace(",", "")
                 .trim();
-        try {
-            return new BigDecimal(normalised);
-        } catch (NumberFormatException exception) {
+        return DataValues.parse(normalised, BigDecimal::new, exception -> {
             var location = cell == null
                     ? "unknown cell"
                     : cell.getAddress().formatAsString();
-            throw new ImportException(
+            return new ImportException(
                     "Invalid Ofgem monetary value at " + location + ": " + formatted,
                     exception);
-        }
+        });
     }
 
     /**

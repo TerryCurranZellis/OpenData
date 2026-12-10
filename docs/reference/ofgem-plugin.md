@@ -14,7 +14,7 @@
 
 ## Shared dependencies
 
-`OfgemConfiguration` uses `PluginPropertyValues` and `ValidationRules`.
+`OfgemConfiguration` uses `PluginPropertyValues` and `DataValues`.
 `OfgemPersistenceRepository` uses `JdbcTransactionTemplate` and
 `JdbcBatchExecutor` with a fixed level batch size of 500.
 

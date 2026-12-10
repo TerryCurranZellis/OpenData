@@ -5,9 +5,8 @@
  */
 package com.towermarsh.opendata.validation;
 
-import com.towermarsh.opendata.foundation.ValidationRules;
 import com.towermarsh.opendata.foundation.HttpRetryPolicy;
-import com.towermarsh.opendata.foundation.PropertyParsers;
+import com.towermarsh.opendata.foundation.DataValues;
 
 import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
 import com.towermarsh.opendata.config.model.PluginDefinition;
@@ -63,7 +62,7 @@ public final class PluginPropertyValues {
      */
     public String text(String name, String defaultValue) {
         return raw(name).orElseGet(
-                () -> ValidationRules.requireText(defaultValue, name + " default"));
+                () -> DataValues.requireText(defaultValue, name + " default"));
     }
 
     /**
@@ -132,7 +131,7 @@ public final class PluginPropertyValues {
         return parse(
                 name,
                 Boolean.toString(defaultValue),
-                PropertyParsers::parseBoolean,
+                DataValues::parseBoolean,
                 "a boolean");
     }
 
@@ -164,7 +163,7 @@ public final class PluginPropertyValues {
                 return parsed.get();
             }
         }
-        return ValidationRules.requirePositive(defaultValue, property.key());
+        return DataValues.requirePositive(defaultValue, property.key());
     }
 
     /**
@@ -301,7 +300,7 @@ public final class PluginPropertyValues {
      */
     public <T> T parseRequired(
             String name,
-            ValueParser<T> parser,
+            DataValues.Parser<T> parser,
             String expectedDescription) {
         return parseValue(name, requiredText(name), parser, expectedDescription);
     }
@@ -316,7 +315,7 @@ public final class PluginPropertyValues {
      * @return optional parsed value
      * @since 4.5.0
      */
-    public <T> Optional<T> parseOptional(String name, ValueParser<T> parser,
+    public <T> Optional<T> parseOptional(String name, DataValues.Parser<T> parser,
             String expectedDescription) {
         return raw(name).map(value -> parseValue(name, value, parser, expectedDescription));
     }
@@ -334,10 +333,10 @@ public final class PluginPropertyValues {
     public <T> T parse(
             String name,
             String defaultValue,
-            ValueParser<T> parser,
+            DataValues.Parser<T> parser,
             String expectedDescription) {
         var value = raw(name).orElseGet(
-                () -> ValidationRules.requireText(defaultValue, name + " default"));
+                () -> DataValues.requireText(defaultValue, name + " default"));
         return parseValue(name, value, parser, expectedDescription);
     }
 
@@ -348,10 +347,10 @@ public final class PluginPropertyValues {
      * @return result of raw
      */
     private Optional<String> raw(String name) {
-        ValidationRules.requireText(name, "property name");
+        DataValues.requireText(name, "property name");
         return definition.findProperty(name)
                 .map(PluginPropertyDefinition::value)
-                .flatMap(PropertyParsers::trimmedNonEmpty);
+                .flatMap(DataValues::trimmedNonEmpty);
     }
 
     /**
@@ -366,15 +365,12 @@ public final class PluginPropertyValues {
     private <T> T parseValue(
             String name,
             String value,
-            ValueParser<T> parser,
+            DataValues.Parser<T> parser,
             String expectedDescription) {
         Objects.requireNonNull(parser, "parser");
-        ValidationRules.requireText(expectedDescription, "expectedDescription");
-        try {
-            return parser.parse(value);
-        } catch (Exception exception) {
-            throw invalid(name, expectedDescription, exception);
-        }
+        DataValues.requireText(expectedDescription, "expectedDescription");
+        return DataValues.parse(value, parser,
+                exception -> invalid(name, expectedDescription, exception));
     }
 
     /**

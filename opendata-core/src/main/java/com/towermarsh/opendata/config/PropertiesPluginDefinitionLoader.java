@@ -6,7 +6,7 @@
 package com.towermarsh.opendata.config;
 
 import com.towermarsh.opendata.exception.ConfigurationException;
-import com.towermarsh.opendata.foundation.PropertyParsers;
+import com.towermarsh.opendata.foundation.DataValues;
 import java.net.URI;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -341,7 +341,7 @@ public final class PropertiesPluginDefinitionLoader
             Map<String, String> values,
             String key) {
 
-        return PropertyParsers.trimmedNonEmpty(values.get(normalise(key)));
+        return DataValues.trimmedNonEmpty(values.get(normalise(key)));
     }
 
     /**
@@ -362,7 +362,7 @@ public final class PropertiesPluginDefinitionLoader
             return defaultValue;
         }
 
-        return PropertyParsers.booleanValue(value).orElseThrow(
+        return DataValues.booleanValue(value).orElseThrow(
                 () -> new ConfigurationException("Invalid boolean value for " + key + ": " + value));
     }
 
@@ -384,13 +384,10 @@ public final class PropertiesPluginDefinitionLoader
             return defaultValue;
         }
 
-        try {
-            return Integer.parseInt(value.trim());
-        } catch (NumberFormatException exception) {
-            throw new ConfigurationException(
-                    "Invalid integer value for " + key + ": " + value,
-                    exception);
-        }
+        return DataValues.parse(value.trim(), Integer::parseInt,
+                exception -> new ConfigurationException(
+                        "Invalid integer value for " + key + ": " + value,
+                        exception));
     }
 
     /**

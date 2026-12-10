@@ -14,7 +14,7 @@
  *
  * <h2>Interfaces</h2>
  * <ul>
- * <li>{@link ValueParser} &mdash; Converts a textual configuration value into a typed value.</li>
+ * <li>{@link com.towermarsh.opendata.foundation.DataValues.Parser} &mdash; Converts a textual configuration value into a typed value.</li>
  * </ul>
  *
  * @author Terry Curran

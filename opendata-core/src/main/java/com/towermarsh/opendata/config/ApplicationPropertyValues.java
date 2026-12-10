@@ -6,8 +6,7 @@
 package com.towermarsh.opendata.config;
 
 import com.towermarsh.opendata.exception.ConfigurationException;
-import com.towermarsh.opendata.foundation.ValidationRules;
-import com.towermarsh.opendata.foundation.PropertyParsers;
+import com.towermarsh.opendata.foundation.DataValues;
 import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -41,7 +40,7 @@ public final class ApplicationPropertyValues {
     public String requiredText(String name) {
         var value = values.get(ConfigurationPropertyReader.normaliseKey(name));
         try {
-            return ValidationRules.requireText(value, name);
+            return DataValues.requireText(value, name);
         } catch (IllegalArgumentException exception) {
             throw new ConfigurationException(
                     "Required application property is missing: " + name,
@@ -65,7 +64,7 @@ public final class ApplicationPropertyValues {
 
     /** Returns a Boolean or the supplied default when absent or blank. */
     public boolean bool(String name, boolean defaultValue) {
-        return parse(name, defaultValue, PropertyParsers::parseBoolean, "a boolean");
+        return parse(name, defaultValue, DataValues::parseBoolean, "a boolean");
     }
 
     /** Returns an ISO-8601 duration or the supplied default when absent. */
@@ -88,17 +87,14 @@ public final class ApplicationPropertyValues {
     public <T> T parse(String name, T defaultValue,
             Function<? super String, ? extends T> parser, String expectedDescription) {
         Objects.requireNonNull(parser, "parser");
-        ValidationRules.requireText(expectedDescription, "expectedDescription");
+        DataValues.requireText(expectedDescription, "expectedDescription");
         var value = values.get(ConfigurationPropertyReader.normaliseKey(name));
         if (value == null || value.isBlank()) {
             return defaultValue;
         }
-        try {
-            return parser.apply(value.trim());
-        } catch (RuntimeException exception) {
-            throw new ConfigurationException(
-                    "Application property must be " + expectedDescription + ": " + name, exception);
-        }
+        return DataValues.parse(value.trim(), parser::apply,
+                exception -> new ConfigurationException(
+                        "Application property must be " + expectedDescription + ": " + name, exception));
     }
 
     /** Returns whether a non-blank property is present. */

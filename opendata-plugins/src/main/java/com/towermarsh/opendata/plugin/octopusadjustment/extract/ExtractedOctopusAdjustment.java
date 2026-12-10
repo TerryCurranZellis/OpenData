@@ -6,7 +6,7 @@
 package com.towermarsh.opendata.plugin.octopusadjustment.extract;
 
 import java.nio.file.Path;
-import com.towermarsh.opendata.foundation.ValidationRules;
+import com.towermarsh.opendata.foundation.DataValues;
 import java.util.Objects;
 
 /**
@@ -34,9 +34,9 @@ public record ExtractedOctopusAdjustment(
     public ExtractedOctopusAdjustment {
         Objects.requireNonNull(path, "path");
         fileName = requireText(fileName, "fileName");
-        sha256 = ValidationRules.requireSha256(requireText(sha256, "sha256"),
+        sha256 = DataValues.requireSha256(requireText(sha256, "sha256"),
                 "sha256 must contain exactly 64 hexadecimal characters");
-        ValidationRules.require(sizeBytes, size -> size >= 0, "sizeBytes must not be negative");
+        DataValues.require(sizeBytes, size -> size >= 0, "sizeBytes must not be negative");
     }
 
     /**
@@ -47,6 +47,6 @@ public record ExtractedOctopusAdjustment(
      * @return result of require text
      */
     private static String requireText( String value, String name) {
-        return ValidationRules.requireTrimmedNonEmpty(value, name, name + " must not be blank");
+        return DataValues.requireTrimmedNonEmpty(value, name, name + " must not be blank");
     }
 }

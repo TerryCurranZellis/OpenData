@@ -15,7 +15,7 @@ import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.IntStream;
-import com.towermarsh.opendata.foundation.ValidationRules;
+import com.towermarsh.opendata.foundation.DataValues;
 
 /** Converts a validated Open-Meteo API response into domain records.  *
 * @author Terry Curran
@@ -36,55 +36,55 @@ public class OpenMeteoTransformer {
             OpenMeteoConfiguration configuration) throws IllegalArgumentException {
         Objects.requireNonNull(response, "response");
         Objects.requireNonNull(configuration, "configuration");
-        var daily = ValidationRules.requireValue(response.daily(), "response.daily");
-        var dates = ValidationRules.requireValue(daily.time(), "daily.time");
-        var weatherCodes = ValidationRules.requireValue(daily.weatherCodes(), "daily.weatherCodes");
-        var daylightDurations = ValidationRules.requireValue(
+        var daily = DataValues.requireValue(response.daily(), "response.daily");
+        var dates = DataValues.requireValue(daily.time(), "daily.time");
+        var weatherCodes = DataValues.requireValue(daily.weatherCodes(), "daily.weatherCodes");
+        var daylightDurations = DataValues.requireValue(
                 daily.daylightDurationSeconds(),
                 "daily.daylightDurationSeconds");
-        var minimumTemperatures = ValidationRules.requireValue(
+        var minimumTemperatures = DataValues.requireValue(
                 daily.minimumTemperatures(),
                 "daily.minimumTemperatures");
-        var maximumTemperatures = ValidationRules.requireValue(
+        var maximumTemperatures = DataValues.requireValue(
                 daily.maximumTemperatures(),
                 "daily.maximumTemperatures");
-        var meanTemperatures = ValidationRules.requireValue(
+        var meanTemperatures = DataValues.requireValue(
                 daily.meanTemperatures(),
                 "daily.meanTemperatures");
-        var sunriseTimes = ValidationRules.requireValue(daily.sunrise(), "daily.sunrise");
-        var sunsetTimes = ValidationRules.requireValue(daily.sunset(), "daily.sunset");
+        var sunriseTimes = DataValues.requireValue(daily.sunrise(), "daily.sunrise");
+        var sunsetTimes = DataValues.requireValue(daily.sunset(), "daily.sunset");
         try {
             return IntStream.range(0, dates.size()).mapToObj(index -> {
-                var weatherCode = ValidationRules.requireValue(
+                var weatherCode = DataValues.requireValue(
                         weatherCodes.get(index),
                         "daily.weatherCodes[%d]".formatted(index));
                 var daylightMinutes =
-                        Math.round(ValidationRules.requireValue(
+                        Math.round(DataValues.requireValue(
                                 daylightDurations.get(index),
                                 "daily.daylightDurationSeconds[%d]".formatted(index)) / 60.0);
                 return new DailyWeatherRecord(
                         LocalDate.parse(
-                                ValidationRules.requireValue(dates.get(index), "daily.time[%d]".formatted(index)),
+                                DataValues.requireValue(dates.get(index), "daily.time[%d]".formatted(index)),
                                 DateTimeFormatter.ISO_LOCAL_DATE),
                         configuration.locationName(),
                         configuration.latitude(),
                         configuration.longitude(),
-                        ValidationRules.requireValue(
+                        DataValues.requireValue(
                                 minimumTemperatures.get(index),
                                 "daily.minimumTemperatures[%d]".formatted(index)),
-                        ValidationRules.requireValue(
+                        DataValues.requireValue(
                                 maximumTemperatures.get(index),
                                 "daily.maximumTemperatures[%d]".formatted(index)),
-                        ValidationRules.requireValue(
+                        DataValues.requireValue(
                                 meanTemperatures.get(index),
                                 "daily.meanTemperatures[%d]".formatted(index)),
                         LocalDateTime.parse(
-                                ValidationRules.requireValue(
+                                DataValues.requireValue(
                                         sunriseTimes.get(index),
                                         "daily.sunrise[%d]".formatted(index)),
                                 DateTimeFormatter.ISO_LOCAL_DATE_TIME).toLocalTime(),
                         LocalDateTime.parse(
-                                ValidationRules.requireValue(
+                                DataValues.requireValue(
                                         sunsetTimes.get(index),
                                         "daily.sunset[%d]".formatted(index)),
                                 DateTimeFormatter.ISO_LOCAL_DATE_TIME).toLocalTime(),

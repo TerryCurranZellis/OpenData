@@ -6,7 +6,7 @@
 package com.towermarsh.opendata.plugin.octopus.common.transform.model;
 
 import java.math.BigDecimal;
-import com.towermarsh.opendata.foundation.ValidationRules;
+import com.towermarsh.opendata.foundation.DataValues;
 import java.time.LocalDate;
 import java.util.Objects;
 
@@ -95,11 +95,11 @@ public record ElectricityRecord(
         Objects.requireNonNull(standingChargeRatePDay, "standingChargeRatePDay");
         Objects.requireNonNull(standingChargeTotalGbp, "standingChargeTotalGbp");
         Objects.requireNonNull(totalCostGbp, "totalCostGbp");
-        ValidationRules.require(billPeriodStart, date -> !date.isAfter(billPeriodEnd),
+        DataValues.require(billPeriodStart, date -> !date.isAfter(billPeriodEnd),
                 "billPeriodStart must not be after billPeriodEnd");
-        ValidationRules.require(tariffPeriodStart, date -> !date.isAfter(tariffPeriodEnd),
+        DataValues.require(tariffPeriodStart, date -> !date.isAfter(tariffPeriodEnd),
                 "tariffPeriodStart must not be after tariffPeriodEnd");
-        ValidationRules.require(startReadingDate, date -> !date.isAfter(endReadingDate),
+        DataValues.require(startReadingDate, date -> !date.isAfter(endReadingDate),
                 "startReadingDate must not be after endReadingDate");
         if (!mpan.isBlank() && !mpan.matches("\\d{13}")) {
             throw new IllegalArgumentException("mpan must be blank or 13 digits");

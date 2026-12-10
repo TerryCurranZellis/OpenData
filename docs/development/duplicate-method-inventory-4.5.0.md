@@ -1260,3 +1260,7 @@
 - `com.towermarsh.opendata.plugin.octopus.OctopusConfiguration`
 - `com.towermarsh.opendata.plugin.octopusadjustment.OctopusAdjustmentConfiguration`
 - `com.towermarsh.opendata.plugin.ofgem.OfgemConfiguration`
+
+
+## Post-baseline note
+Phase 6.1 consolidates ValidationRules and PropertyParsers into API DataValues and replaces Common ValueParser with DataValues.Parser<T>. The preceding inventory intentionally represents the baseline commit, not the current branch. Regenerate from fresh Javadoc after strict verification.

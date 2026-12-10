@@ -9,7 +9,7 @@ import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.validation.PluginPropertyValues;
 import com.towermarsh.opendata.foundation.SqlNames;
-import com.towermarsh.opendata.foundation.ValidationRules;
+import com.towermarsh.opendata.foundation.DataValues;
 import com.towermarsh.opendata.foundation.HttpRetryPolicy;
 import java.net.URI;
 import java.time.Duration;
@@ -80,23 +80,23 @@ public record OpenMeteoConfiguration(
     public OpenMeteoConfiguration {
         Objects.requireNonNull(retryPolicy, "retryPolicy");
         Objects.requireNonNull(endpoint, "endpoint");
-        locationKey = ValidationRules.requireText(locationKey, "location-key", 100);
-        locationName = ValidationRules.requireText(locationName, "location-name", 200);
-        latitude = ValidationRules.requireRange(latitude, -90.0, 90.0, "latitude");
-        longitude = ValidationRules.requireRange(longitude, -180.0, 180.0, "longitude");
+        locationKey = DataValues.requireText(locationKey, "location-key", 100);
+        locationName = DataValues.requireText(locationName, "location-name", 200);
+        latitude = DataValues.requireRange(latitude, -90.0, 90.0, "latitude");
+        longitude = DataValues.requireRange(longitude, -180.0, 180.0, "longitude");
 
         timezone = Objects.requireNonNull(timezone, "timezone");
-        ValidationRules.requireText(timezone.getId(), "timezone", 100);
-        connectTimeout = ValidationRules.requirePositive(
+        DataValues.requireText(timezone.getId(), "timezone", 100);
+        connectTimeout = DataValues.requirePositive(
                 connectTimeout,
                 HttpTimeoutProperty.CONNECT_TIMEOUT.key());
-        requestTimeout = ValidationRules.requirePositive(
+        requestTimeout = DataValues.requirePositive(
                 requestTimeout,
                 HttpTimeoutProperty.REQUEST_TIMEOUT.key());
 
         startDate = startDate == null ? Optional.empty() : startDate;
         endDate = endDate == null ? Optional.empty() : endDate;
-        defaultStartDaysAgo = ValidationRules.requireNonNegative(
+        defaultStartDaysAgo = DataValues.requireNonNegative(
                 defaultStartDaysAgo,
                 "default-start-days-ago");
 
@@ -109,12 +109,12 @@ public record OpenMeteoConfiguration(
         dailyTable = SqlNames.requireSafe(
                 dailyTable,
                 "database.daily-table");
-        databaseBatchSize = ValidationRules.requireRange(
+        databaseBatchSize = DataValues.requireRange(
                 databaseBatchSize,
                 1,
                 10_000,
                 "database.batch-size");
-        databaseLockTimeout = ValidationRules.requirePositive(
+        databaseLockTimeout = DataValues.requirePositive(
                 databaseLockTimeout,
                 "database.lock-timeout-seconds");
 
@@ -124,7 +124,7 @@ public record OpenMeteoConfiguration(
                     "database lock timeout exceeds the SQL Server integer limit");
         }
         if (startDate.isPresent() && endDate.isPresent()) {
-            ValidationRules.requireDateOrder(
+            DataValues.requireDateOrder(
                     startDate.get(),
                     endDate.get(),
                     "Open-Meteo query range");
@@ -231,7 +231,7 @@ public record OpenMeteoConfiguration(
      * @return result of slug
      */
     private static String slug( String value) {
-        var result = ValidationRules.requireText(value, "location-name")
+        var result = DataValues.requireText(value, "location-name")
                 .toLowerCase(Locale.ROOT)
                 .replaceAll("[^a-z0-9]+", "-")
                 .replaceAll("(^-|-$)", "");
@@ -254,7 +254,7 @@ public record OpenMeteoConfiguration(
          * @since 2.0.0
          */
         public DateRange {
-            ValidationRules.requireDateOrder(
+            DataValues.requireDateOrder(
                     startDate,
                     endDate,
                     "Open-Meteo query range");

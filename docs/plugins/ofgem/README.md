@@ -30,7 +30,7 @@ validates source lineage and transactionally replaces one price-cap period.
 
 ## Configuration processing
 
-`OfgemConfiguration` uses shared `PluginPropertyValues` and `ValidationRules`.
+`OfgemConfiguration` uses shared `PluginPropertyValues` and `DataValues`.
 Provider defaults remain:
 
 - output filename `ofgem-final-levelised-cap-rates.xlsx`;

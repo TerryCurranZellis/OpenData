@@ -41,16 +41,16 @@ Example:
 
 ```java
 var properties = new PluginPropertyValues(definition);
-var batchSize = ValidationRules.requireRange(
+var batchSize = DataValues.requireRange(
         properties.integer("database.batch-size", 500),
         1,
         10_000,
         "database.batch-size");
 ```
 
-API-owned `com.towermarsh.opendata.foundation.ValidationRules` is available to Core and plugins; the Common implementation remains for provider compatibility.
+API-owned `com.towermarsh.opendata.foundation.DataValues` is available to Core and plugins; the Common implementation remains for provider compatibility.
 
-## `ValidationRules`
+## `DataValues`
 
 | Method | Rule |
 |---|---|
@@ -190,7 +190,7 @@ and Javadoc `@deprecated`, including the supported replacement.
 
 `CsvRecordReader.read` maps UTF-8 CSV records using a caller-selected dialect,
 mapper and predicate. `PathDigestSupport.listFiles` filters and orders regular
-files, and `countFiles` supports diagnostics. `ValidationRules.requireValue`
+files, and `countFiles` supports diagnostics. `DataValues.requireValue`
 validates non-null typed values; `requireUnique` accepts a caller-provided key
 set and checked exception factory. `JdbcUpsertExecutor.executePrepared` preserves
 update-then-insert semantics, one transaction and dry-run isolation;

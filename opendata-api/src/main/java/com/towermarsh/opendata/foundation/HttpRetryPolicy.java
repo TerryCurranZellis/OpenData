@@ -29,7 +29,7 @@ public record HttpRetryPolicy(int maxAttempts, Duration initialDelay) {
 
     /** Validates bounded retry settings. */
     public HttpRetryPolicy {
-        ValidationRules.requireRange(maxAttempts, 1, MAX_RETRIES + 1, "http.retry.max-attempts");
+        DataValues.requireRange(maxAttempts, 1, MAX_RETRIES + 1, "http.retry.max-attempts");
         Objects.requireNonNull(initialDelay, "initialDelay");
         if (initialDelay.isNegative() || initialDelay.compareTo(MAX_DELAY) > 0) {
             throw new IllegalArgumentException("http.retry.initial-delay must be between PT0S and PT30S");
@@ -66,7 +66,7 @@ public record HttpRetryPolicy(int maxAttempts, Duration initialDelay) {
      * @throws IllegalArgumentException if the minimum exceeds the retry bound
      */
     public Duration delayAfter(int attempt, Duration minimumDelay) {
-        ValidationRules.requireRange(attempt, 1, maxAttempts, "attempt");
+        DataValues.requireRange(attempt, 1, maxAttempts, "attempt");
         Objects.requireNonNull(minimumDelay, "minimumDelay");
         if (minimumDelay.isNegative() || minimumDelay.compareTo(MAX_DELAY) > 0) {
             throw new IllegalArgumentException("Retry-After exceeds the permitted delay range");

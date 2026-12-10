@@ -26,3 +26,7 @@ Core and Common must remain independent; runtime scope is not an exception. Shar
 
 ## Required verification
 Inspect every module POM and descriptor and compile imports before any move. Run ModuleBoundariesTest, JavadocInventoryTest and full reactor `mvn -Dquality.failOnViolation=true clean verify`. Compare package inventories and ensure launcher-only provider assembly. Dry-run must not write provider data, audit rows or archives. No tests run in this review; actual POM/import graph has not yet been independently validated.
+
+
+## Phase 6.1 update
+DataValues and nested Parser<T> are in existing exported API foundation package, using JDK only. Core, Common and Plugins consume API; no new dependency edges or package exports. SqlNames stays in API and delegates general validation. Common DateTimeParsers remains local; Core does not import Common. Full reactor verification pending.

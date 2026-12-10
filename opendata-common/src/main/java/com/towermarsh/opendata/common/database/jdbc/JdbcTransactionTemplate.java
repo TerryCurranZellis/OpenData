@@ -7,7 +7,7 @@ package com.towermarsh.opendata.common.database.jdbc;
 
 import com.towermarsh.opendata.database.DatabaseAccessException;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
-import com.towermarsh.opendata.foundation.ValidationRules;
+import com.towermarsh.opendata.foundation.DataValues;
 import java.util.Objects;
 
 /**
@@ -62,7 +62,7 @@ public final class JdbcTransactionTemplate {
             String failureMessage,
             JdbcTransaction<T> transaction,
             JdbcConnectionCleanup cleanup) {
-        ValidationRules.require(failureMessage, value -> !value.isBlank(),
+        DataValues.require(failureMessage, value -> !value.isBlank(),
                 "failureMessage must not be blank");
         Objects.requireNonNull(transaction, "transaction");
         Objects.requireNonNull(cleanup, "cleanup");

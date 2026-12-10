@@ -8,7 +8,7 @@ package com.towermarsh.opendata.plugin.electric;
 import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.validation.PluginPropertyValues;
-import com.towermarsh.opendata.foundation.ValidationRules;
+import com.towermarsh.opendata.foundation.DataValues;
 import com.towermarsh.opendata.foundation.HttpRetryPolicy;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -46,8 +46,8 @@ public record NesoSettings(
         Objects.requireNonNull(endDate, "endDate");
         Objects.requireNonNull(baseUrl, "baseUrl");
         Objects.requireNonNull(datasetId, "datasetId");
-        connectTimeout = ValidationRules.requirePositive(connectTimeout, HttpTimeoutProperty.CONNECT_TIMEOUT.key());
-        requestTimeout = ValidationRules.requirePositive(requestTimeout, HttpTimeoutProperty.REQUEST_TIMEOUT.key());
+        connectTimeout = DataValues.requirePositive(connectTimeout, HttpTimeoutProperty.CONNECT_TIMEOUT.key());
+        requestTimeout = DataValues.requirePositive(requestTimeout, HttpTimeoutProperty.REQUEST_TIMEOUT.key());
         if (endDate.isBefore(startDate)) {
             throw new IllegalArgumentException("end-date precedes start-date");
         }

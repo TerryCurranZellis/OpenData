@@ -10,7 +10,7 @@ import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.config.model.PluginDirectoryProperty;
 import com.towermarsh.opendata.config.model.PluginEndpointDefinition;
 import com.towermarsh.opendata.validation.PluginPropertyValues;
-import com.towermarsh.opendata.foundation.ValidationRules;
+import com.towermarsh.opendata.foundation.DataValues;
 import com.towermarsh.opendata.foundation.HttpRetryPolicy;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -57,13 +57,13 @@ public record OfgemConfiguration(
     public OfgemConfiguration {
         Objects.requireNonNull(retryPolicy, "retryPolicy");
         Objects.requireNonNull(publicationEndpoint, "publicationEndpoint");
-        outputFilename = ValidationRules.requireText(
+        outputFilename = DataValues.requireText(
                 outputFilename,
                 "download.output-filename");
-        connectTimeout = ValidationRules.requirePositive(
+        connectTimeout = DataValues.requirePositive(
                 connectTimeout,
                 HttpTimeoutProperty.CONNECT_TIMEOUT.key());
-        requestTimeout = ValidationRules.requirePositive(
+        requestTimeout = DataValues.requirePositive(
                 requestTimeout,
                 HttpTimeoutProperty.REQUEST_TIMEOUT.key());
         Objects.requireNonNull(workingDirectory, "workingDirectory");

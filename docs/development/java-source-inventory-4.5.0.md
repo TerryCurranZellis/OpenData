@@ -2937,3 +2937,7 @@ Repository tree is complete; source paths are inventoried, not all bodies inspec
 ### com.towermarsh.opendata.validation.ValueParser
 
 - `parse(String)`
+
+
+## Post-baseline note
+Phase 6.1 consolidates ValidationRules and PropertyParsers into API DataValues and replaces Common ValueParser with DataValues.Parser<T>. The preceding inventory intentionally represents the baseline commit, not the current branch. Regenerate from fresh Javadoc after strict verification.

@@ -45,7 +45,7 @@ Provider packages use, rather than duplicate, framework mechanics:
 
 A provider must not create local general-purpose string, number, boolean, date,
 duration or path parsers when the shared validation package already provides the
-behaviour. Provider-specific formats may use `ValueParser<T>`.
+behaviour. Provider-specific formats may use `DataValues.Parser<T>`.
 
 The `load` package owns provider SQL and policy but normally delegates connection
 and transaction mechanics to `JdbcTransactionTemplate`. It may use

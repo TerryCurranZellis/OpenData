@@ -23,20 +23,20 @@ class ValidationPredicateTest {
     @Test
     void preservesOriginalValue() {
         var value = new StringBuilder(" text ");
-        assertSame(value, ValidationRules.require(value, text -> text.length() > 0, "invalid"));
-        assertEquals("text", ValidationRules.requireText(" text ", "name"));
+        assertSame(value, DataValues.require(value, text -> text.length() > 0, "invalid"));
+        assertEquals("text", DataValues.requireText(" text ", "name"));
     }
 
     /** Verifies invalid values and null predicates are distinguished. */
     @Test
     void rejectsInvalidValues() {
         assertEquals("invalid", assertThrows(IllegalArgumentException.class,
-                () -> ValidationRules.require("", text -> !text.isBlank(), "invalid")).getMessage());
+                () -> DataValues.require("", text -> !text.isBlank(), "invalid")).getMessage());
         assertThrows(IllegalArgumentException.class,
-                () -> ValidationRules.require(null, value -> true, "invalid"));
+                () -> DataValues.require(null, value -> true, "invalid"));
         assertThrows(NullPointerException.class,
-                () -> ValidationRules.require("text", null, "invalid"));
+                () -> DataValues.require("text", null, "invalid"));
         assertEquals("name must not be blank", assertThrows(IllegalArgumentException.class,
-                () -> ValidationRules.requireText(" ", "name")).getMessage());
+                () -> DataValues.requireText(" ", "name")).getMessage());
     }
 }

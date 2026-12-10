@@ -8,7 +8,7 @@ package com.towermarsh.opendata.plugin.example;
 import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.validation.PluginPropertyValues;
-import com.towermarsh.opendata.validation.ValidationRules;
+import com.towermarsh.opendata.validation.DataValues;
 import java.net.URI;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -41,7 +41,7 @@ public record ExampleConfiguration(
         Objects.requireNonNull(sourceUri, "sourceUri");
         downloadPath = Objects.requireNonNull(
                 downloadPath, "downloadPath").toAbsolutePath().normalize();
-        requestTimeout = ValidationRules.requirePositive(
+        requestTimeout = DataValues.requirePositive(
                 requestTimeout, "request-timeout");
         if (maximumBytes < 1) {
             throw new IllegalArgumentException(

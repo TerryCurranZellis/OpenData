@@ -24,12 +24,9 @@
  * <li>{@link com.towermarsh.opendata.foundation.ExceptionMessages}
  * &mdash; obtains stable exception cause messages.</li>
  * <li>{@link HttpRequests} &mdash; Shared HTTP GET retries and safe network diagnostics.</li>
- * <li>{@link com.towermarsh.opendata.foundation.PropertyParsers}
- * &mdash; converts shared property text and boolean aliases.</li>
+ * <li>{@link DataValues} &mdash; parses, normalises and validates values, including generic conversions.</li>
  * <li>{@link com.towermarsh.opendata.foundation.SqlNames}
  * &mdash; validates and quotes SQL Server identifiers.</li>
- * <li>{@link com.towermarsh.opendata.foundation.ValidationRules}
- * &mdash; validates text, numeric ranges, dates, typed values and unique keys.</li>
  * </ul>
  *
  * @author Terry Curran

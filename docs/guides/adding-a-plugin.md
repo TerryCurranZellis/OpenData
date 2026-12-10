@@ -70,7 +70,7 @@ Use:
 
 - `PluginPropertyValues` for strings, numbers, booleans, durations, dates, paths,
   URIs and caller-defined types;
-- `ValidationRules` for lengths, positive values, ranges and date ordering;
+- `DataValues` for lengths, positive values, ranges and date ordering;
 - `SqlIdentifiers` only for configurable schema/table identifiers that must be
   composed into SQL.
 

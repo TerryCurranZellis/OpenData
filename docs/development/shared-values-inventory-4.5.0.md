@@ -56,3 +56,7 @@ Baseline 367e96019035017e22206ef9fd1c966d3b4e3561. Prior implementation history 
 | P6-010 | Parent and module POM files | Review dependency/plugin management; no version upgrades proposed without evidence |
 
 Full literal/SQL/resource audit remains outstanding. No database key migration, timeout change or global Constants class is proposed.
+
+
+## Revised Phase 6.1 implementation
+API DataValues replaces ValidationRules and PropertyParsers; the checked conversion contract is nested as DataValues.Parser<T>. Generic DataValues.parse translates errors using a caller-supplied exception factory. Core/Common property conversion and Octopus/Ofgem numeric parsing delegate to it. SqlNames remains responsible for SQL quoting. DateTimeParsers remains responsible for ordered multi-format dataset parsing. No default or persisted key changes; P6-008 deferred. Source tests added; Maven and generated documentation verification pending.
