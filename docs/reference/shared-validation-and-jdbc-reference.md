@@ -189,7 +189,7 @@ and Javadoc `@deprecated`, including the supported replacement.
 ## Consolidated provider shared helpers
 
 `CsvRecordReader.read` maps UTF-8 CSV records using a caller-selected dialect,
-mapper and predicate. `PathDigestSupport.listFiles` filters and orders regular
+mapper and predicate. `FileOperations.listFiles` filters and orders regular
 files, and `countFiles` supports diagnostics. `DataValues.requireValue`
 validates non-null typed values; `requireUnique` accepts a caller-provided key
 set and checked exception factory. `JdbcUpsertExecutor.executePrepared` preserves
@@ -200,3 +200,7 @@ to zero. Provider-specific SQL and date/business-key mappings remain local.
 ### Shared transaction lifecycle (4.5.0)
 
 `JdbcTransactionTemplate` and `JdbcUpsertExecutor.executePrepared` delegate to the package-private `JdbcTransactions` utility. It owns commit, rollback, connection cleanup and restoration of auto-commit on the borrowed connection. The public entry points retain connection ownership and their existing exception contracts. Prepared statements close before commit; dry runs do not borrow a connection. `AbstractJdbcUpsertAdapter<T,C>` is available to other providers with compatible existence/insert/update SQL and typed parameter bindings.
+
+
+## Phase 6.1h consolidation (4.5.0)
+Common FileOperations replaces FileArchives and PathDigestSupport; API HttpRequests.applyHeaders replaces Common HttpRequestHeaders; PluginPropertyType owns conversion functions for declared configuration types. SqlNames shares bounded SQL identifier validation while setup preserves its stricter leading-letter policy. No defaults or module edges changed. Verification and generated Javadoc refresh pending.

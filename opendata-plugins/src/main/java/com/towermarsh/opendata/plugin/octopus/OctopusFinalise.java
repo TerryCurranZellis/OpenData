@@ -8,7 +8,7 @@ import com.towermarsh.opendata.plugin.PluginMetrics;
 import com.towermarsh.opendata.plugin.octopus.common.extract.ExtractedOctopusStatement;
 import com.towermarsh.opendata.plugin.octopus.common.transform.OctopusParseResult;
 import java.io.IOException;
-import com.towermarsh.opendata.util.FileArchives;
+import com.towermarsh.opendata.util.FileOperations;
 import java.util.List;
 import java.util.Objects;
 import java.util.logging.Level;
@@ -48,7 +48,7 @@ public class OctopusFinalise {
                         parseResult.gasRecords().size(), metrics.inserted(), metrics.updated(), metrics.skipped()));
         if (dryRun || !completed || statements.isEmpty()) return;
         try {
-            FileArchives.moveAll(configuration.archiveDirectory(), statements,
+            FileOperations.moveAll(configuration.archiveDirectory(), statements,
                     ExtractedOctopusStatement::path, ExtractedOctopusStatement::fileName);
         } catch (IOException exception) {
             LOGGER.log(Level.WARNING, "Octopus records were committed but one or more source files could not be archived", exception);

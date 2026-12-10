@@ -8,7 +8,7 @@ package com.towermarsh.opendata.plugin.octopusadjustment.extract;
 import com.towermarsh.opendata.common.database.jdbc.JdbcCompletedFileKeys;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.octopusadjustment.OctopusAdjustmentConfiguration;
-import com.towermarsh.opendata.util.PathDigestSupport;
+import com.towermarsh.opendata.util.FileOperations;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -65,15 +65,15 @@ public class OctopusAdjustmentExtract {
                 : new OctopusAdjustmentProcessedFileRepository(context.database())
                         .findProcessedFileKeys();
 
-        var candidates = PathDigestSupport.listFiles(inputDirectory,
-                path -> candidatePattern.matcher(PathDigestSupport.fileName(path)).matches(),
-                Comparator.comparing(PathDigestSupport::fileName, String.CASE_INSENSITIVE_ORDER));
+        var candidates = FileOperations.listFiles(inputDirectory,
+                path -> candidatePattern.matcher(FileOperations.fileName(path)).matches(),
+                Comparator.comparing(FileOperations::fileName, String.CASE_INSENSITIVE_ORDER));
 
         var extracted = new ArrayList<ExtractedOctopusAdjustment>();
         var skipped = 0;
         for (var path : candidates) {
-            var name = PathDigestSupport.fileName(path);
-            var hash = PathDigestSupport.sha256(path);
+            var name = FileOperations.fileName(path);
+            var hash = FileOperations.sha256(path);
             if (processed.contains(JdbcCompletedFileKeys.key(name, hash))) {
                 skipped++;
                 continue;
@@ -93,7 +93,7 @@ public class OctopusAdjustmentExtract {
         if (candidates.isEmpty()) {
             LOGGER.log(Level.WARNING,
                     "Octopus adjustment extract: no PDF in {0} matches {1}-*.pdf; {2} other file(s) were ignored",
-                    new Object[]{inputDirectory, configuration.accountNumber(), PathDigestSupport.countFiles(inputDirectory)});
+                    new Object[]{inputDirectory, configuration.accountNumber(), FileOperations.countFiles(inputDirectory)});
         }
         return List.copyOf(extracted);
     }

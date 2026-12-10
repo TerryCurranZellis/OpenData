@@ -30,3 +30,7 @@ Inspect every module POM and descriptor and compile imports before any move. Run
 
 ## Phase 6.1 update
 DataValues and nested Parser<T> are in existing exported API foundation package, using JDK only. Core, Common and Plugins consume API; no new dependency edges or package exports. SqlNames stays in API and delegates general validation. Common DateTimeParsers remains local; Core does not import Common. Full reactor verification pending.
+
+
+## Phase 6.1h consolidation (4.5.0)
+Common FileOperations replaces FileArchives and PathDigestSupport; API HttpRequests.applyHeaders replaces Common HttpRequestHeaders; PluginPropertyType owns conversion functions for declared configuration types. SqlNames shares bounded SQL identifier validation while setup preserves its stricter leading-letter policy. No defaults or module edges changed. Verification and generated Javadoc refresh pending.

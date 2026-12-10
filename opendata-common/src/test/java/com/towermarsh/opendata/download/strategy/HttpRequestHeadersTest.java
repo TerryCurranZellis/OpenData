@@ -7,6 +7,7 @@ package com.towermarsh.opendata.download.strategy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.towermarsh.opendata.foundation.ApplicationIdentity;
+import com.towermarsh.opendata.foundation.HttpRequests;
 import java.net.URI;
 import java.net.http.HttpRequest;
 import java.util.List;
@@ -26,7 +27,7 @@ class HttpRequestHeadersTest {
     void replacesLegacyUserAgent() {
         var builder = HttpRequest.newBuilder(URI.create("https://example.test"));
         builder.header("User-Agent", "old-builder-value");
-        HttpRequestHeaders.apply(builder, Map.of(
+        HttpRequests.applyHeaders(builder, Map.of(
                 "user-agent", "legacy",
                 "USER-AGENT", "another-legacy",
                 "Accept", "application/json"));
@@ -39,7 +40,7 @@ class HttpRequestHeadersTest {
     @Test
     void suppliesDefaultUserAgent() {
         var builder = HttpRequest.newBuilder(URI.create("https://example.test"));
-        HttpRequestHeaders.apply(builder, Map.of());
+        HttpRequests.applyHeaders(builder, Map.of());
         assertEquals(List.of(ApplicationIdentity.current().userAgent()),
                 builder.build().headers().allValues("User-Agent"));
     }

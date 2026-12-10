@@ -14,7 +14,7 @@ import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapLevel;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapPeriod;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapWorkbookData;
 import java.io.IOException;
-import com.towermarsh.opendata.util.PathDigestSupport;
+import com.towermarsh.opendata.util.FileOperations;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.Date;
@@ -229,7 +229,7 @@ public final class OfgemPersistenceRepository {
             statement.setString(3, localFileName(download.localFile()));
             statement.setString(4, download.contentType().orElse(null));
             statement.setLong(5, download.byteCount());
-            statement.setString(6, PathDigestSupport.sha256(download.localFile()));
+            statement.setString(6, FileOperations.sha256(download.localFile()));
             statement.setObject(
                     7,
                     LocalDateTime.ofInstant(download.completedAtUtc(), ZoneOffset.UTC));

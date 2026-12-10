@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * @author Terry Curran
  * @version 4.5.0
  */
-class FileArchivesTest {
+class FileOperationsArchiveTest {
 
     @TempDir
     Path directory;
@@ -33,7 +33,7 @@ class FileArchivesTest {
         Files.writeString(archive.resolve("first.pdf"), "old");
         var first = Files.writeString(directory.resolve("first.pdf"), "new");
         var second = Files.writeString(directory.resolve("second.pdf"), "second");
-        FileArchives.moveAll(archive, List.of(first, second), path -> path, PathDigestSupport::fileName);
+        FileOperations.moveAll(archive, List.of(first, second), path -> path, FileOperations::fileName);
         assertEquals("new", Files.readString(archive.resolve("first.pdf")));
         assertEquals("second", Files.readString(archive.resolve("second.pdf")));
         assertFalse(Files.exists(first));
@@ -44,7 +44,7 @@ class FileArchivesTest {
     @Test
     void skipsEmptyBatch() throws IOException {
         var archive = directory.resolve("archive");
-        FileArchives.moveAll(archive, List.<Path>of(), path -> path, PathDigestSupport::fileName);
+        FileOperations.moveAll(archive, List.<Path>of(), path -> path, FileOperations::fileName);
         assertFalse(Files.exists(archive));
     }
 
@@ -54,7 +54,7 @@ class FileArchivesTest {
     void rejectsUnsafeArchiveNames() throws IOException {
         var source = Files.writeString(directory.resolve("source.pdf"), "source");
         for (var name : List.of("../outside.pdf", "..\\outside.pdf", "..", "/outside.pdf")) {
-            assertThrows(IOException.class, () -> FileArchives.moveAll(
+            assertThrows(IOException.class, () -> FileOperations.moveAll(
                     directory.resolve("archive"), List.of(source), path -> path, path -> name));
             assertTrue(Files.exists(source));
         }

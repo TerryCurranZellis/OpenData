@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.DigestInputStream;
 import java.security.NoSuchAlgorithmException;
@@ -16,21 +17,22 @@ import java.util.Comparator;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.function.Predicate;
+import java.util.function.Function;
 import java.util.Objects;
 
 /**
- * Shared filename and SHA-256 helpers for filesystem-backed plugin sources.
+ * Shared filesystem listing, filename, digest and archive operations for plugin sources.
  *
  * @author Terry Curran
  * @version 4.5.0
- * @since 3.3.0
+ * @since 4.5.0
  */
-public final class PathDigestSupport {
+public final class FileOperations {
 
     /**
-     * Creates a path digest support instance.
+     * Prevents instantiation.
      */
-    private PathDigestSupport() {
+    private FileOperations() {
         // Utility class.
     }
 
@@ -99,6 +101,43 @@ public final class PathDigestSupport {
             return files.filter(Files::isRegularFile).count();
         } catch (IOException exception) {
             return -1;
+        }
+    }
+
+    /**
+     * Moves completed sources in input order, preserving their filenames
+     * and replacing existing archive copies. Stops at the first failure.
+     * Empty batches do not create directories.
+     *
+     * @param <T> provider source type
+     * @param directory destination directory
+     * @param sources completed source records
+     * @param sourcePath accessor for the original path
+     * @param fileName accessor for the archive filename
+     * @throws IOException if archiving fails or a filename is unsafe
+     */
+    public static <T> void moveAll(Path directory, List<T> sources,
+            Function<? super T, ? extends Path> sourcePath,
+            Function<? super T, String> fileName) throws IOException {
+        Objects.requireNonNull(directory, "directory");
+        Objects.requireNonNull(sources, "sources");
+        Objects.requireNonNull(sourcePath, "sourcePath");
+        Objects.requireNonNull(fileName, "fileName");
+        if (sources.isEmpty()) {
+            return;
+        }
+        Files.createDirectories(directory);
+        for (var source : sources) {
+            var name = fileName.apply(source);
+            if (name == null || name.isBlank() || ".".equals(name) || "..".equals(name)
+                    || name.contains("/") || name.contains("\\")) {
+                throw new IOException("Archive filename must be a single file name.");
+            }
+            var relative = Path.of(name);
+            if (relative.getRoot() != null || relative.getNameCount() != 1) {
+                throw new IOException("Archive filename must be a single file name.");
+            }
+            Files.move(sourcePath.apply(source), directory.resolve(relative), StandardCopyOption.REPLACE_EXISTING);
         }
     }
 }

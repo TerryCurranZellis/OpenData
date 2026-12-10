@@ -15,11 +15,11 @@ import java.util.regex.Pattern;
  *
  * @author Terry Curran
  * @since 4.3.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class SqlNames {
 
-    private static final Pattern SAFE_IDENTIFIER = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
+    private static final Pattern SAFE_IDENTIFIER = Pattern.compile("[A-Za-z_][A-Za-z0-9_]{0,127}");
 
     /**
      * Creates a sql names instance.
@@ -36,7 +36,7 @@ public final class SqlNames {
      */
     public static String requireSafe(String value, String name) {
         var result = DataValues.requireText(value, name, 128);
-        if (!SAFE_IDENTIFIER.matcher(result).matches()) {
+        if (!isSafeIdentifier(result, true)) {
             throw new IllegalArgumentException(name + " is not a safe SQL identifier: " + result);
         }
         return result;
@@ -77,5 +77,17 @@ public final class SqlNames {
             case 2 -> qualify(parts[0], parts[1]);
             default -> throw new IllegalArgumentException("tableName must contain at most one schema separator");
         };
+    }
+
+    /**
+     * Checks an already normalised identifier using the shared SQL grammar.
+     * @param value identifier text
+     * @param allowLeadingUnderscore whether a leading underscore is permitted
+     * @return whether the identifier is valid
+     * @since 4.5.0
+     */
+    public static boolean isSafeIdentifier(String value, boolean allowLeadingUnderscore) {
+        return value != null && SAFE_IDENTIFIER.matcher(value).matches()
+                && (allowLeadingUnderscore || value.charAt(0) != '_');
     }
 }

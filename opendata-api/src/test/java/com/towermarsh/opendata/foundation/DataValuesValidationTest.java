@@ -96,4 +96,16 @@ class DataValuesValidationTest {
         assertThrows(IllegalArgumentException.class,
                 () -> DataValues.requireSha256("a".repeat(63), "invalid"));
     }
+
+    /** Checks shared SQL grammar and the distinct setup policy. */
+    @Test
+    void preservesSqlIdentifierPolicies() {
+        assertEquals("[_table]", SqlNames.quote("_table", "table"));
+        assertEquals("A".repeat(128), SqlNames.requireSafe("A".repeat(128), "table"));
+        assertEquals(true, SqlNames.isSafeIdentifier("_table", true));
+        assertEquals(false, SqlNames.isSafeIdentifier("_table", false));
+        assertEquals(false, SqlNames.isSafeIdentifier("A".repeat(129), true));
+        assertEquals(false, SqlNames.isSafeIdentifier("a;b", true));
+        assertEquals(false, SqlNames.isSafeIdentifier("", false));
+    }
 }

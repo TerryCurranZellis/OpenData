@@ -74,4 +74,13 @@ class InitialisationRequestTest {
         return new InitialisationRequest(server, 1433, database, "sa", "admin",
                 "OpenData", "application", Path.of("config/keys/key"), false);
     }
+
+    /** Preserves the setup-specific leading-letter and length restrictions. */
+    @Test
+    void preservesSetupIdentifierPolicy() {
+        assertEquals("OpenData", request("localhost", "\u2003OpenData\u2003").database());
+        assertEquals("A".repeat(128), request("localhost", "A".repeat(128)).database());
+        assertThrows(IllegalArgumentException.class, () -> request("localhost", "_OpenData"));
+        assertThrows(IllegalArgumentException.class, () -> request("localhost", "A".repeat(129)));
+    }
 }

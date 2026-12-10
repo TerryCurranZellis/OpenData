@@ -100,7 +100,7 @@ public final class DirectHttpDownloadStrategy {
                             .GET()
                             .timeout(requestTimeout);
 
-            HttpRequestHeaders.apply(requestBuilder, headers);
+            HttpRequests.applyHeaders(requestBuilder, headers);
 
             var response = HttpRequests.send(httpClient, requestBuilder.build(),
                     HttpResponse.BodyHandlers.ofInputStream(), retryPolicy);

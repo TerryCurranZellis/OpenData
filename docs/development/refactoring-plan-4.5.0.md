@@ -65,7 +65,7 @@ Maven, SpotBugs, Checkstyle and Javadoc generation have not been run. Batch 6.1 
 
 The new generic method translates checked and unchecked conversion failures into the caller's chosen exception type, retaining original causes. No new module dependency, database migration, default change or SQL identifier grammar change. Direct code search used the default branch plus known Phase 6.1a changes; a full repository grep/compile is required to confirm no references were missed. The public class/interface removals require recompilation of external plugins; no compatibility facade retained. DateTimeParsers retains explicit format ordering, strict resolution and UTC fallback; do not replace ISO-only configuration semantics with flexible dataset parsing. Historical inventories and ADRs retain their original names.
 
-### Additional consolidation candidates (not yet authorised for implementation)
+### Additional consolidation candidates (approved for implementation)
 
 | ID | Candidate | Evidence and proposed approach | Decision |
 |---|---|---|---|
@@ -73,6 +73,18 @@ The new generic method translates checked and unchecked conversion failures into
 | P6-013 | API HttpRequests and Common HttpRequestHeaders | Common header helper filters stale User-Agent and sets application identity; API already owns shared request execution. Consider API header application, preserving Core explicit override policy and existing header tests. No timeout/default changes (P6-008 deferred). | Approved |
 | P6-014 | PluginPropertyType and PropertiesPluginDefinitionLoader | Loader has type switch covering 11 declared types; consider enum-owned conversion/validation or shared converter registry. Preserve blank handling, boolean diagnostic cause chain and persisted format; do not change types or defaults. | Approved |
 | P6-015 | InitialisationRequest and SqlNames | Existing grammars differ: setup requires leading letter, general SQL names permit underscore. Covered by approved P6-006 in Batch 6.3; do not unify grammar silently. | Covered by P6-006 |
-| P6-016 | DiscoveryTextNormalizer / CollectionCopies / ExceptionMessages | Source reviewed: different responsibilities (search token policy, immutable collection copying, root cause traversal). Retain distinct, avoid generic utility dumping ground. | Proposed retain |
+| P6-016 | DiscoveryTextNormalizer / CollectionCopies / ExceptionMessages | Source reviewed: different responsibilities (search token policy, immutable collection copying, root cause traversal). Retain distinct, avoid generic utility dumping ground. | Approved retain |
 
 Batch 6.1 is implemented for the identified subset, not an exhaustive parsing audit. Run strict reactor build before Batch 6.2. Additional candidates require review, not automatic implementation.
+
+## Batch 6.1h — Additional approved consolidation (P6-012 through P6-016)
+
+| ID | Outcome | Status |
+|---|---|---|
+| P6-012 | Common FileOperations combines FileArchives and PathDigestSupport, including digest streaming, list/count and archive moves. Identified provider callers and tests migrated; old types removed. | Implemented; verify pending |
+| P6-013 | API HttpRequests.applyHeaders replaces Common HttpRequestHeaders; existing strategies and tests migrated. Core explicit User-Agent overrides unchanged. | Implemented; verify pending |
+| P6-014 | API PluginPropertyType owns the 11 declared conversion functions; Core loader delegates instead of switching. Blank values, persisted types and diagnostic policy unchanged. | Implemented; verify pending |
+| P6-015 / P6-006 | API SqlNames owns one bounded identifier grammar. Setup retains strip, leading-letter requirement, original messages and password semantics; ordinary SQL names still allow leading underscore. | Implemented subset; verify pending |
+| P6-016 | DiscoveryTextNormalizer, CollectionCopies and ExceptionMessages retained after source comparison. | Review complete; no code change |
+
+No module dependency or persisted configuration changes. Public filesystem helper removals require rebuilding external plugins. Default-branch code search plus branch source inspection identified callers; full compile and repository grep remain required. Generated Javadoc must be refreshed; historical ADRs and inventory snapshots preserve their original names. P6-008 remains deferred.

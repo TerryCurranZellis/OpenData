@@ -60,3 +60,7 @@ Full literal/SQL/resource audit remains outstanding. No database key migration, 
 
 ## Revised Phase 6.1 implementation
 API DataValues replaces ValidationRules and PropertyParsers; the checked conversion contract is nested as DataValues.Parser<T>. Generic DataValues.parse translates errors using a caller-supplied exception factory. Core/Common property conversion and Octopus/Ofgem numeric parsing delegate to it. SqlNames remains responsible for SQL quoting. DateTimeParsers remains responsible for ordered multi-format dataset parsing. No default or persisted key changes; P6-008 deferred. Source tests added; Maven and generated documentation verification pending.
+
+
+## Phase 6.1h consolidation (4.5.0)
+Common FileOperations replaces FileArchives and PathDigestSupport; API HttpRequests.applyHeaders replaces Common HttpRequestHeaders; PluginPropertyType owns conversion functions for declared configuration types. SqlNames shares bounded SQL identifier validation while setup preserves its stricter leading-letter policy. No defaults or module edges changed. Verification and generated Javadoc refresh pending.

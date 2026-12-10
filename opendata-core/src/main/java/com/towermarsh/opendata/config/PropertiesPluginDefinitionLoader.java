@@ -8,11 +8,6 @@ package com.towermarsh.opendata.config;
 import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.foundation.DataValues;
 import java.net.URI;
-import java.nio.file.Path;
-import java.time.Duration;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -23,7 +18,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
-import java.math.BigDecimal;
 
 import com.towermarsh.opendata.config.model.AuthenticationType;
 import com.towermarsh.opendata.config.model.CredentialLocation;
@@ -459,26 +453,15 @@ public final class PropertiesPluginDefinitionLoader
             return;
         }
         try {
-            switch (propertyType) {
-                case STRING -> {
-                    return;
-                }
-                case INTEGER -> Integer.parseInt(propertyValue);
-                case LONG -> Long.parseLong(propertyValue);
-                case BOOLEAN -> getBoolean(Map.of(propertyName, propertyValue), propertyName, false);
-                case DECIMAL -> new BigDecimal(propertyValue);
-                case DURATION -> Duration.parse(propertyValue);
-                case PATH -> Path.of(propertyValue);
-                case URI -> URI.create(propertyValue);
-                case DATE -> LocalDate.parse(propertyValue);
-                case TIME -> LocalTime.parse(propertyValue);
-                case DATETIME -> LocalDateTime.parse(propertyValue);
-            }
+            propertyType.parse(propertyValue);
         } catch (RuntimeException exception) {
             throw new ConfigurationException(
                     "Property '%s' does not match declared type %s."
                             .formatted(propertyName, propertyType),
-                    exception);
+                    propertyType == PluginPropertyType.BOOLEAN
+                            ? new ConfigurationException("Invalid boolean value for "
+                                    + propertyName + ": " + propertyValue)
+                            : exception);
         }
     }
 

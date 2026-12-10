@@ -9,7 +9,7 @@ import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.octopus.common.extract.ExtractedOctopusStatement;
 import com.towermarsh.opendata.plugin.octopus.common.extract.PdfTextExtractor;
 import com.towermarsh.opendata.plugin.octopus.OctopusConfiguration;
-import com.towermarsh.opendata.util.PathDigestSupport;
+import com.towermarsh.opendata.util.FileOperations;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -63,15 +63,15 @@ public class OctopusExtract {
         var processed = context.dryRun()
                 ? Set.of()
                 : new OctopusProcessedFileRepository(context.database()).findProcessedFileKeys();
-        var candidates = PathDigestSupport.listFiles(inputDirectory,
-                path -> FILE_PATTERN.matcher(PathDigestSupport.fileName(path)).matches(),
-                Comparator.comparing(OctopusExtract::statementDate).thenComparing(PathDigestSupport::fileName));
+        var candidates = FileOperations.listFiles(inputDirectory,
+                path -> FILE_PATTERN.matcher(FileOperations.fileName(path)).matches(),
+                Comparator.comparing(OctopusExtract::statementDate).thenComparing(FileOperations::fileName));
 
         var extracted = new ArrayList<ExtractedOctopusStatement>();
         var skipped = 0;
         for (var path : candidates) {
-            var candidateFileName = PathDigestSupport.fileName(path);
-            var hash = PathDigestSupport.sha256(path);
+            var candidateFileName = FileOperations.fileName(path);
+            var hash = FileOperations.sha256(path);
             if (processed.contains(JdbcCompletedFileKeys.key(candidateFileName, hash))) {
                 skipped++;
                 continue;
@@ -86,7 +86,7 @@ public class OctopusExtract {
         }
         if (candidates.isEmpty()) {
             LOGGER.warning(() -> "Octopus extract: no file in %s matches %s; %d other file(s) were ignored"
-                    .formatted(inputDirectory, FILE_PATTERN.pattern(), PathDigestSupport.countFiles(inputDirectory)));
+                    .formatted(inputDirectory, FILE_PATTERN.pattern(), FileOperations.countFiles(inputDirectory)));
         }
         var skippedCount = skipped;
         LOGGER.info(() -> "Octopus extract: discovered %d matching PDF(s), selected %d new/changed file(s), skipped %d completed file(s)"
@@ -102,7 +102,7 @@ public class OctopusExtract {
      * @return  the statement date
      */
     static LocalDate statementDate( Path path) {
-       var fileName = PathDigestSupport.fileName(path);
+       var fileName = FileOperations.fileName(path);
        var matcher = FILE_PATTERN.matcher(fileName);
        if (!matcher.matches()) {
            throw new IllegalArgumentException("Invalid Octopus statement filename: " + fileName);

@@ -24,6 +24,7 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import javax.net.ssl.SSLException;
@@ -219,5 +220,20 @@ public final class HttpRequests {
             this.description = description;
             this.retryable = retryable;
         }
+    }
+
+    /**
+     * Preserves endpoint headers except for stale User-Agent values.
+     *
+     * @param builder request builder
+     * @param headers configured endpoint headers
+     */
+    public static void applyHeaders(HttpRequest.Builder builder, Map<String, String> headers) {
+        headers.forEach((name, value) -> {
+            if (!"User-Agent".equalsIgnoreCase(name)) {
+                builder.header(name, value);
+            }
+        });
+        builder.setHeader("User-Agent", ApplicationIdentity.current().userAgent());
     }
 }

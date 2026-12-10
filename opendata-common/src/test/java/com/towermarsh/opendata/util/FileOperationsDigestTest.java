@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
  * @author Terry Curran
  * @version 4.5.0
  */
-class PathDigestSupportTest {
+class FileOperationsDigestTest {
 
     /**
      * Verifies that the implementation returns file name and sha256.
@@ -31,9 +31,9 @@ class PathDigestSupportTest {
         Files.writeString(file, "OpenData", StandardCharsets.UTF_8);
 
         try {
-            assertEquals(file.getFileName().toString(), PathDigestSupport.fileName(file));
+            assertEquals(file.getFileName().toString(), FileOperations.fileName(file));
             assertEquals("a8b2c2298c7ef738d13822d92c4849171d190f23bc783af017fa5d1915b36977",
-                    PathDigestSupport.sha256(file));
+                    FileOperations.sha256(file));
         } finally {
             Files.deleteIfExists(file);
         }
@@ -50,9 +50,9 @@ class PathDigestSupportTest {
         var second = Files.writeString(directory.resolve("b.pdf"), "b");
         Files.writeString(directory.resolve("ignored.txt"), "c");
         Files.createDirectory(directory.resolve("sub.pdf"));
-        assertEquals(java.util.List.of(first, second), PathDigestSupport.listFiles(directory,
+        assertEquals(java.util.List.of(first, second), FileOperations.listFiles(directory,
                 path -> path.toString().endsWith(".pdf"), java.util.Comparator.naturalOrder()));
-        assertEquals(3, PathDigestSupport.countFiles(directory));
+        assertEquals(3, FileOperations.countFiles(directory));
     }
 
     /** Verifies standard digest streaming handles empty and multi-buffer files. */
@@ -62,12 +62,12 @@ class PathDigestSupportTest {
         var file = directory.resolve("data.bin");
         Files.write(file, new byte[0]);
         assertEquals("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-                PathDigestSupport.sha256(file));
+                FileOperations.sha256(file));
         var data = new byte[32769];
         new java.util.Random(42).nextBytes(data);
         Files.write(file, data);
         assertEquals(java.util.HexFormat.of().formatHex(
                 java.security.MessageDigest.getInstance("SHA-256").digest(data)),
-                PathDigestSupport.sha256(file));
+                FileOperations.sha256(file));
     }
 }

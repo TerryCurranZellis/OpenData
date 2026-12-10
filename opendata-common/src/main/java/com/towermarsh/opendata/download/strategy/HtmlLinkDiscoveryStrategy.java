@@ -114,7 +114,7 @@ public final class HtmlLinkDiscoveryStrategy {
                 = HttpRequest.newBuilder(uri)
                         .GET()
                         .timeout(timeout);
-        HttpRequestHeaders.apply(builder, headers);
+        HttpRequests.applyHeaders(builder, headers);
 
         try {
             var response = HttpRequests.send(httpClient, builder.build(),

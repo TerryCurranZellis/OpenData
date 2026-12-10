@@ -4,6 +4,7 @@
  */
 package com.towermarsh.opendata.setup;
 
+import com.towermarsh.opendata.foundation.SqlNames;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.regex.Pattern;
@@ -39,7 +40,6 @@ public record InitialisationRequest(
     /**
      * Accepted SQL identifiers for database and application login names.
      */
-    private static final Pattern SQL_IDENTIFIER = Pattern.compile("[A-Za-z][A-Za-z0-9_]{0,127}");
     /**
      * Restricts the JDBC URL host component to avoid property injection.
      */
@@ -88,7 +88,7 @@ public record InitialisationRequest(
      */
     private static String validateIdentifier(String value, String label) {
         var text = requireText(value, label);
-        if (!SQL_IDENTIFIER.matcher(text).matches()) {
+        if (!SqlNames.isSafeIdentifier(text, false)) {
             throw new IllegalArgumentException(label + " must start with a letter and contain only letters, digits and underscores.");
         }
         return text;
