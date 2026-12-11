@@ -49,6 +49,10 @@ class ApplicationRuntimeConfigurationTest {
         assertEquals("OpenData", runtime.database().poolName());
         assertEquals(Path.of("logs"), runtime.logging().directory());
         assertEquals(4, runtime.execution().maxParallelPlugins());
+        assertEquals(java.time.Duration.ofSeconds(30), runtime.execution().shutdownTimeout());
+        assertEquals(10_485_760, runtime.logging().fileLimitBytes());
+        assertEquals(10, runtime.logging().fileCount());
+        assertEquals(true, runtime.logging().append());
     }
 
     /** Checks the active pool accepts configured overrides and rejects invalid limits. */

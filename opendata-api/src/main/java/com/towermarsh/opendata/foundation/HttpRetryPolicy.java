@@ -25,14 +25,20 @@ public record HttpRetryPolicy(int maxAttempts, Duration initialDelay) {
     /** Maximum retries after the initial request. */
     public static final int MAX_RETRIES = 10;
 
+    /** Configuration key for total attempts, including the first request. */
+    public static final String MAX_ATTEMPTS_KEY = "http.retry.max-attempts";
+
+    /** Configuration key for the initial backoff duration. */
+    public static final String INITIAL_DELAY_KEY = "http.retry.initial-delay";
+
     private static final HttpRetryPolicy DEFAULT = new HttpRetryPolicy(6, Duration.ofSeconds(1));
 
     /** Validates bounded retry settings. */
     public HttpRetryPolicy {
-        DataValues.requireRange(maxAttempts, 1, MAX_RETRIES + 1, "http.retry.max-attempts");
+        DataValues.requireRange(maxAttempts, 1, MAX_RETRIES + 1, MAX_ATTEMPTS_KEY);
         Objects.requireNonNull(initialDelay, "initialDelay");
         if (initialDelay.isNegative() || initialDelay.compareTo(MAX_DELAY) > 0) {
-            throw new IllegalArgumentException("http.retry.initial-delay must be between PT0S and PT30S");
+            throw new IllegalArgumentException(INITIAL_DELAY_KEY + " must be between PT0S and PT30S");
         }
     }
 

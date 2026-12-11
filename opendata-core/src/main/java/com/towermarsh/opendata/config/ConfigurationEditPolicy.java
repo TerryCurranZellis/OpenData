@@ -4,6 +4,9 @@
  */
 package com.towermarsh.opendata.config;
 
+import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
+import com.towermarsh.opendata.config.model.PluginDirectoryProperty;
+import com.towermarsh.opendata.foundation.HttpRetryPolicy;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -25,13 +28,14 @@ final class ConfigurationEditPolicy {
             "logging.file-limit-bytes", "logging.file-count", "logging.append");
 
     private static final Set<String> PLUGIN = Set.of(
-            "start-date", "end-date", "http.connect-timeout", "http.request-timeout",
-            "http.retry.max-attempts", "http.retry.initial-delay", "location-key",
+            "start-date", "end-date", HttpTimeoutProperty.CONNECT_TIMEOUT.key(), HttpTimeoutProperty.REQUEST_TIMEOUT.key(),
+            HttpRetryPolicy.MAX_ATTEMPTS_KEY, HttpRetryPolicy.INITIAL_DELAY_KEY, "location-key",
             "location-name", "latitude", "longitude", "timezone", "default-start-days-ago",
             "include-current-date", "database.batch-size", "database.lock-timeout-seconds",
             "download.output-filename", "download.follow-redirects", "archive.original-file",
             "excel.sheet-selection", "excel.evaluate-formulas", "download.working-directory",
-            "input.directory", "working.directory", "archive.directory");
+            PluginDirectoryProperty.INPUT.key(), PluginDirectoryProperty.WORKING.key(),
+            PluginDirectoryProperty.ARCHIVE.key());
 
     private final ConfigurationDatabaseSnapshot baseline;
     private final Map<String, PluginRegistration> releases;

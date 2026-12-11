@@ -6,6 +6,7 @@
 package com.towermarsh.opendata.download;
 
 import com.towermarsh.opendata.foundation.ApplicationIdentity;
+import com.towermarsh.opendata.foundation.DataValues;
 import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
 import java.time.Duration;
 import java.util.Objects;
@@ -42,12 +43,8 @@ public record HttpDownloadOptions(
         Objects.requireNonNull(connectTimeout, "connectTimeout");
         Objects.requireNonNull(requestTimeout, "requestTimeout");
         Objects.requireNonNull(userAgent, "userAgent");
-        if (connectTimeout.isZero() || connectTimeout.isNegative()) {
-            throw new IllegalArgumentException("connectTimeout must be positive");
-        }
-        if (requestTimeout.isZero() || requestTimeout.isNegative()) {
-            throw new IllegalArgumentException("requestTimeout must be positive");
-        }
+        DataValues.requirePositive(connectTimeout, "connectTimeout");
+        DataValues.requirePositive(requestTimeout, "requestTimeout");
         if (userAgent.isBlank()) {
             throw new IllegalArgumentException("userAgent must not be blank");
         }

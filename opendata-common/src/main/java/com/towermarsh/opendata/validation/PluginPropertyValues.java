@@ -185,8 +185,8 @@ public final class PluginPropertyValues {
     public HttpRetryPolicy httpRetryPolicy() {
         var defaults = HttpRetryPolicy.defaults();
         return new HttpRetryPolicy(
-                integer("http.retry.max-attempts", defaults.maxAttempts()),
-                duration("http.retry.initial-delay", defaults.initialDelay()));
+                integer(HttpRetryPolicy.MAX_ATTEMPTS_KEY, defaults.maxAttempts()),
+                duration(HttpRetryPolicy.INITIAL_DELAY_KEY, defaults.initialDelay()));
     }
 
     /**

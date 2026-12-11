@@ -5,6 +5,9 @@
 package com.towermarsh.opendata.config;
 
 import com.towermarsh.opendata.exception.ConfigurationException;
+import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
+import com.towermarsh.opendata.foundation.HttpRetryPolicy;
+import java.time.Duration;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -109,5 +112,28 @@ class ConfigurationCatalogueTest {
         installed.remove("property.request-timeout-seconds.value");
         installed.put("plugin.configuration-version", "999");
         assertThrows(ConfigurationException.class, () -> ConfigurationMergePlanner.plugin(installed, release));
+    }
+
+    /** Guards packaged network defaults against drift from Java fallbacks. */
+    @Test
+    void networkDefaultsMatchRuntimeFallbacks() {
+        var catalogue = new ConfigurationCatalogue();
+        var requests = Map.of("ofgem", Duration.ofMinutes(2),
+                "openmeteo", Duration.ofMinutes(1),
+                "electric-demand", HttpTimeoutProperty.REQUEST_TIMEOUT.defaultValue(),
+                "electric-supply", HttpTimeoutProperty.REQUEST_TIMEOUT.defaultValue());
+        var retry = HttpRetryPolicy.defaults();
+        requests.forEach((id, requestTimeout) -> {
+            var values = catalogue.plugin(id).properties();
+            var connectKey = "property." + HttpTimeoutProperty.CONNECT_TIMEOUT.key() + ".value";
+            var requestKey = "property." + HttpTimeoutProperty.REQUEST_TIMEOUT.key() + ".value";
+            assertEquals(HttpTimeoutProperty.CONNECT_TIMEOUT.defaultValue(),
+                    Duration.parse(values.get(connectKey)), id);
+            assertEquals(requestTimeout, Duration.parse(values.get(requestKey)), id);
+            assertEquals(Integer.toString(retry.maxAttempts()),
+                    values.get("property." + HttpRetryPolicy.MAX_ATTEMPTS_KEY + ".value"), id);
+            assertEquals(retry.initialDelay(),
+                    Duration.parse(values.get("property." + HttpRetryPolicy.INITIAL_DELAY_KEY + ".value")), id);
+        });
     }
 }
