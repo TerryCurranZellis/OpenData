@@ -3,15 +3,12 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.plugin.ofgem.transform.validate;
+package com.towermarsh.opendata.plugin.ofgem.transform;
 
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.towermarsh.opendata.exception.ImportException;
-import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapLevel;
-import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapPeriod;
-import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapWorkbookData;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -19,7 +16,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 class OfgemWorkbookDataValidatorTest {
     private final OfgemWorkbookDataValidator validator = new OfgemWorkbookDataValidator();

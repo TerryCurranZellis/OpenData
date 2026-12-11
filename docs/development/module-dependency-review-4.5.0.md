@@ -50,3 +50,7 @@ OfgemOutputColumn owns the eight explicit Annex 9 C:J mappings in the provider e
 
 ## Batch 6.5 — POM audit
 All six reactor POMs reviewed. API has no internal dependencies; Core and Common each depend on API; Plugins depends on API/Common; Launcher depends on Core and runtime Common/Plugins. Parent dependency management entries do not create dependencies. Reactor order remains API, Core, Common, Plugins, Launcher. Version coordinates remain 4.4.0 pending release decision; no library version changes. Local effective-POM and build verification pending.
+
+
+## Batch 6.6 — Package ownership
+Provider-local Ofgem and OpenMeteo model/validate subpackages flattened into transform. All six provider production trees now have exactly four packages excluding shared family trees. Existing module edges and provider registration class names unchanged. Added package-layout regression test; full build pending.

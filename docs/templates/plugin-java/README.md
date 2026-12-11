@@ -17,7 +17,7 @@ New plugins must begin with the shared Version 3.0.0 infrastructure:
 
 - `PluginPropertyValues` for typed registered properties;
 - `DataValues` for domain-independent rules;
-- `SqlIdentifiers` when configuration controls SQL identifiers;
+- `SqlNames` when configuration controls SQL identifiers;
 - `JdbcTransactionTemplate` for write transactions;
 - `JdbcBatchExecutor` for parameterised batches; and
 - `JdbcUpsertExecutor` only when record-by-record exists/insert/update is the
@@ -32,8 +32,7 @@ plugin.
 - `ExamplePlugin` is the thin framework entry point;
 - the root owns typed configuration, initialisation, orchestration and finalisation;
 - `extract` downloads and obtains the source representation;
-- `transform` creates immutable records;
-- `transform.validate` enforces provider and cross-record rules;
+- `transform` creates immutable records and enforces provider and cross-record rules;
 - `load` applies dry-run policy and delegates to the repository;
 - root finalisation owns cleanup/archive/reporting.
 

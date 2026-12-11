@@ -3,7 +3,7 @@
 **Documentation version:** 4.0.0
 
 One Maven JAR packages six independently executable providers. The existing Java
-reflection entry points and plugin IDs remain stable. Provider implementation packages use the simplified layout: the root owns registration, configuration, initialisation and finalisation; `extract`, `transform` and `load` own their respective stages. Optional `transform.model` and `transform.validate` remain, as do the two shared family package hierarchies.
+reflection entry points and plugin IDs remain stable. Provider implementation packages use the simplified layout: the root owns registration, configuration, initialisation and finalisation; `extract`, `transform` and `load` own their respective stages. Provider-local models and validators belong directly in `transform`; the two shared family package hierarchies remain.
 
 | Family | Java package suffix | Plugin IDs |
 |---|---|---|

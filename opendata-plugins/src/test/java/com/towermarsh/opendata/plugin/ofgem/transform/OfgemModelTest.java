@@ -3,10 +3,8 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.plugin.ofgem.transform.model;
+package com.towermarsh.opendata.plugin.ofgem.transform;
 
-import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapPeriod;
-import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapLevel;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -15,7 +13,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 class OfgemModelTest {
 

@@ -20,8 +20,8 @@ replacement.
 2. `initialise.OfgemConfiguration` resolves typed settings from the registered
    `PluginDefinition`.
 3. `extract.OfgemWorkbookDownloader` discovers and downloads the preferred XLSX.
-4. `transform.OfgemPriceCapWorkbookExtractor` maps period and dimensional values.
-5. `transform.validate.OfgemWorkbookDataValidator` rejects invalid, duplicate or
+4. `extract.OfgemPriceCapWorkbookExtractor` maps period and dimensional values.
+5. `transform.OfgemWorkbookDataValidator` rejects invalid, duplicate or
    lineage-free values.
 6. `load.OfgemLoad` stops before persistence during dry run.
 7. `load.OfgemPersistenceRepository` writes provenance, period and level rows in

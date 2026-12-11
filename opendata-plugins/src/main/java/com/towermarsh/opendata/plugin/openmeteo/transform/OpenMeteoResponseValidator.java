@@ -3,9 +3,8 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.plugin.openmeteo.transform.validate;
+package com.towermarsh.opendata.plugin.openmeteo.transform;
 
-import com.towermarsh.opendata.plugin.openmeteo.transform.OpenMeteoResponse;
 import java.util.List;
 import java.util.Objects;
 
@@ -14,7 +13,7 @@ import java.util.Objects;
  *
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public class OpenMeteoResponseValidator {
 

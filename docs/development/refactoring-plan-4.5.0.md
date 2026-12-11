@@ -40,7 +40,7 @@ This is a first review pack, not a completed exhaustive semantic audit. Source i
 | 6.3 | P6-006 | Implemented; verification pending |
 | 6.4 | P6-009 | Implemented; verification pending |
 | 6.5 | P6-007, P6-010 | Implemented / retained; verification pending |
-| 6.6 | P6-011 | Approved assessment |
+| 6.6 | P6-011 | Implemented; verification pending |
 | 6.7 | Final regression, dependencies, docs and Javadoc | Pending |
 | Deferred | P6-008 | No implementation |
 
@@ -118,3 +118,7 @@ Baseline: 6a6b24c828d55dbd665ca1b997a3f0e58425e5b9. Reviewed all six reactor POM
 Parent dependencyManagement now owns versions of opendata-core, spotbugs-annotations (4.10.5) and log4j-to-jul (2.26.1); child declarations and scopes retained. Core's nine identical parent properties removed; the Mockito startup-agent expression is shared in the parent, while Core/Common/Plugins retain opt-in and API/Launcher remain opted out. Core overrides for jsoup (1.23.2 versus parent 1.24.1), SpotBugs plugin (4.10.4.0 versus 4.10.5.0), Enforcer (3.6.3 versus 3.7.0) and JaCoCo (0.8.15 versus 0.8.16) deliberately retained: changing versions is outside the approved audit. Core-specific JavaFX, timestamp and other local properties retained. Parent/compiler release 24, JDK 27 minimum, root-only legacy aggregate Javadoc, per-module plugin activation and dependency-analysis exclusions unchanged. Reactor declaration order API, Core, Common, Plugins, Launcher is consistent with internal dependencies; Core/Common are independent siblings. No new module edges or library upgrades.
 
 All six POMs currently declare project/parent version 4.4.0 even though source changes target 4.5.0. This is a release decision rather than a duplicate-property cleanup: leave coordinates unchanged for now, and explicitly resolve version bump before release in Batch 6.7. Consequently the packaged runtime identity is expected to report 4.4.0 until version alignment. Full effective-POM comparison, strict Maven build, packaged manifest/resource check and generated Javadoc refresh remain outstanding.
+
+## Batch 6.6 — Provider package restructuring (P6-011)
+
+Moved OfgemWorkbookDataValidator, DailyWeatherRecord and OpenMeteoResponseValidator directly into their respective provider transform packages. Moved four corresponding test classes (including OfgemModelTest); migrated identified imports and merged three obsolete package inventories into the two surviving transform package-info files. All six providers now have exactly four production packages (root, extract, transform, load), excluding the deliberately retained shared electric and octopus.common family packages. No class or method behaviour changed, no module boundary crossed, and registration entry points remain unchanged. Reviewed seven plugin configuration resources for reflective references; no relocated type references found. Added a launcher boundary test to reject extra provider-local packages in main/test sources (missing provider-specific test trees are allowed). Updated architecture, standards, guides and template documentation. Old fully qualified class names are no longer available; external consumers must recompile. Generated Javadoc and baseline inventory snapshots have not been regenerated. Full Maven, source-wide reference and runtime verification remain pending.
