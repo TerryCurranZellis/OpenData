@@ -8,7 +8,7 @@ import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
 import com.towermarsh.opendata.plugin.openmeteo.extract.OpenMeteoExtract;
 import com.towermarsh.opendata.plugin.openmeteo.transform.OpenMeteoTransform;
-import com.towermarsh.opendata.plugin.openmeteo.transform.model.DailyWeatherRecord;
+import com.towermarsh.opendata.plugin.openmeteo.transform.DailyWeatherRecord;
 import com.towermarsh.opendata.plugin.openmeteo.load.OpenMeteoLoad;
 import java.time.LocalDate;
 import java.util.List;
@@ -18,7 +18,7 @@ import java.util.Objects;
  * Sets up Open-Meteo configuration and controls the plugin flow. 
  * 
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class OpenMeteoInitialise {
     private final OpenMeteoConfiguration configuration;

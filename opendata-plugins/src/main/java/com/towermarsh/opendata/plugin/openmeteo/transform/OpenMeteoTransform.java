@@ -5,15 +5,13 @@
 package com.towermarsh.opendata.plugin.openmeteo.transform;
 
 import com.towermarsh.opendata.plugin.openmeteo.OpenMeteoConfiguration;
-import com.towermarsh.opendata.plugin.openmeteo.transform.model.DailyWeatherRecord;
-import com.towermarsh.opendata.plugin.openmeteo.transform.validate.OpenMeteoResponseValidator;
 import java.util.List;
 import java.util.Objects;
 
 /**
  * Converts downloaded Open-Meteo JSON into validated database records.
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class OpenMeteoTransform {
 

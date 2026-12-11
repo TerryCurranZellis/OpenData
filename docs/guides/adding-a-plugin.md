@@ -48,8 +48,7 @@ before falling back to a no-argument constructor.
 |---|---|
 | `initialise` | Build typed configuration and orchestrate all stages |
 | `extract` | Obtain and decode the provider source |
-| `transform` | Produce immutable domain records |
-| `transform.validate` | Reject invalid response or record sets |
+| `transform` | Produce immutable domain records and reject invalid response or record sets |
 | `load` | Own provider SQL, idempotency and accurate load counts |
 | `finalise` | Cleanup/archive/report without hiding primary failures |
 
@@ -71,7 +70,7 @@ Use:
 - `PluginPropertyValues` for strings, numbers, booleans, durations, dates, paths,
   URIs and caller-defined types;
 - `DataValues` for lengths, positive values, ranges and date ordering;
-- `SqlIdentifiers` only for configurable schema/table identifiers that must be
+- `SqlNames` only for configurable schema/table identifiers that must be
   composed into SQL.
 
 Conversion error messages must not expose property values. Apply domain
@@ -119,7 +118,7 @@ registered, from the CLI, the GUI **Register** and **Register from File**
 actions, so no separate installation script is needed. Grant the
 `opendata_app` role on the plugin schema in the script when that role exists.
 
-Implement initialisation, typed configuration, orchestration and finalisation in the `plugin.<id>` root alongside the entry point and registrar. Use `extract`, `transform` and `load` for their respective stages; keep optional `model` and `validate` packages beneath `transform`. The five-stage runtime lifecycle is unchanged.
+Implement initialisation, typed configuration, orchestration and finalisation in the `plugin.<id>` root alongside the entry point and registrar. Use `extract`, `transform` and `load` for their respective stages; keep models and validators directly in `transform`. The five-stage runtime lifecycle is unchanged.
 
 ## 6. Select the persistence strategy
 

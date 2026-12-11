@@ -34,7 +34,7 @@ var rows = new CsvDataParser(options).parse(file);
 
 The shared parser does not infer types, validate required headings, normalise
 publisher values, archive files or write SQL. Those are provider responsibilities
-in `transform`, `transform.validate`, `finalise` and `load`.
+in `transform`, root finalisation and `load`.
 
 Validate the complete heading set before processing rows. Preserve source row
 numbers in provider records when they are needed for audit or error reporting.

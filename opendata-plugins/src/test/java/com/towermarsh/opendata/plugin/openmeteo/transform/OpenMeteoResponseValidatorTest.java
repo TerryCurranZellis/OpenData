@@ -3,18 +3,17 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.plugin.openmeteo.transform.validate;
+package com.towermarsh.opendata.plugin.openmeteo.transform;
 
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import com.towermarsh.opendata.plugin.openmeteo.transform.OpenMeteoResponse;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 class OpenMeteoResponseValidatorTest {
     private final OpenMeteoResponseValidator validator = new OpenMeteoResponseValidator();

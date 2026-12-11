@@ -7,6 +7,11 @@
  * Transformation support for Ofgem price-cap datasets.
  *
  *
+ * <h2>Classes</h2>
+ * <ul>
+ * <li>{@link OfgemWorkbookDataValidator} &mdash; Validates invariants that span multiple extracted Ofgem price-cap rows.</li>
+ * </ul>
+ *
  * <h2>Enums</h2>
  * <ul>
  * <li>{@link OfgemPaymentMethod} &mdash; Workbook payment headings mapped to shared energy payment categories.</li>

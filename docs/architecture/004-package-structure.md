@@ -24,8 +24,8 @@
 | `opendata-core` | `setup`, `gui` | First-run provisioning and JavaFX presentation |
 | `opendata-core` | `download`, `discovery`, `parser`, `etl`, `core.logging` | Provider-neutral processing and runtime logging |
 | `opendata-plugins` | `plugin.<provider>` | Entry point, registration, configuration, initialisation, orchestration and finalisation |
-| `opendata-plugins` | `plugin.<provider>.extract`, `.transform`, `.load` | Source acquisition, data manipulation (optional `transform.model` / `transform.validate`) and persistence |
-| `opendata-plugins` | `plugin.neso` | Shared NESO CKAN/CSV helpers |
+| `opendata-plugins` | `plugin.<provider>.extract`, `.transform`, `.load` | Source acquisition, data manipulation and persistence |
+| `opendata-plugins` | `plugin.electric` | Shared NESO CKAN/CSV helpers |
 | `opendata-plugins` | `plugin.octopus.common` | Shared statement extraction, models and parsing |
 | `opendata-launcher` | `launcher.OpenDataLauncher`, runtime dependencies and integration tests | Executable entry point and provider classpath assembly; no core implementation code duplication |
 

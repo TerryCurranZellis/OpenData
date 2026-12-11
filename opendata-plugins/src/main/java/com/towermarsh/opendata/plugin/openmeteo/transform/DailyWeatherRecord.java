@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.plugin.openmeteo.transform.model;
+package com.towermarsh.opendata.plugin.openmeteo.transform;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -26,7 +26,7 @@ import java.util.Objects;
  * @param weatherDescription human-readable weather description
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public record DailyWeatherRecord(
         LocalDate observationDate,

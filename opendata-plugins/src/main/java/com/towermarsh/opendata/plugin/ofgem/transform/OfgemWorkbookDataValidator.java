@@ -3,11 +3,10 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.plugin.ofgem.transform.validate;
+package com.towermarsh.opendata.plugin.ofgem.transform;
 
 import com.towermarsh.opendata.exception.ImportException;
 import com.towermarsh.opendata.foundation.DataValues;
-import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapWorkbookData;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
@@ -17,7 +16,7 @@ import java.util.Set;
  *
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public class OfgemWorkbookDataValidator {
 

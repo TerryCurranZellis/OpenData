@@ -9,13 +9,13 @@ import com.towermarsh.opendata.plugin.ofgem.load.OfgemLoad;
 import com.towermarsh.opendata.plugin.ofgem.extract.OfgemPriceCapWorkbookExtractor;
 
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapWorkbookData;
-import com.towermarsh.opendata.plugin.ofgem.transform.validate.OfgemWorkbookDataValidator;
+import com.towermarsh.opendata.plugin.ofgem.transform.OfgemWorkbookDataValidator;
 import java.util.Objects;
 
 /**
  * Sets up Ofgem configuration and controls the complete plugin flow.
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 public final class OfgemInitialise {
     private final OfgemConfiguration configuration;

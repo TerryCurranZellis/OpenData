@@ -20,7 +20,7 @@ import static org.mockito.Mockito.when;
 import com.towermarsh.opendata.database.DatabaseAccessException;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.plugin.openmeteo.OpenMeteoConfiguration;
-import com.towermarsh.opendata.plugin.openmeteo.transform.model.DailyWeatherRecord;
+import com.towermarsh.opendata.plugin.openmeteo.transform.DailyWeatherRecord;
 import java.net.URI;
 import java.sql.Connection;
 import java.sql.PreparedStatement;

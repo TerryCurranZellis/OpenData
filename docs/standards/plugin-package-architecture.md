@@ -22,9 +22,7 @@ com.towermarsh.opendata.plugin.<plugin-id>
 |---|---|
 | plugin root | `OpenDataPlugin` facade, stable plugin ID, registration, typed configuration, initialisation, stage orchestration and finalisation |
 | `extract` | Obtain source files/responses and decode source representation |
-| `transform` | Convert extracted values into provider domain records |
-| `transform.model` | Immutable provider records |
-| `transform.validate` | Provider response and cross-record validation |
+| `transform` | Convert extracted values into immutable provider records and validate responses and record sets |
 | `load` | Provider SQL, natural keys, idempotency, locks and load counts |
 
 The root class exposes a public constructor accepting
@@ -74,7 +72,7 @@ depend on another provider plugin.
 
 Shared JDBC classes must not infer provider table names, columns, natural keys or
 mappings from reflection. Configured SQL identifiers must pass
-`SqlIdentifiers`; data values use prepared-statement parameters.
+`SqlNames`; data values use prepared-statement parameters.
 
 ## Public API lifecycle
 
@@ -93,4 +91,4 @@ may throw meaningful Java or shared OpenData exceptions; the framework
 
 ## Package boundaries
 
-Do not create separate `initialise`, `finalise`, `config` or `download` packages. Put configuration and lifecycle classes in the provider root, source acquisition in `extract`, data manipulation in `transform` (with optional `model` and `validate` subpackages), and persistence in `load`. Keep the existing shared `plugin.neso` and `plugin.octopus.common` package hierarchies intact. Tests mirror their production owners. See [ADR-0068](../decisions/ADR-0068-simplified-plugin-package-structure.md).
+Do not create separate `initialise`, `finalise`, `config` or `download` packages. Put configuration and lifecycle classes in the provider root, source acquisition in `extract`, data manipulation in `transform`, and persistence in `load`. Keep the existing shared `plugin.electric` and `plugin.octopus.common` package hierarchies intact. Tests mirror their production owners. See [ADR-0068](../decisions/ADR-0068-simplified-plugin-package-structure.md).

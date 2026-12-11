@@ -6,6 +6,8 @@
 package com.towermarsh.opendata.launcher;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.io.IOException;
@@ -21,7 +23,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Terry Curran
  * @since 4.1.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 class ModuleBoundariesTest {
 
@@ -97,6 +99,45 @@ class ModuleBoundariesTest {
                 "import com.towermarsh.opendata.core.",
                 "import com.towermarsh.opendata.gui.",
                 "import com.towermarsh.opendata.app.");
+    }
+
+    /**
+     * Enforces the four-package provider structure while preserving shared
+     * Electric and Octopus family implementation packages.
+     * @throws IOException when source directories cannot be read
+     */
+    @Test
+    void providerPackagesFollowFourPackageLayout() throws IOException {
+        var root = repositoryRoot().resolve("opendata-plugins/src");
+        var providers = List.of("electricdemand", "electricsupply", "octopus",
+                "octopusadjustment", "ofgem", "openmeteo");
+        var allowed = Set.of("", "extract", "transform", "load");
+        for (var sourceSet : List.of("main", "test")) {
+            var pluginRoot = root.resolve(sourceSet + "/java/com/towermarsh/opendata/plugin");
+            for (var provider : providers) {
+                var providerRoot = pluginRoot.resolve(provider);
+                if ("test".equals(sourceSet) && !Files.isDirectory(providerRoot)) {
+                    continue;
+                }
+                var actual = new java.util.HashSet<String>();
+                try (var files = Files.walk(providerRoot)) {
+                    for (var file : files.filter(path -> path.toString().endsWith(".java")).toList()) {
+                        var relative = providerRoot.relativize(file.getParent())
+                                .toString().replace('\\', '/');
+                        if ("octopus".equals(provider)
+                                && (relative.equals("common") || relative.startsWith("common/"))) {
+                            continue;
+                        }
+                        assertTrue(allowed.contains(relative),
+                                () -> "Unexpected provider package: " + file);
+                        actual.add(relative);
+                    }
+                }
+                if ("main".equals(sourceSet)) {
+                    assertEquals(allowed, actual, "Missing provider package: " + provider);
+                }
+            }
+        }
     }
 
     /**
