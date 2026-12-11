@@ -1,67 +1,51 @@
 ﻿<#
-    Copyright © 2026 Terry Curran
-    SPDX-License-Identifier: Apache-2.0
-	
-    added support for bulding compiled help files
+    Author:    Terry Curran
+    Copyright: Copyright © 2026
+    Licence: SPDX-License-Identifier: Apache-2.0
+    Version: 4.5.0
+    Version History:
+    Purpose:
+    Script generates all the documentation for OpenData
+    Added support for bulding compiled help files
 #>
-
 #Requires -Version 5.1
-
 function Invoke-Documentation {
   <#
       .SYNOPSIS
       Builds, validates or cleans manifest-driven OpenData documentation.
-
       .DESCRIPTION
       Discovers document manifests from the configured manifest directory. The
       engine contains no document-specific names or source lists.
-
       .PARAMETER Action
       Build, Test, Clean, ALL
-
       .PARAMETER ProjectRoot
       Top level of project
-
       .PARAMETER Document
       Currently all which means build everything
-
       .PARAMETER Format
       Output format: All, Html, Docx, Pdf, Chm or None.
-
       .PARAMETER ReferenceDoc
       A word document to use as a formatting template
-
       .PARAMETER RenderDiagrams
       Create at the diagrams by converting the .PUML into .SVG files
-
       .PARAMETER FailOnWarning
       When testing if the are any warnings then stop
-
   #>
-
   [CmdletBinding(SupportsShouldProcess)]
   param(
     [ValidateSet('Build', 'Test', 'Clean', 'All')]
     [string] $Action = 'Build',
-
     [Parameter(Mandatory)]
     [string] $ProjectRoot,
-
     [string[]] $Document = @('All'),
-
     [ValidateSet('All', 'Html', 'Docx', 'Pdf', 'Chm', 'None')]
     [string] $Format = 'All',
-
     [AllowNull()]
     [string] $ReferenceDoc,
-
     [switch] $RenderDiagrams,
-
     [switch] $FailOnWarning
   )
-
   $ErrorActionPreference = 'Stop'
-  
   #-------------------------------------------------------------------------------
   # Resolve-ProjectRoot
   #-------------------------------------------------------------------------------
@@ -74,11 +58,12 @@ function Invoke-Documentation {
     param(
       [string] $StartPath = $PSScriptRoot
     )
-
     $current = Get-Item -LiteralPath (Resolve-Path -LiteralPath $StartPath)
-    while ($null -ne $current) {
+    while ($null -ne $current) 
+    {
       $config = Join-Path -Path $current.FullName -ChildPath 'config\documentation.json'
-      if (Test-Path -LiteralPath $config -PathType Leaf) {
+      if (Test-Path -LiteralPath $config -PathType Leaf) 
+      {
         return $current.FullName
       }
       $current = $current.Parent
@@ -89,17 +74,24 @@ function Invoke-Documentation {
   # Read-JsonFile
   #-------------------------------------------------------------------------------
   function Read-JsonFile {
+    <#
+        .SYNOPSIS
+        Reads a JSON file
+    #>
     param(
       [Parameter(Mandatory)]
       [string] $Path
     )
-
-    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) 
+    {
       throw ('JSON file was not found: {0}' -f $Path)
     }
-    try {
+    try 
+    {
       return Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json
-    } catch {
+    } 
+    catch 
+    {
       throw ('Invalid JSON in {0}: {1}' -f $Path, $_.Exception.Message)
     }
   }
@@ -107,18 +99,24 @@ function Invoke-Documentation {
   # Read-DocumentConfig
   #-------------------------------------------------------------------------------
   function Read-DocumentationConfig {
+    <#
+        .SYNOPSIS
+        Reads documentation config
+    #>
     param(
       [Parameter(Mandatory)]
       [string] $Root
     )
-
     return Read-JsonFile -Path (Join-Path -Path $Root -ChildPath 'config\documentation.json')
   }
-
   #-------------------------------------------------------------------------------
   # Get-ObjectProperty
   #-------------------------------------------------------------------------------
   function Get-ObjectProperty {
+    <#
+        .SYNOPSIS
+        Gets definition for an object propertty
+    #>
     param(
       [AllowNull()] 
       [PSCustomObject] $Object,
@@ -127,27 +125,30 @@ function Invoke-Documentation {
       [AllowNull()] 
       [string]$DefaultValue
     )
-
-    if ($null -eq $Object) {
+    if ($null -eq $Object) 
+    {
       return $DefaultValue
     }
     $property = $Object.PSObject.Properties[$Name]
-    if ($null -eq $property -or $null -eq $property.Value) {
+    if ($null -eq $property -or $null -eq $property.Value) 
+    {
       return $DefaultValue
     }
     return $property.Value
   }
-
   #-------------------------------------------------------------------------------
   # ConvertTo-Hashtable
   #-------------------------------------------------------------------------------
   function ConvertTo-Hashtable {
+    <#
+        .SYNOPSIS
+        Convert a PSCustomObject into a HashTable
+    #>  
     [CmdletBinding()]
     param(
       [AllowNull()] 
       [PSCustomObject] $Object
     )
-
     $result = @{}
     if ($null -ne $Object) {
       foreach ($property in $Object.PSObject.Properties) {
@@ -160,6 +161,10 @@ function Invoke-Documentation {
   # Get-ManifestSetting
   #-------------------------------------------------------------------------------
   function Get-ManifestSetting {
+    <#
+        .SYNOPSIS
+        Get the document manifest
+    #>
     param(
       [Parameter(Mandatory)] 
       [PSCustomObject] $Manifest,
@@ -170,14 +175,16 @@ function Invoke-Documentation {
       [AllowNull()] 
       [PsCustomObject]$Fallback
     )
-
     $manifestProperty = $Manifest.PSObject.Properties[$Name]
-    if ($null -ne $manifestProperty -and $null -ne $manifestProperty.Value) {
+    if ($null -ne $manifestProperty -and $null -ne $manifestProperty.Value) 
+    {
       return $manifestProperty.Value
     }
-    if ($null -ne $Defaults) {
+    if ($null -ne $Defaults) 
+    {
       $defaultProperty = $Defaults.PSObject.Properties[$Name]
-      if ($null -ne $defaultProperty -and $null -ne $defaultProperty.Value) {
+      if ($null -ne $defaultProperty -and $null -ne $defaultProperty.Value) 
+      {
         return $defaultProperty.Value
       }
     }
@@ -187,12 +194,16 @@ function Invoke-Documentation {
   # Assert-Directory
   #-------------------------------------------------------------------------------
   function Assert-Directory {
+    <#
+        .SYNOPSIS
+        make sure a directory exists
+    #>
     param(
       [Parameter(Mandatory)]
       [string] $Path
     )
-
-    if (-not (Test-Path -LiteralPath $Path -PathType Container)) {
+    if (-not (Test-Path -LiteralPath $Path -PathType Container)) 
+    {
       $null = New-Item -ItemType Directory -Path $Path -Force
     }
   }
@@ -200,12 +211,16 @@ function Invoke-Documentation {
   # Assert-Command
   #-------------------------------------------------------------------------------
   function Assert-Command {
+    <#
+        .SYNOPSIS
+        Make sure a specific command exists
+    #>
     param(
       [Parameter(Mandatory)]
       [string] $Name
     )
-
-    if (-not (Get-Command -Name $Name -ErrorAction SilentlyContinue)) {
+    if (-not (Get-Command -Name $Name -ErrorAction SilentlyContinue)) 
+    {
       throw ("Required command '{0}' was not found." -f $Name)
     }
   }
@@ -213,25 +228,23 @@ function Invoke-Documentation {
   # Invoke-DocumentationNativeCommand
   #-------------------------------------------------------------------------------
   function Invoke-DocumentationNativeCommand {
+    <#
+        .SYNOPSIS
+        Run an external command
+    #>
     [CmdletBinding()]
     param(
       [Parameter(Mandatory)]
       [string] $Executable,
-
       [Parameter(Mandatory)]
       [string[]] $Arguments,
-
       [Parameter(Mandatory)]
       [string] $Context,
-
       [ValidateRange(1, 2147483)]
       [int] $TimeoutSeconds = 300
     )
-
-    $command = Get-Command -Name $Executable -CommandType Application -ErrorAction Stop |
-      Select-Object -First 1
-
-    $startInfo = New-Object System.Diagnostics.ProcessStartInfo
+    $command = Get-Command -Name $Executable -CommandType Application -ErrorAction Stop | Select-Object -First 1
+    $startInfo = New-Object -TypeName System.Diagnostics.ProcessStartInfo
     $startInfo.FileName = $command.Path
     $startInfo.WorkingDirectory = (Get-Location -PSProvider FileSystem).ProviderPath
     $startInfo.UseShellExecute = $false
@@ -239,99 +252,120 @@ function Invoke-Documentation {
     $startInfo.RedirectStandardOutput = $true
     $startInfo.RedirectStandardError = $true
     $startInfo.RedirectStandardInput = $true
-
     # ArgumentList is available in modern .NET, but not Windows PowerShell 5.1.
-    if ($null -ne $startInfo.PSObject.Properties['ArgumentList']) {
-      foreach ($argument in $Arguments) {
+    if ($null -ne $startInfo.PSObject.Properties['ArgumentList']) 
+    {
+      foreach ($argument in $Arguments) 
+      {
         $startInfo.ArgumentList.Add($argument)
       }
-    } else {
-      $quotedArguments = foreach ($argument in $Arguments) {
+    } 
+    else 
+    {
+      $quotedArguments = foreach ($argument in $Arguments) 
+      {
         $escaped = $argument -replace '(\\*)"', '$1$1\"'
         $escaped = $escaped -replace '(\\+)$', '$1$1'
         '"' + $escaped + '"'
       }
       $startInfo.Arguments = $quotedArguments -join ' '
     }
-
-    $process = New-Object System.Diagnostics.Process
+    $process = New-Object -TypeName System.Diagnostics.Process
     $process.StartInfo = $startInfo
     $started = $false
-
-    try {
-      Write-Verbose -Message (
-        'Starting {0}: {1} (timeout: {2} seconds)' -f $Executable, $Context, $TimeoutSeconds)
+    try 
+    {
+      ##Write-Output -InputObject ( 'Starting {0}: {1} (timeout: {2} seconds)' -f $Executable, $Context, $TimeoutSeconds)
       $started = $process.Start()
-      if (-not $started) {
+      if (-not $started) 
+      {
         throw ('Unable to start {0}: {1}' -f $Executable, $Context)
       }
-
       # Close stdin and drain both streams concurrently to avoid pipe deadlocks.
       $process.StandardInput.Close()
       $stdoutTask = $process.StandardOutput.ReadToEndAsync()
       $stderrTask = $process.StandardError.ReadToEndAsync()
-
-      if (-not $process.WaitForExit([int]($TimeoutSeconds * 1000))) {
+      if (-not $process.WaitForExit([int]($TimeoutSeconds * 1000))) 
+      {
         throw ('{0} timed out after {1} seconds: {2}' -f $Executable, $TimeoutSeconds, $Context)
       }
-
       $streams = [System.Threading.Tasks.Task[]] @($stdoutTask, $stderrTask)
-      if (-not [System.Threading.Tasks.Task]::WaitAll($streams, 5000)) {
+      if (-not [System.Threading.Tasks.Task]::WaitAll($streams, 5000)) 
+      {
         throw ('Process output streams did not close: {0}' -f $Context)
       }
-
       $stdout = $stdoutTask.Result
       $stderr = $stderrTask.Result
-      if (-not [string]::IsNullOrWhiteSpace($stdout)) {
-        Write-Verbose -Message $stdout
+      if (-not [string]::IsNullOrWhiteSpace($stdout)) 
+      {
+        Write-Warning -Message $stdout
       }
-      if (-not [string]::IsNullOrWhiteSpace($stderr)) {
-        Write-Verbose -Message $stderr
+      if (-not [string]::IsNullOrWhiteSpace($stderr)) 
+      {
+         Write-Warning -Message $stderr
       }
-      if ($process.ExitCode -ne 0) {
-        throw ('{0} failed (exit code {1}): {2}{3}{4}' -f
-          $Executable, $process.ExitCode, $Context, [Environment]::NewLine, $stderr)
+      if ($process.ExitCode -ne 0) 
+      {
+        throw ('{0} failed (exit code {1}): {2}{3}{4}' -f $Executable, $process.ExitCode, $Context, [Environment]::NewLine, $stderr)
       }
-    } finally {
-      try {
-        if ($started -and -not $process.HasExited) {
+    } 
+    finally 
+    {
+      try 
+      {
+        if ($started -and -not $process.HasExited) 
+        {
           # Modern .NET supports killing the entire tree; on Windows PowerShell
           # 5.1 use taskkill with a bounded wait, then fall back to Kill().
           try {
-            if ($null -ne $process.GetType().GetMethod('Kill', [type[]] @([bool]))) {
+            if ($null -ne $process.GetType().GetMethod('Kill', [type[]] @([bool]))) 
+            {
               $process.Kill($true)
-            } else {
-              $killer = New-Object System.Diagnostics.Process
-              try {
-                $killer.StartInfo.FileName = Join-Path $env:SystemRoot 'System32\taskkill.exe'
+            } 
+            else 
+            {
+              $killer = New-Object -TypeName System.Diagnostics.Process
+              try 
+              {
+                $killer.StartInfo.FileName = Join-Path -Path $env:SystemRoot -ChildPath 'System32\taskkill.exe'
                 $killer.StartInfo.Arguments = '/PID {0} /T /F' -f $process.Id
                 $killer.StartInfo.UseShellExecute = $false
                 $killer.StartInfo.CreateNoWindow = $true
-                if ($killer.Start() -and -not $killer.WaitForExit(5000)) {
+                if ($killer.Start() -and -not $killer.WaitForExit(5000)) 
+                {
                   $killer.Kill()
                 }
-              } finally {
+              } 
+              finally 
+              {
                 $killer.Dispose()
               }
             }
-          } catch {
-            Write-Warning ('Unable to terminate the full process tree for {0}: {1}' -f $Context, $_.Exception.Message)
+          } 
+          catch 
+          {
+            Write-Warning -Message ('Unable to terminate the full process tree for {0}: {1}' -f $Context, $_.Exception.Message)
           }
-          if (-not $process.HasExited) {
+          if (-not $process.HasExited) 
+          {
             $process.Kill()
           }
-          if (-not $process.WaitForExit(5000)) {
-            Write-Warning ('Process did not exit after termination: {0}' -f $Context)
+          if (-not $process.WaitForExit(5000)) 
+          {
+            Write-Warning -Message ('Process did not exit after termination: {0}' -f $Context)
           }
         }
-      } catch {
-        Write-Warning ('Process cleanup failed for {0}: {1}' -f $Context, $_.Exception.Message)
-      } finally {
+      } 
+      catch 
+      {
+        Write-Warning -Message ('Process cleanup failed for {0}: {1}' -f $Context, $_.Exception.Message)
+      } 
+      finally 
+      {
         $process.Dispose()
       }
     }
   }
-
   #-------------------------------------------------------------------------------
   # Get-HtmlHelpCompiler
   #-------------------------------------------------------------------------------
@@ -342,40 +376,30 @@ function Invoke-Documentation {
     #>
     [CmdletBinding()]
     param()
-
     # First try PATH.
     $command = Get-Command -Name 'hhc.exe' -ErrorAction SilentlyContinue
-    if ($null -ne $command) {
+    if ($null -ne $command) 
+    {
       return $command.Source
     }
-
     # Standard HTML Help Workshop installation locations.
     $candidates = New-Object -TypeName 'System.Collections.Generic.List[string]'
-
-    $programFilesX86 = [Environment]::GetFolderPath(
-    [Environment+SpecialFolder]::ProgramFilesX86)
-
+    $programFilesX86 = [Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFilesX86)
     if (-not [string]::IsNullOrWhiteSpace($programFilesX86)) {
-      $candidates.Add(
-        (Join-Path -Path $programFilesX86 `
-      -ChildPath 'HTML Help Workshop\hhc.exe'))
+      $candidates.Add((Join-Path -Path $programFilesX86 -ChildPath 'HTML Help Workshop\hhc.exe'))
     }
-
-    $programFiles = [Environment]::GetFolderPath(
-    [Environment+SpecialFolder]::ProgramFiles)
-
-    if (-not [string]::IsNullOrWhiteSpace($programFiles)) {
-      $candidates.Add(
-        (Join-Path -Path $programFiles `
-      -ChildPath 'HTML Help Workshop\hhc.exe'))
+    $programFiles = [Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFiles)
+    if (-not [string]::IsNullOrWhiteSpace($programFiles)) 
+    {
+      $candidates.Add((Join-Path -Path $programFiles -ChildPath 'HTML Help Workshop\hhc.exe'))
     }
-
-    foreach ($candidate in $candidates) {
-      if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+    foreach ($candidate in $candidates) 
+    {
+      if (Test-Path -LiteralPath $candidate -PathType Leaf) 
+      {
         return $candidate
       }
     }
-
     throw @'
 Microsoft HTML Help Workshop compiler (hhc.exe) was not found.
 Install HTML Help Workshop or add hhc.exe to PATH.
@@ -385,6 +409,10 @@ Install HTML Help Workshop or add hhc.exe to PATH.
   # Sync-NoticeFiles
   #--------------------------------------------------------------------------------
   function Sync-NoticeFiles {
+    <#
+        .SYNOPSIS
+        Copy current notice files
+    #>
     param(
       [Parameter(Mandatory)]
       [string] $Root
@@ -396,12 +424,15 @@ Install HTML Help Workshop or add hhc.exe to PATH.
     $destinationDirectory = Join-Path -Path $Root -ChildPath 'docs\shared'
     Assert-Directory -Path $destinationDirectory
     # Validate every source before copying anything.
-    foreach ($source in $sources) {
-      if (-not (Test-Path -LiteralPath $source -PathType Leaf)) {
+    foreach ($source in $sources) 
+    {
+      if (-not (Test-Path -LiteralPath $source -PathType Leaf)) 
+      {
         throw ('Notices file was not found: {0}' -f $source)
       }
     }
-    foreach ($source in $sources) {
+    foreach ($source in $sources) 
+    {
       $destinationFileName = (Split-Path -Path $source -Leaf).ToLowerInvariant()
       $destination = Join-Path -Path $destinationDirectory -ChildPath $destinationFileName
       Copy-Item -LiteralPath $source -Destination $destination -Force
@@ -412,47 +443,53 @@ Install HTML Help Workshop or add hhc.exe to PATH.
   # ConvertTo-NormalisedManifest
   #-------------------------------------------------------------------------------
   function ConvertTo-NormalisedManifest {
+    <#
+        .SYNOPSIS
+        Converts the Manifest into a hashtable
+    #>
     param(
       [Parameter(Mandatory)]
       [IO.FileInfo] $ManifestFile,
       [Parameter(Mandatory)] 
       [PSCustomObject] $Config
     )
-
     $raw = Read-JsonFile -Path $ManifestFile.FullName
     $defaults = Get-ObjectProperty -Object $Config -Name 'defaultDocument' -DefaultValue $null
     $id = [string](Get-ManifestSetting -Manifest $raw -Defaults $defaults -Name 'id' -Fallback $ManifestFile.BaseName)
     $title = [string](Get-ManifestSetting -Manifest $raw -Defaults $defaults -Name 'title' -Fallback '')
     $output = [string](Get-ManifestSetting -Manifest $raw -Defaults $defaults -Name 'output' -Fallback '')
     $sections = @(Get-ManifestSetting -Manifest $raw -Defaults $defaults -Name 'sections' -Fallback @())
-
-    if ([string]::IsNullOrWhiteSpace($id)) {
+    if ([string]::IsNullOrWhiteSpace($id)) 
+    {
       throw ('Manifest id is missing: {0}' -f $ManifestFile.FullName)
     }
-    if ([string]::IsNullOrWhiteSpace($title)) {
+    if ([string]::IsNullOrWhiteSpace($title)) 
+    {
       throw ('Manifest title is missing: {0}' -f $ManifestFile.FullName)
     }
-    if ([string]::IsNullOrWhiteSpace($output)) {
+    if ([string]::IsNullOrWhiteSpace($output)) 
+    {
       throw ('Manifest output is missing: {0}' -f $ManifestFile.FullName)
     }
-    if ($sections.Count -eq 0) {
+    if ($sections.Count -eq 0) 
+    {
       throw ('Manifest sections are missing: {0}' -f $ManifestFile.FullName)
     }
-    if ([IO.Path]::IsPathRooted($output) -or $output -match '[\\/]') {
+    if ([IO.Path]::IsPathRooted($output) -or $output -match '[\\/]') 
+    {
       throw ('Manifest output must be a filename, not a path: {0}' -f $output)
     }
-
     $metadata = ConvertTo-Hashtable -Object (Get-ObjectProperty -Object $Config -Name 'documentMetadata' -DefaultValue $null)
     $manifestMetadata = ConvertTo-Hashtable -Object (Get-ObjectProperty -Object $raw -Name 'metadata' -DefaultValue $null)
-    foreach ($key in $manifestMetadata.Keys) {
+    foreach ($key in $manifestMetadata.Keys) 
+    {
       $metadata[$key] = $manifestMetadata[$key]
     }
-
     $chmContentsDepth = [int](Get-ManifestSetting -Manifest $raw -Defaults $defaults -Name 'chmContentsDepth' -Fallback 3)
-    if ($chmContentsDepth -lt 1 -or $chmContentsDepth -gt 6) {
+    if ($chmContentsDepth -lt 1 -or $chmContentsDepth -gt 6) 
+    {
       throw ('chmContentsDepth must be between 1 and 6: {0}' -f $ManifestFile.FullName)
     }
-
     return [pscustomobject]@{
       Id = $id
       Order = [int](Get-ManifestSetting -Manifest $raw -Defaults $defaults -Name 'order' -Fallback 100)
@@ -479,68 +516,80 @@ Install HTML Help Workshop or add hhc.exe to PATH.
   # Get-DocumentManifests
   #-------------------------------------------------------------------------------
   function Get-DocumentationManifests {
+    <#
+        .SYNOPSIS
+        Gets the document manfests
+    #>
     param(
       [Parameter(Mandatory)]
       [string] $Root
     )
-
     $config = Read-DocumentationConfig -Root $Root
     $directorySetting = [string](Get-ObjectProperty -Object $config -Name 'manifestDirectory' -DefaultValue 'docs\manifests')
     $pattern = [string](Get-ObjectProperty -Object $config -Name 'manifestPattern' -DefaultValue '*.json')
     $directory = Join-Path -Path $Root -ChildPath $directorySetting
-    if (-not (Test-Path -LiteralPath $directory -PathType Container)) {
+    if (-not (Test-Path -LiteralPath $directory -PathType Container)) 
+    {
       throw ('Documentation manifest directory was not found: {0}' -f $directory)
     }
-
     $files = @(Get-ChildItem -LiteralPath $directory -File -Filter $pattern | Sort-Object -Property Name)
-    if ($files.Count -eq 0) {
+    if ($files.Count -eq 0) 
+    {
       throw ('No document manifests matched {0} in {1}.' -f $pattern, $directory)
     }
-
-    $manifests = @(foreach ($file in $files) {
+    $manifests = @(foreach ($file in $files) 
+      {
         ConvertTo-NormalisedManifest -ManifestFile $file -Config $config
-    })
-
+      }
+    )
     $duplicateIds = @($manifests | Group-Object -Property Id | Where-Object Count -gt 1)
-    if ($duplicateIds.Count -gt 0) {
+    if ($duplicateIds.Count -gt 0) 
+    {
       throw ('Duplicate manifest id(s): {0}' -f (($duplicateIds.Name | Sort-Object) -join ', '))
     }
     $duplicateOutputs = @($manifests | Group-Object -Property Output | Where-Object Count -gt 1)
-    if ($duplicateOutputs.Count -gt 0) {
+    if ($duplicateOutputs.Count -gt 0) 
+    {
       throw ('Duplicate manifest output filename(s): {0}' -f (($duplicateOutputs.Name | Sort-Object) -join ', '))
     }
-
     return @($manifests | Sort-Object -Property Order, Id)
   }
   #-------------------------------------------------------------------------------
   # Select-DocumentManifests
   #-------------------------------------------------------------------------------
   function Select-DocumentationManifests {
+    <#
+        .SYNOPSIS
+        Select which manifest we want
+    #>
     param(
       [Parameter(Mandatory)]
       [string] $Root,
       [Parameter(Mandatory)]
       [string[]] $Requested
     )
-
     $all = @(Get-DocumentationManifests -Root $Root)
-    if ($Requested.Count -eq 0 -or @($Requested | Where-Object { $_ -eq 'All' }).Count -gt 0) {
+    if ($Requested.Count -eq 0 -or @($Requested | Where-Object { $_ -eq 'All' }).Count -gt 0) 
+    {
       return $all
     }
-
     $selected = New-Object -TypeName 'System.Collections.Generic.List[object]'
     $seen = New-Object -TypeName 'System.Collections.Generic.HashSet[string]' -ArgumentList ([StringComparer]::OrdinalIgnoreCase)
-    foreach ($name in $Requested) {
+    foreach ($name in $Requested) 
+    {
       $matches = @($all | Where-Object {
           $_.Id -eq $name -or
           [IO.Path]::GetFileNameWithoutExtension($_.SourceName) -eq $name -or
           [IO.Path]::GetFileNameWithoutExtension($_.Output) -eq $name
-      })
-      if ($matches.Count -eq 0) {
+        }
+      )
+      if ($matches.Count -eq 0) 
+      {
         throw ('Unknown document manifest: {0}. Available ids: {1}' -f $name, (($all.Id) -join ', '))
       }
-      foreach ($item in $matches) {
-        if ($seen.Add($item.Id)) {
+      foreach ($item in $matches) 
+      {
+        if ($seen.Add($item.Id)) {   
           $selected.Add($item)
         }
       }
@@ -551,13 +600,16 @@ Install HTML Help Workshop or add hhc.exe to PATH.
   # Convert-TemplateTokens
   #-------------------------------------------------------------------------------
   function Convert-TemplateTokens {
+    <#
+        .SYNOPSIS
+        Converts template values into a token hashtable
+    #>
     param(
       [Parameter(Mandatory)]
       [string] $Content,
       [Parameter(Mandatory)]
       [hashtable] $Tokens
     )
-
     $result = $Content
     foreach ($key in $Tokens.Keys) {
       $result = $result.Replace(('{{' + $key + '}}'), [string]$Tokens[$key])
@@ -568,14 +620,18 @@ Install HTML Help Workshop or add hhc.exe to PATH.
   # Assert-NoUnresolvedTokens
   #-------------------------------------------------------------------------------
   function Assert-NoUnresolvedTokens {
+    <#
+        .SYNOPSIS
+        Ensure we have found all the tokens
+    #>
     param(
       [Parameter(Mandatory)][string] $Content,
       [Parameter(Mandatory)][string] $SourceName
     )
-
     $unresolved = @([regex]::Matches($Content, '\{\{[A-Za-z][A-Za-z0-9_.-]*\}\}') |
     ForEach-Object Value | Sort-Object -Unique)
-    if ($unresolved.Count -gt 0) {
+    if ($unresolved.Count -gt 0) 
+    {
       throw ('Unresolved documentation token(s) in {0}: {1}' -f $SourceName, ($unresolved -join ', '))
     }
   }
@@ -583,11 +639,14 @@ Install HTML Help Workshop or add hhc.exe to PATH.
   # Convert-ManifestGlobToRegex
   #-------------------------------------------------------------------------------
   function Convert-ManifestGlobToRegex {
+    <#
+        .SYNOPSIS
+        Converts the manifest into a regular expression to select files
+    #>
     param(
       [Parameter(Mandatory)]
       [string] $Pattern
     )
-
     $normalised = $Pattern.Replace('\', '/').TrimStart('/')
     $escaped = [regex]::Escape($normalised)
     $escaped = $escaped -replace '\\\*\\\*/', '(?:.*/)?'
@@ -600,23 +659,27 @@ Install HTML Help Workshop or add hhc.exe to PATH.
   # Get-ManifestSourceMatches
   #-------------------------------------------------------------------------------
   function Get-ManifestSourceMatches {
+    <#
+        .SYNOPSIS
+        Get all the file details that match the manifest
+    #>
     param(
       [Parameter(Mandatory)]
       [string] $DocsRoot,
       [Parameter(Mandatory)]
       [string] $Entry
     )
-
     $normalisedEntry = $Entry.Replace('\', '/').TrimStart('/')
     $hasWildcard = [WildcardPattern]::ContainsWildcardCharacters($normalisedEntry)
-    if (-not $hasWildcard) {
+    if (-not $hasWildcard) 
+    {
       $exactPath = Join-Path -Path $DocsRoot -ChildPath ($normalisedEntry -replace '/', '\')
-      if (Test-Path -LiteralPath $exactPath -PathType Leaf) {
+      if (Test-Path -LiteralPath $exactPath -PathType Leaf) 
+      {
         return ,(Get-Item -LiteralPath $exactPath)
       }
       return @()
     }
-
     $regex = Convert-ManifestGlobToRegex -Pattern $normalisedEntry
     return @(Get-ChildItem -LiteralPath $DocsRoot -File -Recurse |
       Where-Object {
@@ -629,6 +692,10 @@ Install HTML Help Workshop or add hhc.exe to PATH.
   # Resolve-DocumentationContenFile
   #-------------------------------------------------------------------------------
   function Resolve-DocumentationContentFile {
+    <#
+        .SYNOPSIS
+        Get all the indivual document content file names
+    #>
     param(
       [Parameter(Mandatory)]
       [string] $Root,
@@ -637,13 +704,14 @@ Install HTML Help Workshop or add hhc.exe to PATH.
       [Parameter(Mandatory)]
       [string] $Description
     )
-
     $docsRoot = [IO.Path]::GetFullPath((Join-Path -Path $Root -ChildPath 'docs'))
     $path = [IO.Path]::GetFullPath((Join-Path -Path $docsRoot -ChildPath ($RelativePath -replace '/', '\')))
-    if (-not $path.StartsWith($docsRoot, [StringComparison]::OrdinalIgnoreCase)) {
+    if (-not $path.StartsWith($docsRoot, [StringComparison]::OrdinalIgnoreCase)) 
+    {
       throw ('{0} escapes the docs directory: {1}' -f $Description, $RelativePath)
     }
-    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) 
+    {
       throw ('{0} was not found: {1}' -f $Description, $path)
     }
     return Get-Item -LiteralPath $path
@@ -652,29 +720,38 @@ Install HTML Help Workshop or add hhc.exe to PATH.
   # Get-DocumentationFiles
   #-------------------------------------------------------------------------------
   function Get-DocumentationFiles {
+    <#
+        .SYNOPSIS
+        Get all the document files
+    #>
     param(
       [Parameter(Mandatory)]
       [string] $Root,
       [Parameter(Mandatory)] 
       [PSCustomObject] $Manifest
     )
-
     $docsRoot = Join-Path -Path $Root -ChildPath 'docs'
     $files = New-Object -TypeName 'System.Collections.Generic.List[System.IO.FileInfo]'
     $seen = New-Object -TypeName 'System.Collections.Generic.HashSet[string]' -ArgumentList ([StringComparer]::OrdinalIgnoreCase)
-    foreach ($entry in @($Manifest.Sections)) {
-      if ([string]::IsNullOrWhiteSpace([string]$entry)) {
+    foreach ($entry in @($Manifest.Sections)) 
+    {
+      if ([string]::IsNullOrWhiteSpace([string]$entry)) 
+      {
         continue
       }
       $matches = @(Get-ManifestSourceMatches -DocsRoot $docsRoot -Entry ([string]$entry))
-      if ($matches.Count -eq 0) {
+      if ($matches.Count -eq 0) 
+      {
         throw ('Manifest source or pattern matched no files in {0}: docs/{1}' -f $Manifest.SourceName, $entry)
       }
-      foreach ($file in $matches) {
-        if ($file.Extension -ne '.md') {
+      foreach ($file in $matches) 
+      {
+        if ($file.Extension -ne '.md') 
+        {
           throw ('Manifest sections must resolve to Markdown files: {0}' -f $file.FullName)
         }
-        if ($seen.Add($file.FullName)) {
+        if ($seen.Add($file.FullName)) 
+        {
           $files.Add($file)
         }
       }
@@ -685,13 +762,16 @@ Install HTML Help Workshop or add hhc.exe to PATH.
   # Get-ManifestFrontMatterFiles
   #-------------------------------------------------------------------------------
   function Get-ManifestFrontMatterFiles {
+    <#
+        .SYNOPSIS
+        Get the title default matter (cover page, copyright, revision history
+    #>
     param(
       [Parameter(Mandatory)]
       [string] $Root,
       [Parameter(Mandatory)] 
       [PSCustomObject] $Manifest
     )
-
     $files = New-Object -TypeName 'System.Collections.Generic.List[System.IO.FileInfo]'
     foreach ($definition in @(
         @{ Name = 'Cover page'
@@ -700,8 +780,10 @@ Install HTML Help Workshop or add hhc.exe to PATH.
         Path = $Manifest.CopyrightPage },
         @{ Name = 'Revision history'
         Path = $Manifest.RevisionHistory }
-    )) {
-      if (-not [string]::IsNullOrWhiteSpace([string]$definition.Path)) {
+    )) 
+    {
+      if (-not [string]::IsNullOrWhiteSpace([string]$definition.Path)) 
+      {
         $file = Resolve-DocumentationContentFile -Root $Root -RelativePath ([string]$definition.Path) -Description $definition.Name
         $files.Add($file)
       }
@@ -712,60 +794,62 @@ Install HTML Help Workshop or add hhc.exe to PATH.
   # Remove-DocumentHeader
   #-------------------------------------------------------------------------------
   function Remove-DocumentHeader {
+    <#
+        .SYNOPSIS
+        Every doeument has an internal header, remove from the document
+    #>
     param(
       [Parameter(Mandatory)]
       [string] $Content
     )
-
     # Remove a UTF-8 BOM if the content was read from a file that contains one,
     # and retain the source newline convention when rebuilding the text.
     $text = $Content -replace '^\uFEFF', ''
     $newLine = if ($text.Contains("`r`n")) { "`r`n" } else { "`n" }
     [string[]] $lines = [regex]::Split($text, '\r\n|\n|\r')
-
     # Remove YAML front matter only when it is a complete block at the start of
     # the document. An unclosed block is left unchanged rather than discarding
     # the remainder of the document.
     $firstIndex = 0
-    while ($firstIndex -lt $lines.Count -and
-    [string]::IsNullOrWhiteSpace($lines[$firstIndex])) {
+    while ($firstIndex -lt $lines.Count -and [string]::IsNullOrWhiteSpace($lines[$firstIndex])) 
+    {
       $firstIndex++
     }
-
-    if ($firstIndex -lt $lines.Count -and
-    $lines[$firstIndex].Trim() -eq '---') {
+    if ($firstIndex -lt $lines.Count -and $lines[$firstIndex].Trim() -eq '---') 
+    {
       $closingIndex = $firstIndex + 1
-      while ($closingIndex -lt $lines.Count -and
-      $lines[$closingIndex].Trim() -ne '---') {
+      while ($closingIndex -lt $lines.Count -and $lines[$closingIndex].Trim() -ne '---') 
+      {
         $closingIndex++
       }
-
-      if ($closingIndex -lt $lines.Count) {
-        if (($closingIndex + 1) -lt $lines.Count) {
+      if ($closingIndex -lt $lines.Count) 
+      {
+        if (($closingIndex + 1) -lt $lines.Count) 
+        {
           $lines = @($lines[($closingIndex + 1)..($lines.Count - 1)])
-        } else {
+        } 
+        else 
+        {
           $lines = @()
         }
       }
     }
-
     # Locate the level-one document title. It is deliberately retained because
     # it becomes the section heading in the merged manual. Also support the old
     # layout where metadata starts at the first line without a title.
     $firstIndex = 0
-    while ($firstIndex -lt $lines.Count -and
-    [string]::IsNullOrWhiteSpace($lines[$firstIndex])) {
+    while ($firstIndex -lt $lines.Count -and [string]::IsNullOrWhiteSpace($lines[$firstIndex])) 
+    {
       $firstIndex++
     }
-
     $titleIndex = -1
     $cursor = $firstIndex
     if ($firstIndex -lt $lines.Count -and
-    $lines[$firstIndex] -match '^\s*#(?!#)\s+\S') {
+    $lines[$firstIndex] -match '^\s*#(?!#)\s+\S') 
+    {
       $titleIndex = $firstIndex
       $cursor = $titleIndex + 1
     }
-
     # Remove one or more leading Markdown metadata blocks. This covers:
     #   * metadata followed by a horizontal rule;
     #   * metadata with no horizontal rule;
@@ -773,91 +857,99 @@ Install HTML Help Workshop or add hhc.exe to PATH.
     #   * an additional metadata block after the horizontal rule.
     $metadataRemoved = $false
     $bodyStart = $cursor
-
-    while ($cursor -lt $lines.Count) {
+    while ($cursor -lt $lines.Count) 
+    {
       $probe = $cursor
-      while ($probe -lt $lines.Count -and
-      [string]::IsNullOrWhiteSpace($lines[$probe])) {
+      while ($probe -lt $lines.Count -and [string]::IsNullOrWhiteSpace($lines[$probe])) 
+      {
         $probe++
       }
-
-      if ($probe -ge $lines.Count) {
+      if ($probe -ge $lines.Count) 
+      {
         $bodyStart = $probe
         break
       }
-
-      if ($metadataRemoved -and $lines[$probe].Trim() -eq '---') {
+      if ($metadataRemoved -and $lines[$probe].Trim() -eq '---') 
+      {
         $cursor = $probe + 1
         $bodyStart = $cursor
         continue
       }
-
-      if ($lines[$probe] -notmatch '^\s*\*\*[^*\r\n]+:\*\*') {
+      if ($lines[$probe] -notmatch '^\s*\*\*[^*\r\n]+:\*\*') 
+      {
         $bodyStart = $probe
         break
       }
-
       $metadataRemoved = $true
       $cursor = $probe + 1
-
       # Continue to the blank line, horizontal rule or next Markdown heading.
       # This also removes a metadata value that wraps onto another line.
-      while ($cursor -lt $lines.Count -and
-        -not [string]::IsNullOrWhiteSpace($lines[$cursor]) -and
-        $lines[$cursor].Trim() -ne '---' -and
-      $lines[$cursor] -notmatch '^\s*#{1,6}\s+\S') {
+      while ($cursor -lt $lines.Count -and -not [string]::IsNullOrWhiteSpace($lines[$cursor]) -and
+      $lines[$cursor].Trim() -ne '---' -and $lines[$cursor] -notmatch '^\s*#{1,6}\s+\S') 
+      {
         $cursor++
       }
       $bodyStart = $cursor
     }
-
-    if (-not $metadataRemoved) {
+    if (-not $metadataRemoved) 
+    {
       return ([string]::Join($newLine, $lines)).Trim()
     }
-
     $outputLines = New-Object -TypeName 'System.Collections.Generic.List[string]'
-    if ($titleIndex -ge 0) {
-      for ($index = 0; $index -le $titleIndex; $index++) {
+    if ($titleIndex -ge 0) 
+    {
+      for ($index = 0; $index -le $titleIndex; $index++) 
+      {
         $outputLines.Add($lines[$index])
       }
-      if ($bodyStart -lt $lines.Count) {
+      if ($bodyStart -lt $lines.Count) 
+      {
         $outputLines.Add('')
       }
     }
-
-    for ($index = $bodyStart; $index -lt $lines.Count; $index++) {
+    for ($index = $bodyStart; $index -lt $lines.Count; $index++) 
+    {
       $outputLines.Add($lines[$index])
     }
-
     return ([string]::Join($newLine, $outputLines.ToArray())).Trim()
   }
   #-------------------------------------------------------------------------------
   # ConvertTo-YamlSingleQuotedString
   #-------------------------------------------------------------------------------
   function ConvertTo-YamlSingleQuotedString {
+    <#
+        .SYNOPSIS
+        Some header information is from YAML, convert to strings
+    #>
     param(
       [Parameter(Mandatory)]
       [AllowEmptyString()]
       [string] $Value
     )
-
     return "'" + $Value.Replace("'", "''") + "'"
   }
   #-------------------------------------------------------------------------------
   # Test-TrailingLandscapeBlock
   #-------------------------------------------------------------------------------
   function Test-TrailingLandscapeBlock {
+    <#
+        .SYNOPSIS
+        Remove trailing block after landscape
+    #>
     param(
       [Parameter(Mandatory)]
       [string] $Content
     )
-
     return $Content -match '(?ms):::\s*\{\.landscape\}.*?:::\s*$'
   }
   #-------------------------------------------------------------------------------
   # New-DocumentationTokens
   #-------------------------------------------------------------------------------
   function New-DocumentationTokens {
+    <#
+        .SYNOPSIS
+        Setp document tokens
+    #>
     param(
       [Parameter(Mandatory)] 
       [PSCustomObject]$Config,
@@ -866,8 +958,8 @@ Install HTML Help Workshop or add hhc.exe to PATH.
       [Parameter(Mandatory)]
       [string] $DocumentDate
     )
-
-    $author = if ($Manifest.Metadata.ContainsKey('author')) {
+    $author = if ($Manifest.Metadata.ContainsKey('author')) 
+    {
       [string]$Manifest.Metadata['author']
     } else {
       [string]$Config.author
@@ -884,7 +976,8 @@ Install HTML Help Workshop or add hhc.exe to PATH.
       documentId = [string]$Manifest.Id
       output = [string]$Manifest.Output
     }
-    foreach ($key in $Manifest.Metadata.Keys) {
+    foreach ($key in $Manifest.Metadata.Keys) 
+    {
       $tokens[[string]$key] = [string]$Manifest.Metadata[$key]
     }
     return $tokens
@@ -893,13 +986,17 @@ Install HTML Help Workshop or add hhc.exe to PATH.
   # Get-OutputBaseName
   #-------------------------------------------------------------------------------
   function Get-OutputBaseName {
+    <#
+        .SYNOPSIS
+        Get the basename for the output file
+    #>
     param(
       [Parameter(Mandatory)] 
       [PSCustomObject]$Manifest
     )
-
     $extension = [IO.Path]::GetExtension($Manifest.Output)
-    if ([string]::IsNullOrWhiteSpace($extension)) {
+    if ([string]::IsNullOrWhiteSpace($extension)) 
+    {
       return $Manifest.Output
     }
     return [IO.Path]::GetFileNameWithoutExtension($Manifest.Output)
@@ -908,13 +1005,16 @@ Install HTML Help Workshop or add hhc.exe to PATH.
   # New-DocumentInventory
   #-------------------------------------------------------------------------------
   function New-DocumentInventory {
+    <#
+        .SYNOPSIS
+        Build the document inventory
+    #>
     param(
       [Parameter(Mandatory)]
       [string] $Root,
       [Parameter(Mandatory)] 
       [PSCustomObject] $Manifest
     )
-
     $config = Read-DocumentationConfig -Root $Root
     $build = Join-Path -Path $Root -ChildPath $config.buildDirectory
     Assert-Directory -Path $build
@@ -928,35 +1028,40 @@ Install HTML Help Workshop or add hhc.exe to PATH.
     $lines.Add('| Order | Role | Document | First heading |')
     $lines.Add('|---:|---|---|---|')
     $position = 1
-
-    foreach ($file in @(Get-ManifestFrontMatterFiles -Root $Root -Manifest $Manifest)) {
+    foreach ($file in @(Get-ManifestFrontMatterFiles -Root $Root -Manifest $Manifest)) 
+    {
       $heading = Get-Content -LiteralPath $file.FullName -Encoding UTF8 |
       Where-Object { $_ -match '^#\s+\S' } |
       Select-Object -First 1
-      if ($null -eq $heading) {
+      if ($null -eq $heading) 
+      {
         $heading = '(No level-one heading)'
-      } else {
+      } 
+      else 
+      {
         $heading = $heading -replace '^#\s+', ''
       }
       $relative = $file.FullName.Substring($Root.Length).TrimStart('\', '/') -replace '\\', '/'
       $lines.Add(('| {0} | Front matter | [{1}](../../{2}) | {3} |' -f $position, $file.Name, $relative, $heading))
       $position++
     }
-
-    foreach ($file in @(Get-DocumentationFiles -Root $Root -Manifest $Manifest)) {
+    foreach ($file in @(Get-DocumentationFiles -Root $Root -Manifest $Manifest)) 
+    {
       $heading = Get-Content -LiteralPath $file.FullName -Encoding UTF8 |
       Where-Object { $_ -match '^#\s+\S' } |
       Select-Object -First 1
-      if ($null -eq $heading) {
+      if ($null -eq $heading) 
+      {
         $heading = '(No level-one heading)'
-      } else {
+      } 
+      else 
+      {
         $heading = $heading -replace '^#\s+', ''
       }
       $relative = $file.FullName.Substring($Root.Length).TrimStart('\', '/') -replace '\\', '/'
       $lines.Add(('| {0} | Section | [{1}](../../{2}) | {3} |' -f $position, $file.Name, $relative, $heading))
       $position++
     }
-
     $lines | Set-Content -LiteralPath $output -Encoding UTF8
     return $output
   }
@@ -964,32 +1069,41 @@ Install HTML Help Workshop or add hhc.exe to PATH.
   # Merge-Documentation
   #-------------------------------------------------------------------------------
   function Merge-Documentation {
+    <#
+        .SYNOPSIS
+        Merge all the files for the document
+    #>
     param(
       [Parameter(Mandatory)]
       [string] $Root,
       [Parameter(Mandatory)] 
       [PSCustomObject] $Manifest
     )
-
     $config = Read-DocumentationConfig -Root $Root
     $build = Join-Path -Path $Root -ChildPath $config.buildDirectory
     Assert-Directory -Path $build
     $output = Join-Path -Path $build -ChildPath ('{0}.md' -f (Get-OutputBaseName -Manifest $Manifest))
     $encoding = New-Object -TypeName System.Text.UTF8Encoding -ArgumentList ($false)
     $writer = New-Object -TypeName System.IO.StreamWriter -ArgumentList ($output, $false, $encoding)
-    try {
+    try 
+    {
       $documentDate = (Get-Date).ToString($config.dateFormat, [cultureinfo]::InvariantCulture)
-      $author = if ($Manifest.Metadata.ContainsKey('author')) {
+      $author = if ($Manifest.Metadata.ContainsKey('author')) 
+      {
         [string]$Manifest.Metadata['author']
-      } else {
+      } 
+      else 
+      {
         [string]$config.author
       }
-      $language = if ($Manifest.Metadata.ContainsKey('language')) {
+      $language = if ($Manifest.Metadata.ContainsKey('language')) 
+      {
         [string]$Manifest.Metadata['language']
-      } else {
+      } 
+      else 
+      {
         [string]$config.language
       }
-
       $writer.WriteLine('---')
       $writer.WriteLine('title: {0}' -f (ConvertTo-YamlSingleQuotedString -Value $Manifest.Title))
       $writer.WriteLine('author: {0}' -f (ConvertTo-YamlSingleQuotedString -Value $author))
@@ -1001,28 +1115,26 @@ Install HTML Help Workshop or add hhc.exe to PATH.
       $writer.WriteLine('opendata-content-start-new-page: {0}' -f $Manifest.ContentStartNewPage.ToString().ToLowerInvariant())
       $writer.WriteLine('---')
       $writer.WriteLine()
-
       $tokens = New-DocumentationTokens -Config $config -Manifest $Manifest -DocumentDate $documentDate
-      foreach ($frontMatterFile in @(Get-ManifestFrontMatterFiles -Root $Root -Manifest $Manifest)) {
+      foreach ($frontMatterFile in @(Get-ManifestFrontMatterFiles -Root $Root -Manifest $Manifest)) 
+      {
         $content = Get-Content -LiteralPath $frontMatterFile.FullName -Raw -Encoding UTF8
         $content = Convert-TemplateTokens -Content $content -Tokens $tokens
         Assert-NoUnresolvedTokens -Content $content -SourceName $frontMatterFile.FullName
         $writer.WriteLine($content.Trim())
         $writer.WriteLine()
       }
-
       if ($Manifest.GenerateToc) {
         $writer.WriteLine('::: {.document-toc}')
         $writer.WriteLine(':::')
         $writer.WriteLine()
       }
-
       $writer.WriteLine('::: {.document-content-start}')
       $writer.WriteLine(':::')
       $writer.WriteLine()
-
       $files = @(Get-DocumentationFiles -Root $Root -Manifest $Manifest)
-      for ($index = 0; $index -lt $files.Count; $index++) {
+      for ($index = 0; $index -lt $files.Count; $index++) 
+      {
         $file = $files[$index]
         $content = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8
         $content = Remove-DocumentHeader -Content $content
@@ -1030,12 +1142,15 @@ Install HTML Help Workshop or add hhc.exe to PATH.
         Assert-NoUnresolvedTokens -Content $content -SourceName $file.FullName
         $writer.WriteLine($content)
         $writer.WriteLine()
-        if ($index -lt ($files.Count - 1) -and -not (Test-TrailingLandscapeBlock -Content $content)) {
+        if ($index -lt ($files.Count - 1) -and -not (Test-TrailingLandscapeBlock -Content $content)) 
+        {
           $writer.WriteLine('\newpage')
           $writer.WriteLine()
         }
       }
-    } finally {
+    } 
+    finally 
+    {
       $writer.Dispose()
     }
     return $output
@@ -1044,6 +1159,10 @@ Install HTML Help Workshop or add hhc.exe to PATH.
   # Get-PandocResourcePath
   #-------------------------------------------------------------------------------
   function Get-PandocResourcePath {
+    <#
+        .SYNOPSIS
+        Get the pandoc resource file mainly for docx files
+    #>
     param(
       [Parameter(Mandatory)]
       [string] $Root,
@@ -1052,21 +1171,23 @@ Install HTML Help Workshop or add hhc.exe to PATH.
       [Parameter(Mandatory)] 
       [PSCustomObject] $Manifest
     )
-
     $paths = New-Object -TypeName 'System.Collections.Generic.List[string]'
     $seen = New-Object -TypeName 'System.Collections.Generic.HashSet[string]' -ArgumentList ([StringComparer]::OrdinalIgnoreCase)
     $files = @()
     $files += @(Get-ManifestFrontMatterFiles -Root $Root -Manifest $Manifest)
     $files += @(Get-DocumentationFiles -Root $Root -Manifest $Manifest)
-
-    foreach ($candidate in @($Build, $Root, (Join-Path -Path $Root -ChildPath 'docs'))) {
+    foreach ($candidate in @($Build, $Root, (Join-Path -Path $Root -ChildPath 'docs'))) 
+    {
       $fullPath = [IO.Path]::GetFullPath($candidate)
-      if ($seen.Add($fullPath)) {
+      if ($seen.Add($fullPath)) 
+      {
         $paths.Add($fullPath)
       }
     }
-    foreach ($file in $files) {
-      if ($null -ne $file -and $seen.Add($file.DirectoryName)) {
+    foreach ($file in $files) 
+    {
+      if ($null -ne $file -and $seen.Add($file.DirectoryName)) 
+      {
         $paths.Add($file.DirectoryName)
       }
     }
@@ -1076,6 +1197,10 @@ Install HTML Help Workshop or add hhc.exe to PATH.
   # Invoke-PlantUmlRender
   #-------------------------------------------------------------------------------
   function Invoke-PlantUmlRender {
+    <#
+        .SYNOPSIS
+        Convert PUML files into .svg and/or .png files
+    #>
     param(
       [Parameter(Mandatory)]
       [string] $Root,
@@ -1083,9 +1208,9 @@ Install HTML Help Workshop or add hhc.exe to PATH.
       [ValidateSet('svg', 'png')]
       [string] $OutputFormat
     )
-
     $renderer = Join-Path -Path $Root -ChildPath 'scripts\Convert-PlantUml.ps1'
-    if (-not (Test-Path -LiteralPath $renderer -PathType Leaf)) {
+    if (-not (Test-Path -LiteralPath $renderer -PathType Leaf)) 
+    {
       throw ('PlantUML renderer was not found: {0}' -f $renderer)
     }
     . $renderer
@@ -1095,147 +1220,192 @@ Install HTML Help Workshop or add hhc.exe to PATH.
   # Test-Documentation
   #-------------------------------------------------------------------------------
   function Test-Documentation {
+    <#
+        .SYNOPSIS
+        Check we have everything to build the documentation
+    #>
     param(
       [Parameter(Mandatory)][string] $Root,
       [switch] $WarningsAreErrors
     )
-
     $issues = New-Object -TypeName 'System.Collections.Generic.List[object]'
     $docsRoot = Join-Path -Path $Root -ChildPath 'docs'
     $config = Read-DocumentationConfig -Root $Root
-
-    try {
-      foreach ($asset in @($config.formattingFilter, $config.latexFormattingHeader, $config.htmlStylesheet, $config.highlightingTheme)) {
-        if ([string]::IsNullOrWhiteSpace($asset) -or -not (Test-Path -LiteralPath (Join-Path -Path $Root -ChildPath $asset) -PathType Leaf)) {
+    try 
+    {
+      foreach ($asset in @($config.formattingFilter, $config.latexFormattingHeader, $config.htmlStylesheet, $config.highlightingTheme)) 
+      {
+        if ([string]::IsNullOrWhiteSpace($asset) -or -not (Test-Path -LiteralPath (Join-Path -Path $Root -ChildPath $asset) -PathType Leaf)) 
+        {
           throw ('Documentation presentation asset missing: {0}' -f $asset)
         }
       }
       $manifests = @(Get-DocumentationManifests -Root $Root)
-      foreach ($manifest in $manifests) {
+      foreach ($manifest in $manifests) 
+      {
         $null = @(Get-ManifestFrontMatterFiles -Root $Root -Manifest $manifest)
         $null = @(Get-DocumentationFiles -Root $Root -Manifest $manifest)
-        if (-not [string]::IsNullOrWhiteSpace($manifest.Template)) {
+        if (-not [string]::IsNullOrWhiteSpace($manifest.Template)) 
+        {
           $templatePath = Join-Path -Path $Root -ChildPath ($manifest.Template -replace '/', '\')
-          if (-not (Test-Path -LiteralPath $templatePath -PathType Leaf)) {
+          if (-not (Test-Path -LiteralPath $templatePath -PathType Leaf)) 
+          {
             throw ('Word template was not found for {0}: {1}' -f $manifest.Id, $templatePath)
           }
         }
-        if ($manifest.TocDepth -lt 1 -or $manifest.TocDepth -gt 6) {
+        if ($manifest.TocDepth -lt 1 -or $manifest.TocDepth -gt 6) 
+        {
           throw ('tocDepth must be between 1 and 6 in {0}.' -f $manifest.SourceName)
         }
       }
-    } catch {
+    } 
+    catch 
+    {
       $issues.Add([pscustomobject]@{
           Severity = 'Error'
           File = (Join-Path -Path $Root -ChildPath $config.manifestDirectory)
           Message = $_.Exception.Message
       })
     }
-
     $buildRoot = [IO.Path]::GetFullPath((Join-Path -Path $Root -ChildPath $config.buildDirectory))
     $files = @(Get-ChildItem -LiteralPath $docsRoot -File -Recurse -Filter '*.md' |
       Where-Object {
         -not $_.FullName.StartsWith($buildRoot, [StringComparison]::OrdinalIgnoreCase)
-    })
-
+      }
+    )
     foreach ($file in $files) {
       $content = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8
-      if ($content -notmatch '(?m)^#\s+\S') {
+      if ($content -notmatch '(?m)^#\s+\S') 
+      {
         $issues.Add([pscustomobject]@{
             Severity = 'Error'
             File = $file.FullName
             Message = 'Missing level-one heading.'
-        })
+          }
+        )
       }
-      if ($content -match "`t") {
+      if ($content -match "`t") 
+      {
         $issues.Add([pscustomobject]@{
             Severity = 'Warning'
             File = $file.FullName
             Message = 'Tab character found.'
-        })
+          }
+        )
       }
-
-      foreach ($match in [regex]::Matches($content, '!?\[[^\]]*\]\(([^)#]+)(?:#[^)]+)?\)')) {
+      foreach ($match in [regex]::Matches($content, '!?\[[^\]]*\]\(([^)#]+)(?:#[^)]+)?\)')) 
+      {
         $target = $match.Groups[1].Value.Trim('<', '>')
-        if ($target -match '^(https?:|mailto:|#)' -or $target -match '\{\{[^}]+\}\}') {
+        if ($target -match '^(https?:|mailto:|#)' -or $target -match '\{\{[^}]+\}\}') 
+        {
           continue
         }
         $decoded = [uri]::UnescapeDataString($target)
         $linkPath = [IO.Path]::GetFullPath((Join-Path -Path $file.DirectoryName -ChildPath ($decoded -replace '/', '\')))
-        if (-not (Test-Path -LiteralPath $linkPath)) {
+        if (-not (Test-Path -LiteralPath $linkPath)) 
+        {
           $issues.Add([pscustomobject]@{
               Severity = 'Error'
               File = $file.FullName
               Message = ('Broken relative link: {0}' -f $target)
-          })
+            }
+          )
         }
       }
     }
-
     $canonicalSource = [IO.Path]::GetFullPath((Join-Path -Path $Root -ChildPath $config.diagramSourceDirectory))
     $legacyPuml = @(Get-ChildItem -LiteralPath (Join-Path -Path $Root -ChildPath 'docs\diagrams') -File -Recurse -Filter '*.puml' |
       Where-Object {
         -not [string]::Equals($_.DirectoryName, $canonicalSource, [StringComparison]::OrdinalIgnoreCase)
-    })
-    foreach ($file in $legacyPuml) {
+      }
+    )
+    foreach ($file in $legacyPuml) 
+    {
       $issues.Add([pscustomobject]@{
           Severity = 'Error'
           File = $file.FullName
           Message = ('PlantUML source is outside {0}.' -f $config.diagramSourceDirectory)
-      })
+        }
+      )
     }
-
     $diagramOutput = Join-Path -Path $Root -ChildPath $config.diagramOutputDirectory
     $sources = @(Get-ChildItem -LiteralPath $canonicalSource -File -Filter '*.puml')
     $rendered = @(Get-ChildItem -LiteralPath $diagramOutput -File -Filter '*.svg')
     $diagramIndex = Get-Content -LiteralPath (Join-Path -Path $Root -ChildPath 'docs/diagrams/README.md') -Raw -Encoding UTF8
-    foreach ($sourceFile in $sources) {
+    foreach ($sourceFile in $sources) 
+    {
       $diagramText = Get-Content -LiteralPath $sourceFile.FullName -Raw -Encoding UTF8
       $starts = [regex]::Matches($diagramText, '(?m)^@start(uml|wbs)[ \t]*\r?$')
       $ends = [regex]::Matches($diagramText, '(?m)^@end(uml|wbs)[ \t]*\r?$')
       if ($starts.Count -ne 1 -or $ends.Count -ne 1 -or
-      ($starts.Count -eq 1 -and $ends.Count -eq 1 -and $starts[0].Groups[1].Value -ne $ends[0].Groups[1].Value)) {
-        $issues.Add([pscustomobject]@{ Severity='Error'
+      ($starts.Count -eq 1 -and $ends.Count -eq 1 -and $starts[0].Groups[1].Value -ne $ends[0].Groups[1].Value)) 
+      {
+        $issues.Add([pscustomobject]@{ 
+            Severity='Error'
             File=$sourceFile.FullName
-        Message='Expected a single matching UML or WBS diagram.' })
+            Message='Expected a single matching UML or WBS diagram.' 
+          }
+        )
       }
-      if ($diagramText -notmatch '(?m)^!include _opendata-style\.iuml[ \t]*\r?$') {
-        $issues.Add([pscustomobject]@{ Severity='Error'
+      if ($diagramText -notmatch '(?m)^!include _opendata-style\.iuml[ \t]*\r?$') 
+      {
+        $issues.Add([pscustomobject]@{ 
+            Severity='Error'
             File=$sourceFile.FullName
-        Message='Missing shared diagram presentation include.' })
+            Message='Missing shared diagram presentation include.' 
+          }
+        )
       }
-      if ($diagramText -match '(?mi)^\s*!include(?:url|_once|_many)?\s+.*https?://') {
-        $issues.Add([pscustomobject]@{ Severity='Error'
+      if ($diagramText -match '(?mi)^\s*!include(?:url|_once|_many)?\s+.*https?://') 
+      {
+        $issues.Add([pscustomobject]@{ 
+            Severity='Error'
             File=$sourceFile.FullName
-        Message='Remote PlantUML includes are not permitted.' })
+            Message='Remote PlantUML includes are not permitted.' 
+          }
+        )
       }
       $image = Join-Path -Path $diagramOutput -ChildPath ($sourceFile.BaseName + '.svg')
-      if (-not (Test-Path -LiteralPath $image -PathType Leaf) -or (Get-Item -LiteralPath $image).Length -eq 0) {
-        $issues.Add([pscustomobject]@{ Severity='Error'
+      if (-not (Test-Path -LiteralPath $image -PathType Leaf) -or (Get-Item -LiteralPath $image).Length -eq 0) 
+      {
+        $issues.Add([pscustomobject]@{ 
+            Severity='Error'
             File=$sourceFile.FullName
-        Message='Missing or empty matching SVG. Render diagrams before validation.' })
+            Message='Missing or empty matching SVG. Render diagrams before validation.' 
+          }
+        )
       }
-      if ($diagramIndex -notmatch [regex]::Escape($sourceFile.Name)) {
-        $issues.Add([pscustomobject]@{ Severity='Error'
+      if ($diagramIndex -notmatch [regex]::Escape($sourceFile.Name)) 
+      {
+        $issues.Add([pscustomobject]@{ 
+            Severity='Error'
             File=$sourceFile.FullName
-        Message='Missing diagram index entry.' })
+            Message='Missing diagram index entry.' 
+          }
+        )
       }
     }
-    foreach ($image in $rendered) {
-      if (-not (Test-Path -LiteralPath (Join-Path -Path $canonicalSource -ChildPath ($image.BaseName + '.puml')) -PathType Leaf)) {
-        $issues.Add([pscustomobject]@{ Severity='Error'
+    foreach ($image in $rendered) 
+    {
+      if (-not (Test-Path -LiteralPath (Join-Path -Path $canonicalSource -ChildPath ($image.BaseName + '.puml')) -PathType Leaf)) 
+      {
+        $issues.Add([pscustomobject]@{ 
+            Severity='Error'
             File=$image.FullName
-        Message='Orphaned SVG without canonical PlantUML source.' })
+            Message='Orphaned SVG without canonical PlantUML source.' 
+          }
+        )
       }
     }
-
-    if ($issues.Count -gt 0) {
-      $issues | Format-Table -AutoSize | Out-String | Write-Output
+    if ($issues.Count -gt 0) 
+    {
+      $issues | Select-Object -Property * | Out-String | Write-Output
     }
     $errors = @($issues | Where-Object Severity -eq 'Error').Count
     $warnings = @($issues | Where-Object Severity -eq 'Warning').Count
     Write-Output -InputObject ('Documentation validation completed: {0} error(s), {1} warning(s).' -f $errors, $warnings)
-    if ($errors -gt 0 -or ($WarningsAreErrors -and $warnings -gt 0)) {
+    if ($errors -gt 0 -or ($WarningsAreErrors -and $warnings -gt 0)) 
+    {
       throw 'Documentation validation failed.'
     }
   }
@@ -1243,58 +1413,84 @@ Install HTML Help Workshop or add hhc.exe to PATH.
   # Convert-SvgAssetsForPdf
   #-------------------------------------------------------------------------------
   function Convert-SvgAssetsForPdf {
-    param([Parameter(Mandatory)][string] $Root)
-
+    <#
+        .SYNOPSIS
+        PDF Files cannot include .svg files, so they need to be converted
+    #>
+    param(
+      [Parameter(Mandatory)]
+      [string] $Root
+    )
     $config = Read-DocumentationConfig -Root $Root
     $diagramDirectory = Join-Path -Path $Root -ChildPath $config.diagramOutputDirectory
     $svgFiles = @(Get-ChildItem -LiteralPath $diagramDirectory -File -Filter '*.svg')
-    if ($svgFiles.Count -eq 0) {
+    if ($svgFiles.Count -eq 0) 
+    {
       return
     }
-
     $rsvg = Get-Command -Name 'rsvg-convert' -ErrorAction SilentlyContinue
     $inkscape = Get-Command -Name 'inkscape' -ErrorAction SilentlyContinue
-    if ($null -eq $rsvg -and $null -eq $inkscape) {
+    if ($null -eq $rsvg -and $null -eq $inkscape) 
+    {
       throw "PDF output with SVG diagrams requires 'rsvg-convert' or 'inkscape'."
     }
-
-    foreach ($svg in $svgFiles) {
+    foreach ($svg in $svgFiles) 
+    {
       $pdf = Join-Path -Path $diagramDirectory -ChildPath ('{0}.pdf' -f $svg.BaseName)
       if ((Test-Path -LiteralPath $pdf -PathType Leaf) -and
-      (Get-Item -LiteralPath $pdf).LastWriteTimeUtc -ge $svg.LastWriteTimeUtc) {
+      (Get-Item -LiteralPath $pdf).LastWriteTimeUtc -ge $svg.LastWriteTimeUtc) 
+      {
         continue
       }
       # Never leave a failed conversion in the timestamp-based PDF cache.
-      $temporaryPdf = Join-Path -Path $diagramDirectory -ChildPath (
-        '.{0}.{1}.partial.pdf' -f $svg.BaseName, [guid]::NewGuid().ToString('N'))
-      try {
+      $temporaryPdf = Join-Path -Path $diagramDirectory -ChildPath ('.{0}.{1}.partial.pdf' -f $svg.BaseName, [guid]::NewGuid().ToString('N'))
+      try 
+      {
         $timeout = [int](Get-ObjectProperty -Object $config -Name 'svgConversionTimeoutSeconds' -DefaultValue 120)
-        if ($null -ne $rsvg) {
-          Invoke-DocumentationNativeCommand -Executable $rsvg.Path `
-            -Arguments @('-f', 'pdf', '-o', $temporaryPdf, $svg.FullName) `
-            -Context ('Convert SVG asset {0}' -f $svg.FullName) `
-            -TimeoutSeconds $timeout
-        } else {
-          Invoke-DocumentationNativeCommand -Executable $inkscape.Path `
-            -Arguments @($svg.FullName, '--export-type=pdf', ('--export-filename={0}' -f $temporaryPdf), '--export-area-drawing') `
-            -Context ('Convert SVG asset {0}' -f $svg.FullName) `
-            -TimeoutSeconds $timeout
+        if ($null -ne $rsvg) 
+        {
+          $Parameters = @{
+            Executable = $rsvg.Path 
+            Arguments = @('-f', 'pdf', '-o', $temporaryPdf, $svg.FullName) 
+            Context = ('Convert SVG asset {0}' -f $svg.FullName) 
+            TimeoutSeconds = $timeout
+          }
+        } 
+        else 
+        {
+          $Parameters = @{
+            Executable = $inkscape.Path 
+            Arguments = @($svg.FullName, '--export-type=pdf', ('--export-filename={0}' -f $temporaryPdf), '--export-area-drawing') 
+            Context = ('Convert SVG asset {0}' -f $svg.FullName) 
+            TimeoutSeconds = $timeout
+          }
         }
+        Invoke-DocumentationNativeCommand @Parameters
         if (-not (Test-Path -LiteralPath $temporaryPdf -PathType Leaf) -or
-            (Get-Item -LiteralPath $temporaryPdf).Length -eq 0) {
+        (Get-Item -LiteralPath $temporaryPdf).Length -eq 0) 
+        {
           throw ('Unable to create the PDF diagram asset: {0}' -f $pdf)
         }
-        if (Test-Path -LiteralPath $pdf -PathType Leaf) {
+        if (Test-Path -LiteralPath $pdf -PathType Leaf) 
+        {
           [IO.File]::Replace($temporaryPdf, $pdf, [System.Management.Automation.Language.NullString]::Value)
-        } else {
+        } 
+        else 
+        {
           [IO.File]::Move($temporaryPdf, $pdf)
         }
-      } finally {
-        if (Test-Path -LiteralPath $temporaryPdf -PathType Leaf) {
-          try {
+      } 
+      finally 
+      {
+        if (Test-Path -LiteralPath $temporaryPdf -PathType Leaf) 
+        {
+          try 
+          {
             Remove-Item -LiteralPath $temporaryPdf -Force -ErrorAction Stop
-          } catch {
-            Write-Warning ('Unable to remove incomplete PDF asset {0}: {1}' -f $temporaryPdf, $_.Exception.Message)
+          } 
+          catch 
+          {
+            Write-Warning -Message ('Unable to remove incomplete PDF asset {0}: {1}' -f $temporaryPdf, $_.Exception.Message)
           }
         }
       }
@@ -1307,7 +1503,6 @@ Install HTML Help Workshop or add hhc.exe to PATH.
     <#
         .SYNOPSIS
         Removes characters that are not permitted in XML 1.0 documents.
-
         .DESCRIPTION
         Pandoc can preserve control characters from source Markdown or generated
         metadata in a DOCX XML part. System.Xml.XmlDocument rejects those
@@ -1318,24 +1513,18 @@ Install HTML Help Workshop or add hhc.exe to PATH.
       [Parameter(Mandatory)]
       [AllowEmptyString()]
       [string] $Content,
-
       [Parameter(Mandatory)]
       [string] $PartName
     )
-
     if ([string]::IsNullOrEmpty($Content)) {
       return $Content
     }
-
     $invalidXmlPattern = '[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]'
-    $invalidCharacters = [regex]::Matches(
-      $Content,
-    $invalidXmlPattern)
-
-    if ($invalidCharacters.Count -eq 0) {
+    $invalidCharacters = [regex]::Matches($Content,$invalidXmlPattern)
+    if ($invalidCharacters.Count -eq 0)
+    {
       return $Content
     }
-
     $characterCodes = @(
       $invalidCharacters |
       ForEach-Object {
@@ -1343,25 +1532,22 @@ Install HTML Help Workshop or add hhc.exe to PATH.
       } |
       Select-Object -Unique
     )
-
-    Write-Warning -Message (
-      'Removed {0} invalid XML character(s) ({1}) from {2}.' -f
-      $invalidCharacters.Count,
-      ($characterCodes -join ', '),
-    $PartName)
-
-    return [regex]::Replace(
-      $Content,
-      $invalidXmlPattern,
-    '')
+    Write-Warning -Message ( 'Removed {0} invalid XML character(s) ({1}) from {2}.' -f $invalidCharacters.Count,
+    ($characterCodes -join ', '), $PartName)
+    return [regex]::Replace($Content,$invalidXmlPattern,'')
   }
-
   #--------------------------------------------------------------------------------
   # Set-DocxFieldRefresh
   #--------------------------------------------------------------------------------
   function Set-DocxFieldRefresh {
-    param([Parameter(Mandatory)][string] $Path)
-
+    <#
+        .SYNOPSIS
+        When document is opened in word TOC willbe refrehed
+    #>
+    param(
+      [Parameter(Mandatory)]
+      [string] $Path
+    )
     Add-Type -AssemblyName System.IO.Compression
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $wordNamespace = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
@@ -1374,29 +1560,36 @@ Install HTML Help Workshop or add hhc.exe to PATH.
       $stream,
       [IO.Compression.ZipArchiveMode]::Update,
     $false)
-    try {
+    try 
+    {
       $entry = $archive.GetEntry('word/settings.xml')
-      if ($null -eq $entry) {
+      if ($null -eq $entry) 
+      {
         throw ('The DOCX package does not contain word/settings.xml: {0}' -f $Path)
       }
-
       $entryStream = $entry.Open()
-      try {
+      try 
+      {
         $reader = New-Object -TypeName System.IO.StreamReader -ArgumentList (
           $entryStream,
           [Text.Encoding]::UTF8,
           $true,
           4096,
         $true)
-        try {
+        try 
+        {
           $settingsXml = $reader.ReadToEnd()
           $settingsXml = Remove-InvalidXmlCharacters `
           -Content $settingsXml `
           -PartName 'word/settings.xml'
-        } finally {
+        } 
+        finally 
+        {
           $reader.Dispose()
         }
-      } finally {
+      } 
+      finally 
+      {
         $entryStream.Dispose()
       }
       $xml = New-Object -TypeName System.Xml.XmlDocument
@@ -1405,54 +1598,68 @@ Install HTML Help Workshop or add hhc.exe to PATH.
       $namespaces = New-Object -TypeName System.Xml.XmlNamespaceManager -ArgumentList ($xml.NameTable)
       $namespaces.AddNamespace('w', $wordNamespace)
       $settingsNode = $xml.SelectSingleNode('/w:settings', $namespaces)
-      if ($null -eq $settingsNode) {
+      if ($null -eq $settingsNode) 
+      {
         throw ('The DOCX settings could not be read: {0}' -f $Path)
       }
       $updateFields = $settingsNode.SelectSingleNode('./w:updateFields', $namespaces)
-      if ($null -eq $updateFields) {
+      if ($null -eq $updateFields) 
+      {
         $updateFields = $xml.CreateElement('w', 'updateFields', $wordNamespace)
         $null = $settingsNode.PrependChild($updateFields)
       }
-      $null = $updateFields.SetAttribute('val', $wordNamespace, 'true')
-      
+      $null = $updateFields.SetAttribute('val', $wordNamespace, 'true')   
       $entryStream = $entry.Open()
-      try {
+      try 
+      {
         $entryStream.SetLength(0)
         $writerSettings = New-Object -TypeName System.Xml.XmlWriterSettings
         $writerSettings.Encoding = New-Object -TypeName System.Text.UTF8Encoding -ArgumentList ($false)
         $writerSettings.Indent = $false
         $writer = [Xml.XmlWriter]::Create($entryStream, $writerSettings)
-        try {
+        try 
+        {
           $xml.Save($writer)
-        } finally {
+        } 
+        finally 
+        {
           $writer.Dispose()
         }
-      } finally {
+      } 
+      finally 
+      {
         $entryStream.Dispose()
       }
-    } finally {
+    } 
+    finally 
+    {
       $archive.Dispose()
       $stream.Dispose()
     }
-
     Write-Output -InputObject 'Configured Word to refresh document fields when the DOCX is opened.'
   }
-
   #--------------------------------------------------------------------------------
   # Set-DocxPageLayout
   #--------------------------------------------------------------------------------
   function Set-DocxPageLayout {
+    <#
+        .SYNOPSIS
+        Change page layout tolandscape for larger images
+    #>
     param(
-      [Parameter(Mandatory)][string] $Path,
-      [Parameter(Mandatory)][double] $PortraitWidthCm,
-      [Parameter(Mandatory)][double] $PortraitHeightCm,
-      [Parameter(Mandatory)][double] $LandscapeWidthCm,
-      [Parameter(Mandatory)][double] $LandscapeHeightCm
+      [Parameter(Mandatory)]
+      [string] $Path,
+      [Parameter(Mandatory)]
+      [double] $PortraitWidthCm,
+      [Parameter(Mandatory)]
+      [double] $PortraitHeightCm,
+      [Parameter(Mandatory)]
+      [double] $LandscapeWidthCm,
+      [Parameter(Mandatory)]
+      [double] $LandscapeHeightCm
     )
-
     Add-Type -AssemblyName System.IO.Compression
     Add-Type -AssemblyName System.IO.Compression.FileSystem
-
     $wordNamespace = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
     $drawingNamespace = 'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing'
     $drawingMlNamespace = 'http://schemas.openxmlformats.org/drawingml/2006/main'
@@ -1465,33 +1672,36 @@ Install HTML Help Workshop or add hhc.exe to PATH.
       $stream,
       [IO.Compression.ZipArchiveMode]::Update,
     $false)
-
-    try {
+    try 
+    {
       $entry = $archive.GetEntry('word/document.xml')
-      if ($null -eq $entry) {
+      if ($null -eq $entry) 
+      {
         throw ('The DOCX package does not contain word/document.xml: {0}' -f $Path)
       }
-
       $entryStream = $entry.Open()
-      try {
+      try 
+      {
         $reader = New-Object -TypeName System.IO.StreamReader -ArgumentList (
           $entryStream,
           [Text.Encoding]::UTF8,
           $true,
           4096,
         $true)
-        try {
+        try 
+        {
           $documentXml = $reader.ReadToEnd()
-          $documentXml = Remove-InvalidXmlCharacters `
-          -Content $documentXml `
-          -PartName 'word/document.xml'
-        } finally {
+          $documentXml = Remove-InvalidXmlCharacters -Content $documentXml -PartName 'word/document.xml'
+        } 
+        finally 
+        {
           $reader.Dispose()
         }
-      } finally {
+      } 
+      finally 
+      {
         $entryStream.Dispose()
       }
-
       $xml = New-Object -TypeName System.Xml.XmlDocument
       $xml.PreserveWhitespace = $true
       $xml.LoadXml($documentXml)
@@ -1500,80 +1710,83 @@ Install HTML Help Workshop or add hhc.exe to PATH.
       $namespaces.AddNamespace('wp', $drawingNamespace)
       $namespaces.AddNamespace('a', $drawingMlNamespace)
       $body = $xml.SelectSingleNode('/w:document/w:body', $namespaces)
-      if ($null -eq $body) {
+      if ($null -eq $body) 
+      {
         throw ('The DOCX document body could not be read: {0}' -f $Path)
       }
-
       $sectionImages =
       New-Object -TypeName 'System.Collections.Generic.List[System.Xml.XmlElement]'
       $resized = 0
-
-      foreach ($child in @($body.ChildNodes)) {
-        foreach ($inline in @($child.SelectNodes('.//wp:inline', $namespaces))) {
+      foreach ($child in @($body.ChildNodes)) 
+      {
+        foreach ($inline in @($child.SelectNodes('.//wp:inline', $namespaces))) 
+        {
           $sectionImages.Add($inline)
         }
-
-        $sectionProperties = if (
-          $child.LocalName -eq 'sectPr' -and
-        $child.NamespaceURI -eq $wordNamespace) {
+        $sectionProperties = if ( $child.LocalName -eq 'sectPr' -and $child.NamespaceURI -eq $wordNamespace) 
+        {
           $child
-        } else {
+        } 
+        else 
+        {
           $child.SelectSingleNode('.//w:sectPr', $namespaces)
         }
-        if ($null -eq $sectionProperties) {
+        if ($null -eq $sectionProperties) 
+        {
           continue
         }
-
-        $pageSize =
-        $sectionProperties.SelectSingleNode('./w:pgSz', $namespaces)
+        $pageSize = $sectionProperties.SelectSingleNode('./w:pgSz', $namespaces)
         $landscape = $false
-        if ($null -ne $pageSize) {
-          $orientation =
-          $pageSize.GetAttribute('orient', $wordNamespace)
+        if ($null -ne $pageSize) 
+        {
+          $orientation = $pageSize.GetAttribute('orient', $wordNamespace)
           $width = $pageSize.GetAttribute('w', $wordNamespace)
           $height = $pageSize.GetAttribute('h', $wordNamespace)
-          $landscape = $orientation -eq 'landscape' -or
-          ([long]$width -gt [long]$height)
+          $landscape = $orientation -eq 'landscape' -or ([long]$width -gt [long]$height)
         }
-
         $widthCm = if ($landscape) {
           $LandscapeWidthCm
-        } else {
+        } 
+        else 
+        {
           $PortraitWidthCm
         }
-        $heightCm = if ($landscape) {
+        $heightCm = if ($landscape) 
+        {
           $LandscapeHeightCm
-        } else {
+        } 
+        else 
+        {
           $PortraitHeightCm
         }
         $maximumWidth = [long][Math]::Round($widthCm * 360000.0)
         $maximumHeight = [long][Math]::Round($heightCm * 360000.0)
-
-        foreach ($inline in @($sectionImages)) {
+        foreach ($inline in @($sectionImages)) 
+        {
           $extent = $inline.SelectSingleNode('./wp:extent', $namespaces)
-          if ($null -eq $extent) {
+          if ($null -eq $extent) 
+          {
             continue
           }
           $oldWidth = [double]$extent.GetAttribute('cx')
           $oldHeight = [double]$extent.GetAttribute('cy')
-          if ($oldWidth -le 0 -or $oldHeight -le 0) {
+          if ($oldWidth -le 0 -or $oldHeight -le 0) 
+          {
             continue
           }
-
           $targetWidth = $maximumWidth
           $targetHeight =
           [long][Math]::Round($oldHeight * $targetWidth / $oldWidth)
-          if ($targetHeight -gt $maximumHeight) {
+          if ($targetHeight -gt $maximumHeight) 
+          {
             $targetHeight = $maximumHeight
-            $targetWidth =
-            [long][Math]::Round(
-            $oldWidth * $targetHeight / $oldHeight)
+            $targetWidth = [long][Math]::Round( $oldWidth * $targetHeight / $oldHeight)
           }
           $extent.SetAttribute('cx', [string]$targetWidth)
           $extent.SetAttribute('cy', [string]$targetHeight)
-          $shapeExtent =
-          $inline.SelectSingleNode('.//a:xfrm/a:ext', $namespaces)
-          if ($null -ne $shapeExtent) {
+          $shapeExtent = $inline.SelectSingleNode('.//a:xfrm/a:ext', $namespaces)
+          if ($null -ne $shapeExtent) 
+          {
             $shapeExtent.SetAttribute('cx', [string]$targetWidth)
             $shapeExtent.SetAttribute('cy', [string]$targetHeight)
           }
@@ -1581,86 +1794,80 @@ Install HTML Help Workshop or add hhc.exe to PATH.
         }
         $sectionImages.Clear()
       }
-
       $entryStream = $entry.Open()
-      try {
+      try
+      {
         $entryStream.SetLength(0)
         $settings = New-Object -TypeName System.Xml.XmlWriterSettings
         $settings.Encoding = New-Object -TypeName System.Text.UTF8Encoding -ArgumentList ($false)
         $settings.Indent = $false
         $writer = [Xml.XmlWriter]::Create($entryStream, $settings)
-        try {
+        try 
+        {
           $xml.Save($writer)
-        } finally {
+        } 
+        finally 
+        {
           $writer.Dispose()
         }
-      } finally {
+      } 
+      finally 
+      {
         $entryStream.Dispose()
       }
-    } finally {
+    } 
+    finally 
+    {
       $archive.Dispose()
       $stream.Dispose()
     }
-
     Write-Output -InputObject ('Sized {0} DOCX image(s) to fit their A4 section.' -f $resized)
   }
   #-------------------------------------------------------------------------------
   # Publish-CompiledHtmlHelp
   #-------------------------------------------------------------------------------
   function Publish-CompiledHtmlHelp {
+    <#
+        .SYNOPSIS
+        Converts help to HTML format
+    #>
     [CmdletBinding()]
     param(
       [Parameter(Mandatory)]
       [string] $Root,
-
       [Parameter(Mandatory)]
       [PSCustomObject] $Manifest,
-
       [Parameter(Mandatory)]
       [string] $Manual,
-
       [Parameter(Mandatory)]
       [string] $ResourcePath,
-
       [Parameter(Mandatory)]
       [string] $Output
     )
-
     $config = Read-DocumentationConfig -Root $Root
     $css = Join-Path -Path $Root -ChildPath $config.htmlStylesheet
     $theme = Join-Path -Path $Root -ChildPath $config.highlightingTheme
     $compiler = Get-HtmlHelpCompiler
-    $contentsFilter = Join-Path $Root 'docs/_filters/chm-contents.lua'
-    if (-not (Test-Path -LiteralPath $contentsFilter -PathType Leaf)) {
+    $contentsFilter = Join-Path -Path $Root -ChildPath 'docs/_filters/chm-contents.lua'
+    if (-not (Test-Path -LiteralPath $contentsFilter -PathType Leaf)) 
+    {
       throw ('CHM contents filter was not found: {0}' -f $contentsFilter)
     }
-
     $build = Join-Path -Path $Root -ChildPath $config.buildDirectory
     $baseName = Get-OutputBaseName -Manifest $Manifest
-
     # Keep the intermediate HTML Help files separate from the normal build
     # products.
     $safeId = $Manifest.Id -replace '[^A-Za-z0-9._-]', '-'
-    $helpDirectory = Join-Path -Path $build -ChildPath (
-    'help\{0}' -f $safeId)
-
-    if (Test-Path -LiteralPath $helpDirectory -PathType Container) {
+    $helpDirectory = Join-Path -Path $build -ChildPath ('help\{0}' -f $safeId)
+    if (Test-Path -LiteralPath $helpDirectory -PathType Container) 
+    {
       Remove-Item -LiteralPath $helpDirectory -Recurse -Force
     }
-
-    $null = New-Item `
-    -ItemType Directory `
-    -Path $helpDirectory `
-    -Force
-
+    $null = New-Item -ItemType Directory -Path $helpDirectory -Force
     $topicFile = Join-Path -Path $helpDirectory -ChildPath 'index.htm'
-    $contentsFile = Join-Path -Path $helpDirectory -ChildPath (
-    '{0}.hhc' -f $baseName)
-    $projectFile = Join-Path -Path $helpDirectory -ChildPath (
-    '{0}.hhp' -f $baseName)
-    $compiledFile = Join-Path -Path $helpDirectory -ChildPath (
-    '{0}.chm' -f $baseName)
-
+    $contentsFile = Join-Path -Path $helpDirectory -ChildPath ('{0}.hhc' -f $baseName)
+    $projectFile = Join-Path -Path $helpDirectory -ChildPath ('{0}.hhp' -f $baseName)
+    $compiledFile = Join-Path -Path $helpDirectory -ChildPath ('{0}.chm' -f $baseName)
     # -------------------------------------------------------------------------
     # Markdown -> HTML
     # -------------------------------------------------------------------------
@@ -1681,34 +1888,32 @@ Install HTML Help Workshop or add hhc.exe to PATH.
       '--output',
       $topicFile
     )
-
     # The CHM Contents pane provides navigation; do not duplicate it in the topic.
-
-    if ($Manifest.NumberHeadings) {
+    if ($Manifest.NumberHeadings) 
+    {
       $arguments += '--number-sections'
     }
-
-    Write-Output -InputObject (
-    'Generating HTML Help topic for {0}' -f $Manifest.Title)
-
-    Invoke-DocumentationNativeCommand -Executable 'pandoc' `
-    -Arguments $arguments `
-    -Context ('Generate HTML Help topic for {0}' -f $Manifest.Id) `
-            -TimeoutSeconds ([int](Get-ObjectProperty -Object $config -Name 'processTimeoutSeconds' -DefaultValue 300))
-
-    if (-not (Test-Path -LiteralPath $topicFile -PathType Leaf)) {
+    Write-Output -InputObject ('Generating HTML Help topic for {0}' -f $Manifest.Title)
+    $Parameters = @{
+      Executable = 'pandoc' 
+      Arguments = $arguments 
+      Context = ('Generate HTML Help topic for {0}' -f $Manifest.Id) 
+      TimeoutSeconds = ([int](Get-ObjectProperty -Object $config -Name 'processTimeoutSeconds' -DefaultValue 300))
+    }
+    Invoke-DocumentationNativeCommand @Parameters
+    if (-not (Test-Path -LiteralPath $topicFile -PathType Leaf)) 
+    {
       throw ('HTML Help topic was not created: {0}' -f $topicFile)
     }
-
     # -------------------------------------------------------------------------
     # Contents file (.hhc) is generated by the same Pandoc invocation,
     # using its parsed headings and identifiers rather than guessed slugs.
     # -------------------------------------------------------------------------
     if (-not (Test-Path -LiteralPath $contentsFile -PathType Leaf) -or
-        (Get-Item -LiteralPath $contentsFile).Length -eq 0) {
+    (Get-Item -LiteralPath $contentsFile).Length -eq 0) 
+    {
       throw ('HTML Help contents file was not created: {0}' -f $contentsFile)
     }
-
     # -------------------------------------------------------------------------
     # HTML Help project (.hhp)
     # -------------------------------------------------------------------------
@@ -1725,22 +1930,15 @@ Install HTML Help Workshop or add hhc.exe to PATH.
       '[FILES]'
       'index.htm'
     )
-
-    $project | Set-Content `
-    -LiteralPath $projectFile `
-    -Encoding ASCII
-
+    $project | Set-Content -LiteralPath $projectFile -Encoding ASCII
     # -------------------------------------------------------------------------
     # Compile CHM
     # -------------------------------------------------------------------------
-    Write-Output -InputObject (
-    'Compiling HTML Help using {0}' -f $compiler)
-
+    Write-Output -InputObject ('Compiling HTML Help using {0}' -f $compiler)
     Write-Output -InputObject 'HTML Help project files:'
     Write-Output -InputObject ('  Project : {0}' -f $projectFile)
     Write-Output -InputObject ('  Contents: {0}' -f $contentsFile)
     Write-Output -InputObject ('  Topic   : {0}' -f $topicFile)
-
     Write-Verbose -Message '----- HHP -----'
     Get-Content -LiteralPath $projectFile |
     ForEach-Object { Write-Verbose -Message $_ }
@@ -1760,28 +1958,25 @@ Install HTML Help Workshop or add hhc.exe to PATH.
 
     # Do not rely solely on hhc.exe's process return value.  Verify that the
     # requested CHM was actually produced.
-    if (-not (Test-Path -LiteralPath $compiledFile -PathType Leaf)) {
-      throw (
-        'HTML Help compiler did not create the expected CHM file: {0}' -f
-      $compiledFile)
+    if (-not (Test-Path -LiteralPath $compiledFile -PathType Leaf)) 
+    {
+      throw ( 'HTML Help compiler did not create the expected CHM file: {0}' -f $compiledFile)
     }
-
     $compiledSize = (Get-Item -LiteralPath $compiledFile).Length
-
-    if ($compiledSize -eq 0) {
-      throw ('HTML Help compiler created an empty CHM file: {0}' -f
-      $compiledFile)
+    if ($compiledSize -eq 0) 
+    {
+      throw ('HTML Help compiler created an empty CHM file: {0}' -f $compiledFile)
     }
-
-    Copy-Item `
-    -LiteralPath $compiledFile `
-    -Destination $Output `
-    -Force
+    Copy-Item -LiteralPath $compiledFile -Destination $Output -Force
   }
   #-------------------------------------------------------------------------------
   # Publish-Document
   #-------------------------------------------------------------------------------
   function Publish-Document {
+    <#
+        .SYNOPSIS
+        Create the document
+    #>
     param(
       [Parameter(Mandatory)]
       [string] $Root,
@@ -1793,19 +1988,19 @@ Install HTML Help Workshop or add hhc.exe to PATH.
       [AllowNull()]
       [string] $DocxReference
     )
-
     $config = Read-DocumentationConfig -Root $Root
-    if ($Manifest.IncludeInventory) {
+    if ($Manifest.IncludeInventory) 
+    {
       $inventory = New-DocumentInventory -Root $Root -Manifest $Manifest
-      $null = Write-Output -InputObject ('Created source inventory {0}' -f (Split-Path -Path $inventory -Leaf))
+      Write-Output -InputObject ('Created source inventory {0}' -f (Split-Path -Path $inventory -Leaf))
     }
 
     $manual = Merge-Documentation -Root $Root -Manifest $Manifest
-    if ($OutputFormat -eq 'None') {
-      $null = Write-Output -InputObject ('Created {0}' -f (Split-Path -Path $manual -Leaf))
+    if ($OutputFormat -eq 'None') 
+    {
+      Write-Output -InputObject ('Created {0}' -f (Split-Path -Path $manual -Leaf))
       return
     }
-
     Assert-Command -Name 'pandoc'
     $build = Join-Path -Path $Root -ChildPath $config.buildDirectory
     $resourcePath = Get-PandocResourcePath -Root $Root -Build $build -Manifest $Manifest
@@ -1817,13 +2012,13 @@ Install HTML Help Workshop or add hhc.exe to PATH.
     $css = Join-Path -Path $Root -ChildPath $config.htmlStylesheet
     $theme = Join-Path -Path $Root -ChildPath $config.highlightingTheme
     $docxFormatting = Join-Path -Path $Root -ChildPath 'scripts/Set-DocumentationDocxFormatting.ps1'
-
-    foreach ($requiredFilter in @($tocFilter, $landscapeFilter, $formattingFilter, $formattingHeader, $css, $theme, $docxFormatting)) {
-      if (-not (Test-Path -LiteralPath $requiredFilter -PathType Leaf)) {
+    foreach ($requiredFilter in @($tocFilter, $landscapeFilter, $formattingFilter, $formattingHeader, $css, $theme, $docxFormatting)) 
+    {
+      if (-not (Test-Path -LiteralPath $requiredFilter -PathType Leaf)) 
+      {
         throw ('Documentation presentation asset was not found: {0}' -f $requiredFilter)
       }
     }
-
     $baseArgs = @(
       $manual,
       '--from=markdown+yaml_metadata_block+pipe_tables+fenced_divs+link_attributes+raw_attribute',
@@ -1836,64 +2031,81 @@ Install HTML Help Workshop or add hhc.exe to PATH.
       '--metadata', ('lang={0}' -f $config.language),
       '--metadata', 'papersize=a4'
     )
-    if ($Manifest.NumberHeadings) {
+    if ($Manifest.NumberHeadings) 
+    {
       $baseArgs += '--number-sections'
     }
-
-    $formats = if ($OutputFormat -eq 'All') {
+    $formats = if ($OutputFormat -eq 'All') 
+    {
       @('Html', 'Docx', 'Pdf', 'Chm')
-    } else {
+    } 
+    else 
+    {
       @($OutputFormat)
     }
-
     $formatFailures = New-Object -TypeName 'System.Collections.Generic.List[string]'
-    foreach ($item in $formats) {
-      try {
+    foreach ($item in $formats) 
+    {
+      try 
+      {
         $extension = $item.ToLowerInvariant()
-        $output = Join-Path -Path $build -ChildPath (
-        '{0}.{1}' -f (Get-OutputBaseName -Manifest $Manifest), $extension)
-
+        $output = Join-Path -Path $build -ChildPath ('{0}.{1}' -f (Get-OutputBaseName -Manifest $Manifest), $extension)
         Write-Output -InputObject ('Creating {0}' -f (Split-Path -Path $output -Leaf))
-        switch ($item) {
-          'Html' {
-            Invoke-DocumentationNativeCommand -Executable 'pandoc' `
-            -Arguments ($baseArgs + @('--embed-resources', ('--css={0}' -f $css), '--output', $output)) `
-            -Context ('Build {0} HTML output' -f $Manifest.Id) `
-            -TimeoutSeconds ([int](Get-ObjectProperty -Object $config -Name 'processTimeoutSeconds' -DefaultValue 300))
+        switch ($item) 
+        {
+          'Html' 
+          {
+            $Parameters = @{
+              Executable = 'pandoc' 
+              Arguments = ($baseArgs + @('--embed-resources', ('--css={0}' -f $css), '--output', $output)) 
+              Context = ('Build {0} HTML output' -f $Manifest.Id) 
+              TimeoutSeconds = ([int](Get-ObjectProperty -Object $config -Name 'processTimeoutSeconds' -DefaultValue 300))
+            }
+            Invoke-DocumentationNativeCommand @Parameters
           }
-          'Docx' {
+          'Docx' 
+          {
             $reference = $DocxReference
             if ([string]::IsNullOrWhiteSpace($reference) -and
-            -not [string]::IsNullOrWhiteSpace($Manifest.Template)) {
+            -not [string]::IsNullOrWhiteSpace($Manifest.Template)) 
+            {
               $candidate = Join-Path -Path $Root -ChildPath ($Manifest.Template -replace '/', '\')
-              if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+              if (Test-Path -LiteralPath $candidate -PathType Leaf) 
+              {
                 $reference = $candidate
               }
             }
-
             $arguments = @() + $baseArgs
-            if (-not [string]::IsNullOrWhiteSpace($reference)) {
+            if (-not [string]::IsNullOrWhiteSpace($reference)) 
+            {
               $arguments += '--reference-doc=' + (Resolve-Path -LiteralPath $reference).Path
             }
-            Invoke-DocumentationNativeCommand -Executable 'pandoc' `
-            -Arguments ($arguments + @('--output', $output)) `
-            -Context ('Build {0} DOCX output' -f $Manifest.Id) `
-            -TimeoutSeconds ([int](Get-ObjectProperty -Object $config -Name 'processTimeoutSeconds' -DefaultValue 300))
-            Set-DocxPageLayout -Path $output `
-            -PortraitWidthCm $config.portraitImageWidthCm `
-            -PortraitHeightCm $config.portraitImageHeightCm `
-            -LandscapeWidthCm $config.landscapeImageWidthCm `
-            -LandscapeHeightCm $config.landscapeImageHeightCm
+            $PandocParameters = @{
+              Executable = 'pandoc' 
+              Arguments = ($arguments + @('--output', $output)) 
+              Context = ('Build {0} DOCX output' -f $Manifest.Id) 
+              TimeoutSeconds = ([int](Get-ObjectProperty -Object $config -Name 'processTimeoutSeconds' -DefaultValue 300))
+            }
+            Invoke-DocumentationNativeCommand @PandocParameters
+            $DocxPageLayout = @{
+              Path = $output 
+              PortraitWidthCm = $config.portraitImageWidthCm 
+              PortraitHeightCm = $config.portraitImageHeightCm 
+              LandscapeWidthCm = $config.landscapeImageWidthCm 
+              LandscapeHeightCm = $config.landscapeImageHeightCm
+            } 
+            Set-DocxPageLayout @DocxPageLayout
             . $docxFormatting
             Set-DocumentationDocxFormatting -Path $output -Presentation $config.presentation
             Set-DocxFieldRefresh -Path $output
           }
-          'Pdf' {
+          'Pdf' 
+          {
             Convert-SvgAssetsForPdf -Root $Root
             # Generate beside the destination, with a unique PDF filename.
             # Keep the last successful output until a replacement is complete.
             $temporaryPdf = Join-Path -Path $build -ChildPath (
-              '.{0}.{1}.partial.pdf' -f (Get-OutputBaseName -Manifest $Manifest), [guid]::NewGuid().ToString('N'))
+            '.{0}.{1}.partial.pdf' -f (Get-OutputBaseName -Manifest $Manifest), [guid]::NewGuid().ToString('N'))
             try {
               $arguments = $baseArgs + @(
                 ('--include-in-header={0}' -f $latexHeader),
@@ -1903,93 +2115,108 @@ Install HTML Help Workshop or add hhc.exe to PATH.
                 '--pdf-engine-opt=-halt-on-error',
                 '--output', $temporaryPdf
               )
-              Invoke-DocumentationNativeCommand -Executable 'pandoc' `
-                -Arguments $arguments `
-                -Context ('Build {0} PDF output' -f $Manifest.Id) `
-            -TimeoutSeconds ([int](Get-ObjectProperty -Object $config -Name 'pdfTimeoutSeconds' -DefaultValue 600))
+              $PandocParameters = @{
+                Executable = 'pandoc'
+                Arguments = $arguments
+                Context = ('Build {0} PDF output' -f $Manifest.Id)
+                TimeoutSeconds = ([int](Get-ObjectProperty -Object $config -Name 'pdfTimeoutSeconds' -DefaultValue 600))
+              }
+              Invoke-DocumentationNativeCommand @PandocParameters
               if (-not (Test-Path -LiteralPath $temporaryPdf -PathType Leaf) -or
-                  (Get-Item -LiteralPath $temporaryPdf).Length -eq 0) {
+              (Get-Item -LiteralPath $temporaryPdf).Length -eq 0) 
+              {
                 throw ('PDF output was not created or is empty: {0}' -f $output)
               }
               # Both files reside in the same directory. Replace an existing
               # successful output atomically, or move into a new destination.
-              if (Test-Path -LiteralPath $output -PathType Leaf) {
+              if (Test-Path -LiteralPath $output -PathType Leaf) 
+              {
                 [IO.File]::Replace($temporaryPdf, $output, [System.Management.Automation.Language.NullString]::Value)
-              } else {
+              } 
+              else 
+              {
                 [IO.File]::Move($temporaryPdf, $output)
               }
-            } finally {
-              if (Test-Path -LiteralPath $temporaryPdf -PathType Leaf) {
-                try {
+            } 
+            finally 
+            {
+              if (Test-Path -LiteralPath $temporaryPdf -PathType Leaf) 
+              {
+                try 
+                {
                   Remove-Item -LiteralPath $temporaryPdf -Force -ErrorAction Stop
-                } catch {
-                  Write-Warning ('Unable to remove incomplete PDF {0}: {1}' -f $temporaryPdf, $_.Exception.Message)
+                } 
+                catch 
+                {
+                  Write-Warning -Message ('Unable to remove incomplete PDF {0}: {1}' -f $temporaryPdf, $_.Exception.Message)
                 }
               }
             }
           }
-
-          'Chm' {
-            Publish-CompiledHtmlHelp `
-            -Root $Root `
-            -Manifest $Manifest `
-            -Manual $manual `
-            -ResourcePath $resourcePath `
-            -Output $output
+          'Chm' 
+          {
+            Publish-CompiledHtmlHelp -Root $Root -Manifest $Manifest -Manual $manual -ResourcePath $resourcePath -Output $output
           }
         }
-
-        if (-not (Test-Path -LiteralPath $output -PathType Leaf)) {
+        if (-not (Test-Path -LiteralPath $output -PathType Leaf)) 
+        {
           throw ('Document output was not created: {0}' -f $output)
         }
         $size = (Get-Item -LiteralPath $output).Length
-        if ($size -eq 0) {
+        if ($size -eq 0) 
+        {
           throw ('Document output is empty: {0}' -f $output)
         }
-        Write-Output -InputObject ('Created {0}, {1} bytes' -f $output,$size)
-      } catch {
+        Write-Output -InputObject ('Created {0}, {1} bytes' -f (Split-Path -Path $output -Leaf),$size)
+      } 
+      catch 
+      {
         $message = ('{0} ({1}): {2}' -f $Manifest.Id, $item, $_.Exception.Message)
         $formatFailures.Add($message)
         Write-Warning -Message $message
       }
     }
-    if ($formatFailures.Count -gt 0) {
+    if ($formatFailures.Count -gt 0) 
+    {
       throw ('One or more output formats failed: {0}' -f ($formatFailures -join '; '))
     }
   }
-
-  $ProjectRoot = if ([string]::IsNullOrWhiteSpace($ProjectRoot)) {
+  $ProjectRoot = if ([string]::IsNullOrWhiteSpace($ProjectRoot)) 
+  {
     Resolve-ProjectRoot
   } else {
     (Resolve-Path -LiteralPath $ProjectRoot).Path
   }
-
-  if ($Action -eq 'All') {
+  if ($Action -eq 'All') 
+  {
     $Action = 'Build'
     $Document = @('All')
   }
-  
-  if ($Action -in @('Build', 'Test')) {
+  if ($Action -in @('Build', 'Test')) 
+  {
     Sync-NoticeFiles -Root $ProjectRoot
   }
-  
-  switch ($Action) {
-    'Test' {
+  switch ($Action) 
+  {
+    'Test' 
+    {
       Test-Documentation -Root $ProjectRoot -WarningsAreErrors:$FailOnWarning
     }
-    'Clean' {
+    'Clean' 
+    {
       $config = Read-DocumentationConfig -Root $ProjectRoot
       $buildPath = Join-Path -Path $ProjectRoot -ChildPath $config.buildDirectory
       if ((Test-Path -LiteralPath $buildPath) -and
-      $PSCmdlet.ShouldProcess($buildPath, 'Remove generated manuals')) {
+      $PSCmdlet.ShouldProcess($buildPath, 'Remove generated manuals')) 
+      {
         Get-ChildItem -LiteralPath $buildPath -Force |
         Where-Object Name -ne '.gitkeep' |
         Remove-Item -Recurse -Force
       }
-
       $diagramPath = Join-Path -Path $ProjectRoot -ChildPath $config.diagramOutputDirectory
       if ((Test-Path -LiteralPath $diagramPath) -and
-      $PSCmdlet.ShouldProcess($diagramPath, 'Remove intermediate diagram files')) {
+      $PSCmdlet.ShouldProcess($diagramPath, 'Remove intermediate diagram files')) 
+      {
         Get-ChildItem -LiteralPath $diagramPath -File |
         Where-Object {
           $_.Name -ne '.gitkeep' -and $_.Extension -ne '.svg'
@@ -1997,38 +2224,41 @@ Install HTML Help Workshop or add hhc.exe to PATH.
         Remove-Item -Force
       }
     }
-    'Build' {
-      if ($RenderDiagrams) {
+    'Build' 
+    {
+      if ($RenderDiagrams) 
+      {
         Invoke-PlantUmlRender -Root $ProjectRoot -OutputFormat 'svg'
       }
       Test-Documentation -Root $ProjectRoot -WarningsAreErrors:$FailOnWarning
       $manifests = @(Select-DocumentationManifests -Root $ProjectRoot -Requested $Document)
       $buildFailures = New-Object -TypeName 'System.Collections.Generic.List[string]'
-      foreach ($manifest in $manifests) {
-        try {
-          Publish-Document -Root $ProjectRoot `
-          -Manifest $manifest `
-          -OutputFormat $Format `
-          -DocxReference $ReferenceDoc
-        } catch {
+      foreach ($manifest in $manifests) 
+      {
+        try 
+        {
+          Publish-Document -Root $ProjectRoot -Manifest $manifest -OutputFormat $Format -DocxReference $ReferenceDoc
+        } 
+        catch 
+        {
           $message = ('{0}: {1}' -f $manifest.Id, $_.Exception.Message)
           $buildFailures.Add($message)
           Write-Warning -Message $message
         }
       }
-      if ($buildFailures.Count -gt 0) {
-        throw ('Documentation build incomplete; {0} manifest(s) failed: {1}' -f
-        $buildFailures.Count, ($buildFailures -join ' | '))
+      if ($buildFailures.Count -gt 0) 
+      {
+        throw ('Documentation build incomplete; {0} manifest(s) failed: {1}' -f $buildFailures.Count, ($buildFailures -join ' | '))
       }
-      Write-Output -InputObject ('Documentation build completed: {0} manifest(s), format={1}.' -f
-      $manifests.Count, $Format)
+      Write-Output -InputObject ('Documentation build completed: {0} manifest(s), format={1}.' -f $manifests.Count, $Format)
     }
   }
 }
 # Preserve the maintainer's convenient direct-execution build, but do not run
 # it when this file is dot-sourced by Build-Documentation.ps1 or
 # Validate-Documentation.ps1.
-if ($MyInvocation.InvocationName -ne '.') {
+if ($MyInvocation.InvocationName -ne '.') 
+{
   $ProjectRoot = (Resolve-Path -Path (Join-Path -Path $PSScriptRoot -ChildPath '..')).Path
   $Parameters = @{
     Action         = 'Build'
