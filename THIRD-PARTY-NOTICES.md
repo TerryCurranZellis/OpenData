@@ -1,7 +1,7 @@
 # OpenData Third-Party Software Notices
 
-**Project version:** 3.0.0  
-**Review date:** 15 August 2026  
+**Project version:** 4.5.0  
+**Review date:** 11 December 2026  
 **Project licence:** Apache License, Version 2.0
 
 ## Purpose
@@ -10,7 +10,7 @@ OpenData uses third-party libraries and external development, build and
 documentation tools. Those components retain their own licences and notices.
 The OpenData Apache 2.0 licence does not relicense them.
 
-The component versions below are taken from the Version 3.0.0 `pom.xml` baseline.
+The component versions below are taken from the Version 4.5.0 declared POM baseline (resolved graph verification pending).
 A release that redistributes dependency JARs must also preserve the licence and
 notice material supplied with the exact resolved artifacts, including transitive
 dependencies.
@@ -19,16 +19,20 @@ dependencies.
 
 | Component | Coordinate | Version | Purpose | Principal licence |
 |---|---|---:|---|---|
-| OpenJFX JavaFX Controls | `org.openjfx:javafx-controls` | 26.0.1 | JavaFX controls and desktop UI | GPL-2.0 with Classpath Exception |
-| OpenJFX JavaFX FXML | `org.openjfx:javafx-fxml` | 26.0.1 | FXML loading and controller binding | GPL-2.0 with Classpath Exception |
-| Jackson Databind | `com.fasterxml.jackson.core:jackson-databind` | 2.22.1 | JSON binding | Apache-2.0 |
+| OpenJFX JavaFX Controls | `org.openjfx:javafx-controls` | 27.0.1.1 | JavaFX controls and desktop UI | GPL-2.0 with Classpath Exception |
+| OpenJFX JavaFX FXML | `org.openjfx:javafx-fxml` | 27.0.1.1 | FXML loading and controller binding | GPL-2.0 with Classpath Exception |
+| Jackson Databind | `com.fasterxml.jackson.core:jackson-databind` | 2.23.0 | JSON binding | Apache-2.0 |
 | Apache Commons CSV | `org.apache.commons:commons-csv` | 1.14.1 | CSV parsing | Apache-2.0 |
 | Apache Commons CLI | `commons-cli:commons-cli` | 1.11.0 | Command-line parsing | Apache-2.0 |
 | Apache Commons DBCP | `org.apache.commons:commons-dbcp2` | 2.14.0 | JDBC connection pooling | Apache-2.0 |
-| jsoup | `org.jsoup:jsoup` | 1.22.2 | HTML parsing and link discovery | MIT |
-| Apache POI OOXML | `org.apache.poi:poi-ooxml` | 5.5.1 | Excel/OOXML processing | Apache-2.0 |
+| jsoup | `org.jsoup:jsoup` | 1.24.1 | HTML parsing and link discovery | MIT |
+| Jackson Core | `com.fasterxml.jackson.core:jackson-core` | 2.23.0 | JSON streaming | Apache-2.0 |
+| Jackson Annotations | `com.fasterxml.jackson.core:jackson-annotations` | 2.23 | JSON metadata | Apache-2.0 |
+| Apache Commons Pool | `org.apache.commons:commons-pool2` | 2.13.1 | Pool infrastructure | Apache-2.0 |
+| Apache POI Core | `org.apache.poi:poi` | 6.0.0 | Workbook interfaces | Apache-2.0 |
+| Apache POI OOXML | `org.apache.poi:poi-ooxml` | 6.0.0 | Excel/OOXML processing | Apache-2.0 |
 | Log4j-to-JUL adapter | `org.apache.logging.log4j:log4j-to-jul` | 2.26.1 | Routes supported Log4j API calls to JUL | Apache-2.0 |
-| Microsoft JDBC Driver for SQL Server | `com.microsoft.sqlserver:mssql-jdbc` | 13.5.0.jre11-preview | SQL Server access | MIT |
+| Microsoft JDBC Driver for SQL Server | `com.microsoft.sqlserver:mssql-jdbc` | 14.1.0.jre11-preview | SQL Server access | MIT |
 | Apache PDFBox | `org.apache.pdfbox:pdfbox` | 3.0.8 | PDF text extraction | Apache-2.0 |
 
 JavaFX also resolves supporting OpenJFX modules such as JavaFX Base and JavaFX
@@ -44,17 +48,17 @@ source/build change.
 
 | Component | Coordinate | Version | Scope | Principal licence |
 |---|---|---:|---|---|
-| JUnit Jupiter | `org.junit.jupiter:junit-jupiter` | 6.1.2 | Test | EPL-2.0 |
-| Mockito Core | `org.mockito:mockito-core` | 5.23.0 | Test | MIT |
-| Mockito JUnit Jupiter | `org.mockito:mockito-junit-jupiter` | 5.23.0 | Test | MIT |
-| SpotBugs Annotations | `com.github.spotbugs:spotbugs-annotations` | 4.9.8 | Provided | LGPL-2.1 |
+| JUnit Jupiter | `org.junit.jupiter:junit-jupiter` | 6.1.3 | Test | EPL-2.0 |
+| Mockito Core | `org.mockito:mockito-core` | 5.25.0 | Test | MIT |
+| Mockito JUnit Jupiter | `org.mockito:mockito-junit-jupiter` | 5.25.0 | Test | MIT |
+| SpotBugs Annotations | `com.github.spotbugs:spotbugs-annotations` | 4.10.5 | Common compile / Core provided | LGPL-2.1 |
 
 The resolved test and provided dependency graphs include transitive components;
 the exact release graph must be retained as evidence.
 
 ## Build and quality tools
 
-The project configures Maven Compiler, Surefire, Checkstyle, SpotBugs, PMD,
+The project configures Maven Compiler, Surefire, Checkstyle, SpotBugs,
 JaCoCo, Dependency and Javadoc plugins. These tools and their transitive
 components are development dependencies unless an offline build environment or
 build image is redistributed.
@@ -63,12 +67,11 @@ build image is redistributed.
 |---|---:|---|
 | Apache Maven | 3.9+ required | Apache-2.0; not distributed by OpenData by default |
 | Apache NetBeans | 31 (current development IDE) | Apache-2.0; not distributed by OpenData |
-| JDK | 24 minimum; 26 current development JDK | Record the exact JDK distribution used for a release image; OpenData does not require one vendor |
+| JDK | 27 minimum build; compiler release 24 | Record the exact JDK distribution used for a release image; OpenData does not require one vendor |
 | Checkstyle | 10.26.1 | LGPL-2.1-or-later; build-time tool |
-| SpotBugs Maven Plugin | 4.10.3.0 | Build-time tool; retain upstream terms if redistributed |
-| PMD Maven Plugin | 3.28.0 | Build-time tool; retain upstream terms if redistributed |
-| JaCoCo Maven Plugin | 0.8.15 | EPL-2.0; build-time tool |
-| Maven Enforcer Plugin | 3.6.3 | Apache-2.0; build-time tool |
+| SpotBugs Maven Plugin | 4.10.5.0 | Build-time tool; retain upstream terms if redistributed |
+| JaCoCo Maven Plugin | 0.8.16 | EPL-2.0; build-time tool |
+| Maven Enforcer Plugin | 3.7.0 | Apache-2.0; build-time tool |
 
 ## Documentation tools
 
@@ -149,4 +152,4 @@ release authority.
 
 ## Electricity plugin additions (NESO)
 
-New electricity plugins use Apache Commons CSV 1.14.1 (Apache-2.0) and Jackson Databind 2.22.1 (Apache-2.0), and JUnit Jupiter (EPL-2.0; tests only). Historical GB demand and generation datasets are supplied by NESO under NESO Open Data Licence. See `docs/third-party-electricity-addendum.md`.
+New electricity plugins use Apache Commons CSV 1.14.1 (Apache-2.0) and Jackson Databind 2.23.0 (Apache-2.0), and JUnit Jupiter (EPL-2.0; tests only). Historical GB demand and generation datasets are supplied by NESO under NESO Open Data Licence. See `docs/third-party-electricity-addendum.md`.

@@ -6,7 +6,7 @@
   "metadata": {
     "documentType": "Administrator guide",
     "audience": "Database, platform and operations administrators",
-    "revisionSummary": "Version 4.0.0 documentation: consolidated plugin module, shared processing and current architecture"
+    "revisionSummary": "Version 4.5.0: shared utilities, configuration catalogue and six-provider architecture"
   },
   "sections": [
     "shared/introduction.md",

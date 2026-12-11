@@ -1,7 +1,7 @@
 # Final Release Checklist
 
-**Target:** OpenData `v3.0.0`  
-**Documentation baseline:** 15 August 2026
+**Target:** OpenData `v4.5.0`  
+**Documentation baseline:** 11 December 2026
 
 Every checked item must reference retained evidence in
 [Release-Evidence-Index.md](Release-Evidence-Index.md). Do not check an item based
@@ -11,19 +11,19 @@ only on expectation or documentation review.
 
 - [ ] Release commit identified and working tree clean.
 - [ ] `pom.xml`, bootstrap version, documentation configuration, changelog,
-      release notes and intended tag all report `3.0.0`.
+      release notes and intended tag all report `4.5.0`.
 - [ ] No live passwords, customer PDFs/data, backups or private deployment keys
       are present in the release archive or repository history being published.
 - [ ] Release certificate/private-key handling has been reviewed and deployment
       secrets are not included in distributable output.
-- [ ] Environment-variable/system-property keystore password handling is tested
+- [ ] Configured AES key-file and encrypted bootstrap password handling is tested
       for the supported deployment path.
 
 ## Build and quality
 
-- [ ] `mvn clean verify` succeeds on the minimum supported Java 24 runtime.
-- [ ] The same release is smoke-tested with the current development JDK 26.
-- [ ] Checkstyle, PMD, SpotBugs, JaCoCo and dependency analysis results are
+- [ ] `mvn clean verify` succeeds on the JDK 27 with compiler release 24.
+- [ ] The same release is smoke-tested with the packaged release runtime JDK 27.
+- [ ] Checkstyle, SpotBugs, JaCoCo and dependency analysis results are
       reviewed according to the active POM configuration.
 - [ ] Direct/transitive dependency and licence inventory is retained and agrees
       with `THIRD-PARTY-NOTICES.md`.
@@ -80,7 +80,7 @@ only on expectation or documentation review.
 
 - [ ] Normal runs require `--execute`/`-x`; `--dry-run`/`-n` is accepted as its
       own non-writing execution authorisation.
-- [ ] Ofgem, OpenMeteo and Octopus dry-runs succeed without provider writes,
+- [ ] All six provider dry-runs succeed without provider writes,
       audit rows or archive moves prohibited by dry-run semantics.
 - [ ] `--plugin all --dry-run` succeeds with the expected enabled set and bounded
       parallelism.
@@ -100,3 +100,9 @@ only on expectation or documentation review.
 - [ ] Release evidence index is complete; blockers are closed or approved
       waivers signed.
 - [ ] Annotated tag `v3.0.0` is created only after release approval.
+
+## 4.5.0 additional gates
+
+- [ ] Review class-level JaCoCo coverage and justify appropriate test exemptions against [test ownership inventory](../development/test-ownership-4.5.0.md).
+- [ ] Verify ADR-0070 catalogue export, additive synchronisation, editing, backup and recovery on disposable SQL Server.
+- [ ] Verify all six POM versions, filtered API metadata, launcher artifact and About/User-Agent identity.

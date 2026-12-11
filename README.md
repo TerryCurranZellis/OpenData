@@ -1,8 +1,8 @@
 # OpenData
 
-Documentation version: **4.0.0** (covers the current version 4 application; Maven artifact versions are declared in `pom.xml`).
+Documentation version: **4.5.0**.xml`).
 
-OpenData is a modular Java application targeting Java 24 bytecode and currently requiring JDK 26 for full Maven builds for acquiring, validating, and loading
+OpenData is a modular Java application targeting Java 24 bytecode and currently requiring JDK 27 for full Maven builds for acquiring, validating, and loading
 OpenData sources through a shared framework, a JavaFX desktop interface, and a
 command-line entry point.
 
@@ -14,13 +14,13 @@ command-line entry point.
 | `opendata-common` | Provider-oriented JDBC helpers, compatibility utilities and reusable download-support strategies |
 | `opendata-core` | JavaFX/CLI, first-run setup, execution orchestration, SQL Server infrastructure; depends on API only |
 | `opendata-plugins` | Single JAR containing all six independently executable plugins and provider-family support |
-| `opendata-launcher` | POM-only runtime assembly; owns packaged-plugin integration tests |
+| `opendata-launcher` | Executable launcher JAR and runtime assembly; owns packaged-plugin integration tests |
 
 All six providers (Ofgem, OpenMeteo, Octopus, Octopus Adjustment, Electric Demand
 and Electric Supply) share the `opendata-plugins` Maven project and a single
 classpath catalogue, but remain independently selectable. Octopus and electricity
-share family-specific packages. The four production JARs are API, Common, Core and
-Plugins; `opendata-launcher` is a POM-only assembly and test module.
+share family-specific packages. The four framework/provider JARs are API, Common, Core and
+Plugins; `opendata-launcher` is a launcher JAR and integration-test module.
 Core depends on API only, not Common or provider implementations.
 
 ## New in version 4: first-run configuration
@@ -39,7 +39,7 @@ reinitialize a live database. Runtime compatibility must be verified against the
 
 Prerequisites:
 
-- JDK 26 or later for the full reactor build (as enforced by the root Maven POM; `maven.compiler.release` remains 24)
+- JDK 27 or later for the full reactor build (as enforced by the root Maven POM; `maven.compiler.release` remains 24)
 - Maven 3.9 or later
 
 Run the full reactor build from the repository root:
@@ -57,7 +57,7 @@ mvn -pl opendata-plugins -am verify
 ```
 
 Older JDKs may still be used for limited compilation checks of the non-JavaFX
-modules, but the full reactor currently requires JDK 26 or later.
+modules, but the full reactor currently requires JDK 27 or later.
 
 To launch a complete plugin-capable application from the repository root, install
 the reactor artifacts and run the launcher:

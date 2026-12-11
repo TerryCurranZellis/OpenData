@@ -1,7 +1,7 @@
 # Release and Versioning
 
 **Document ID:** DEV-RELEASE-001
-**Version:** 4.0.0  
+**Version:** 4.5.0  
 **Status:** Current release process
 **Baseline date:** 15 August 2026  
 
@@ -9,15 +9,15 @@
 
 ## Version source
 
-The Maven project version is the build version. Version 3.0.0 is the current code
+The Maven project version is the build version. Version 4.5.0 is the current code
 and documentation baseline. Release notes and the Git tag must use the same
 version.
 
 ## Release gate
 
-A Version 3.0.0 release candidate requires:
+A Version 4.5.0 release candidate requires:
 
-- clean `mvn clean verify` output on Java 24 compatibility;
+- clean `mvn clean verify` output on JDK 27 with compiler release 24;
 - documentation validation and successful diagram rendering;
 - clean/repeat SQL Server installation;
 - successful `--plugin all --register` from a plain bootstrap password;
@@ -30,9 +30,7 @@ A Version 3.0.0 release candidate requires:
 - duplicate and changed-file tests for Octopus statements;
 - confirmation that private keys, plaintext credentials, customer PDFs and
   database backups are absent from Git history and release artefacts;
-- correction and verification of the broken
-  `OPENDATA_CONFIG_KEYSTORE_PASSWORD` environment-variable path, or removal of
-  that interface from release claims; and
+- AES key-file configuration and protected credential recovery verification; and
 - resolved critical gaps or an explicit documented release waiver.
 
 ## Procedure
@@ -41,7 +39,7 @@ A Version 3.0.0 release candidate requires:
 2. freeze ADR statuses and documentation baseline dates;
 3. run the release gate from a clean checkout;
 4. create the source and application artefacts and checksums;
-5. tag the exact verified commit as `v3.0.0`;
+5. tag the exact verified commit as `v4.5.0`;
 6. publish artefacts and notices; and
 7. retain test, dependency, database and documentation evidence.
 

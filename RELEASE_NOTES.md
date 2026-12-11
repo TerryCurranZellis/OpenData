@@ -1,3 +1,9 @@
+# OpenData 4.5.0 — 11 December 2026
+
+Release baseline: ADR-0069 shared identity, timeout/retry defaults, DataValues, FileOperations, shared persistence results and SQL names; four-package provider layout and configuration catalogue workflows under ADR-0070. All five Maven modules and the parent use 4.5.0. JDK 27 build, compiler release 24. Strict build, live acceptance, generated manuals and Javadoc remain release gates. See [release record](docs/release/Release-4.5.0.md).
+
+---
+
 # OpenData 4.0.0 Release Notes
 
 ## 4.4.0 implementation notes

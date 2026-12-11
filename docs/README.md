@@ -4,10 +4,10 @@ OpenData documentation is maintained as Markdown and PlantUML and assembled into
 manifest-defined manuals.
 
 Use the [complete documentation index](DOCUMENTATION-INDEX.md) for navigation.
-This is version 4.0.0 documentation. The Maven reactor builds four production
+This is version 4.5.0 documentation. The Maven reactor builds four framework/provider
 JARs: `opendata-api`, `opendata-common`, `opendata-core` and `opendata-plugins`.
 The consolidated plugin JAR contains six independent providers, with shared
-Octopus and electricity support packages. The POM-only `opendata-launcher`
+Octopus and electricity support packages. The executable `opendata-launcher` JAR
 assembles the runtime and runs integration tests.
 
 ## Structure
@@ -45,7 +45,7 @@ than PowerShell changes.
 
 See [Historical electricity plugins](electricity-plugins.md) for independent GB demand and generation mix ingestion.
 
-The build produces four manuals in each selected format. `-Format All` requests HTML,
+The build produces five manuals in each selected format. `-Format All` requests HTML,
 DOCX, PDF and CHM; those formats have separate external-tool dependencies. A
 failure in one format is reported without silently skipping other manuals.
 The [screenshot plan](development/gui-screenshot-plan.md) lists required real

@@ -6,7 +6,7 @@
   "metadata": {
     "documentType": "User guide",
     "audience": "First-time and everyday users",
-    "revisionSummary": "Beginner-oriented graphical walkthrough for OpenData 4.5.0; documentation version 4.0.0"
+    "revisionSummary": "Version 4.5.0: shared utilities, configuration catalogue and six-provider architecture"
   },
   "sections": [
     "end-user-guide/README.md",

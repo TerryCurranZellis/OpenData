@@ -6,7 +6,7 @@
   "metadata": {
     "documentType": "Developer guide",
     "audience": "OpenData maintainers and plugin developers",
-    "revisionSummary": "Version 4.0.0 documentation: consolidated plugin module, shared processing and current architecture"
+    "revisionSummary": "Version 4.5.0: shared utilities, configuration catalogue and six-provider architecture"
   },
   "sections": [
     "shared/introduction.md",
@@ -55,6 +55,8 @@
     "decisions/ADR-0069-centralised-metadata-defaults-and-constants.md",
     "decisions/ADR-0070-versioned-configuration-catalogue-synchronisation-and-backup.md",
     "development/shared-values-inventory-4.5.0.md",
+    "development/test-ownership-4.5.0.md",
+    "release/Release-4.5.0.md",
     "governance/README.md",
     "governance/data-and-privacy-governance.md",
     "governance/dependency-and-attribution-management.md",

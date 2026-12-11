@@ -1,7 +1,6 @@
 # OpenData Documentation Index
 
-**Documentation version:** 4.0.0. Maven artifact releases are tracked separately
-in the root `pom.xml`; documentation remains at 4.0.0 until version 5.0.0.
+**Documentation version:** 4.5.0, aligned with the Maven release.
 Historical reviews and release records retain their original release references.
 
 ## Start here
@@ -16,7 +15,8 @@ Historical reviews and release records retain their original release references.
 - [API and configuration reference](reference/README.md)
 - [Governance and compliance](governance/README.md)
 - [Release process](release/Release-Process.md)
-- [Version 4.0.0 release status](release/Release-4.0.0.md)
+- [Version 4.5.0 release status](release/Release-4.5.0.md)
+- [Historical Version 4.0.0 release status](release/Release-4.0.0.md)
 
 ## OpenData 4.0.0 — initialisation
 

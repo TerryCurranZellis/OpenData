@@ -1,6 +1,6 @@
 # ADR-0069: Centralised application metadata, configuration defaults and shared constants
 
-- **Status:** Accepted; phased implementation in progress
+- **Status:** Accepted; implementation complete, release acceptance pending
 - **Date:** 8 December 2026
 - **Target application version:** 4.5.0
 - **Decision owners:** OpenData maintainers
@@ -51,7 +51,7 @@ The Phase-1 configuration service, loader, validator and associated records/enum
 
 Core bootstrap, packaged and external properties sources share `ConfigurationPropertyReader`. Conflicting keys that normalise to the same name are rejected rather than resolved arbitrarily. Identical aliases remain valid; no configured value is echoed in conflict diagnostics. Existing valid values and storage formats are unchanged.
 
-Use `PluginDirectoryProperty` for shared existing filesystem keys and Common `FileArchives` for post-commit source moves. Preserve the providers' separate archive policies: Octopus moves committed PDFs, while Ofgem copies a workbook into a date-specific archive. Dry-run and incomplete-load guards remain in the providers. Archive filenames must be single filename components.
+Use `PluginDirectoryProperty` for shared existing filesystem keys and Common `FileOperations` for post-commit source moves. Preserve the providers' separate archive policies: Octopus moves committed PDFs, while Ofgem copies a workbook into a date-specific archive. Dry-run and incomplete-load guards remain in the providers. Archive filenames must be single filename components.
 
 ## Follow-on configuration management
 
@@ -63,3 +63,6 @@ Use `PluginDirectoryProperty` for shared existing filesystem keys and Common `Fi
 Maintainer explicitly reopened P6-008 before final acceptance. Reviewed API HttpTimeoutProperty, HttpRetryPolicy, PluginDirectoryProperty; Core HttpDownloadOptions, runtime/bootstrap/pool configuration, ConfigurationCatalogue and ConfigurationEditPolicy; Common PluginPropertyValues; provider configurations and packaged network property definitions. The existing canonical timeout/directory keys are reused by the edit allowlist; retry keys now have a single Java owner in HttpRetryPolicy and are reused by Common parsing and Core editing. The allowlist remains explicit; no new editable or displayable fields. HttpDownloadOptions delegates positive duration validation to DataValues, preserving null-check order and messages. Runtime defaults and bootstrap pool defaults already share their owners; no new global constants class. Packaged plugin definitions remain explicit release catalogue data rather than filtered or dynamically rewritten values. Added regression assertions comparing packaged connect/request/retry defaults to current fallback values and checking runtime logging/execution defaults.
 
 Effective settings unchanged: Core generic download 20/180 seconds, Ofgem 30/120, OpenMeteo 30/60, Electric Demand/Supply 30/180; retry six total attempts, one-second nominal initial delay, ten retries maximum, 30-second delay cap; pool 8/8/1 with 30-second wait; parallel plugins 4 and shutdown 30 seconds; logs directory, 10 MiB limit, ten files, append true. Ofgem download.working-directory remains distinct from Octopus working.directory; required Octopus paths remain required. No persisted key renames, database writes, default changes or new module dependencies. Existing ADR-0070 synchronisation and masking policies unchanged. This is a targeted source/resource audit, not an exhaustive literal scan; full Maven, Javadoc and integration verification pending.
+
+## Release 4.5.0
+Phase 6 proposals addressed, including reopened P6-008. Version coordinates and documentation metadata aligned; release gate remains open until strict build, generated documentation and live verification evidence is retained.

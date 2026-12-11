@@ -2,7 +2,7 @@
 
 **Baseline:** `367e96019035017e22206ef9fd1c966d3b4e3561` (main)  
 **Target:** 4.5.0 — ADR-0069 Phase 6.0  
-**Status:** Approved by maintainer (except P6-008); staged implementation in progress.  
+**Status:** All proposals approved and addressed; 4.5.0 release preparation; acceptance pending.  
 **Date:** 10 December 2026
 
 Review each row independently. Set decision to Approved, Rejected, Deferred or Amend; blank/Proposed is not approval. Retain rejected entries and reasons. Implemented/Verified are subsequent states, never implied by approval. No Java change until approval AND source/call-site/test verification. Amendments require renewed approval.
@@ -41,7 +41,7 @@ This is a first review pack, not a completed exhaustive semantic audit. Source i
 | 6.4 | P6-009 | Implemented; verification pending |
 | 6.5 | P6-007, P6-010 | Implemented / retained; verification pending |
 | 6.6 | P6-011 | Implemented; verification pending |
-| 6.7 | Final regression, dependencies, docs and Javadoc | Pending |
+| 6.7 | Final regression, dependencies, docs and Javadoc | Release preparation implemented; acceptance pending |
 | 6.6a | P6-008 | Implemented targeted cleanup; verification pending |
 
 ### Batch 6.1 implementation
@@ -129,3 +129,6 @@ Moved OfgemWorkbookDataValidator, DailyWeatherRecord and OpenMeteoResponseValida
 Maintainer explicitly reopened P6-008 before final acceptance. Reviewed API HttpTimeoutProperty, HttpRetryPolicy, PluginDirectoryProperty; Core HttpDownloadOptions, runtime/bootstrap/pool configuration, ConfigurationCatalogue and ConfigurationEditPolicy; Common PluginPropertyValues; provider configurations and packaged network property definitions. The existing canonical timeout/directory keys are reused by the edit allowlist; retry keys now have a single Java owner in HttpRetryPolicy and are reused by Common parsing and Core editing. The allowlist remains explicit; no new editable or displayable fields. HttpDownloadOptions delegates positive duration validation to DataValues, preserving null-check order and messages. Runtime defaults and bootstrap pool defaults already share their owners; no new global constants class. Packaged plugin definitions remain explicit release catalogue data rather than filtered or dynamically rewritten values. Added regression assertions comparing packaged connect/request/retry defaults to current fallback values and checking runtime logging/execution defaults.
 
 Effective settings unchanged: Core generic download 20/180 seconds, Ofgem 30/120, OpenMeteo 30/60, Electric Demand/Supply 30/180; retry six total attempts, one-second nominal initial delay, ten retries maximum, 30-second delay cap; pool 8/8/1 with 30-second wait; parallel plugins 4 and shutdown 30 seconds; logs directory, 10 MiB limit, ten files, append true. Ofgem download.working-directory remains distinct from Octopus working.directory; required Octopus paths remain required. No persisted key renames, database writes, default changes or new module dependencies. Existing ADR-0070 synchronisation and masking policies unchanged. This is a targeted source/resource audit, not an exhaustive literal scan; full Maven, Javadoc and integration verification pending.
+
+## Batch 6.7 — Release preparation
+All six Maven coordinates and documentation generator metadata aligned to 4.5.0. Core inherits parent jsoup, SpotBugs, Enforcer and JaCoCo versions. See the 4.5.0 release record and test inventory for remaining acceptance gates. No claim of executed Maven, live integration or generated documentation verification is made.
