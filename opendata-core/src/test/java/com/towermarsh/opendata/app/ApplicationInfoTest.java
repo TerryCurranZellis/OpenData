@@ -24,5 +24,7 @@ class ApplicationInfoTest {
         assertEquals("OpenData", information.productName());
         assertFalse(information.version().isBlank());
         assertEquals(ApplicationIdentity.current().version(), information.version());
+        assertEquals(ApplicationIdentity.current().productName(), information.productName());
+        assertEquals("Java " + System.getProperty("java.version", "unknown"), information.runtime());
     }
 }

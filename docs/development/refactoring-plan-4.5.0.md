@@ -39,7 +39,7 @@ This is a first review pack, not a completed exhaustive semantic audit. Source i
 | 6.2 | P6-002, P6-004, P6-005 | Implemented / retain decisions; verification pending |
 | 6.3 | P6-006 | Implemented; verification pending |
 | 6.4 | P6-009 | Implemented; verification pending |
-| 6.5 | P6-007, P6-010 | Approved, pending |
+| 6.5 | P6-007, P6-010 | Implemented / retained; verification pending |
 | 6.6 | P6-011 | Approved assessment |
 | 6.7 | Final regression, dependencies, docs and Javadoc | Pending |
 | Deferred | P6-008 | No implementation |
@@ -110,3 +110,11 @@ Maintainer confirmed readiness following Batch 6.2. Reviewed SqlNames, Initialis
 ## Batch 6.4 — Energy classifications and enums (P6-009)
 
 Reviewed API PaymentMethod and TariffType and provider OfgemPaymentMethod, OfgemConsumptionBasis and OfgemRegion against extractor and JDBC bindings. ADR-0065 Phase 4b deliberately preserves OfgemPaymentMethod as a provider heading adapter: OTHER is not direct debit, and declaration order determines workbook section order. Retain that adapter and provider-specific region and consumption basis enums; no duplicate independent persisted payment codes remain. Add code() to TariffType and OfgemConsumptionBasis, consistent with PaymentMethod and OfgemRegion. Replace extractor's private ColumnMeaning record and static list with package-local OfgemOutputColumn enum, explicit zero-based indexes 2–9, original order and identical mappings; no provider layout metadata in API. Regression fixture checks all 48 extracted rows, classification codes, VAT flags and source-cell positions. API tests check tariff codes. No change to database strings, schema, validation of arbitrary record inputs, transaction semantics or module edges. Full reactor and Javadoc refresh pending. Batch 6.3 verification was not independently confirmed.
+
+## Batch 6.5 — Application identity and Maven metadata (P6-007 / P6-010)
+
+Baseline: 6a6b24c828d55dbd665ca1b997a3f0e58425e5b9. Reviewed all six reactor POMs, API ApplicationIdentity and filtered application-metadata.properties, Core ApplicationInfo and existing identity/boundary tests. Retain the API identity and Core presentation facade; tests strengthen consistency of product name, version, runtime and User-Agent with filtered metadata. Manifest version precedence and development fallback remain unchanged. Packaging itself requires local verification.
+
+Parent dependencyManagement now owns versions of opendata-core, spotbugs-annotations (4.10.5) and log4j-to-jul (2.26.1); child declarations and scopes retained. Core's nine identical parent properties removed; the Mockito startup-agent expression is shared in the parent, while Core/Common/Plugins retain opt-in and API/Launcher remain opted out. Core overrides for jsoup (1.23.2 versus parent 1.24.1), SpotBugs plugin (4.10.4.0 versus 4.10.5.0), Enforcer (3.6.3 versus 3.7.0) and JaCoCo (0.8.15 versus 0.8.16) deliberately retained: changing versions is outside the approved audit. Core-specific JavaFX, timestamp and other local properties retained. Parent/compiler release 24, JDK 27 minimum, root-only legacy aggregate Javadoc, per-module plugin activation and dependency-analysis exclusions unchanged. Reactor declaration order API, Core, Common, Plugins, Launcher is consistent with internal dependencies; Core/Common are independent siblings. No new module edges or library upgrades.
+
+All six POMs currently declare project/parent version 4.4.0 even though source changes target 4.5.0. This is a release decision rather than a duplicate-property cleanup: leave coordinates unchanged for now, and explicitly resolve version bump before release in Batch 6.7. Consequently the packaged runtime identity is expected to report 4.4.0 until version alignment. Full effective-POM comparison, strict Maven build, packaged manifest/resource check and generated Javadoc refresh remain outstanding.

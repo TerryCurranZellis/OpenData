@@ -46,3 +46,7 @@ SqlNames is the shared identifier grammar and bracket-quoting implementation for
 
 ## Batch 6.4 classification review (4.5.0)
 OfgemOutputColumn owns the eight explicit Annex 9 C:J mappings in the provider extraction package. TariffType and OfgemConsumptionBasis expose code() without changing persisted strings. OfgemPaymentMethod retains its workbook-heading adapter to API PaymentMethod; OfgemRegion remains provider-local. No new module edges or schema changes. Verification pending.
+
+
+## Batch 6.5 — POM audit
+All six reactor POMs reviewed. API has no internal dependencies; Core and Common each depend on API; Plugins depends on API/Common; Launcher depends on Core and runtime Common/Plugins. Parent dependency management entries do not create dependencies. Reactor order remains API, Core, Common, Plugins, Launcher. Version coordinates remain 4.4.0 pending release decision; no library version changes. Local effective-POM and build verification pending.

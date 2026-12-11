@@ -22,6 +22,8 @@
         <!-- Modules using Mockito opt in to its startup agent; JaCoCo adds its own agent. -->
         <argLine></argLine>
         <mockito.agent.argLine></mockito.agent.argLine>
+        <mockito.startup.agent>-javaagent:"${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar"</mockito.startup.agent>
+        <log4j.version>2.26.1</log4j.version>
         <checkstyle.version>10.26.1</checkstyle.version>
         <maven.resources.plugin.version>3.5.0</maven.resources.plugin.version>
         <maven.jar.plugin.version>3.5.1</maven.jar.plugin.version>
@@ -45,6 +47,21 @@
     </modules>
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>com.towermarsh</groupId>
+                <artifactId>opendata-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.spotbugs</groupId>
+                <artifactId>spotbugs-annotations</artifactId>
+                <version>4.10.5</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.logging.log4j</groupId>
+                <artifactId>log4j-to-jul</artifactId>
+                <version>${log4j.version}</version>
+            </dependency>
             <dependency>
                 <groupId>com.towermarsh</groupId>
                 <artifactId>opendata-api</artifactId>

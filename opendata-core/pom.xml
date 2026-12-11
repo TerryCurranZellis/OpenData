@@ -28,28 +28,18 @@
         </developer>
     </developers>
     <properties>
-        <mockito.agent.argLine>-javaagent:"${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar"</mockito.agent.argLine>
-        <maven.compiler.release>24</maven.compiler.release>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <mockito.agent.argLine>${mockito.startup.agent}</mockito.agent.argLine>
         <javafx.version>27.0.1.1</javafx.version>
         <commons.csv.version>1.14.1</commons.csv.version>
         <commons.cli.version>1.11.0</commons.cli.version>
         <commons.dbcp.version>2.14.0</commons.dbcp.version>
         <jsoup.version>1.23.2</jsoup.version>
-        <log4j.version>2.26.1</log4j.version>
-        <junit.version>6.1.3</junit.version>
         <commons.dbcp2.version>2.14.0</commons.dbcp2.version>
-        <checkstyle.version>10.26.1</checkstyle.version>
-        <maven.checkstyle.plugin.version>3.6.0</maven.checkstyle.plugin.version>
         <spotbugs.plugin.version>4.10.4.0</spotbugs.plugin.version>
         <pmd.plugin.version>3.28.0</pmd.plugin.version>
-        <javadoc.plugin.version>3.12.0</javadoc.plugin.version>
         <maven.enforcer.plugin.version>3.6.3</maven.enforcer.plugin.version>
         <jacoco.plugin.version>0.8.15</jacoco.plugin.version>
-        <dependency.plugin.version>3.11.0</dependency.plugin.version>
         <project.build.outputTimestamp>2026-08-06T00:00:00Z</project.build.outputTimestamp>
-        <quality.failOnViolation>true</quality.failOnViolation>
     </properties>
     <dependencies>
         <!-- Apache Commons Pool -->
@@ -113,7 +103,6 @@
         <dependency>
             <groupId>org.apache.logging.log4j</groupId>
             <artifactId>log4j-to-jul</artifactId>
-            <version>${log4j.version}</version>
         </dependency>
         <!-- SQL Server -->
         <dependency>
@@ -149,13 +138,11 @@
         <dependency>
             <groupId>com.github.spotbugs</groupId>
             <artifactId>spotbugs-annotations</artifactId>
-            <version>4.10.5</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>${project.groupId}</groupId>
             <artifactId>opendata-api</artifactId>
-            <version>${project.version}</version>
         </dependency>
     </dependencies>
     <build>

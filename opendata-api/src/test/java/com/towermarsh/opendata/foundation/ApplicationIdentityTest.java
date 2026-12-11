@@ -33,11 +33,15 @@ class ApplicationIdentityTest {
         }
         var identity = ApplicationIdentity.current();
         assertEquals("OpenData", identity.productName());
+        assertEquals(metadata.getProperty("application.name"), identity.productName());
         assertEquals(metadata.getProperty("application.version"), identity.version());
         assertFalse(identity.version().contains("@"));
+        assertFalse(identity.version().contains("${"));
         assertFalse(identity.version().equals("development"));
         assertEquals(metadata.getProperty("application.url"), identity.projectUrl());
         assertFalse(identity.projectUrl().isBlank());
+        assertEquals(identity.productName() + "/" + identity.version()
+                + " (+" + identity.projectUrl() + ")", identity.userAgent());
     }
 
     /**

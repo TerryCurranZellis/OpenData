@@ -12,7 +12,7 @@
     <name>OpenData Common</name>
     <description>Shared OpenData validation, JDBC, exception, and reusable download-support code.</description>
     <properties>
-        <mockito.agent.argLine>-javaagent:"${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar"</mockito.agent.argLine>
+        <mockito.agent.argLine>${mockito.startup.agent}</mockito.agent.argLine>
     </properties>
     <dependencies>
         <dependency>
@@ -46,7 +46,6 @@
         <dependency>
             <groupId>com.github.spotbugs</groupId>
             <artifactId>spotbugs-annotations</artifactId>
-            <version>4.10.5</version>
         </dependency>
     </dependencies>
     <build>

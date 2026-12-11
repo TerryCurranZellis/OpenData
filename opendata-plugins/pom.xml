@@ -14,7 +14,7 @@
     <name>OpenData Plugins</name>
     <description>Consolidated provider implementations; six independently executable plugins.</description>
     <properties>
-        <mockito.agent.argLine>-javaagent:"${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar"</mockito.agent.argLine>
+        <mockito.agent.argLine>${mockito.startup.agent}</mockito.agent.argLine>
     </properties>
     <dependencies>
         <dependency>
@@ -64,7 +64,6 @@
         <dependency>
             <groupId>org.apache.logging.log4j</groupId>
             <artifactId>log4j-to-jul</artifactId>
-            <version>2.26.1</version>
             <scope>test</scope>
         </dependency>
         <dependency>
