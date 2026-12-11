@@ -49,13 +49,10 @@ com.towermarsh.opendata.plugin.ofgem
 com.towermarsh.opendata.plugin.ofgem.extract
 com.towermarsh.opendata.plugin.ofgem.load
 com.towermarsh.opendata.plugin.ofgem.transform
-com.towermarsh.opendata.plugin.ofgem.transform.validate
 com.towermarsh.opendata.plugin.openmeteo
 com.towermarsh.opendata.plugin.openmeteo.extract
 com.towermarsh.opendata.plugin.openmeteo.load
 com.towermarsh.opendata.plugin.openmeteo.transform
-com.towermarsh.opendata.plugin.openmeteo.transform.model
-com.towermarsh.opendata.plugin.openmeteo.transform.validate
 com.towermarsh.opendata.setup
 com.towermarsh.opendata.util
 com.towermarsh.opendata.validation
