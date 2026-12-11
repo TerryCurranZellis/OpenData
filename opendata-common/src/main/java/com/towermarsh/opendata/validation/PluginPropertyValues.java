@@ -7,7 +7,6 @@ package com.towermarsh.opendata.validation;
 
 import com.towermarsh.opendata.foundation.HttpRetryPolicy;
 import com.towermarsh.opendata.foundation.DataValues;
-
 import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.config.model.PluginPropertyDefinition;
