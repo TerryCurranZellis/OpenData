@@ -10,8 +10,6 @@ import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapLevel;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapPeriod;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPaymentMethod;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemRegion;
-import com.towermarsh.opendata.domain.energy.TariffType;
-import com.towermarsh.opendata.plugin.ofgem.transform.OfgemConsumptionBasis;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapWorkbookData;
 import java.io.IOException;
 import com.towermarsh.opendata.foundation.DataValues;
@@ -58,15 +56,7 @@ public class OfgemPriceCapWorkbookExtractor {
                     .appendPattern("MMMM uuuu")
                     .toFormatter(Locale.UK);
 
-    private static final List<ColumnMeaning> OUTPUT_COLUMNS = List.of(
-            new ColumnMeaning(2, TariffType.ELECTRICITY_SINGLE_RATE, OfgemConsumptionBasis.NIL),
-            new ColumnMeaning(3, TariffType.ELECTRICITY_SINGLE_RATE, OfgemConsumptionBasis.BENCHMARK),
-            new ColumnMeaning(4, TariffType.ELECTRICITY_MULTI_REGISTER, OfgemConsumptionBasis.NIL),
-            new ColumnMeaning(5, TariffType.ELECTRICITY_MULTI_REGISTER, OfgemConsumptionBasis.BENCHMARK),
-            new ColumnMeaning(6, TariffType.GAS, OfgemConsumptionBasis.NIL),
-            new ColumnMeaning(7, TariffType.GAS, OfgemConsumptionBasis.BENCHMARK),
-            new ColumnMeaning(8, TariffType.DUAL_FUEL, OfgemConsumptionBasis.NIL),
-            new ColumnMeaning(9, TariffType.DUAL_FUEL, OfgemConsumptionBasis.BENCHMARK));
+
 
     /**
      * Extracts a typed period and all price-cap-level cells.
@@ -153,7 +143,7 @@ public class OfgemPriceCapWorkbookExtractor {
             var vatIncluded = regionText.toLowerCase(Locale.ROOT)
                     .contains("inc vat");
             var regionCode = OfgemRegion.fromDisplayName(regionText).code();
-            for (var meaning : OUTPUT_COLUMNS) {
+            for (var meaning : OfgemOutputColumn.values()) {
                 var cell = row == null ? null : row.getCell(meaning.columnIndex());
                 var formatted = format(cell, formatter, evaluator).trim();
                 if (formatted.isBlank() || formatted.equals("-")) {
@@ -163,8 +153,8 @@ public class OfgemPriceCapWorkbookExtractor {
                 destination.add(new OfgemPriceCapLevel(
                         regionCode,
                         paymentMethodCode,
-                        meaning.tariffType().name(),
-                        meaning.consumptionBasis().name(),
+                        meaning.tariffType().code(),
+                        meaning.consumptionBasis().code(),
                         amount,
                         vatIncluded,
                         OUTPUT_SHEET,
@@ -392,16 +382,4 @@ public class OfgemPriceCapWorkbookExtractor {
         });
     }
 
-    /**
-     * Creates a column meaning instance.
-     *
-     * @param columnIndex input column index
-     * @param tariffType input tariff type
-     * @param consumptionBasis input consumption basis
-     */
-    private record ColumnMeaning(
-            int columnIndex,
-            TariffType tariffType,
-            OfgemConsumptionBasis consumptionBasis) {
-    }
 }

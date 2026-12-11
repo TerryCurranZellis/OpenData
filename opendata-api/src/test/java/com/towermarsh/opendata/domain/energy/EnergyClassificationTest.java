@@ -27,9 +27,9 @@ class EnergyClassificationTest {
     /** Verifies existing tariff codes. */
     @Test
     void preservesTariffCodes() {
-        assertEquals("ELECTRICITY_SINGLE_RATE", TariffType.ELECTRICITY_SINGLE_RATE.name());
-        assertEquals("ELECTRICITY_MULTI_REGISTER", TariffType.ELECTRICITY_MULTI_REGISTER.name());
-        assertEquals("GAS", TariffType.GAS.name());
-        assertEquals("DUAL_FUEL", TariffType.DUAL_FUEL.name());
+        assertEquals("ELECTRICITY_SINGLE_RATE", TariffType.ELECTRICITY_SINGLE_RATE.code());
+        assertEquals("ELECTRICITY_MULTI_REGISTER", TariffType.ELECTRICITY_MULTI_REGISTER.code());
+        assertEquals("GAS", TariffType.GAS.code());
+        assertEquals("DUAL_FUEL", TariffType.DUAL_FUEL.code());
     }
 }

@@ -42,3 +42,7 @@ Common JDBC `PersistenceResult` replaces four provider persistence records and p
 
 ## Batch 6.3 (4.5.0)
 SqlNames is the shared identifier grammar and bracket-quoting implementation for Core setup, generic repositories and provider JDBC paths. Setup retains its stricter leading-letter policy; passwords and JDBC hosts have separate validation. SqlServerInitialiser delegates quoting to SqlNames. No module dependency changes; full verification pending.
+
+
+## Batch 6.4 classification review (4.5.0)
+OfgemOutputColumn owns the eight explicit Annex 9 C:J mappings in the provider extraction package. TariffType and OfgemConsumptionBasis expose code() without changing persisted strings. OfgemPaymentMethod retains its workbook-heading adapter to API PaymentMethod; OfgemRegion remains provider-local. No new module edges or schema changes. Verification pending.
