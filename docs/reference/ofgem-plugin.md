@@ -42,3 +42,7 @@ Checked JDBC, file hashing and digest failures are translated by the shared
 transaction boundary into `DatabaseAccessException` using the Ofgem failure
 message. Runtime failures remain runtime failures. Rollback failure is attached
 to the primary failure.
+
+
+## Batch 6.4 classification review (4.5.0)
+OfgemOutputColumn owns the eight explicit Annex 9 C:J mappings in the provider extraction package. TariffType and OfgemConsumptionBasis expose code() without changing persisted strings. OfgemPaymentMethod retains its workbook-heading adapter to API PaymentMethod; OfgemRegion remains provider-local. No new module edges or schema changes. Verification pending.

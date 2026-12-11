@@ -12,7 +12,12 @@
  * <li>{@link OfgemWorkbookDownloader} &mdash; Ofgem-specific discovery, download, and optional source-file archiving.</li>
  * </ul>
  *
+ * <h2>Enums</h2>
+ * <ul>
+ * <li>{@link OfgemOutputColumn} &mdash; fixed Annex 9 output-column mappings.</li>
+ * </ul>
+ *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 package com.towermarsh.opendata.plugin.ofgem.extract;

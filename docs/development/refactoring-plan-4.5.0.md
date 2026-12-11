@@ -38,7 +38,7 @@ This is a first review pack, not a completed exhaustive semantic audit. Source i
 | 6.1 | P6-001, P6-003; parsing review | Implemented subset; verification pending |
 | 6.2 | P6-002, P6-004, P6-005 | Implemented / retain decisions; verification pending |
 | 6.3 | P6-006 | Implemented; verification pending |
-| 6.4 | P6-009 | Approved investigation |
+| 6.4 | P6-009 | Implemented; verification pending |
 | 6.5 | P6-007, P6-010 | Approved, pending |
 | 6.6 | P6-011 | Approved assessment |
 | 6.7 | Final regression, dependencies, docs and Javadoc | Pending |
@@ -106,3 +106,7 @@ Regression tests cover negative counts, independent read counts and large long v
 ## Batch 6.3 — SQL identifier validation (P6-006 / P6-015)
 
 Maintainer confirmed readiness following Batch 6.2. Reviewed SqlNames, InitialisationRequest, SqlServerInitialiser, SqlServerRepository, JdbcCompletedFileKeys, OpenMeteoConfiguration and OpenMeteoRepository. P6-015 already consolidated identifier grammar. This batch removes SqlServerInitialiser's unchecked private bracket-quoting helper and uses SqlNames.quote for database creation, login/user creation and setup script database substitution. Setup still requires a leading letter and uses strip; general SQL names permit a leading underscore. Password escaping, hostname checks, fixed SQL and parameter binding are unchanged. Removed orphaned setup Javadoc. Added boundary and malformed identifier tests. No SQL resource, schema, configuration or dependency changes. Full reactor and live setup verification pending.
+
+## Batch 6.4 — Energy classifications and enums (P6-009)
+
+Reviewed API PaymentMethod and TariffType and provider OfgemPaymentMethod, OfgemConsumptionBasis and OfgemRegion against extractor and JDBC bindings. ADR-0065 Phase 4b deliberately preserves OfgemPaymentMethod as a provider heading adapter: OTHER is not direct debit, and declaration order determines workbook section order. Retain that adapter and provider-specific region and consumption basis enums; no duplicate independent persisted payment codes remain. Add code() to TariffType and OfgemConsumptionBasis, consistent with PaymentMethod and OfgemRegion. Replace extractor's private ColumnMeaning record and static list with package-local OfgemOutputColumn enum, explicit zero-based indexes 2–9, original order and identical mappings; no provider layout metadata in API. Regression fixture checks all 48 extracted rows, classification codes, VAT flags and source-cell positions. API tests check tariff codes. No change to database strings, schema, validation of arbitrary record inputs, transaction semantics or module edges. Full reactor and Javadoc refresh pending. Batch 6.3 verification was not independently confirmed.

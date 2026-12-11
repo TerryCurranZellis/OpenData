@@ -16,5 +16,14 @@ public enum TariffType {
     ELECTRICITY_SINGLE_RATE,
     ELECTRICITY_MULTI_REGISTER,
     GAS,
-    DUAL_FUEL
+    DUAL_FUEL;
+
+    /**
+     * Returns the existing persisted classification code.
+     * @return classification code
+     * @since 4.5.0
+     */
+    public String code() {
+        return name();
+    }
 }

@@ -22,7 +22,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.0
  */
 class OfgemPriceCapWorkbookExtractorTest {
 
@@ -45,6 +45,24 @@ class OfgemPriceCapWorkbookExtractorTest {
         assertEquals(LocalDate.of(2026, 7, 1), result.period().effectiveFrom());
         assertEquals(LocalDate.of(2026, 9, 30), result.period().effectiveTo());
         assertEquals(48, result.levels().size());
+        var paymentCodes = java.util.List.of("OTHER", "STANDARD_CREDIT", "PPM");
+        var tariffCodes = java.util.List.of("ELECTRICITY_SINGLE_RATE", "ELECTRICITY_MULTI_REGISTER",
+                "GAS", "DUAL_FUEL");
+        var basisCodes = java.util.List.of("NIL", "BENCHMARK");
+        for (var section = 0; section < 3; section++) {
+            for (var row = 0; row < 2; row++) {
+                for (var column = 0; column < 8; column++) {
+                    var level = result.levels().get(section * 16 + row * 8 + column);
+                    assertEquals(paymentCodes.get(section), level.paymentMethodCode());
+                    assertEquals(tariffCodes.get(column / 2), level.tariffTypeCode());
+                    assertEquals(basisCodes.get(column % 2), level.consumptionBasisCode());
+                    assertEquals(row == 0 ? "NORTH_WEST" : "GB_AVERAGE", level.regionCode());
+                    assertEquals(row == 1, level.vatIncluded());
+                    assertEquals(String.valueOf((char) ('C' + column)) + (13 + section * 8 + row),
+                            level.sourceCell());
+                }
+            }
+        }
         assertTrue(result.levels().stream().anyMatch(level ->
                 level.paymentMethodCode().equals("PPM")
                 && level.regionCode().equals("GB_AVERAGE")

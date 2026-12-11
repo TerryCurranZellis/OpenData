@@ -10,9 +10,18 @@ package com.towermarsh.opendata.plugin.ofgem.transform;
  *
  * @author Terry Curran
  * @since 4.2.0
- * @version 4.4.0
+ * @version 4.5.0
  */
 public enum OfgemConsumptionBasis {
     NIL,
-    BENCHMARK
+    BENCHMARK;
+
+    /**
+     * Returns the existing persisted classification code.
+     * @return classification code
+     * @since 4.5.0
+     */
+    public String code() {
+        return name();
+    }
 }
