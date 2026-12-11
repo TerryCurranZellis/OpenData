@@ -16,7 +16,7 @@ Review each row independently. Set decision to Approved, Rejected, Deferred or A
 | P6-005 | Retain distinct metadata records | Source confirmed; domain distinctions | Retain | Approved | Approved |
 | P6-006 | Compare SQL identifier validation | Candidate; security-sensitive | Investigate only | Approved | Approved |
 | P6-007 | Retain application identity facade | ADR documents delegation | Retain; test packaging | Approved | Approved |
-| P6-008 | Audit remaining timeout/directory/default literals | Historical implementation documented | Investigate only | Deferred | Approved |
+| P6-008 | Audit remaining timeout/directory/default literals | Historical implementation documented | Investigate only | Approved | Approved |
 | P6-009 | Review Ofgem payment enum mapping | Candidate; domain semantics | Investigate only | Approved | Approved |
 | P6-010 | Audit Maven metadata | POM paths confirmed; contents not reviewed | Investigate only | Approved | Approved |
 | P6-011 | Flatten provider-local model/validate subpackages | Tree confirms remaining nested packages; ADR protects shared family hierarchies | Assess move impact first | Approved | Approved |
