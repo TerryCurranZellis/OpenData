@@ -34,6 +34,7 @@ class ConfigurationCatalogueTest {
 
     /** Exports complete defaults and round-trips each plugin through the existing loader. */
     @Test
+    @SuppressWarnings("ThrowableResultIgnored")
     void exportsCompleteReleaseCatalogue() throws IOException {
         var target = directory.resolve("defaults");
         var catalogue = new ConfigurationCatalogue();
