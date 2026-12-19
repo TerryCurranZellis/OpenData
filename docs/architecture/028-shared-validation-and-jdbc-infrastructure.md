@@ -33,19 +33,20 @@ persistence strategy.
 
 ## Shared validation ownership
 
-The 4.1.0 module split separates dependency-free validation contracts in API
-from provider-oriented utilities in Common. Core may call API
-`com.towermarsh.opendata.foundation.ValidationRules` but must not import Common.
-
-The package `com.towermarsh.opendata.validation` in Common retains provider
-conversion helpers:
+API owns dependency-free validation and typed property access for Core and providers.
+The `com.towermarsh.opendata.validation` package is exported by API in 4.5.0.
+Core remains independent of Common.
 
 | Component | Responsibility |
 |---|---|
-| `PluginPropertyValues` | Typed access to values in a resolved `PluginDefinition` |
-| `com.towermarsh.opendata.foundation.ValidationRules` (API) | Reusable text, range, duration and date-order rules for Core and plugins |
-| `SqlIdentifiers` | Validation and SQL Server bracket quoting of configured identifiers |
-| `ValueParser<T>` | Extension point for a plugin-specific value type |
+| `PluginPropertyValues` (API) | Typed access to values in a resolved `PluginDefinition` |
+| `com.towermarsh.opendata.foundation.DataValues` (API) | Reusable text, range, duration and date-order rules for Core and plugins |
+| `SqlNames` (API) | Validation and SQL Server bracket quoting of configured identifiers |
+| `DataValues.Parser<T>` (API) | Extension point for a plugin-specific value type |
+
+API also owns the JDK-only `JdbcQueries` helper, which scopes prepared
+statements and result sets without assuming connection or transaction ownership.
+Core and provider repositories retain their SQL and exception contracts.
 
 `PluginPropertyValues` reports the plugin and property names when conversion
 fails but does not echo the source value. This prevents a sensitive property

@@ -6,6 +6,7 @@
 package com.towermarsh.opendata.core.database;
 
 import com.towermarsh.opendata.database.DatabaseException;
+import com.towermarsh.opendata.database.JdbcQueries;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.util.Objects;
@@ -51,17 +52,17 @@ public final class DatabaseHealthCheck {
      * successfully
      */
     public Result check() throws DatabaseException {
-        try (var connection = connectionManager.getConnection(); var statement
-                = connection.prepareStatement(SQL); var resultSet
-                = statement.executeQuery()) {
-            if (!resultSet.next()) {
-                throw new DatabaseException("SQL Server health check returned no row");
-            }
-            return new Result(
-                    resultSet.getString(1),
-                    resultSet.getString(2),
-                    resultSet.getString(3),
-                    Instant.now());
+        try (var connection = connectionManager.getConnection()) {
+            return JdbcQueries.query(connection, SQL, resultSet -> {
+                if (!resultSet.next()) {
+                    throw new DatabaseException("SQL Server health check returned no row");
+                }
+                return new Result(
+                        resultSet.getString(1),
+                        resultSet.getString(2),
+                        resultSet.getString(3),
+                        Instant.now());
+            });
         } catch (SQLException ex) {
             throw new DatabaseException("SQL Server health check returned no row");
         }

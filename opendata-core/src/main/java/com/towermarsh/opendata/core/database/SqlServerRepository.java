@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.core.database;
 
+import com.towermarsh.opendata.database.JdbcQueries;
 import com.towermarsh.opendata.exception.ImportException;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -108,16 +109,13 @@ public class SqlServerRepository
                   FROM INFORMATION_SCHEMA.TABLES
                   WHERE TABLE_NAME = ? AND TABLE_SCHEMA = ?
                   """;
-        try (var connection
-                = connectionManager.getConnection(); var statement
-                = connection.prepareStatement(sql)) {
-            statement.setString(1, table);
-            if (schema != null) {
-                statement.setString(2, schema);
-            }
-            try (var result = statement.executeQuery()) {
-                return result.next() && result.getInt(1) > 0;
-            }
+        try (var connection = connectionManager.getConnection()) {
+            return JdbcQueries.query(connection, sql, statement -> {
+                statement.setString(1, table);
+                if (schema != null) {
+                    statement.setString(2, schema);
+                }
+            }, result -> result.next() && result.getInt(1) > 0);
         } catch (SQLException exception) {
             throw new ImportException("Unable to check table", exception);
         }

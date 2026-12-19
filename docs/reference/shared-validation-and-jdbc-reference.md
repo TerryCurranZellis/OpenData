@@ -48,7 +48,11 @@ var batchSize = DataValues.requireRange(
         "database.batch-size");
 ```
 
-API-owned `com.towermarsh.opendata.foundation.DataValues` is available to Core and plugins; the Common implementation remains for provider compatibility.
+Both `com.towermarsh.opendata.validation.PluginPropertyValues` and `com.towermarsh.opendata.foundation.DataValues` are owned by API and available to Core and plugins without a dependency on Common.
+
+## `JdbcQueries`
+
+`JdbcQueries.query(connection, sql, binder, reader)` binds parameters and executes a prepared query. Its result reader consumes the result set before the helper closes both statement and result set. The caller owns the connection, transaction, SQL and exception translation. An overload supports queries without parameters.
 
 ## `DataValues`
 
