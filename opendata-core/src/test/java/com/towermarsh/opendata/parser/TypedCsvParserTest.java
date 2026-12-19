@@ -8,7 +8,9 @@ package com.towermarsh.opendata.parser;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.towermarsh.opendata.parsing.CsvParserOptions;
+import com.towermarsh.opendata.parsing.CsvParserService;
 import com.towermarsh.opendata.parsing.DataRow;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -26,26 +28,32 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class TypedCsvParserTest {
 
+    private final CsvParserService parser = new CsvDataParser();
+
     @TempDir
     Path directory;
 
     /** Verifies typed mapping, filtering, ordering and list immutability. */
     @Test
+    @SuppressWarnings("ThrowableResultIgnored")
     void mapsAndFiltersInSourceOrder() throws IOException {
         var file = directory.resolve("records.csv");
         Files.writeString(file, "value\n3\n1\n2\n");
-        var records = new CsvDataParser().read(file, CsvParserOptions.defaults(),
-                row -> Integer.valueOf(row.getString("value")), value -> value >= 2);
+        List<Integer> records = parser.read(file, CsvParserOptions.defaults(),
+                (DataRow row) -> Integer.valueOf(row.getString("value")),
+                (Integer value) -> value >= 2);
         assertEquals(List.of(3, 2), records);
         assertThrows(UnsupportedOperationException.class, () -> records.add(4));
     }
 
     /** Verifies that detached rows retain headers and typed conversion. */
     @Test
+    @SuppressWarnings("ThrowableResultIgnored")
     void convertsTypedFields() throws IOException {
         var file = directory.resolve("fields.csv");
         Files.writeString(file, "first,second,empty\n 1.2300 ,2,\n");
-        var row = new CsvDataParser().read(file, CsvParserOptions.defaults(), value -> value).get(0);
+        List<DataRow> rows = parser.read(file, CsvParserOptions.defaults(), value -> value);
+        DataRow row = rows.get(0);
         assertEquals(new BigDecimal("1.2300"),
                 row.nullable(String::isBlank, BigDecimal::new, "first", "second"));
         assertEquals(Integer.valueOf(2), row.nullable(String::isBlank, Integer::valueOf, "missing", "second"));
@@ -59,7 +67,7 @@ class TypedCsvParserTest {
         var file = directory.resolve("dialect.csv");
         Files.writeString(file, "name;value\n café ;\"  quoted  \"\n\n", StandardCharsets.ISO_8859_1);
         var options = new CsvParserOptions(StandardCharsets.ISO_8859_1, ';', false, true, true);
-        var rows = new CsvDataParser().read(file, options, row -> row);
+        List<DataRow> rows = parser.read(file, options, row -> row);
         assertEquals(1, rows.size());
         assertEquals("café", rows.get(0).getString("name"));
         assertEquals("  quoted  ", rows.get(0).getString("value"));
@@ -67,11 +75,12 @@ class TypedCsvParserTest {
 
     /** Verifies short rows retain mapped headers without inventing values. */
     @Test
+    @SuppressWarnings("ThrowableResultIgnored")
     void distinguishesShortRowsFromEmptyFields() throws IOException {
         var file = directory.resolve("short.csv");
         Files.writeString(file, "first,second\n1\n2,\n");
-        List<DataRow> rows = new CsvDataParser().read(file, CsvParserOptions.defaults(), row -> row);
-        assertEquals(true, rows.get(0).contains("second"));
+        List<DataRow> rows = parser.read(file, CsvParserOptions.defaults(), row -> row);
+        assertTrue(rows.get(0).contains("second"));
         assertThrows(IllegalArgumentException.class, () -> rows.get(0).getString("second"));
         assertEquals("", rows.get(1).getString("second"));
     }
@@ -81,7 +90,7 @@ class TypedCsvParserTest {
     void wrapsInvalidRecord() throws IOException {
         var file = directory.resolve("invalid.csv");
         Files.writeString(file, "value\nnot-a-number\n");
-        var error = assertThrows(IOException.class, () -> new CsvDataParser().read(file,
+        var error = assertThrows(IOException.class, () -> parser.<Integer>read(file,
                 CsvParserOptions.defaults(), row -> Integer.valueOf(row.getString("value"))));
         assertEquals(NumberFormatException.class, error.getCause().getClass());
     }
