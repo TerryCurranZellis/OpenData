@@ -16,4 +16,5 @@ module com.towermarsh.opendata.api {
     exports com.towermarsh.opendata.domain.weather;
     exports com.towermarsh.opendata.exception;
     exports com.towermarsh.opendata.plugin;
+    exports com.towermarsh.opendata.validation;
 }

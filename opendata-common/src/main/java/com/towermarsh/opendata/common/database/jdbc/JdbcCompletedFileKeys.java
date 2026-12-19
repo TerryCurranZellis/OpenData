@@ -7,6 +7,7 @@ package com.towermarsh.opendata.common.database.jdbc;
 
 import com.towermarsh.opendata.database.DatabaseAccessException;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
+import com.towermarsh.opendata.database.JdbcQueries;
 import com.towermarsh.opendata.foundation.SqlNames;
 import java.sql.SQLException;
 import java.util.HashSet;
@@ -52,14 +53,14 @@ public final class JdbcCompletedFileKeys {
         var sql = "SELECT [file_name], [sha256] FROM "
                 + SqlNames.qualify(schema, table)
                 + " WHERE [status] = 'COMPLETED'";
-        try (var connection
-                = database.getConnection(); var statement
-                = connection.prepareStatement(sql); var results = statement.executeQuery()) {
-            var keys = new HashSet<String>();
-            while (results.next()) {
-                keys.add(key(results.getString(1), results.getString(2)));
-            }
-            return Set.copyOf(keys);
+        try (var connection = database.getConnection()) {
+            return JdbcQueries.query(connection, sql, results -> {
+                var keys = new HashSet<String>();
+                while (results.next()) {
+                    keys.add(key(results.getString(1), results.getString(2)));
+                }
+                return Set.copyOf(keys);
+            });
         } catch (SQLException exception) {
             throw new DatabaseAccessException(errorMessage, exception);
         }

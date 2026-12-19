@@ -77,8 +77,17 @@ class ModuleBoundariesTest {
                 "import com.towermarsh.opendata.core.");
         checkImports(root.resolve("opendata-core/src/main/java"),
                 "import com.towermarsh.opendata.common.",
-                "import com.towermarsh.opendata.util.",
-                "import com.towermarsh.opendata.validation.");
+                "import com.towermarsh.opendata.util.");
+    }
+
+    /** Verifies that shared property validation has a single API owner. */
+    @Test
+    void pluginPropertyValidationBelongsToApi() {
+        var root = repositoryRoot();
+        var relative = "src/main/java/com/towermarsh/opendata/validation/PluginPropertyValues.java";
+        assertTrue(Files.isRegularFile(root.resolve("opendata-api").resolve(relative)));
+        assertFalse(Files.exists(root.resolve("opendata-common").resolve(relative)));
+        assertFalse(Files.exists(root.resolve("opendata-core").resolve(relative)));
     }
 
     /**

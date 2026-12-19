@@ -11,6 +11,7 @@
  * <li>{@link DatabaseAccessException} &mdash; Database access/persistence failures.</li>
  * <li>{@link DatabaseException} &mdash; Base unchecked database failure.</li>
  * <li>{@link UnavailableDatabaseResourceManager} &mdash; Shared fail-closed database resource for dry runs.</li>
+ * <li>{@link JdbcQueries} &mdash; Shared prepared-query execution with caller-owned connections.</li>
  * <li>{@link SqlBatchParser} &mdash; Splits SQL Server GO-delimited scripts.</li>
  * </ul>
  *
