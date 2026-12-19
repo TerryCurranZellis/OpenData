@@ -185,11 +185,18 @@ public final class ExcelDataParser implements DataParser<Map<String, String>>, E
 
     /**
      * Internal POI adapter scoped to the open workbook.
-     * @param sheet POI worksheet
-     * @param formatter formatter
-     * @param evaluator optional formula evaluator
      */
-    private record PoiSheet(Sheet sheet, DataFormatter formatter, FormulaEvaluator evaluator) implements ExcelSheet {
+    private static final class PoiSheet implements ExcelSheet {
+
+        private final Sheet sheet;
+        private final DataFormatter formatter;
+        private final FormulaEvaluator evaluator;
+
+        private PoiSheet(Sheet sheet, DataFormatter formatter, FormulaEvaluator evaluator) {
+            this.sheet = sheet;
+            this.formatter = formatter;
+            this.evaluator = evaluator;
+        }
 
         @Override
         public String name() {

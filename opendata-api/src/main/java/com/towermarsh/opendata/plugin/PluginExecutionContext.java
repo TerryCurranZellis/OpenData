@@ -49,6 +49,7 @@ public record PluginExecutionContext(
      * @param clock execution clock
      * @param dryRun whether writes must be suppressed
      * @param csvParser framework CSV parsing service
+     * @param excelParser framework Excel parsing service
      */
     public PluginExecutionContext {
         Objects.requireNonNull(runId, "runId");
@@ -60,7 +61,7 @@ public record PluginExecutionContext(
         Objects.requireNonNull(excelParser, "excelParser");
     }
     /**
-     * Creates a context for consumers that do not require CSV parsing.
+     * Creates a context for consumers that do not require CSV or Excel parsing.
      * @param runId run identifier
      * @param descriptor plugin descriptor
      * @param definition resolved configuration

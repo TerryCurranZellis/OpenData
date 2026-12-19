@@ -12,6 +12,7 @@ import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapWorkbookData;
 import com.towermarsh.opendata.plugin.ofgem.extract.OfgemPriceCapWorkbookExtractor;
 import com.towermarsh.opendata.parser.ExcelDataParser;
 import java.io.OutputStream;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -60,6 +61,9 @@ class OfgemExcelIntegrationTest {
                     assertEquals(basisCodes.get(column % 2), level.consumptionBasisCode());
                     assertEquals(row == 0 ? "NORTH_WEST" : "GB_AVERAGE", level.regionCode());
                     assertEquals(row == 1, level.vatIncluded());
+                    assertEquals(0, BigDecimal.valueOf(100L * (section + 1) + row * 50L + column + 2)
+                            .compareTo(level.amountGbp()));
+                    assertEquals(OfgemPriceCapWorkbookExtractor.OUTPUT_SHEET, level.sourceSheet());
                     assertEquals(String.valueOf((char) ('C' + column)) + (13 + section * 8 + row),
                             level.sourceCell());
                 }
