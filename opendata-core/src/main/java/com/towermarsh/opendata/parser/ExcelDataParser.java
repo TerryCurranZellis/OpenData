@@ -113,6 +113,8 @@ public final class ExcelDataParser implements DataParser<Map<String, String>>, E
         try (var input = Files.newInputStream(file); var workbook = WorkbookFactory.create(input)) {
             var sheet = selectSheet(workbook, sheetName, sheetIndex);
             var formatter = new DataFormatter(Locale.UK);
+            // Retain POI 6 behaviour explicitly when no formula evaluator is supplied.
+            formatter.setUseCachedValuesForFormulaCells(true);
             var evaluator = evaluateFormulas ? workbook.getCreationHelper().createFormulaEvaluator() : null;
             return reader.read(new PoiSheet(sheet, formatter, evaluator));
         } catch (ImportException exception) {

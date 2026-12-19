@@ -55,7 +55,7 @@ public interface ExcelParserService {
      * @param file source workbook
      * @param sheetName name, or blank to select by index
      * @param sheetIndex fallback zero-based index
-     * @param evaluateFormulas whether to evaluate formula cells
+     * @param evaluateFormulas whether to recalculate formulas; false uses cached results when available
      * @param reader scoped worksheet callback
      * @return detached callback result
      * @throws ImportException if the workbook or callback fails

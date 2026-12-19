@@ -57,8 +57,8 @@ class TypedExcelParserTest {
         List<String> values = parser.readSheet(file, "Data", 0, true, sheet ->
                 List.of(sheet.name(), sheet.text(1, 0), sheet.cellAddress(1, 0), sheet.text(2, 1)));
         assertEquals(List.of("Data", "3", "A2", ""), values);
-        String formula = parser.readSheet(file, "", 0, false, sheet -> sheet.text(1, 0));
-        assertEquals("1+2", formula);
+        String cachedValue = parser.readSheet(file, "", 0, false, sheet -> sheet.text(1, 0));
+        assertEquals("7", cachedValue);
         Files.delete(file);
     }
 
@@ -92,7 +92,10 @@ class TypedExcelParserTest {
         try (Workbook workbook = "xls".equals(extension) ? new HSSFWorkbook() : new XSSFWorkbook()) {
             var sheet = workbook.createSheet("Data");
             sheet.createRow(0).createCell(0).setCellValue("Value");
-            sheet.createRow(1).createCell(0).setCellFormula("1+2");
+            var formulaCell = sheet.createRow(1).createCell(0);
+            formulaCell.setCellFormula("1+2");
+            // Deliberately stale cached result to distinguish evaluation from cached reads.
+            formulaCell.setCellValue(7.0);
             sheet.createRow(3).createCell(0).setCellValue(2);
             try (var output = Files.newOutputStream(file)) {
                 workbook.write(output);

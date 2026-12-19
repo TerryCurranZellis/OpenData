@@ -9,3 +9,7 @@ Structured extraction uses a scoped read-only ExcelSheet callback; it must retur
 Ofgem's existing workbook integration fixture is relocated to Launcher and uses the real Core service. Formula cells are included. Core tests cover XLS/XLSX, formula policies, typed mapping, filtering, coordinates, missing sheets and error causes. Plugins no longer declare POI; Core retains POI and OOXML.
 
 P7-C01 owner confirmed working. P7-C02 requires Maven clean verify, IDE verification and Ofgem dry-run acceptance. Generated Javadoc remains a historical inventory until regenerated. No database, HTTP or JSON changes.
+
+## Formula evaluation correction
+
+Apache POI 6.0.0 uses cached formula values by default when no evaluator is supplied. Core explicitly selects that policy to preserve existing behaviour. The regression fixture now supplies an intentionally stale cached result (7) for the formula 1+2. Evaluated reads must return 3; non-evaluated reads must return 7. This verifies that the option actually controls recalculation, rather than depending on an uninitialised cache. Owner-reported test failure corrected; local regression rerun pending.
