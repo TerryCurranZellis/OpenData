@@ -9,7 +9,9 @@ import com.towermarsh.opendata.foundation.HttpRetryPolicy;
 import com.towermarsh.opendata.foundation.HttpRequests;
 import java.io.IOException;
 import java.net.URI;
-import java.net.http.HttpClient;
+import com.towermarsh.opendata.transport.HttpTransport;
+import com.towermarsh.opendata.transport.HttpTransportOptions;
+import com.towermarsh.opendata.transport.ResolvedDownload;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Path;
@@ -26,40 +28,24 @@ import com.towermarsh.opendata.exception.DownloadException;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.5.0
+ * @version 4.5.1
  */
 public final class HtmlLinkDiscoveryStrategy {
 
-    private final HttpClient httpClient;
-    private final HttpRetryPolicy retryPolicy;
+    private final HttpTransport transport;
+    private final HttpTransportOptions options;
     private final HtmlLinkResolver linkResolver;
-    private final DirectHttpDownloadStrategy fileDownloader;
 
     /**
-     * Creates the strategy.
-     *
+     * Creates a discovery strategy using the shared framework transport.
+     * @param transport shared HTTP transport
      * @param connectTimeout HTTP connection timeout
-     */
-    public HtmlLinkDiscoveryStrategy(
-            Duration connectTimeout) {
-        this(connectTimeout, HttpRetryPolicy.defaults());
-    }
-
-    /**
-     * Creates a discovery and download strategy with explicit retry settings.
-     * @param connectTimeout connection timeout
      * @param retryPolicy bounded retry policy
      */
-    public HtmlLinkDiscoveryStrategy(Duration connectTimeout, HttpRetryPolicy retryPolicy) {
-        this.retryPolicy = Objects.requireNonNull(retryPolicy, "retryPolicy");
-        Objects.requireNonNull(connectTimeout, "connectTimeout");
-        this.httpClient = HttpClient.newBuilder()
-                .connectTimeout(connectTimeout)
-                .followRedirects(HttpClient.Redirect.NORMAL)
-                .build();
+    public HtmlLinkDiscoveryStrategy(HttpTransport transport, Duration connectTimeout, HttpRetryPolicy retryPolicy) {
+        this.transport = Objects.requireNonNull(transport, "transport");
+        this.options = HttpTransportOptions.standard(connectTimeout, retryPolicy);
         this.linkResolver = new HtmlLinkResolver();
-        this.fileDownloader
-                = new DirectHttpDownloadStrategy(connectTimeout, retryPolicy);
     }
 
     /**
@@ -89,11 +75,17 @@ public final class HtmlLinkDiscoveryStrategy {
                 html,
                 discovery);
 
-        return fileDownloader.download(
-                resolvedUri,
-                destination,
-                headers,
-                requestTimeout);
+        var builder = HttpRequest.newBuilder(resolvedUri).GET().timeout(requestTimeout);
+        HttpRequests.applyHeaders(builder, headers);
+        try {
+            return transport.download(builder.build(), options, destination, true, 0);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new DownloadException("HTTP download interrupted for " + HttpRequests.destination(resolvedUri), exception);
+        } catch (IOException exception) {
+            throw new DownloadException("Download failed for " + HttpRequests.destination(resolvedUri)
+                    + ": " + exception.getMessage(), exception);
+        }
     }
 
     /**
@@ -117,8 +109,7 @@ public final class HtmlLinkDiscoveryStrategy {
         HttpRequests.applyHeaders(builder, headers);
 
         try {
-            var response = HttpRequests.send(httpClient, builder.build(),
-                    HttpResponse.BodyHandlers.ofString(), retryPolicy);
+            var response = transport.getText(builder.build(), options, HttpResponse.BodyHandlers.ofString());
             return response.body();
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();

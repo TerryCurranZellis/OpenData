@@ -17,7 +17,7 @@ import static org.mockito.Mockito.when;
 
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
-import com.towermarsh.opendata.download.strategy.ResolvedDownload;
+import com.towermarsh.opendata.transport.ResolvedDownload;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapLevel;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapPeriod;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapWorkbookData;
@@ -39,7 +39,7 @@ import org.junit.jupiter.api.io.TempDir;
  * Tests Ofgem integration with the shared JDBC transaction and batch helpers.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  * @since 2.0.0
  */
 class OfgemPersistenceRepositoryTest {

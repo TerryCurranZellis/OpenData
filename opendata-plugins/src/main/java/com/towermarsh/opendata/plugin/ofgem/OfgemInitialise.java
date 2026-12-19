@@ -1,7 +1,7 @@
 /* Copyright © 2026 Terry Curran; SPDX-License-Identifier: Apache-2.0 */
 package com.towermarsh.opendata.plugin.ofgem;
 
-import com.towermarsh.opendata.download.strategy.ResolvedDownload;
+import com.towermarsh.opendata.transport.ResolvedDownload;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
 import com.towermarsh.opendata.plugin.ofgem.extract.OfgemWorkbookDownloader;
@@ -52,7 +52,7 @@ public final class OfgemInitialise {
         OfgemPriceCapWorkbookData records = null;
         var metrics = PluginMetrics.ZERO;
         try {
-            download = extract.download();
+            download = extract.download(context.httpTransport());
             records = validator.validate(transform.extract(context.excelParser(), download.localFile()));
             metrics = load.load(context, download, records);
             return metrics;

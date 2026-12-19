@@ -2,12 +2,10 @@
  * Copyright © 2026 Terry Curran
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.download.strategy;
+package com.towermarsh.opendata.foundation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.towermarsh.opendata.foundation.ApplicationIdentity;
-import com.towermarsh.opendata.foundation.HttpRequests;
 import java.net.URI;
 import java.net.http.HttpRequest;
 import java.util.List;
@@ -18,7 +16,7 @@ import org.junit.jupiter.api.Test;
  * Tests standard outbound identity and configured header preservation.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
 class HttpRequestHeadersTest {
 

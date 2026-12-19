@@ -7,7 +7,8 @@
 package com.towermarsh.opendata.plugin.electric;
 
 import com.towermarsh.opendata.foundation.HttpRequests;
-import com.towermarsh.opendata.foundation.ApplicationIdentity;
+import com.towermarsh.opendata.transport.HttpTransport;
+import com.towermarsh.opendata.transport.HttpTransportOptions;
 import com.towermarsh.opendata.parsing.JsonParserService;
 import com.towermarsh.opendata.parsing.JsonValue;
 import java.io.IOException;
@@ -15,15 +16,13 @@ import java.net.URI;
 import static java.net.URI.create;
 import static java.net.URLEncoder.encode;
 import static java.net.http.HttpRequest.newBuilder;
-import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -43,22 +42,21 @@ public final class NesoCkanClient {
 
     private final NesoSettings settings;
     private final JsonParserService jsonParser;
-    private final HttpClient http;
+    private final HttpTransport transport;
+    private final HttpTransportOptions transportOptions;
 
     /**
      * Creates a client.
      *
      * @param settings NESO settings
      * @param jsonParser framework JSON service
+     * @param transport shared HTTP transport
      */
-    public NesoCkanClient(NesoSettings settings, JsonParserService jsonParser) {
+    public NesoCkanClient(NesoSettings settings, JsonParserService jsonParser, HttpTransport transport) {
         this.settings = Objects.requireNonNull(settings, "settings");
         this.jsonParser = Objects.requireNonNull(jsonParser, "jsonParser");
-        this.http = HttpClient.newBuilder()
-                .connectTimeout(settings.connectTimeout())
-                // Follow HTTPS redirects, but never downgrade HTTPS to HTTP.
-                .followRedirects(HttpClient.Redirect.NORMAL)
-                .build();
+        this.transport = Objects.requireNonNull(transport, "transport");
+        this.transportOptions = HttpTransportOptions.secure(settings.connectTimeout(), settings.retryPolicy());
     }
 
     /**
@@ -76,11 +74,7 @@ public final class NesoCkanClient {
         var separator = settings.baseUrl().contains("?") ? "&" : "?";
         var uri = create(settings.baseUrl() + separator + "id="
                 + encode(settings.datasetId(), StandardCharsets.UTF_8));
-        var response = HttpRequests.send(http, request(uri), BodyHandlers.ofString(), settings.retryPolicy());
-        if (response.statusCode() != 200) {
-            throw new IOException("NESO catalogue request failed with HTTP %d for %s"
-                    .formatted(response.statusCode(), HttpRequests.destination(uri)));
-        }
+        var response = transport.getText(request(uri), transportOptions, BodyHandlers.ofString());
         return parseManifest(response.body(), nameFilter);
     }
 
@@ -220,28 +214,8 @@ public final class NesoCkanClient {
         }
         LOG.log(Level.INFO, "Downloading {0} from NESO", resource.name());
         var target = directory.resolve("resource-%03d.csv".formatted(index));
-        var response = HttpRequests.send(http, request(uri), BodyHandlers.ofInputStream(), settings.retryPolicy());
-        var part = target.resolveSibling(target.getFileName() + ".part");
-        try (var stream = response.body()) {
-            if (!"https".equalsIgnoreCase(response.uri().getScheme())) {
-                throw new IOException("NESO redirected download to a non-HTTPS URL: "
-                        + response.uri());
-            }
-            if (response.statusCode() != 200) {
-                throw new IOException("NESO download failed with HTTP %d for %s"
-                        .formatted(response.statusCode(), HttpRequests.destination(uri)));
-            }
-            Files.copy(stream, part, StandardCopyOption.REPLACE_EXISTING);
-            Files.move(part, target, StandardCopyOption.REPLACE_EXISTING);
-        } catch (IOException | RuntimeException exception) {
-            try {
-                Files.deleteIfExists(part);
-            } catch (IOException cleanup) {
-                exception.addSuppressed(cleanup);
-            }
-            throw exception;
-        }
-        return resource.withFile(target);
+        var result = transport.download(request(uri), transportOptions, target, true, 0);
+        return resource.withFile(result.localFile());
     }
 
     /**
@@ -251,10 +225,8 @@ public final class NesoCkanClient {
      * @return result of request
      */
     private HttpRequest request( URI uri) {
-        return newBuilder(uri)
-                .timeout(settings.requestTimeout())
-                .header("User-Agent", ApplicationIdentity.current().userAgent())
-                .GET()
-                .build();
+        var builder = newBuilder(uri).timeout(settings.requestTimeout()).GET();
+        HttpRequests.applyHeaders(builder, Map.of());
+        return builder.build();
     }
 }

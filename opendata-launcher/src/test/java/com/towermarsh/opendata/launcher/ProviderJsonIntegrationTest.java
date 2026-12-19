@@ -8,6 +8,7 @@ package com.towermarsh.opendata.launcher;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import com.towermarsh.opendata.parser.JsonDataParser;
+import com.towermarsh.opendata.download.JdkHttpTransport;
 import com.towermarsh.opendata.parsing.JsonParserService;
 import com.towermarsh.opendata.plugin.electric.NesoCkanClient;
 import com.towermarsh.opendata.plugin.electric.NesoSettings;
@@ -59,7 +60,7 @@ class ProviderJsonIntegrationTest {
         var settings = new NesoSettings(LocalDate.of(2025, 1, 1), LocalDate.of(2025, 12, 31),
                 "https://example.org/api/3/action/package_show", "dataset",
                 Duration.ofSeconds(1), Duration.ofSeconds(1));
-        var client = new NesoCkanClient(settings, parser);
+        var client = new NesoCkanClient(settings, parser, new JdkHttpTransport());
         var resources = client.parseManifest("""
                 {"success":true,"result":{"resources":[
                  {"name":"Historic 2025","format":"CSV","url":"http://example.org/data.csv"},
