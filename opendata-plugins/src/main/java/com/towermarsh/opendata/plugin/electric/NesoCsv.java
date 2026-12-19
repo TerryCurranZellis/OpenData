@@ -6,14 +6,13 @@
 package com.towermarsh.opendata.plugin.electric;
 
 import java.time.LocalDate;
-import com.towermarsh.opendata.common.csv.CsvFields;
-import org.apache.commons.csv.CSVRecord;
+import com.towermarsh.opendata.parsing.DataRow;
 
 /**
  * Parsing helpers for NESO CSV files, which use several header and date styles.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
 public final class NesoCsv {
 
@@ -24,25 +23,14 @@ public final class NesoCsv {
     }
 
     /**
-     * Returns the first mapped column from the aliases.
-     *
-     * @param r CSV record
-     * @param aliases accepted header names
-     * @return trimmed value
-     */
-    public static String field( CSVRecord r, String... aliases) {
-        return CsvFields.field(r, aliases);
-    }
-
-    /**
      * Reads a nullable number.
      *
      * @param r CSV record
      * @param aliases accepted header names
      * @return number, or {@code null} when blank
      */
-    public static Double number( CSVRecord r, String... aliases) {
-        return CsvFields.nullable(r, value -> value.isBlank() || value.equalsIgnoreCase("null"),
+    public static Double number( DataRow r, String... aliases) {
+        return r.nullable(value -> value.isBlank() || value.equalsIgnoreCase("null"),
                 value -> Double.valueOf(value.replace(",", "")), aliases);
     }
 

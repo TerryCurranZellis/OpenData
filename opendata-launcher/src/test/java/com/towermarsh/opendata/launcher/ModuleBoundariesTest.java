@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Terry Curran
  * @since 4.1.0
- * @version 4.5.0
+ * @version 4.5.1
  */
 class ModuleBoundariesTest {
 
@@ -107,7 +107,18 @@ class ModuleBoundariesTest {
         checkImports(root.resolve("opendata-plugins/src/main/java"),
                 "import com.towermarsh.opendata.core.",
                 "import com.towermarsh.opendata.gui.",
-                "import com.towermarsh.opendata.app.");
+                "import com.towermarsh.opendata.app.",
+                "import com.towermarsh.opendata.parser.",
+                "import org.apache.commons.csv.");
+    }
+
+    /** Verifies CSV infrastructure has one implementation owner. */
+    @Test
+    void csvParsingBelongsToCore() throws IOException {
+        var root = repositoryRoot();
+        assertFalse(Files.exists(root.resolve("opendata-common/src/main/java/com/towermarsh/opendata/common/csv")));
+        checkImports(root.resolve("opendata-api/src/main/java"), "import org.apache.commons.csv.");
+        checkImports(root.resolve("opendata-common/src/main/java"), "import org.apache.commons.csv.");
     }
 
     /**

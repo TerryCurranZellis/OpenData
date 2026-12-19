@@ -7,6 +7,7 @@ package com.towermarsh.opendata.plugin;
 
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
+import com.towermarsh.opendata.parsing.CsvParserService;
 import java.time.Clock;
 import java.util.Objects;
 import java.util.UUID;
@@ -20,10 +21,11 @@ import java.util.UUID;
  * @param database database resource manager available to the plugin
  * @param clock clock used for time-based operations
  * @param dryRun whether the plugin is executing in dry-run mode
+ * @param csvParser framework CSV parsing service
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.4.0
+ * @version 4.5.1
  */
 public record PluginExecutionContext(
         UUID runId,
@@ -31,7 +33,8 @@ public record PluginExecutionContext(
         PluginDefinition definition,
         DatabaseResourceManager database,
         Clock clock,
-        boolean dryRun) {
+        boolean dryRun,
+        CsvParserService csvParser) {
 
     /**
      * Validates that all required per-run dependencies are present.
@@ -42,6 +45,7 @@ public record PluginExecutionContext(
      * @param database database access contract for the run
      * @param clock execution clock
      * @param dryRun whether writes must be suppressed
+     * @param csvParser framework CSV parsing service
      */
     public PluginExecutionContext {
         Objects.requireNonNull(runId, "runId");
@@ -49,5 +53,19 @@ public record PluginExecutionContext(
         Objects.requireNonNull(definition, "definition");
         Objects.requireNonNull(database, "database");
         Objects.requireNonNull(clock, "clock");
+        Objects.requireNonNull(csvParser, "csvParser");
+    }
+    /**
+     * Creates a context for consumers that do not require CSV parsing.
+     * @param runId run identifier
+     * @param descriptor plugin descriptor
+     * @param definition resolved configuration
+     * @param database database access
+     * @param clock execution clock
+     * @param dryRun whether writes are suppressed
+     */
+    public PluginExecutionContext(UUID runId, PluginDescriptor descriptor,
+            PluginDefinition definition, DatabaseResourceManager database, Clock clock, boolean dryRun) {
+        this(runId, descriptor, definition, database, clock, dryRun, CsvParserService.unavailable());
     }
 }

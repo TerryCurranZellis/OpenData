@@ -20,7 +20,7 @@ import java.util.logging.Logger;
  * finalise in order. Finalise always runs so working files are removed.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.1
  */
 public final class ElectricDemandInitialise {
 
@@ -79,7 +79,7 @@ public final class ElectricDemandInitialise {
         var completed = false;
         try {
             extraction = extractor.extract(settings);
-            var records = transformer.transform(extraction, settings);
+            var records = transformer.transform(context.csvParser(), extraction, settings);
             metrics = loader.load(records, context);
             completed = true;
             return metrics;

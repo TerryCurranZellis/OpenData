@@ -6,6 +6,8 @@
 package com.towermarsh.opendata.core.plugin;
 
 import com.towermarsh.opendata.plugin.PluginLogContext;
+import com.towermarsh.opendata.parsing.CsvParserService;
+import com.towermarsh.opendata.parser.CsvDataParser;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.plugin.OpenDataPlugin;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
@@ -29,7 +31,7 @@ import java.util.logging.Logger;
  *
  * @author Terry Curran
  * @since 2.1.0
- * @version 4.4.0
+ * @version 4.5.1
  */
 public final class PluginExecutionCoordinator {
 
@@ -41,6 +43,7 @@ public final class PluginExecutionCoordinator {
     private final Clock clock;
     private final Duration shutdownTimeout;
     private final PluginExceptionHandler exceptionHandler;
+    private final CsvParserService csvParser = new CsvDataParser();
 
     /**
      * Creates a coordinator with its execution services.
@@ -165,7 +168,8 @@ public final class PluginExecutionCoordinator {
                     resolved.definition(),
                     database,
                     clock,
-                    dryRun));
+                    dryRun,
+                    csvParser));
             status = dryRun ? PluginRunStatus.DRY_RUN : PluginRunStatus.SUCCESS;
             LOGGER.log(Level.INFO,
                     "Plugin {0} completed; read={1}, inserted={2}, updated={3}, skipped={4}",

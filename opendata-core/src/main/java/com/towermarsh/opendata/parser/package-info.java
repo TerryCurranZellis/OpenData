@@ -8,7 +8,7 @@
  *
  * <h2>Classes</h2>
  * <ul>
- * <li>{@link CsvDataParser} &mdash; Apache Commons CSV implementation of {@link DataParser} using a typed record contract.</li>
+ * <li>{@link CsvDataParser} &mdash; Apache Commons CSV implementation of {@link DataParser} using both typed service and map-based contracts.</li>
  * <li>{@link DataParserFactory} &mdash; Creates the framework parser appropriate to a downloaded file.</li>
  * <li>{@link ExcelDataParser} &mdash; Parser for Excel `.xls` and `.xlsx` workbooks.</li>
  * <li>{@link JsonDataParser} &mdash; Parser for JSON datasets.</li>
@@ -16,7 +16,7 @@
  *
  * <h2>Records</h2>
  * <ul>
- * <li>{@link CsvParserOptions} &mdash; Immutable CSV parser settings.</li>
+ * <li>{@link com.towermarsh.opendata.parsing.CsvParserOptions} &mdash; Immutable CSV parser settings.</li>
  * <li>{@link ExcelParserOptions} &mdash; Immutable Excel parser settings.</li>
  * </ul>
  *
@@ -31,6 +31,6 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.1
  */
 package com.towermarsh.opendata.parser;

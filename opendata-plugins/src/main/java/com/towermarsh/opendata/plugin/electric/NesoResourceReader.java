@@ -5,28 +5,28 @@
  */
 package com.towermarsh.opendata.plugin.electric;
 
-import com.towermarsh.opendata.common.csv.CsvRecordReader;
+import com.towermarsh.opendata.parsing.CsvParserService;
+import com.towermarsh.opendata.parsing.CsvParserOptions;
+import com.towermarsh.opendata.parsing.DataRow;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
-import org.apache.commons.csv.CSVFormat;
-import org.apache.commons.csv.CSVRecord;
 
 /**
  * Applies the shared NESO CSV dialect and inclusive date range to typed observations.
  *
  * @author Terry Curran
  * @since 4.4.0
- * @version 4.5.0
+ * @version 4.5.1
  */
 public final class NesoResourceReader {
 
-    private static final CSVFormat FORMAT = CSVFormat.DEFAULT.builder()
-            .setHeader().setSkipHeaderRecord(true).setIgnoreSurroundingSpaces(true)
-            .setIgnoreEmptyLines(true).get();
+    private static final CsvParserOptions FORMAT =
+            new CsvParserOptions(StandardCharsets.UTF_8, ',', false, true, true);
 
     /**
      * Creates a neso resource reader instance.
@@ -39,6 +39,7 @@ public final class NesoResourceReader {
      * Reads each downloaded resource in order.
      *
      * @param <T> observation type
+     * @param parser framework CSV service
      * @param extraction downloaded resources
      * @param settings inclusive date window
      * @param mapper source-specific row mapper
@@ -46,16 +47,17 @@ public final class NesoResourceReader {
      * @return unmodifiable matching observations
      * @throws IOException if a resource cannot be parsed
      */
-    public static <T> List<T> read( NesoExtraction extraction, NesoSettings settings,
-            Function<CSVRecord, T> mapper, Function<? super T, LocalDate> dateOf)
+    public static <T> List<T> read(CsvParserService parser, NesoExtraction extraction, NesoSettings settings,
+            Function<DataRow, T> mapper, Function<? super T, LocalDate> dateOf)
             throws IOException {
+        Objects.requireNonNull(parser, "parser");
         Objects.requireNonNull(extraction, "extraction");
         Objects.requireNonNull(settings, "settings");
         Objects.requireNonNull(mapper, "mapper");
         Objects.requireNonNull(dateOf, "dateOf");
         var records = new ArrayList<T>();
         for (var resource : extraction.resources()) {
-            records.addAll(CsvRecordReader.read(resource.file(), FORMAT, mapper, record -> {
+            records.addAll(parser.read(resource.file(), FORMAT, mapper, record -> {
                 var date = dateOf.apply(record);
                 return !date.isBefore(settings.startDate()) && !date.isAfter(settings.endDate());
             }));
