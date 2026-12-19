@@ -7,7 +7,6 @@ package com.towermarsh.opendata.common.csv;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import static java.nio.file.Files.newBufferedReader;
 import java.nio.file.Path;
 import java.util.List;
