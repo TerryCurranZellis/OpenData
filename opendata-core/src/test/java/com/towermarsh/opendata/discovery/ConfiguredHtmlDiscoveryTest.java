@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.download.strategy;
+package com.towermarsh.opendata.discovery;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -17,9 +17,9 @@ import com.towermarsh.opendata.exception.DownloadException;
 
 /**
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.1
  */
-class HtmlLinkResolverTest {
+class ConfiguredHtmlDiscoveryTest {
 
     /**
      * Verifies that the implementation resolves relative workbook link using text and href patterns.
@@ -43,7 +43,7 @@ class HtmlLinkResolverTest {
                 "(?i).*final levelised cap rates model.*",
                 false);
 
-        URI resolved = new HtmlLinkResolver().resolve(
+        URI resolved = new JsoupHtmlLinkDiscoverer().resolve(
                 URI.create("https://example.org/publications/current"),
                 html,
                 definition);
@@ -67,9 +67,27 @@ class HtmlLinkResolverTest {
 
         assertThrows(
                 DownloadException.class,
-                () -> new HtmlLinkResolver().resolve(
+                () -> new JsoupHtmlLinkDiscoverer().resolve(
                         URI.create("https://example.org/"),
                         "<a href='file.csv'>CSV</a>",
                         definition));
+    }
+    /** Verifies raw href matching, CSS filtering and first/last selection. */
+    @Test
+    void preservesConfiguredSelectionPolicy() throws DownloadException {
+        var page = URI.create("https://example.org/publications/index.html");
+        var html = """
+                <a href="outside.xlsx">Final</a>
+                <section id="files">
+                  <a href="first.xlsx" title="ignored">Final</a>
+                  <a href="other.xlsx">Draft</a>
+                  <a href="last.xlsx">Final</a>
+                </section>
+                """;
+        var first = new LinkDiscoveryDefinition("#files a[href]", "[a-z]+\\.xlsx", "Final", false);
+        var last = new LinkDiscoveryDefinition("#files a[href]", "[a-z]+\\.xlsx", "Final", true);
+        var service = new JsoupHtmlLinkDiscoverer();
+        assertEquals(page.resolve("first.xlsx"), service.resolve(page, html, first));
+        assertEquals(page.resolve("last.xlsx"), service.resolve(page, html, last));
     }
 }

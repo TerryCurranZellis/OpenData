@@ -52,7 +52,7 @@ public final class OfgemInitialise {
         OfgemPriceCapWorkbookData records = null;
         var metrics = PluginMetrics.ZERO;
         try {
-            download = extract.download(context.httpTransport());
+            download = extract.download(context.htmlDiscovery());
             records = validator.validate(transform.extract(context.excelParser(), download.localFile()));
             metrics = load.load(context, download, records);
             return metrics;

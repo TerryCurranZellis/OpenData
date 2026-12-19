@@ -10,7 +10,7 @@
     <artifactId>opendata-common</artifactId>
     <packaging>jar</packaging>
     <name>OpenData Common</name>
-    <description>Shared OpenData validation, JDBC, exception, and reusable download-support code.</description>
+    <description>Shared OpenData JDBC and foundational utility code pending ADR-0071 retirement.</description>
     <properties>
         <mockito.agent.argLine>${mockito.startup.agent}</mockito.agent.argLine>
     </properties>
@@ -18,10 +18,6 @@
         <dependency>
             <groupId>com.towermarsh</groupId>
             <artifactId>opendata-api</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.jsoup</groupId>
-            <artifactId>jsoup</artifactId>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>

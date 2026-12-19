@@ -133,6 +133,18 @@ class ModuleBoundariesTest {
         var retired = root.resolve("opendata-common/src/main/java/com/towermarsh/opendata/download/strategy");
         assertFalse(Files.exists(retired.resolve("DirectHttpDownloadStrategy.java")));
         assertFalse(Files.exists(retired.resolve("ResolvedDownload.java")));
+        assertFalse(Files.exists(retired.resolve("HtmlLinkResolver.java")));
+        assertFalse(Files.exists(retired.resolve("HtmlLinkDiscoveryStrategy.java")));
+    }
+
+    /** Verifies HTML parsing belongs to Core alone. */
+    @Test
+    void htmlDiscoveryBelongsToCore() throws IOException {
+        var root = repositoryRoot();
+        for (var module : List.of("opendata-api", "opendata-common", "opendata-plugins")) {
+            checkImports(root.resolve(module + "/src/main/java"), "import org.jsoup.",
+                    "import com.towermarsh.opendata.discovery.JsoupHtmlLinkDiscoverer;");
+        }
     }
 
     /** Verifies CSV infrastructure has one implementation owner. */

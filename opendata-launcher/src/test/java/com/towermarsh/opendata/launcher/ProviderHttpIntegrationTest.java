@@ -10,7 +10,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.sun.net.httpserver.HttpServer;
 import com.towermarsh.opendata.config.model.LinkDiscoveryDefinition;
 import com.towermarsh.opendata.download.JdkHttpTransport;
-import com.towermarsh.opendata.download.strategy.HtmlLinkDiscoveryStrategy;
+import com.towermarsh.opendata.discovery.JsoupHtmlLinkDiscoverer;
+import com.towermarsh.opendata.transport.HtmlDiscoveryService;
+import com.towermarsh.opendata.transport.HttpTransportOptions;
 import com.towermarsh.opendata.foundation.ApplicationIdentity;
 import com.towermarsh.opendata.foundation.HttpRetryPolicy;
 import com.towermarsh.opendata.plugin.openmeteo.OpenMeteoConfiguration;
@@ -92,15 +94,21 @@ class ProviderHttpIntegrationTest {
     /** Verifies HTML-linked workbook downloads preserve final URL and file content. */
     @Test
     void downloadsLinkedWorkbook() throws Exception {
-        serve("/publication", "<a href='/files/cap.xlsx'>Final cap workbook</a>");
-        serve("/files/cap.xlsx", "workbook fixture");
-        var strategy = new HtmlLinkDiscoveryStrategy(new JdkHttpTransport(), Duration.ofSeconds(5),
-                new HttpRetryPolicy(1, Duration.ZERO));
+        server.createContext("/publication", exchange -> {
+            try (exchange) {
+                exchange.getResponseHeaders().set("Location", "/current/index.html");
+                exchange.sendResponseHeaders(302, -1);
+            }
+        });
+        serve("/current/index.html", "<a href='files/cap.xlsx'>Final cap workbook</a>");
+        serve("/current/files/cap.xlsx", "workbook fixture");
+        HtmlDiscoveryService strategy = new JsoupHtmlLinkDiscoverer(new JdkHttpTransport());
+        var options = HttpTransportOptions.standard(Duration.ofSeconds(5), new HttpRetryPolicy(1, Duration.ZERO));
         var result = strategy.download(uri("/publication"), directory.resolve("cap.xlsx"),
-                Map.of(), Duration.ofSeconds(5),
+                Map.of(), Duration.ofSeconds(5), options,
                 new LinkDiscoveryDefinition("a[href]", "(?i).*\\.xlsx$", ".*Final cap workbook.*", false));
-        assertEquals(uri("/files/cap.xlsx"), result.requestedUri());
-        assertEquals(uri("/files/cap.xlsx"), result.resolvedUri());
+        assertEquals(uri("/current/files/cap.xlsx"), result.requestedUri());
+        assertEquals(uri("/current/files/cap.xlsx"), result.resolvedUri());
         assertEquals("workbook fixture", Files.readString(result.localFile()));
         assertEquals(16L, result.byteCount());
     }

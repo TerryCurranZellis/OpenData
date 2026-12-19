@@ -5,9 +5,9 @@
  */
 package com.towermarsh.opendata.plugin.ofgem.extract;
 
-import com.towermarsh.opendata.download.strategy.HtmlLinkDiscoveryStrategy;
+import com.towermarsh.opendata.transport.HtmlDiscoveryService;
 import com.towermarsh.opendata.transport.ResolvedDownload;
-import com.towermarsh.opendata.transport.HttpTransport;
+import com.towermarsh.opendata.transport.HttpTransportOptions;
 import com.towermarsh.opendata.exception.DownloadException;
 import com.towermarsh.opendata.plugin.ofgem.OfgemConfiguration;
 import java.io.IOException;
@@ -42,20 +42,21 @@ public final class OfgemWorkbookDownloader {
 
     /**
      *
-     * @param transport shared HTTP transport
+     * @param htmlDiscovery shared HTML discovery service
      * @return completed workbook download
      * @throws com.towermarsh.opendata.exception.DownloadException if the operation fails
      */
-    public ResolvedDownload download(HttpTransport transport) throws DownloadException {
+    public ResolvedDownload download(HtmlDiscoveryService htmlDiscovery) throws DownloadException {
         var endpoint = configuration.publicationEndpoint();
         var discovery = endpoint.linkDiscovery().orElseThrow(()
                 -> new IllegalArgumentException("Ofgem publication endpoint requires link discovery"));
         LOGGER.info(() -> "Discovering current Ofgem price-cap workbook from " + endpoint.uri());
-        return new HtmlLinkDiscoveryStrategy(transport, configuration.connectTimeout(), configuration.retryPolicy()).download(
+        return htmlDiscovery.download(
                 endpoint.uri(),
                 configuration.downloadPath(),
                 endpoint.headers(),
                 configuration.requestTimeout(),
+                HttpTransportOptions.standard(configuration.connectTimeout(), configuration.retryPolicy()),
                 discovery);
     }
 
