@@ -38,6 +38,8 @@ PluginPropertyValues was already moved to API during the prior consolidation. Do
 
 ## Source-confirmed implementation candidates
 
+Implementation status: P7-C01 code committed for 4.5.1; acceptance build and live NESO dry runs pending. See [P7-C01 implementation](phase-7-p7-c01-csv-implementation.md). Other proposals remain open.
+
 | ID | Current implementations and consumers | Decision |
 |---|---|---|
 | P7-C01 | Core CsvDataParser and Common CsvRecordReader both open buffered reader, configure Commons CSV and iterate rows; NESO NesoResourceReader consumes Common reader, NesoCsv consumes CsvFields | One Core CSV engine, API mapper and row contract; keep provider aliases and date filters |

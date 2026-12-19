@@ -192,8 +192,12 @@ and Javadoc `@deprecated`, including the supported replacement.
 
 ## Consolidated provider shared helpers
 
-`CsvRecordReader.read` maps UTF-8 CSV records using a caller-selected dialect,
-mapper and predicate. `FileOperations.listFiles` filters and orders regular
+`context.csvParser().read(file, options, mapper, filter)` maps CSV records into a typed list using the
+API `CsvParserService`, `CsvParserOptions` and `DataRow` contracts (4.5.1).
+Core `CsvDataParser` owns the single Commons CSV engine; Common `CsvRecordReader`
+and `CsvFields` have been retired. The caller supplies aliases, conversion and
+filtering rules; the service owns reading and resource closure.
+`FileOperations.listFiles` filters and orders regular
 files, and `countFiles` supports diagnostics. `DataValues.requireValue`
 validates non-null typed values; `requireUnique` accepts a caller-provided key
 set and checked exception factory. `JdbcUpsertExecutor.executePrepared` preserves

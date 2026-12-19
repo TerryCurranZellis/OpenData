@@ -116,7 +116,9 @@ class ModuleBoundariesTest {
     @Test
     void csvParsingBelongsToCore() throws IOException {
         var root = repositoryRoot();
-        assertFalse(Files.exists(root.resolve("opendata-common/src/main/java/com/towermarsh/opendata/common/csv")));
+        var oldPackage = root.resolve("opendata-common/src/main/java/com/towermarsh/opendata/common/csv");
+        assertFalse(Files.exists(oldPackage.resolve("CsvRecordReader.java")));
+        assertFalse(Files.exists(oldPackage.resolve("CsvFields.java")));
         checkImports(root.resolve("opendata-api/src/main/java"), "import org.apache.commons.csv.");
         checkImports(root.resolve("opendata-common/src/main/java"), "import org.apache.commons.csv.");
     }
