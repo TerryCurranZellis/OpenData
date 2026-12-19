@@ -110,7 +110,9 @@ class ModuleBoundariesTest {
                 "import com.towermarsh.opendata.app.",
                 "import com.towermarsh.opendata.parser.",
                 "import org.apache.commons.csv.",
-                "import org.apache.poi.");
+                "import org.apache.poi.",
+                "import com.fasterxml.jackson.databind.",
+                "import com.fasterxml.jackson.core.");
     }
 
     /** Verifies CSV infrastructure has one implementation owner. */

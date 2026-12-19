@@ -78,7 +78,7 @@ public final class ElectricSupplyInitialise {
         var metrics = PluginMetrics.ZERO;
         var completed = false;
         try {
-            extraction = extractor.extract(settings);
+            extraction = extractor.extract(context.jsonParser(), settings);
             var records = transformer.transform(context.csvParser(), extraction, settings);
             metrics = loader.load(records, context);
             completed = true;

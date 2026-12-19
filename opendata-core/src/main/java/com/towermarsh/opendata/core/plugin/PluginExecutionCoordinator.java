@@ -8,8 +8,10 @@ package com.towermarsh.opendata.core.plugin;
 import com.towermarsh.opendata.plugin.PluginLogContext;
 import com.towermarsh.opendata.parsing.CsvParserService;
 import com.towermarsh.opendata.parsing.ExcelParserService;
+import com.towermarsh.opendata.parsing.JsonParserService;
 import com.towermarsh.opendata.parser.CsvDataParser;
 import com.towermarsh.opendata.parser.ExcelDataParser;
+import com.towermarsh.opendata.parser.JsonDataParser;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.plugin.OpenDataPlugin;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
@@ -47,6 +49,7 @@ public final class PluginExecutionCoordinator {
     private final PluginExceptionHandler exceptionHandler;
     private final CsvParserService csvParser = new CsvDataParser();
     private final ExcelParserService excelParser = new ExcelDataParser();
+    private final JsonParserService jsonParser = new JsonDataParser();
 
     /**
      * Creates a coordinator with its execution services.
@@ -173,7 +176,8 @@ public final class PluginExecutionCoordinator {
                     clock,
                     dryRun,
                     csvParser,
-                    excelParser));
+                    excelParser,
+                    jsonParser));
             status = dryRun ? PluginRunStatus.DRY_RUN : PluginRunStatus.SUCCESS;
             LOGGER.log(Level.INFO,
                     "Plugin {0} completed; read={1}, inserted={2}, updated={3}, skipped={4}",

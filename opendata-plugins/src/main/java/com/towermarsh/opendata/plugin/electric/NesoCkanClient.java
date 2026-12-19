@@ -8,8 +8,8 @@ package com.towermarsh.opendata.plugin.electric;
 
 import com.towermarsh.opendata.foundation.HttpRequests;
 import com.towermarsh.opendata.foundation.ApplicationIdentity;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.towermarsh.opendata.parsing.JsonParserService;
+import com.towermarsh.opendata.parsing.JsonValue;
 import java.io.IOException;
 import java.net.URI;
 import static java.net.URI.create;
@@ -35,23 +35,25 @@ import java.util.logging.Logger;
  * Handles CKAN's relative, HTTP and DataStore resource URL variants.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
 public final class NesoCkanClient {
 
     private static final Logger LOG = Logger.getLogger(NesoCkanClient.class.getName());
-    private static final ObjectMapper JSON = new ObjectMapper();
 
     private final NesoSettings settings;
+    private final JsonParserService jsonParser;
     private final HttpClient http;
 
     /**
      * Creates a client.
      *
      * @param settings NESO settings
+     * @param jsonParser framework JSON service
      */
-    public NesoCkanClient( NesoSettings settings) {
+    public NesoCkanClient(NesoSettings settings, JsonParserService jsonParser) {
         this.settings = Objects.requireNonNull(settings, "settings");
+        this.jsonParser = Objects.requireNonNull(jsonParser, "jsonParser");
         this.http = HttpClient.newBuilder()
                 .connectTimeout(settings.connectTimeout())
                 // Follow HTTPS redirects, but never downgrade HTTPS to HTTP.
@@ -79,16 +81,28 @@ public final class NesoCkanClient {
             throw new IOException("NESO catalogue request failed with HTTP %d for %s"
                     .formatted(response.statusCode(), HttpRequests.destination(uri)));
         }
-        var manifest = JSON.readTree(response.body());
-        if (!manifest.path("success").asBoolean()) {
+        return parseManifest(response.body(), nameFilter);
+    }
+
+    /**
+     * Interprets catalogue metadata independently of its HTTP transport.
+     * @param json CKAN response body
+     * @param nameFilter resource name filter
+     * @return matching CSV resources
+     * @throws IOException if the catalogue or resource metadata is invalid
+     */
+    public List<NesoResource> parseManifest(String json, Predicate<String> nameFilter) throws IOException {
+        Objects.requireNonNull(nameFilter, "nameFilter");
+        var manifest = jsonParser.readTree(json);
+        if (!manifest.field("success").booleanValue(false)) {
             throw new IOException("CKAN dataset lookup failed: " + settings.datasetId()
-                    + "; details: " + manifest.path("error"));
+                    + "; details: " + manifest.field("error").json());
         }
         List<NesoResource> resources = new ArrayList<>();
-        for (var resource : manifest.path("result").path("resources")) {
-            var name = resource.path("name").asText("");
+        for (var resource : manifest.field("result").field("resources").elements()) {
+            var name = resource.field("name").text("");
 
-            if (!"CSV".equalsIgnoreCase(resource.path("format").asText(""))
+            if (!"CSV".equalsIgnoreCase(resource.field("format").text(""))
                     || !nameFilter.test(name)) {
                 continue;
             }
@@ -108,16 +122,16 @@ public final class NesoCkanClient {
      * HTTP URLs even when HTTPS works on its API host. DataStore resources have
      * a canonical HTTPS export path based on their ID.
      */
-    private URI resolveDownloadUrl( JsonNode resource, String name)
+    private URI resolveDownloadUrl( JsonValue resource, String name)
             throws IOException {
 
         var base = create(settings.baseUrl()).resolve("/");
-        var id = resource.path("id").asText("").trim();
-        var rawUrl = resource.path("url").asText("").trim();
+        var id = resource.field("id").text("").trim();
+        var rawUrl = resource.field("url").text("").trim();
         var datastore = "datastore".equalsIgnoreCase(
-                resource.path("url_type").asText(""));
+                resource.field("url_type").text(""));
         var datastoreActive
-                = resource.path("datastore_active").asBoolean(false);
+                = resource.field("datastore_active").booleanValue(false);
         var datastoreUrl = (datastore || datastoreActive) && isUuid(id)
                 ? base.resolve("datastore/dump/" + id) : null;
         // DataStore exports have a reliable canonical URL; CKAN may return

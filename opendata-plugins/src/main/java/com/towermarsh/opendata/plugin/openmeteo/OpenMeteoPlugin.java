@@ -9,6 +9,7 @@ import com.towermarsh.opendata.plugin.OpenDataPlugin;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
 import com.towermarsh.opendata.plugin.openmeteo.transform.DailyWeatherRecord;
+import com.towermarsh.opendata.parsing.JsonParserService;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
@@ -17,7 +18,7 @@ import java.util.Objects;
  * Open-Meteo plugin entry point delegates flow control to Initialise.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
 public class OpenMeteoPlugin implements OpenDataPlugin {
 
@@ -56,13 +57,14 @@ public class OpenMeteoPlugin implements OpenDataPlugin {
     /**
      * Execute the plugin
      *
+     * @param parser framework JSON service
      * @param start start
      * @param end end
      * @return the execute result
      * @throws Exception if the operation fails
      */
-    public List<DailyWeatherRecord> execute( LocalDate start, LocalDate end) throws Exception {
-        return initialise.execute(start, end);
+    public List<DailyWeatherRecord> execute(JsonParserService parser, LocalDate start, LocalDate end) throws Exception {
+        return initialise.execute(parser, start, end);
     }
 
     /**
