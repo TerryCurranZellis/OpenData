@@ -10,6 +10,8 @@ import com.towermarsh.opendata.parsing.CsvParserService;
 import com.towermarsh.opendata.parsing.ExcelParserService;
 import com.towermarsh.opendata.parsing.JsonParserService;
 import com.towermarsh.opendata.transport.HttpTransport;
+import com.towermarsh.opendata.transport.HtmlDiscoveryService;
+import com.towermarsh.opendata.discovery.JsoupHtmlLinkDiscoverer;
 import com.towermarsh.opendata.download.JdkHttpTransport;
 import com.towermarsh.opendata.parser.CsvDataParser;
 import com.towermarsh.opendata.parser.ExcelDataParser;
@@ -53,6 +55,7 @@ public final class PluginExecutionCoordinator {
     private final ExcelParserService excelParser = new ExcelDataParser();
     private final JsonParserService jsonParser = new JsonDataParser();
     private final HttpTransport httpTransport = new JdkHttpTransport();
+    private final HtmlDiscoveryService htmlDiscovery = new JsoupHtmlLinkDiscoverer(httpTransport);
 
     /**
      * Creates a coordinator with its execution services.
@@ -181,7 +184,8 @@ public final class PluginExecutionCoordinator {
                     csvParser,
                     excelParser,
                     jsonParser,
-                    httpTransport));
+                    httpTransport,
+                    htmlDiscovery));
             status = dryRun ? PluginRunStatus.DRY_RUN : PluginRunStatus.SUCCESS;
             LOGGER.log(Level.INFO,
                     "Plugin {0} completed; read={1}, inserted={2}, updated={3}, skipped={4}",

@@ -38,6 +38,18 @@ public final class JdkHttpTransport implements HttpTransport {
     @Override
     public HttpResponse<String> getText(HttpRequest request, HttpTransportOptions options,
             HttpResponse.BodyHandler<String> handler) throws IOException, InterruptedException {
+        return getResponse(request, options, handler);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public HttpResponse<byte[]> getBytes(HttpRequest request, HttpTransportOptions options)
+            throws IOException, InterruptedException {
+        return getResponse(request, options, HttpResponse.BodyHandlers.ofByteArray());
+    }
+
+    private static <T> HttpResponse<T> getResponse(HttpRequest request, HttpTransportOptions options,
+            HttpResponse.BodyHandler<T> handler) throws IOException, InterruptedException {
         validateRequest(request, options);
         Objects.requireNonNull(handler, "handler");
         try (var client = newClient(options)) {

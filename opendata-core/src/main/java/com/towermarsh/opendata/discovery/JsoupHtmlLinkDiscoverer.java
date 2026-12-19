@@ -5,176 +5,275 @@
  */
 package com.towermarsh.opendata.discovery;
 
-import com.towermarsh.opendata.foundation.HttpRequests;
-import com.towermarsh.opendata.foundation.ApplicationIdentity;
+import com.towermarsh.opendata.config.model.LinkDiscoveryDefinition;
+import com.towermarsh.opendata.download.JdkHttpTransport;
 import com.towermarsh.opendata.exception.DiscoveryException;
+import com.towermarsh.opendata.exception.DownloadException;
+import com.towermarsh.opendata.foundation.ApplicationIdentity;
+import com.towermarsh.opendata.foundation.HttpRequests;
+import com.towermarsh.opendata.foundation.HttpRetryPolicy;
+import com.towermarsh.opendata.transport.HtmlDiscoveryService;
+import com.towermarsh.opendata.transport.HttpTransport;
+import com.towermarsh.opendata.transport.HttpTransportOptions;
+import com.towermarsh.opendata.transport.ResolvedDownload;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.URI;
+import java.net.http.HttpRequest;
+import java.nio.charset.Charset;
+import java.nio.file.Path;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.regex.Pattern;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 
 /**
- * Jsoup implementation of HTML link discovery.
-  *
+ * Shared HTML parser and link discovery implementation for framework and providers.
+ * Configured first/last selection and generic candidate filtering remain distinct policies.
+ *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
-public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer {
+public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer, HtmlDiscoveryService {
 
-    private static final Logger LOGGER = Logger.getLogger(
-            JsoupHtmlLinkDiscoverer.class.getName());
+    private static final Logger LOGGER = Logger.getLogger(JsoupHtmlLinkDiscoverer.class.getName());
+    private static final Pattern CHARSET = Pattern.compile("(?i)charset\\s*=\\s*[\"']?([^;\"'\\s]+)");
 
     private final Duration timeout;
     private final String userAgent;
+    private final HttpTransport transport;
+
+    /** Creates a discoverer with a 30-second timeout and default identity. */
+    public JsoupHtmlLinkDiscoverer() {
+        this(new JdkHttpTransport());
+    }
 
     /**
-     * Creates a discoverer with a 30-second timeout.
+     * Creates a discoverer using an injected transport.
+     * @param transport shared HTTP service
      */
-    public JsoupHtmlLinkDiscoverer() {
-        this(Duration.ofSeconds(30), ApplicationIdentity.current().userAgent());
+    public JsoupHtmlLinkDiscoverer(HttpTransport transport) {
+        this(Duration.ofSeconds(30), ApplicationIdentity.current().userAgent(), transport);
     }
 
     /**
      * Creates a configured discoverer.
-     *
      * @param timeout request timeout
      * @param userAgent HTTP user agent
      */
     public JsoupHtmlLinkDiscoverer(Duration timeout, String userAgent) {
+        this(timeout, userAgent, new JdkHttpTransport());
+    }
+
+    /**
+     * Creates a configured discoverer using an injected transport.
+     * @param timeout request timeout
+     * @param userAgent HTTP user agent
+     * @param transport shared HTTP service
+     */
+    public JsoupHtmlLinkDiscoverer(Duration timeout, String userAgent, HttpTransport transport) {
         this.timeout = Objects.requireNonNull(timeout, "timeout");
         this.userAgent = Objects.requireNonNull(userAgent, "userAgent");
+        this.transport = Objects.requireNonNull(transport, "transport");
         if (timeout.isZero() || timeout.isNegative()) {
             throw new IllegalArgumentException("timeout must be positive");
         }
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * @param request input request
-     * @return result of discover
-     * @throws DiscoveryException if discover fails
-     */
+    /** {@inheritDoc} */
     @Override
-    public List<DiscoveredLink> discover(LinkDiscoveryRequest request)
-            throws DiscoveryException {
+    public List<DiscoveredLink> discover(LinkDiscoveryRequest request) throws DiscoveryException {
         Objects.requireNonNull(request, "request");
         try {
             LOGGER.log(Level.INFO, "Discovering file links on {0}", HttpRequests.destination(request.pageUri()));
-            var document = Jsoup.connect(request.pageUri().toString())
-                    .userAgent(userAgent)
-                    .timeout(Math.toIntExact(timeout.toMillis()))
-                    .followRedirects(true)
-                    .get();
+            var builder = HttpRequest.newBuilder(request.pageUri()).GET().timeout(timeout)
+                    .header("User-Agent", userAgent);
+            var document = fetchDocument(builder.build(), HttpTransportOptions.standard(timeout, HttpRetryPolicy.defaults()));
             return discoverDocument(document, request);
-        } catch (IOException | ArithmeticException ex) {
-            throw new DiscoveryException(
-                    HttpRequests.describeFailure(request.pageUri(), ex), ex);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new DiscoveryException("HTML discovery interrupted for " + HttpRequests.destination(request.pageUri()), exception);
+        } catch (IOException | RuntimeException exception) {
+            throw new DiscoveryException("Unable to discover links for " + HttpRequests.destination(request.pageUri())
+                    + ": " + exception.getMessage(), exception);
         }
     }
 
     /**
-     * Parses supplied HTML. This method is also useful for repeatable tests and
-     * for callers that have already downloaded the source page.
-     *
+     * Parses supplied HTML and returns matching candidates without network access.
      * @param pageUri base URI used for resolving relative links
      * @param html HTML content
      * @param request discovery criteria
-     * @return accepted links
+     * @return accepted unique links in source order
      * @throws DiscoveryException if the HTML cannot be parsed
      */
-    public List<DiscoveredLink> discoverHtml(
-            URI pageUri,
-            String html,
-            LinkDiscoveryRequest request) throws DiscoveryException {
+    public List<DiscoveredLink> discoverHtml(URI pageUri, String html, LinkDiscoveryRequest request)
+            throws DiscoveryException {
         Objects.requireNonNull(pageUri, "pageUri");
         Objects.requireNonNull(html, "html");
         Objects.requireNonNull(request, "request");
         try {
-            var document = Jsoup.parse(html, pageUri.toString());
-            return discoverDocument(document, request);
-        } catch (RuntimeException ex) {
-            throw new DiscoveryException("Unable to parse HTML for " + pageUri, ex);
+            return discoverDocument(Jsoup.parse(html, pageUri.toString()), request);
+        } catch (RuntimeException exception) {
+            throw new DiscoveryException("Unable to parse HTML for " + HttpRequests.destination(pageUri), exception);
+        }
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public URI resolve(URI pageUri, String html, LinkDiscoveryDefinition definition) throws DownloadException {
+        Objects.requireNonNull(pageUri, "pageUri");
+        Objects.requireNonNull(html, "html");
+        Objects.requireNonNull(definition, "definition");
+        try {
+            return resolveDocument(Jsoup.parse(html, pageUri.toString()), definition);
+        } catch (RuntimeException exception) {
+            throw new DownloadException("Unable to resolve HTML link for " + HttpRequests.destination(pageUri), exception);
+        }
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public ResolvedDownload download(URI pageUri, Path destination, Map<String, String> headers,
+            Duration requestTimeout, HttpTransportOptions options, LinkDiscoveryDefinition definition)
+            throws DownloadException {
+        Objects.requireNonNull(pageUri, "pageUri");
+        Objects.requireNonNull(destination, "destination");
+        Objects.requireNonNull(headers, "headers");
+        Objects.requireNonNull(requestTimeout, "requestTimeout");
+        Objects.requireNonNull(options, "options");
+        Objects.requireNonNull(definition, "definition");
+        URI target;
+        try {
+            var pageRequest = HttpRequest.newBuilder(pageUri).GET().timeout(requestTimeout);
+            HttpRequests.applyHeaders(pageRequest, headers);
+            target = resolveDocument(fetchDocument(pageRequest.build(), options), definition);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new DownloadException("Landing-page request interrupted for " + HttpRequests.destination(pageUri), exception);
+        } catch (IOException | RuntimeException exception) {
+            throw new DownloadException("Landing-page discovery failed for " + HttpRequests.destination(pageUri)
+                    + ": " + exception.getMessage(), exception);
+        }
+        try {
+            var request = HttpRequest.newBuilder(target).GET().timeout(requestTimeout);
+            HttpRequests.applyHeaders(request, headers);
+            return transport.download(request.build(), options, destination, true, 0);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new DownloadException("HTTP download interrupted for " + HttpRequests.destination(target), exception);
+        } catch (IOException | RuntimeException exception) {
+            throw new DownloadException("Download failed for " + HttpRequests.destination(target)
+                    + ": " + exception.getMessage(), exception);
         }
     }
 
     /**
-     * Extracts matching file links from a parsed HTML document.
-     *
-     * @param document parsed HTML document
-     * @param request discovery request
-     * @return matching discovered links
+     * Fetches bytes through Core transport so Jsoup can detect BOM and HTML charset declarations.
+     * The final response URI is the base for relative links after redirects.
      */
-    private List<DiscoveredLink> discoverDocument(
-            Document document,
-            LinkDiscoveryRequest request) {
-        Map<URI, DiscoveredLink> uniqueLinks = new LinkedHashMap<>();
+    private Document fetchDocument(HttpRequest request, HttpTransportOptions options)
+            throws IOException, InterruptedException {
+        var response = transport.getBytes(request, options);
+        var contentType = response.headers().firstValue("Content-Type").orElse("");
+        var mime = contentType.split(";", 2)[0].trim().toLowerCase(Locale.ROOT);
+        if (!mime.isEmpty() && !mime.startsWith("text/")
+                && !"application/xml".equals(mime) && !mime.endsWith("+xml")) {
+            throw new IOException("Unsupported HTML content type: " + mime);
+        }
+        var matcher = CHARSET.matcher(contentType);
+        String charset = null;
+        if (matcher.find()) {
+            try {
+                if (Charset.isSupported(matcher.group(1))) {
+                    charset = matcher.group(1);
+                }
+            } catch (IllegalArgumentException ignored) {
+                // Invalid HTTP charset; let Jsoup detect the document encoding.
+            }
+        }
+        try (var input = new ByteArrayInputStream(response.body())) {
+            return Jsoup.parse(input, charset, response.uri().toString());
+        }
+    }
 
-        for (var anchor : document.select("a[href]")) {
-            var absoluteHref = anchor.absUrl("href");
-            if (absoluteHref.isBlank()) {
+    /** Shared extraction of candidate metadata; matching policies do not reparse HTML. */
+    private static List<LinkCandidate> candidates(Document document, String selector) {
+        var links = new ArrayList<LinkCandidate>();
+        for (var element : document.select(selector)) {
+            links.add(new LinkCandidate(element.attr("href").trim(), element.absUrl("href"),
+                    element.text().trim(), element.attr("title")));
+        }
+        return links;
+    }
+
+    /** Applies the original framework absolute-URI filtering and deduplication policy. */
+    private static List<DiscoveredLink> discoverDocument(Document document, LinkDiscoveryRequest request) {
+        Map<URI, DiscoveredLink> uniqueLinks = new LinkedHashMap<>();
+        for (var candidate : candidates(document, "a[href]")) {
+            if (candidate.absoluteHref().isBlank()) {
                 continue;
             }
-
             URI target;
             try {
-                target = URI.create(absoluteHref);
-            } catch (IllegalArgumentException ex) {
-                LOGGER.log(Level.FINE, "Ignoring invalid link: {0}", absoluteHref);
+                target = URI.create(candidate.absoluteHref());
+            } catch (IllegalArgumentException exception) {
+                LOGGER.log(Level.FINE, "Ignoring invalid link: {0}", candidate.absoluteHref());
                 continue;
             }
-
             var fileName = fileName(target);
-            var extension = extension(fileName);
-            var link = new DiscoveredLink(
-                    request.pageUri(),
-                    target,
-                    anchor.text(),
-                    anchor.attr("title"),
-                    fileName,
-                    extension);
-
+            var link = new DiscoveredLink(request.pageUri(), target, candidate.text(), candidate.title(),
+                    fileName, extension(fileName));
             if (request.matches(link)) {
                 uniqueLinks.putIfAbsent(target, link);
             }
         }
-
         var results = List.copyOf(uniqueLinks.values());
         LOGGER.log(Level.INFO, "Discovered {0} matching link(s)", results.size());
         return results;
     }
 
-    /**
-     * Extracts a file name from a target URI path.
-     *
-     * @param uri target URI
-     * @return trailing path segment or an empty string
-     */
+    /** Applies the original configured raw-href, visible-text and first/last-match policy. */
+    private static URI resolveDocument(Document document, LinkDiscoveryDefinition definition) throws DownloadException {
+        var hrefPattern = Pattern.compile(definition.hrefPattern());
+        var textPattern = definition.textPattern().isBlank() ? null : Pattern.compile(definition.textPattern());
+        var base = URI.create(document.baseUri());
+        List<URI> matches = new ArrayList<>();
+        for (var candidate : candidates(document, definition.cssSelector())) {
+            if (candidate.rawHref().isEmpty() || !hrefPattern.matcher(candidate.rawHref()).matches()) {
+                continue;
+            }
+            if (textPattern != null && !textPattern.matcher(candidate.text()).matches()) {
+                continue;
+            }
+            matches.add(candidate.absoluteHref().isBlank()
+                    ? base.resolve(candidate.rawHref()) : URI.create(candidate.absoluteHref()));
+        }
+        if (matches.isEmpty()) {
+            throw new DownloadException("No downloadable link matched the configured HTML discovery rules at " + base);
+        }
+        return definition.selectLastMatchingLink() ? matches.get(matches.size() - 1) : matches.get(0);
+    }
+
     private static String fileName(URI uri) {
         var path = Objects.requireNonNullElse(uri.getPath(), "");
         var slash = path.lastIndexOf('/');
         return slash >= 0 ? path.substring(slash + 1) : path;
     }
 
-    /**
-     * Extracts a lower-case extension from a file name.
-     *
-     * @param fileName file name to inspect
-     * @return lower-case extension without the dot, or an empty string
-     */
     private static String extension(String fileName) {
         var dot = fileName.lastIndexOf('.');
-        if (dot < 0 || dot == fileName.length() - 1) {
-            return "";
-        }
-        return fileName.substring(dot + 1).toLowerCase(Locale.ROOT);
+        return dot < 0 || dot == fileName.length() - 1 ? "" : fileName.substring(dot + 1).toLowerCase(Locale.ROOT);
     }
+
+    /** Detached candidate metadata shared by both matching policies. */
+    private record LinkCandidate(String rawHref, String absoluteHref, String text, String title) { }
 }

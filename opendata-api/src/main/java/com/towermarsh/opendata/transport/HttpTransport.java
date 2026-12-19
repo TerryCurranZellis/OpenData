@@ -33,6 +33,17 @@ public interface HttpTransport {
             HttpResponse.BodyHandler<String> handler) throws IOException, InterruptedException;
 
     /**
+     * Returns a fully read byte response for formats that determine their own encoding.
+     * @param request repeatable GET with headers and request timeout
+     * @param options connection and retry policy
+     * @return accepted HTTP response
+     * @throws IOException if transport or response validation fails
+     * @throws InterruptedException if the operation is interrupted
+     */
+    HttpResponse<byte[]> getBytes(HttpRequest request, HttpTransportOptions options)
+            throws IOException, InterruptedException;
+
+    /**
      * Downloads a response into a staged sibling file before publishing the result.
      * @param request repeatable GET with headers and request timeout
      * @param options connection and retry policy
@@ -55,6 +66,11 @@ public interface HttpTransport {
             @Override
             public HttpResponse<String> getText(HttpRequest request, HttpTransportOptions options,
                     HttpResponse.BodyHandler<String> handler) throws IOException {
+                throw new IOException("HTTP transport service is not configured");
+            }
+
+            @Override
+            public HttpResponse<byte[]> getBytes(HttpRequest request, HttpTransportOptions options) throws IOException {
                 throw new IOException("HTTP transport service is not configured");
             }
 
