@@ -38,7 +38,7 @@ PluginPropertyValues was already moved to API during the prior consolidation. Do
 
 ## Source-confirmed implementation candidates
 
-Implementation status: P7-C01 and P7-C02 owner confirmed working; P7-C03 implementation committed for 4.5.1, acceptance pending. See [CSV](phase-7-p7-c01-csv-implementation.md), [Excel](phase-7-p7-c02-excel-implementation.md) and [JSON](phase-7-p7-c03-json-implementation.md). Other proposals remain open.
+Implementation status: P7-C01, P7-C02 and P7-C03 owner confirmed working; P7-C04 implemented for 4.5.1, acceptance pending. See [CSV](phase-7-p7-c01-csv-implementation.md), [Excel](phase-7-p7-c02-excel-implementation.md), [JSON](phase-7-p7-c03-json-implementation.md) and [HTTP](phase-7-p7-c04-http-implementation.md). Other proposals remain open.
 
 | ID | Current implementations and consumers | Decision |
 |---|---|---|

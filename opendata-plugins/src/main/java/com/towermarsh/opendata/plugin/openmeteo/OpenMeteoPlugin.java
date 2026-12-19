@@ -10,6 +10,7 @@ import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
 import com.towermarsh.opendata.plugin.openmeteo.transform.DailyWeatherRecord;
 import com.towermarsh.opendata.parsing.JsonParserService;
+import com.towermarsh.opendata.transport.HttpTransport;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
@@ -58,13 +59,15 @@ public class OpenMeteoPlugin implements OpenDataPlugin {
      * Execute the plugin
      *
      * @param parser framework JSON service
+     * @param transport shared HTTP transport
      * @param start start
      * @param end end
      * @return the execute result
      * @throws Exception if the operation fails
      */
-    public List<DailyWeatherRecord> execute(JsonParserService parser, LocalDate start, LocalDate end) throws Exception {
-        return initialise.execute(parser, start, end);
+    public List<DailyWeatherRecord> execute(JsonParserService parser, HttpTransport transport,
+            LocalDate start, LocalDate end) throws Exception {
+        return initialise.execute(parser, transport, start, end);
     }
 
     /**

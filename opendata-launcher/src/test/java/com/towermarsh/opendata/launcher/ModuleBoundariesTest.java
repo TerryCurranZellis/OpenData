@@ -115,6 +115,26 @@ class ModuleBoundariesTest {
                 "import com.fasterxml.jackson.core.");
     }
 
+    /** Prevents the reintroduction of provider-owned JDK HTTP clients or Core transport imports. */
+    @Test
+    void httpTransportBelongsToCore() throws IOException {
+        var root = repositoryRoot();
+        for (var module : List.of("opendata-api", "opendata-common", "opendata-plugins")) {
+            var sourceRoot = root.resolve(module + "/src/main/java");
+            try (var sources = Files.walk(sourceRoot)) {
+                for (var source : sources.filter(path -> path.toString().endsWith(".java")).toList()) {
+                    var contents = Files.readString(source);
+                    assertFalse(contents.contains("HttpClient.newBuilder("), () -> "HTTP client outside Core: " + source);
+                    assertFalse(contents.contains("HttpClient.newHttpClient("), () -> "HTTP client outside Core: " + source);
+                }
+            }
+            checkImports(sourceRoot, "import com.towermarsh.opendata.download.JdkHttpTransport;");
+        }
+        var retired = root.resolve("opendata-common/src/main/java/com/towermarsh/opendata/download/strategy");
+        assertFalse(Files.exists(retired.resolve("DirectHttpDownloadStrategy.java")));
+        assertFalse(Files.exists(retired.resolve("ResolvedDownload.java")));
+    }
+
     /** Verifies CSV infrastructure has one implementation owner. */
     @Test
     void csvParsingBelongsToCore() throws IOException {
