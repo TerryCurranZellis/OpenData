@@ -14,7 +14,7 @@ import java.util.function.Predicate;
  * Detached, header-aware tabular row. Header presence is distinct from a
  * missing cell in a short record.
  *
- * @param rowNumber one-based logical data record number
+ * @param rowNumber one-based source row number (logical CSV record or worksheet row)
  * @param headers source headers in order
  * @param values values present in this record
  * @author Terry Curran

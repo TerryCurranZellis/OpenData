@@ -7,6 +7,7 @@ package com.towermarsh.opendata.parser;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.towermarsh.opendata.parsing.ExcelParserOptions;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,7 +21,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.1
  */
 class ExcelDataParserTest {
 

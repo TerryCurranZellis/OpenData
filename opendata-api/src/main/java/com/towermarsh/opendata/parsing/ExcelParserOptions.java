@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.parser;
+package com.towermarsh.opendata.parsing;
 
 import java.util.Objects;
 
@@ -18,7 +18,7 @@ import java.util.Objects;
  * @param skipCompletelyBlankRows whether fully blank rows are omitted
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.1
  */
 public record ExcelParserOptions(
         String sheetName,

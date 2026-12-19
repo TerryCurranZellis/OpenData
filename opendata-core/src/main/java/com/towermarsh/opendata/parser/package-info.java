@@ -17,7 +17,7 @@
  * <h2>Records</h2>
  * <ul>
  * <li>{@link com.towermarsh.opendata.parsing.CsvParserOptions} &mdash; Immutable CSV parser settings.</li>
- * <li>{@link ExcelParserOptions} &mdash; Immutable Excel parser settings.</li>
+ * <li>{@link com.towermarsh.opendata.parsing.ExcelParserOptions} &mdash; Immutable Excel parser settings.</li>
  * </ul>
  *
  * <h2>Interfaces</h2>

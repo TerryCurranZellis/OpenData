@@ -15,7 +15,7 @@ import java.util.Objects;
 /**
  * Sets up Ofgem configuration and controls the complete plugin flow.
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
 public final class OfgemInitialise {
     private final OfgemConfiguration configuration;
@@ -53,7 +53,7 @@ public final class OfgemInitialise {
         var metrics = PluginMetrics.ZERO;
         try {
             download = extract.download();
-            records = validator.validate(transform.extract(download.localFile()));
+            records = validator.validate(transform.extract(context.excelParser(), download.localFile()));
             metrics = load.load(context, download, records);
             return metrics;
         } finally {

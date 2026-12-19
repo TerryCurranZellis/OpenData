@@ -38,7 +38,7 @@ PluginPropertyValues was already moved to API during the prior consolidation. Do
 
 ## Source-confirmed implementation candidates
 
-Implementation status: P7-C01 code committed for 4.5.1; acceptance build and live NESO dry runs pending. See [P7-C01 implementation](phase-7-p7-c01-csv-implementation.md). Other proposals remain open.
+Implementation status: P7-C01 owner confirmed working; P7-C02 implementation committed for 4.5.1, acceptance pending. See [P7-C01 implementation](phase-7-p7-c01-csv-implementation.md) and [P7-C02 implementation](phase-7-p7-c02-excel-implementation.md). Other proposals remain open.
 
 | ID | Current implementations and consumers | Decision |
 |---|---|---|

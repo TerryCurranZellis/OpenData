@@ -109,7 +109,8 @@ class ModuleBoundariesTest {
                 "import com.towermarsh.opendata.gui.",
                 "import com.towermarsh.opendata.app.",
                 "import com.towermarsh.opendata.parser.",
-                "import org.apache.commons.csv.");
+                "import org.apache.commons.csv.",
+                "import org.apache.poi.");
     }
 
     /** Verifies CSV infrastructure has one implementation owner. */

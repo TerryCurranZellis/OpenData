@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 /**
- * Library-independent tabular row, parser settings and typed CSV service contracts.
+ * Library-independent tabular row, parser settings and typed CSV and Excel service contracts.
  *
  * @author Terry Curran
  * @version 4.5.1

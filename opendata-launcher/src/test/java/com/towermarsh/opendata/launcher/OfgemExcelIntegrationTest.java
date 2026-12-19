@@ -3,12 +3,14 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.plugin.ofgem.extract;
+package com.towermarsh.opendata.launcher;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapWorkbookData;
+import com.towermarsh.opendata.plugin.ofgem.extract.OfgemPriceCapWorkbookExtractor;
+import com.towermarsh.opendata.parser.ExcelDataParser;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -22,9 +24,9 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
-class OfgemPriceCapWorkbookExtractorTest {
+class OfgemExcelIntegrationTest {
 
     @TempDir
     Path tempDirectory;
@@ -40,7 +42,7 @@ class OfgemPriceCapWorkbookExtractorTest {
         createWorkbook(workbookFile);
 
         OfgemPriceCapWorkbookData result =
-                new OfgemPriceCapWorkbookExtractor().extract(workbookFile);
+                new OfgemPriceCapWorkbookExtractor().extract(new ExcelDataParser(), workbookFile);
 
         assertEquals(LocalDate.of(2026, 7, 1), result.period().effectiveFrom());
         assertEquals(LocalDate.of(2026, 9, 30), result.period().effectiveTo());
@@ -135,7 +137,7 @@ class OfgemPriceCapWorkbookExtractorTest {
      */
     private static void fillValues( Row row, double baseValue) {
         for (int column = 2; column <= 9; column++) {
-            row.createCell(column).setCellValue(baseValue + column);
+            row.createCell(column).setCellFormula(baseValue + "+" + column);
         }
     }
 }

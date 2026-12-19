@@ -6,142 +6,161 @@
 package com.towermarsh.opendata.parser;
 
 import com.towermarsh.opendata.exception.ImportException;
+import com.towermarsh.opendata.parsing.DataRow;
+import com.towermarsh.opendata.parsing.ExcelParserOptions;
+import com.towermarsh.opendata.parsing.ExcelParserService;
+import com.towermarsh.opendata.parsing.ExcelSheet;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-import org.apache.poi.ss.usermodel.Cell;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.FormulaEvaluator;
-import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
+import org.apache.poi.ss.util.CellReference;
 
 /**
- * Parser for Excel `.xls` and `.xlsx` workbooks.
+ * Single Excel parsing engine for tabular and structured XLS/XLSX sources.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.1
  */
-public final class ExcelDataParser implements DataParser<Map<String, String>> {
+public final class ExcelDataParser implements DataParser<Map<String, String>>, ExcelParserService {
 
     private final ExcelParserOptions options;
 
-    /**
-     * Creates an Excel parser using default options.
-     */
+    /** Creates a parser with the default options. */
     public ExcelDataParser() {
         this(ExcelParserOptions.defaults());
     }
 
     /**
-     * Creates an Excel parser using the supplied options.
-     *
-     * @param options Excel parser options
+     * Creates a parser with the supplied tabular options.
+     * @param options parser options
      */
     public ExcelDataParser(ExcelParserOptions options) {
         this.options = Objects.requireNonNull(options, "options");
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * @param file target file
-     * @return result of parse
-     * @throws ImportException if parse fails
-     */
+    /** {@inheritDoc} */
     @Override
     public List<Map<String, String>> parse(Path file) throws ImportException {
+        return read(file, options, row -> {
+            Map<String, String> values = new LinkedHashMap<>();
+            for (var header : row.headers()) {
+                values.put(header, row.getString(header));
+            }
+            return values;
+        });
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public <T> List<T> read(Path file, ExcelParserOptions dialect,
+            Function<? super DataRow, ? extends T> mapper,
+            Predicate<? super T> filter) throws ImportException {
+        Objects.requireNonNull(dialect, "dialect");
+        Objects.requireNonNull(mapper, "mapper");
+        Objects.requireNonNull(filter, "filter");
+        return readSheet(file, dialect.sheetName(), dialect.sheetIndex(),
+                dialect.evaluateFormulas(), sheet -> {
+                    if (!sheet.hasRow(dialect.headerRowIndex())) {
+                        throw new ImportException("Header row " + dialect.headerRowIndex()
+                                + " does not exist in sheet " + sheet.name());
+                    }
+                    var headers = readHeaders(sheet, dialect.headerRowIndex());
+                    var records = new ArrayList<T>();
+                    for (var rowIndex = dialect.firstDataRowIndex(); rowIndex <= sheet.lastRowIndex(); rowIndex++) {
+                        var values = readRow(sheet, rowIndex, headers);
+                        if (dialect.skipCompletelyBlankRows() && values.values().stream().allMatch(String::isBlank)) {
+                            continue;
+                        }
+                        try {
+                            T mapped = mapper.apply(new DataRow(rowIndex + 1L, headers, values));
+                            if (filter.test(mapped)) {
+                                records.add(mapped);
+                            }
+                        } catch (RuntimeException exception) {
+                            throw new ImportException("Unable to map Excel file " + file + ", sheet "
+                                    + sheet.name() + ", row " + (rowIndex + 1), exception);
+                        }
+                    }
+                    return Collections.unmodifiableList(records);
+                });
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public <T> T readSheet(Path file, String sheetName, int sheetIndex,
+            boolean evaluateFormulas, SheetReader<T> reader) throws ImportException {
         Objects.requireNonNull(file, "file");
-        try (var input
-                = Files.newInputStream(file); var workbook
-                = WorkbookFactory.create(input)) {
-            var sheet = selectSheet(workbook);
-            var headerRow = sheet.getRow(options.headerRowIndex());
-            if (headerRow == null) {
-                throw new ImportException(
-                        "Header row " + options.headerRowIndex()
-                        + " does not exist in sheet " + sheet.getSheetName());
-            }
-
+        Objects.requireNonNull(sheetName, "sheetName");
+        Objects.requireNonNull(reader, "reader");
+        if (sheetIndex < 0) {
+            throw new IllegalArgumentException("Excel sheet index must not be negative");
+        }
+        try (var input = Files.newInputStream(file); var workbook = WorkbookFactory.create(input)) {
+            var sheet = selectSheet(workbook, sheetName, sheetIndex);
             var formatter = new DataFormatter(Locale.UK);
-            var evaluator = options.evaluateFormulas()
-                    ? workbook.getCreationHelper().createFormulaEvaluator()
-                    : null;
-            var headers = readHeaders(headerRow, formatter, evaluator);
-            var records = new ArrayList<Map<String, String>>();
-
-            for (var rowIndex = options.firstDataRowIndex();
-                    rowIndex <= sheet.getLastRowNum();
-                    rowIndex++) {
-                var row = sheet.getRow(rowIndex);
-                var record = readRow(row, headers, formatter, evaluator);
-                var blank = record.values().stream().allMatch(String::isBlank);
-                if (!blank || !options.skipCompletelyBlankRows()) {
-                    records.add(record);
-                }
-            }
-            return List.copyOf(records);
-        } catch (ImportException ex) {
-            throw ex;
-        } catch (IOException | RuntimeException ex) {
-            throw new ImportException("Unable to parse Excel file: " + file, ex);
+            var evaluator = evaluateFormulas ? workbook.getCreationHelper().createFormulaEvaluator() : null;
+            return reader.read(new PoiSheet(sheet, formatter, evaluator));
+        } catch (ImportException exception) {
+            throw exception;
+        } catch (IOException | RuntimeException exception) {
+            throw new ImportException("Unable to parse Excel file: " + file, exception);
         }
     }
 
     /**
-     * Selects the workbook sheet configured for parsing.
-     *
-     * @param workbook workbook being parsed
-     * @return selected sheet
-     * @throws ImportException if the configured sheet cannot be resolved
+     * Selects a worksheet by name or index.
+     * @param workbook source workbook
+     * @param sheetName requested name
+     * @param sheetIndex fallback index
+     * @return selected worksheet
+     * @throws ImportException if the sheet cannot be resolved
      */
-    private Sheet selectSheet(Workbook workbook) throws ImportException {
-        if (!options.sheetName().isBlank()) {
-            var sheet = workbook.getSheet(options.sheetName());
+    private static Sheet selectSheet(Workbook workbook, String sheetName, int sheetIndex) throws ImportException {
+        if (!sheetName.isBlank()) {
+            var sheet = workbook.getSheet(sheetName);
             if (sheet == null) {
-                throw new ImportException(
-                        "Workbook does not contain sheet: " + options.sheetName());
+                throw new ImportException("Workbook does not contain sheet: " + sheetName);
             }
             return sheet;
         }
-        if (options.sheetIndex() >= workbook.getNumberOfSheets()) {
-            throw new ImportException(
-                    "Workbook contains " + workbook.getNumberOfSheets()
-                    + " sheet(s); requested index " + options.sheetIndex());
+        if (sheetIndex >= workbook.getNumberOfSheets()) {
+            throw new ImportException("Workbook contains " + workbook.getNumberOfSheets()
+                    + " sheet(s); requested index " + sheetIndex);
         }
-        return workbook.getSheetAt(options.sheetIndex());
+        return workbook.getSheetAt(sheetIndex);
     }
 
     /**
-     * Reads and normalises the header row.
-     *
-     * @param headerRow header row
-     * @param formatter cell formatter
-     * @param evaluator optional formula evaluator
-     * @return parsed header names
-     * @throws ImportException if the header row contains no cells
+     * Reads normalised headers using the existing blank and duplicate naming rules.
+     * @param sheet worksheet
+     * @param rowIndex header row index
+     * @return ordered column names
+     * @throws ImportException if the header is empty
      */
-    private static List<String> readHeaders(
-            Row headerRow,
-            DataFormatter formatter,
-            FormulaEvaluator evaluator) throws ImportException {
-        var columnCount = Math.max(0, headerRow.getLastCellNum());
+    private static List<String> readHeaders(ExcelSheet sheet, int rowIndex) throws ImportException {
+        var columnCount = sheet.columnCount(rowIndex);
         if (columnCount == 0) {
             throw new ImportException("Excel header row contains no cells");
         }
-
         var headers = new ArrayList<String>(columnCount);
         var occurrences = new HashMap<String, Integer>();
         for (var columnIndex = 0; columnIndex < columnCount; columnIndex++) {
-            var raw = format(headerRow.getCell(columnIndex), formatter, evaluator).trim();
+            var raw = sheet.text(rowIndex, columnIndex).trim();
             var base = raw.isEmpty() ? "COLUMN_" + (columnIndex + 1) : raw;
             var occurrence = occurrences.merge(base, 1, Integer::sum);
             headers.add(occurrence == 1 ? base : base + "_" + occurrence);
@@ -150,44 +169,62 @@ public final class ExcelDataParser implements DataParser<Map<String, String>> {
     }
 
     /**
-     * Reads one worksheet row into a name-value map.
-     *
-     * @param row worksheet row, possibly {@code null}
-     * @param headers column headers
-     * @param formatter cell formatter
-     * @param evaluator optional formula evaluator
-     * @return row values keyed by header
+     * Reads formatted cell text for a tabular row.
+     * @param sheet worksheet
+     * @param rowIndex row index
+     * @param headers ordered column names
+     * @return values keyed by header
      */
-    private static Map<String, String> readRow(
-            Row row,
-            List<String> headers,
-            DataFormatter formatter,
-            FormulaEvaluator evaluator) {
+    private static Map<String, String> readRow(ExcelSheet sheet, int rowIndex, List<String> headers) {
         var record = new LinkedHashMap<String, String>();
         for (var columnIndex = 0; columnIndex < headers.size(); columnIndex++) {
-            var cell = row == null ? null : row.getCell(columnIndex);
-            record.put(headers.get(columnIndex), format(cell, formatter, evaluator));
+            record.put(headers.get(columnIndex), sheet.text(rowIndex, columnIndex));
         }
         return record;
     }
 
     /**
-     * Formats a workbook cell as text.
-     *
-     * @param cell source cell
-     * @param formatter cell formatter
+     * Internal POI adapter scoped to the open workbook.
+     * @param sheet POI worksheet
+     * @param formatter formatter
      * @param evaluator optional formula evaluator
-     * @return formatted cell value
      */
-    private static String format(
-            Cell cell,
-            DataFormatter formatter,
-            FormulaEvaluator evaluator) {
-        if (cell == null) {
-            return "";
+    private record PoiSheet(Sheet sheet, DataFormatter formatter, FormulaEvaluator evaluator) implements ExcelSheet {
+
+        @Override
+        public String name() {
+            return sheet.getSheetName();
         }
-        return evaluator == null
-                ? formatter.formatCellValue(cell)
-                : formatter.formatCellValue(cell, evaluator);
+
+        @Override
+        public int lastRowIndex() {
+            return sheet.getLastRowNum();
+        }
+
+        @Override
+        public boolean hasRow(int rowIndex) {
+            return sheet.getRow(rowIndex) != null;
+        }
+
+        @Override
+        public int columnCount(int rowIndex) {
+            var row = sheet.getRow(rowIndex);
+            return row == null ? 0 : Math.max(0, row.getLastCellNum());
+        }
+
+        @Override
+        public String text(int rowIndex, int columnIndex) {
+            var row = sheet.getRow(rowIndex);
+            var cell = row == null ? null : row.getCell(columnIndex);
+            if (cell == null) {
+                return "";
+            }
+            return evaluator == null ? formatter.formatCellValue(cell) : formatter.formatCellValue(cell, evaluator);
+        }
+
+        @Override
+        public String cellAddress(int rowIndex, int columnIndex) {
+            return new CellReference(rowIndex, columnIndex).formatAsString();
+        }
     }
 }
