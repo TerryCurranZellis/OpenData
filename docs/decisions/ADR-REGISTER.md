@@ -90,4 +90,5 @@
 | [ADR-0068](ADR-0068-simplified-plugin-package-structure.md) | Simplify provider implementation package structure | Accepted | Five runtime stages unchanged; family sharing retained |
 | [ADR-0069](ADR-0069-centralised-metadata-defaults-and-constants.md) | Centralise application metadata, configuration defaults and shared constants | Accepted; in progress | Target 4.5.0; phased implementation |
 | [ADR-0070](ADR-0070-versioned-configuration-catalogue-synchronisation-and-backup.md) | Versioned configuration catalogue, synchronisation and backup | Accepted; in progress | Target 4.5.0; phase 1 CLI contract, phase 2 GUI verified; phase 3G static review corrections; local build and acceptance pending |
+| [ADR-0071](ADR-0071-module-simplification-and-generic-framework-services.md) | Simplify module architecture and consolidate generic framework services | Accepted; implementation pending | Baseline 4.5.0; phased migration and Common retirement |
 :::
