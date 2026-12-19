@@ -18,4 +18,5 @@ module com.towermarsh.opendata.api {
     exports com.towermarsh.opendata.parsing;
     exports com.towermarsh.opendata.plugin;
     exports com.towermarsh.opendata.validation;
+    exports com.towermarsh.opendata.transport;
 }

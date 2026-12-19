@@ -10,6 +10,7 @@ import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.parsing.CsvParserService;
 import com.towermarsh.opendata.parsing.ExcelParserService;
 import com.towermarsh.opendata.parsing.JsonParserService;
+import com.towermarsh.opendata.transport.HttpTransport;
 import java.time.Clock;
 import java.util.Objects;
 import java.util.UUID;
@@ -26,6 +27,7 @@ import java.util.UUID;
  * @param csvParser framework CSV parsing service
  * @param excelParser framework Excel parsing service
  * @param jsonParser framework JSON parsing service
+ * @param httpTransport framework HTTP transport service
  *
  * @author Terry Curran
  * @since 1.0.0
@@ -40,7 +42,8 @@ public record PluginExecutionContext(
         boolean dryRun,
         CsvParserService csvParser,
         ExcelParserService excelParser,
-        JsonParserService jsonParser) {
+        JsonParserService jsonParser,
+        HttpTransport httpTransport) {
 
     /**
      * Validates that all required per-run dependencies are present.
@@ -54,6 +57,7 @@ public record PluginExecutionContext(
      * @param csvParser framework CSV parsing service
      * @param excelParser framework Excel parsing service
      * @param jsonParser framework JSON parsing service
+     * @param httpTransport framework HTTP transport service
      */
     public PluginExecutionContext {
         Objects.requireNonNull(runId, "runId");
@@ -64,6 +68,7 @@ public record PluginExecutionContext(
         Objects.requireNonNull(csvParser, "csvParser");
         Objects.requireNonNull(excelParser, "excelParser");
         Objects.requireNonNull(jsonParser, "jsonParser");
+        Objects.requireNonNull(httpTransport, "httpTransport");
     }
     /**
      * Creates a context for consumers that do not require file parsing.
@@ -108,5 +113,23 @@ public record PluginExecutionContext(
             PluginDefinition definition, DatabaseResourceManager database, Clock clock,
             boolean dryRun, CsvParserService csvParser, ExcelParserService excelParser) {
         this(runId, descriptor, definition, database, clock, dryRun, csvParser, excelParser, JsonParserService.unavailable());
+    }
+    /**
+     * Creates a context with all parsing services and no HTTP transport.
+     * @param runId run identifier
+     * @param descriptor plugin descriptor
+     * @param definition resolved configuration
+     * @param database database access
+     * @param clock execution clock
+     * @param dryRun whether writes are suppressed
+     * @param csvParser framework CSV service
+     * @param excelParser framework Excel service
+     * @param jsonParser framework JSON service
+     */
+    public PluginExecutionContext(UUID runId, PluginDescriptor descriptor,
+            PluginDefinition definition, DatabaseResourceManager database, Clock clock,
+            boolean dryRun, CsvParserService csvParser, ExcelParserService excelParser, JsonParserService jsonParser) {
+        this(runId, descriptor, definition, database, clock, dryRun, csvParser, excelParser,
+                jsonParser, HttpTransport.unavailable());
     }
 }
