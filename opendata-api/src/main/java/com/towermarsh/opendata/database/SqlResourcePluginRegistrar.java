@@ -10,9 +10,9 @@ import java.util.Objects;
 import java.util.logging.Logger;
 
 /**
- * Registration contract for plugins that install an idempotent classpath SQL script.
- * Implementations supply their plugin identifier and resource name; the shared
- * default method owns the execution and exception translation.
+ * Registration contract for plugins that install an idempotent classpath SQL
+ * script. Implementations supply their plugin identifier and resource name; the
+ * shared default method owns the execution and exception translation.
  *
  * @author Terry Curran
  * @since 3.1.0
@@ -22,12 +22,15 @@ public interface SqlResourcePluginRegistrar extends PluginRegistrar {
 
     /**
      * Identifies the SQL resource in the implementing plugin's class loader.
+     *
      * @return classpath SQL resource name without a leading slash
      * @since 4.5.1
      */
     String scriptResource();
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     default void register(DatabaseResourceManager database) {
         var id = Objects.requireNonNull(pluginId(), "pluginId");

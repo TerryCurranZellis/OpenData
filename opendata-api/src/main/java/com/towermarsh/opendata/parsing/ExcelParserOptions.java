@@ -14,7 +14,8 @@ import java.util.Objects;
  * @param sheetIndex zero-based fallback sheet index
  * @param headerRowIndex zero-based header row
  * @param firstDataRowIndex zero-based first data row
- * @param evaluateFormulas whether to recalculate formulas; false uses cached results when available
+ * @param evaluateFormulas whether to recalculate formulas; false uses cached
+ * results when available
  * @param skipCompletelyBlankRows whether fully blank rows are omitted
  *
  * @author Terry Curran

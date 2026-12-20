@@ -15,7 +15,8 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
- * Shared data conversion, normalisation and validation for configuration and records.
+ * Shared data conversion, normalisation and validation for configuration and
+ * records.
  *
  * @author Terry Curran
  * @since 4.5.0
@@ -183,7 +184,8 @@ public final class DataValues {
      * @param predicate validation condition
      * @param message validation failure message
      * @return original validated value
-     * @throws IllegalArgumentException when the value is null or fails the predicate
+     * @throws IllegalArgumentException when the value is null or fails the
+     * predicate
      * @throws NullPointerException when the predicate is null
      * @since 4.5.0
      */
@@ -215,8 +217,9 @@ public final class DataValues {
     }
 
     /**
-     * Requires non-blank text without altering any of its characters.
-     * Use for passwords and other values with significant whitespace.
+     * Requires non-blank text without altering any of its characters. Use for
+     * passwords and other values with significant whitespace.
+     *
      * @param value candidate text
      * @param message validation failure message
      * @return unchanged text
@@ -228,8 +231,10 @@ public final class DataValues {
     }
 
     /**
-     * Returns text unchanged when present and not Unicode-blank.
-     * Unlike {@link #trimmedNonEmpty(String)}, this tests blankness before normalisation.
+     * Returns text unchanged when present and not Unicode-blank. Unlike
+     * {@link #trimmedNonEmpty(String)}, this tests blankness before
+     * normalisation.
+     *
      * @param value nullable candidate text
      * @return original non-blank text, or empty
      * @since 4.5.1
@@ -240,6 +245,7 @@ public final class DataValues {
 
     /**
      * Validates non-blank text before applying legacy trim normalisation.
+     *
      * @param value candidate text
      * @param message validation failure message
      * @return trimmed text
@@ -251,6 +257,7 @@ public final class DataValues {
 
     /**
      * Requires non-null text and checks emptiness after legacy trimming.
+     *
      * @param value candidate text
      * @param name field name for null diagnostics
      * @param message validation failure message
@@ -264,6 +271,7 @@ public final class DataValues {
 
     /**
      * Normalises and validates a previously checked SHA-256 digest.
+     *
      * @param value non-null digest text
      * @param message validation failure message
      * @return lowercase hexadecimal digest
@@ -275,16 +283,20 @@ public final class DataValues {
     }
 
     /**
-     * Recognises the supported boolean aliases without imposing a missing-value policy.
+     * Recognises the supported boolean aliases without imposing a missing-value
+     * policy.
      *
      * @param value non-null property text
      * @return parsed boolean, or empty for an unsupported token
      */
     public static Optional<Boolean> booleanValue(String value) {
         return switch (Objects.requireNonNull(value, "value").trim().toLowerCase(Locale.ROOT)) {
-            case "true", "yes", "1", "on" -> Optional.of(true);
-            case "false", "no", "0", "off" -> Optional.of(false);
-            default -> Optional.empty();
+            case "true", "yes", "1", "on" ->
+                Optional.of(true);
+            case "false", "no", "0", "off" ->
+                Optional.of(false);
+            default ->
+                Optional.empty();
         };
     }
 
@@ -301,8 +313,8 @@ public final class DataValues {
     }
 
     /**
-     * Returns trimmed text when it is not empty after trimming.
-     * Unlike isBlank, this retains non-ASCII whitespace not removed by trim.
+     * Returns trimmed text when it is not empty after trimming. Unlike isBlank,
+     * this retains non-ASCII whitespace not removed by trim.
      *
      * @param value nullable property text
      * @return optional trimmed text
@@ -312,8 +324,8 @@ public final class DataValues {
     }
 
     /**
-     * Converts supplied text while preserving the caller's error context.
-     * Input normalisation and missing-value policy belong to the caller.
+     * Converts supplied text while preserving the caller's error context. Input
+     * normalisation and missing-value policy belong to the caller.
      *
      * @param <T> converted type
      * @param <E> translated exception type
@@ -337,6 +349,7 @@ public final class DataValues {
 
     /**
      * A conversion that may report a checked failure.
+     *
      * @param <T> converted type
      * @since 4.5.0
      * @version 4.5.1
@@ -346,6 +359,7 @@ public final class DataValues {
 
         /**
          * Converts supplied text.
+         *
          * @param value text to convert
          * @return converted value
          * @throws Exception if conversion fails

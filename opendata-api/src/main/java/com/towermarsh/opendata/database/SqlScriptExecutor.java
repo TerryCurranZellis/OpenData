@@ -13,8 +13,8 @@ import java.sql.SQLException;
 import java.util.Objects;
 
 /**
- * Loads UTF-8 SQL resources and executes SQL Server GO-delimited batches.
- * The caller determines the connection and transaction policy.
+ * Loads UTF-8 SQL resources and executes SQL Server GO-delimited batches. The
+ * caller determines the connection and transaction policy.
  *
  * @author Terry Curran
  * @since 3.1.0
@@ -22,13 +22,16 @@ import java.util.Objects;
  */
 public final class SqlScriptExecutor {
 
-    /** Creates a utility instance. */
+    /**
+     * Creates a utility instance.
+     */
     private SqlScriptExecutor() {
         // Utility class.
     }
 
     /**
      * Reads a SQL script using the resource owner's class loader.
+     *
      * @param loader class loader holding the resource
      * @param resource classpath resource name, without a leading slash
      * @return UTF-8 script text
@@ -48,8 +51,9 @@ public final class SqlScriptExecutor {
     }
 
     /**
-     * Loads a SQL resource and runs it on one borrowed connection.
-     * The resource is read before borrowing the connection.
+     * Loads a SQL resource and runs it on one borrowed connection. The resource
+     * is read before borrowing the connection.
+     *
      * @param database database resource manager
      * @param loader class loader holding the resource
      * @param resource classpath resource name, without a leading slash
@@ -74,9 +78,11 @@ public final class SqlScriptExecutor {
     }
 
     /**
-     * Executes non-empty SQL batches in source order on a caller-owned connection.
-     * Each statement closes before the next batch. Failure stops further execution;
-     * already executed work is governed by the caller's transaction policy.
+     * Executes non-empty SQL batches in source order on a caller-owned
+     * connection. Each statement closes before the next batch. Failure stops
+     * further execution; already executed work is governed by the caller's
+     * transaction policy.
+     *
      * @param connection open caller-owned connection
      * @param script SQL Server script text
      * @param name script name used in diagnostics

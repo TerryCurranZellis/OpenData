@@ -22,7 +22,8 @@ import java.util.function.Function;
 import java.util.Objects;
 
 /**
- * Shared filesystem listing, filename, digest, publication and archive operations.
+ * Shared filesystem listing, filename, digest, publication and archive
+ * operations.
  *
  * @author Terry Curran
  * @version 4.5.1
@@ -105,9 +106,9 @@ public final class FileOperations {
     }
 
     /**
-     * Moves completed sources in input order, preserving their filenames
-     * and replacing existing archive copies. Stops at the first failure.
-     * Empty batches do not create directories.
+     * Moves completed sources in input order, preserving their filenames and
+     * replacing existing archive copies. Stops at the first failure. Empty
+     * batches do not create directories.
      *
      * @param <T> provider source type
      * @param directory destination directory
@@ -140,8 +141,10 @@ public final class FileOperations {
             Files.move(sourcePath.apply(source), directory.resolve(relative), StandardCopyOption.REPLACE_EXISTING);
         }
     }
+
     /**
      * Lists regular files in encounter order, without imposing a sort.
+     *
      * @param directory source directory
      * @param filter candidate selection rule
      * @return unmodifiable list of matching files
@@ -153,7 +156,9 @@ public final class FileOperations {
     }
 
     /**
-     * Lists matching directory entries in encounter order, including directories if selected.
+     * Lists matching directory entries in encounter order, including
+     * directories if selected.
+     *
      * @param directory source directory
      * @param filter candidate selection rule
      * @return unmodifiable list
@@ -167,6 +172,7 @@ public final class FileOperations {
 
     /**
      * Lists matching directory entries in the specified order.
+     *
      * @param directory source directory
      * @param filter candidate selection rule
      * @param order processing order
@@ -182,9 +188,11 @@ public final class FileOperations {
 
     /**
      * Publishes a completed staging path, optionally replacing its destination.
-     * Overwrite-enabled moves attempt atomic replacement with a non-atomic fallback.
-     * Non-overwriting moves never request ATOMIC_MOVE because existing-target
-     * behaviour is implementation-specific. The caller owns staging cleanup.
+     * Overwrite-enabled moves attempt atomic replacement with a non-atomic
+     * fallback. Non-overwriting moves never request ATOMIC_MOVE because
+     * existing-target behaviour is implementation-specific. The caller owns
+     * staging cleanup.
+     *
      * @param source completed staging path
      * @param destination final path
      * @param overwrite whether replacement is permitted
@@ -205,6 +213,7 @@ public final class FileOperations {
     /**
      * Removes a caller-owned temporary tree in child-before-parent order.
      * Symbolic links are not followed. Failure stops further deletion.
+     *
      * @param directory caller-owned staging directory
      * @throws IOException if listing or deletion fails
      */

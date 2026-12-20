@@ -22,6 +22,7 @@ public interface ExcelParserService {
 
     /**
      * Maps header-based rows into caller-selected record types.
+     *
      * @param <T> record type
      * @param file source workbook
      * @param options tabular parsing options
@@ -36,6 +37,7 @@ public interface ExcelParserService {
 
     /**
      * Maps all selected rows without additional filtering.
+     *
      * @param <T> record type
      * @param file source workbook
      * @param options tabular parsing options
@@ -49,13 +51,15 @@ public interface ExcelParserService {
     }
 
     /**
-     * Opens a sheet for structured extraction and closes the workbook before returning.
-     * The reader must return detached data, not the worksheet view.
+     * Opens a sheet for structured extraction and closes the workbook before
+     * returning. The reader must return detached data, not the worksheet view.
+     *
      * @param <T> result type
      * @param file source workbook
      * @param sheetName name, or blank to select by index
      * @param sheetIndex fallback zero-based index
-     * @param evaluateFormulas whether to recalculate formulas; false uses cached results when available
+     * @param evaluateFormulas whether to recalculate formulas; false uses
+     * cached results when available
      * @param reader scoped worksheet callback
      * @return detached callback result
      * @throws ImportException if the workbook or callback fails
@@ -65,11 +69,14 @@ public interface ExcelParserService {
 
     /**
      * Supplies an explicit unavailable service for contexts not using Excel.
+     *
      * @return service that rejects Excel operations
      */
     static ExcelParserService unavailable() {
         return new ExcelParserService() {
-            /** {@inheritDoc} */
+            /**
+             * {@inheritDoc}
+             */
             @Override
             public <T> List<T> read(Path file, ExcelParserOptions options,
                     Function<? super DataRow, ? extends T> mapper,
@@ -77,7 +84,9 @@ public interface ExcelParserService {
                 throw new ImportException("Excel parser service is not configured");
             }
 
-            /** {@inheritDoc} */
+            /**
+             * {@inheritDoc}
+             */
             @Override
             public <T> T readSheet(Path file, String sheetName, int sheetIndex,
                     boolean evaluateFormulas, SheetReader<T> reader) throws ImportException {
@@ -88,6 +97,7 @@ public interface ExcelParserService {
 
     /**
      * Reads a worksheet within the workbook lifetime.
+     *
      * @param <T> detached result type
      */
     @FunctionalInterface
@@ -95,6 +105,7 @@ public interface ExcelParserService {
 
         /**
          * Extracts structured data.
+         *
          * @param sheet scoped read-only worksheet view
          * @return detached result
          * @throws ImportException if source data is invalid

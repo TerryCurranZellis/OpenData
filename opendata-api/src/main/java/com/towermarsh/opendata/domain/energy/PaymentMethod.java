@@ -6,8 +6,8 @@
 package com.towermarsh.opendata.domain.energy;
 
 /**
- * Energy billing payment categories used by OpenData.
- * OTHER is a residual category, not a synonym for direct debit.
+ * Energy billing payment categories used by OpenData. OTHER is a residual
+ * category, not a synonym for direct debit.
  *
  * @author Terry Curran
  * @since 4.5.0

@@ -21,8 +21,8 @@ import java.util.Properties;
  * @version 4.5.0
  */
 public record ApplicationIdentity(
-        String productName, 
-        String version, 
+        String productName,
+        String version,
         String projectUrl) {
 
     private static final ApplicationIdentity CURRENT = load();

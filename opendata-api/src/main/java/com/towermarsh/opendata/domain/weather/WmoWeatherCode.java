@@ -11,10 +11,13 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * WMO weather interpretation codes for the simplified weather-code subset used by OpenData.
+ * WMO weather interpretation codes for the simplified weather-code subset used
+ * by OpenData.
  *
- * <p>Each recognised interpretation code has a typed constant. Unrecognised numeric
- * values resolve to {@link #UNKNOWN}; the original code stays on the record.</p>
+ * <p>
+ * Each recognised interpretation code has a typed constant. Unrecognised
+ * numeric values resolve to {@link #UNKNOWN}; the original code stays on the
+ * record.</p>
  *
  * @author Terry Curran
  * @since 4.2.0
@@ -64,7 +67,7 @@ public enum WmoWeatherCode {
      * @param code code
      * @param description description
      */
-    WmoWeatherCode( int code, String description) {
+    WmoWeatherCode(int code, String description) {
         this.code = code;
         this.description = description;
     }
@@ -93,7 +96,7 @@ public enum WmoWeatherCode {
      * @param code provider WMO code
      * @return matching constant or {@link #UNKNOWN}
      */
-    public static WmoWeatherCode fromCode( int code) {
+    public static WmoWeatherCode fromCode(int code) {
         return BY_CODE.getOrDefault(code, UNKNOWN);
     }
 
@@ -103,7 +106,7 @@ public enum WmoWeatherCode {
      * @param code WMO code
      * @return description, or "Unknown" for unrecognised codes
      */
-    public static String description( int code) {
+    public static String description(int code) {
         return fromCode(code).description();
     }
 }

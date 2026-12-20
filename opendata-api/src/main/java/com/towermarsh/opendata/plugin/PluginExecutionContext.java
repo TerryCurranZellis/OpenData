@@ -80,8 +80,10 @@ public record PluginExecutionContext(
         Objects.requireNonNull(htmlDiscovery, "htmlDiscovery");
         Objects.requireNonNull(pdfTextExtractor, "pdfTextExtractor");
     }
+
     /**
      * Creates a context for consumers that do not require file parsing.
+     *
      * @param runId run identifier
      * @param descriptor plugin descriptor
      * @param definition resolved configuration
@@ -93,8 +95,10 @@ public record PluginExecutionContext(
             PluginDefinition definition, DatabaseResourceManager database, Clock clock, boolean dryRun) {
         this(runId, descriptor, definition, database, clock, dryRun, CsvParserService.unavailable());
     }
+
     /**
      * Creates a context with CSV support for consumers not requiring Excel.
+     *
      * @param runId run identifier
      * @param descriptor plugin descriptor
      * @param definition resolved configuration
@@ -108,8 +112,10 @@ public record PluginExecutionContext(
             boolean dryRun, CsvParserService csvParser) {
         this(runId, descriptor, definition, database, clock, dryRun, csvParser, ExcelParserService.unavailable());
     }
+
     /**
      * Creates a context with CSV and Excel support.
+     *
      * @param runId run identifier
      * @param descriptor plugin descriptor
      * @param definition resolved configuration
@@ -124,8 +130,10 @@ public record PluginExecutionContext(
             boolean dryRun, CsvParserService csvParser, ExcelParserService excelParser) {
         this(runId, descriptor, definition, database, clock, dryRun, csvParser, excelParser, JsonParserService.unavailable());
     }
+
     /**
      * Creates a context with all parsing services and no HTTP transport.
+     *
      * @param runId run identifier
      * @param descriptor plugin descriptor
      * @param definition resolved configuration
@@ -142,8 +150,10 @@ public record PluginExecutionContext(
         this(runId, descriptor, definition, database, clock, dryRun, csvParser, excelParser,
                 jsonParser, HttpTransport.unavailable());
     }
+
     /**
      * Creates a context with parsing and HTTP support but no HTML discovery.
+     *
      * @param runId run identifier
      * @param descriptor plugin descriptor
      * @param definition resolved configuration
@@ -162,8 +172,10 @@ public record PluginExecutionContext(
         this(runId, descriptor, definition, database, clock, dryRun, csvParser, excelParser,
                 jsonParser, httpTransport, HtmlDiscoveryService.unavailable());
     }
+
     /**
      * Creates a context with the existing services but without PDF extraction.
+     *
      * @param runId run identifier
      * @param descriptor plugin descriptor
      * @param definition resolved configuration

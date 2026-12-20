@@ -16,11 +16,14 @@ import java.util.List;
  */
 public enum HttpTimeoutProperty {
 
-    /** Maximum time allowed to establish a connection. */
+    /**
+     * Maximum time allowed to establish a connection.
+     */
     CONNECT_TIMEOUT(Duration.ofSeconds(30), "http.connect-timeout",
             "download.connect-timeout", "http.connect-timeout-seconds", "connect-timeout-seconds"),
-
-    /** Maximum time allowed for a request. */
+    /**
+     * Maximum time allowed for a request.
+     */
     REQUEST_TIMEOUT(Duration.ofMinutes(3), "http.request-timeout",
             "download.request-timeout", "http.request-timeout-seconds", "request-timeout-seconds");
 
@@ -28,7 +31,9 @@ public enum HttpTimeoutProperty {
     private final List<String> keys;
 
     /**
-     * Associates a canonical timeout with its default and accepted property keys.
+     * Associates a canonical timeout with its default and accepted property
+     * keys.
+     *
      * @param defaultValue default timeout
      * @param keys canonical and legacy property keys in resolution order
      */
@@ -47,7 +52,8 @@ public enum HttpTimeoutProperty {
     }
 
     /**
-     * Returns recognised keys in descending precedence within a configuration layer.
+     * Returns recognised keys in descending precedence within a configuration
+     * layer.
      *
      * @return immutable keys, canonical first
      */

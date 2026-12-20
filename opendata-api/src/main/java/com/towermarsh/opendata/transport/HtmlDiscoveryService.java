@@ -13,8 +13,8 @@ import java.time.Duration;
 import java.util.Map;
 
 /**
- * Static HTML link resolution and download using configured selection rules.
- * No HTML parser library types are exposed to providers.
+ * Static HTML link resolution and download using configured selection rules. No
+ * HTML parser library types are exposed to providers.
  *
  * @author Terry Curran
  * @since 4.5.1
@@ -24,6 +24,7 @@ public interface HtmlDiscoveryService {
 
     /**
      * Selects one link from supplied HTML without network access.
+     *
      * @param pageUri base URI for relative links
      * @param html source HTML
      * @param definition configured CSS and matching rules
@@ -33,7 +34,9 @@ public interface HtmlDiscoveryService {
     URI resolve(URI pageUri, String html, LinkDiscoveryDefinition definition) throws DownloadException;
 
     /**
-     * Retrieves a publication page, resolves its selected link and downloads the file.
+     * Retrieves a publication page, resolves its selected link and downloads
+     * the file.
+     *
      * @param pageUri publication page
      * @param destination final local file
      * @param headers non-secret endpoint headers
@@ -48,18 +51,24 @@ public interface HtmlDiscoveryService {
             throws DownloadException;
 
     /**
-     * Supplies an unavailable service for contexts that do not perform discovery.
+     * Supplies an unavailable service for contexts that do not perform
+     * discovery.
+     *
      * @return explicit unavailable service
      */
     static HtmlDiscoveryService unavailable() {
         return new HtmlDiscoveryService() {
-            /** {@inheritDoc} */
+            /**
+             * {@inheritDoc}
+             */
             @Override
             public URI resolve(URI pageUri, String html, LinkDiscoveryDefinition definition) throws DownloadException {
                 throw new DownloadException("HTML discovery service is not configured");
             }
 
-            /** {@inheritDoc} */
+            /**
+             * {@inheritDoc}
+             */
             @Override
             public ResolvedDownload download(URI pageUri, Path destination, Map<String, String> headers,
                     Duration requestTimeout, HttpTransportOptions options, LinkDiscoveryDefinition definition)

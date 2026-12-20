@@ -10,8 +10,9 @@ import java.util.regex.Pattern;
 /**
  * Shared SQL Server identifier validation used by Core and Common.
  *
- * <p>Only unquoted, simple identifiers are accepted. Values are never
- * interpolated into SQL unless first validated and bracket-quoted.</p>
+ * <p>
+ * Only unquoted, simple identifiers are accepted. Values are never interpolated
+ * into SQL unless first validated and bracket-quoted.</p>
  *
  * @author Terry Curran
  * @since 4.3.0
@@ -73,14 +74,18 @@ public final class SqlNames {
     public static String quoteQualifiedTable(String tableName) {
         var parts = DataValues.requireText(tableName, "tableName").split("\\.", -1);
         return switch (parts.length) {
-            case 1 -> quote(parts[0], "table");
-            case 2 -> qualify(parts[0], parts[1]);
-            default -> throw new IllegalArgumentException("tableName must contain at most one schema separator");
+            case 1 ->
+                quote(parts[0], "table");
+            case 2 ->
+                qualify(parts[0], parts[1]);
+            default ->
+                throw new IllegalArgumentException("tableName must contain at most one schema separator");
         };
     }
 
     /**
      * Checks an already normalised identifier using the shared SQL grammar.
+     *
      * @param value identifier text
      * @param allowLeadingUnderscore whether a leading underscore is permitted
      * @return whether the identifier is valid

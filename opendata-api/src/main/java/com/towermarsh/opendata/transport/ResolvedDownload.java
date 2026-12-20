@@ -20,7 +20,7 @@ import java.util.Optional;
  * @param byteCount downloaded size
  * @param contentType response content type
  * @param completedAtUtc completion timestamp
-  *
+ *
  * @author Terry Curran
  * @version 4.5.1
  */
@@ -32,8 +32,8 @@ public record ResolvedDownload(
         Optional<String> contentType,
         Instant completedAtUtc) {
 
-    /** 
-     * Validates and normalises record components. 
+    /**
+     * Validates and normalises record components.
      */
     public ResolvedDownload {
         Objects.requireNonNull(requestedUri, "requestedUri");

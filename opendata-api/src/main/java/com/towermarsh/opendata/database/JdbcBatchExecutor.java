@@ -27,6 +27,7 @@ public final class JdbcBatchExecutor {
 
     /**
      * Executes bounded batches with an int affected-row count.
+     *
      * @param <T> record type
      * @param connection caller-owned connection
      * @param sql parameterised SQL
@@ -34,7 +35,8 @@ public final class JdbcBatchExecutor {
      * @param batchSize maximum records per execution
      * @param binder typed parameter binding
      * @return affected-row count, estimating unknown successes as one
-     * @throws SQLException if binding, execution, counting or statement closure fails
+     * @throws SQLException if binding, execution, counting or statement closure
+     * fails
      */
     public static <T> int execute(Connection connection, String sql,
             Iterable<? extends T> records, int batchSize, JdbcStatementBinder<? super T> binder)
@@ -44,6 +46,7 @@ public final class JdbcBatchExecutor {
 
     /**
      * Executes bounded batches with a long affected-row count.
+     *
      * @param <T> record type
      * @param connection caller-owned connection
      * @param sql parameterised SQL
@@ -51,7 +54,8 @@ public final class JdbcBatchExecutor {
      * @param batchSize maximum records per execution
      * @param binder typed parameter binding
      * @return affected-row count, estimating unknown successes as one
-     * @throws SQLException if binding, execution, counting or statement closure fails
+     * @throws SQLException if binding, execution, counting or statement closure
+     * fails
      * @since 4.5.1
      */
     public static <T> long executeLong(Connection connection, String sql,
@@ -62,6 +66,7 @@ public final class JdbcBatchExecutor {
 
     /**
      * Executes the shared batch loop with the selected result-range limit.
+     *
      * @param <T> record type
      * @param connection caller-owned connection
      * @param sql parameterised SQL
@@ -101,7 +106,9 @@ public final class JdbcBatchExecutor {
     }
 
     /**
-     * Validates one result per submitted command and accumulates successful counts.
+     * Validates one result per submitted command and accumulates successful
+     * counts.
+     *
      * @param affected previously accumulated count
      * @param results returned update counts
      * @param pending submitted command count

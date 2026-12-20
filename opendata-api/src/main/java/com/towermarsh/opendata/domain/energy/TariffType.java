@@ -20,6 +20,7 @@ public enum TariffType {
 
     /**
      * Returns the existing persisted classification code.
+     *
      * @return classification code
      * @since 4.5.0
      */

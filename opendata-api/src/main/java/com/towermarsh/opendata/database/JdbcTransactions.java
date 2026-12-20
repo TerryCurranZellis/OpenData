@@ -9,8 +9,8 @@ import java.sql.SQLException;
 import java.util.Objects;
 
 /**
- * Shared transaction lifecycle for a caller-owned connection.
- * An unresolved transaction must never be implicitly committed by resetting auto-commit.
+ * Shared transaction lifecycle for a caller-owned connection. An unresolved
+ * transaction must never be implicitly committed by resetting auto-commit.
  *
  * @author Terry Curran
  * @since 4.5.0
@@ -18,15 +18,20 @@ import java.util.Objects;
  */
 public final class JdbcTransactions {
 
-    private static final JdbcConnectionCleanup NO_CLEANUP = connection -> { };
+    private static final JdbcConnectionCleanup NO_CLEANUP = connection -> {
+    };
 
-    /** Creates a utility instance. */
+    /**
+     * Creates a utility instance.
+     */
     private JdbcTransactions() {
         // Utility class.
     }
 
     /**
-     * Executes and commits work on a caller-owned connection without session cleanup.
+     * Executes and commits work on a caller-owned connection without session
+     * cleanup.
+     *
      * @param <T> result type
      * @param connection caller-owned connection
      * @param transaction transactional work
@@ -39,10 +44,11 @@ public final class JdbcTransactions {
     }
 
     /**
-     * Executes work and cleans up a resolved transaction before restoring auto-commit.
-     * The caller must own the transaction; this method does not support nesting.
-     * Transaction isolation is not changed. A manual-commit connection must not
-     * contain unrelated pending work.
+     * Executes work and cleans up a resolved transaction before restoring
+     * auto-commit. The caller must own the transaction; this method does not
+     * support nesting. Transaction isolation is not changed. A manual-commit
+     * connection must not contain unrelated pending work.
+     *
      * @param <T> result type
      * @param connection caller-owned connection
      * @param transaction transactional work
@@ -57,6 +63,7 @@ public final class JdbcTransactions {
 
     /**
      * Executes work only on an initially auto-commit connection.
+     *
      * @param <T> result type
      * @param connection caller-owned connection
      * @param transaction transactional work
@@ -69,12 +76,15 @@ public final class JdbcTransactions {
     }
 
     /**
-     * Implements the shared lifecycle, optionally rejecting an existing manual-commit connection.
+     * Implements the shared lifecycle, optionally rejecting an existing
+     * manual-commit connection.
+     *
      * @param <T> result type
      * @param connection caller-owned connection
      * @param transaction transactional work
      * @param cleanup connection-scoped cleanup
-     * @param requireAutoCommit whether the initial connection must be in auto-commit mode
+     * @param requireAutoCommit whether the initial connection must be in
+     * auto-commit mode
      * @return committed result
      * @throws Exception if transaction processing fails
      */
@@ -120,6 +130,7 @@ public final class JdbcTransactions {
 
     /**
      * Attempts rollback and aborts an unresolved connection on failure.
+     *
      * @param connection transaction connection
      * @param primary original transaction failure
      * @return true if rollback succeeded
@@ -136,8 +147,9 @@ public final class JdbcTransactions {
     }
 
     /**
-     * Cleans up resolved work and restores original auto-commit mode.
-     * A failed cleanup or restoration leaves the session unsafe for reuse.
+     * Cleans up resolved work and restores original auto-commit mode. A failed
+     * cleanup or restoration leaves the session unsafe for reuse.
+     *
      * @param connection resolved transaction connection
      * @param cleanup connection-scoped cleanup
      * @param originalAutoCommit initial auto-commit mode
@@ -155,8 +167,9 @@ public final class JdbcTransactions {
     }
 
     /**
-     * Requests physical connection termination without masking the original error.
-     * The connection owner must still close the borrowed handle.
+     * Requests physical connection termination without masking the original
+     * error. The connection owner must still close the borrowed handle.
+     *
      * @param connection unsafe connection
      * @param primary original failure
      */
@@ -170,6 +183,7 @@ public final class JdbcTransactions {
 
     /**
      * Attaches secondary failure details without self-suppression.
+     *
      * @param primary original failure
      * @param secondary additional failure
      */

@@ -17,27 +17,22 @@ public enum HttpMethod {
      * GET Method
      */
     GET,
-
     /**
      * POST Method
      */
     POST,
-
     /**
      * PUT method
      */
     PUT,
-
     /**
      * PATHCJ
      */
     PATCH,
-
     /**
      * Delete
      */
     DELETE,
-
     /**
      * Head
      */

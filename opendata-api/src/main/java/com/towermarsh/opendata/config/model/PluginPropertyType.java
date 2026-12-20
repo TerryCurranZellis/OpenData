@@ -24,52 +24,42 @@ public enum PluginPropertyType {
      * String
      */
     STRING(value -> value),
-
     /**
      * Integer value
      */
     INTEGER(Integer::parseInt),
-
     /**
      * Long value
      */
     LONG(Long::parseLong),
-
     /**
      * Boolean
      */
     BOOLEAN(DataValues::parseBoolean),
-
     /**
      * decimal (real) number
      */
     DECIMAL(BigDecimal::new),
-
     /**
      * whether we hold for a few seconds or a few hours
      */
     DURATION(Duration::parse),
-
     /**
      * path
      */
     PATH(Path::of),
-
     /**
      * URI
      */
     URI(java.net.URI::create),
-    
     /**
      * ISO-8601 local date (yyyy-MM-dd).
      */
     DATE(DateTimeParsers::parseIsoDate),
-    
     /**
      * ISO-8601 local time, without an offset.
      */
     TIME(DateTimeParsers::parseIsoTime),
-    
     /**
      * ISO-8601 local date and time, without an offset.
      */
@@ -79,6 +69,7 @@ public enum PluginPropertyType {
 
     /**
      * Associates a declared type with its conversion function.
+     *
      * @param parser type-specific conversion
      */
     PluginPropertyType(Function<String, ?> parser) {
@@ -86,8 +77,9 @@ public enum PluginPropertyType {
     }
 
     /**
-     * Converts a supplied value according to its declared type.
-     * Missing-value and whitespace policies belong to the caller.
+     * Converts a supplied value according to its declared type. Missing-value
+     * and whitespace policies belong to the caller.
+     *
      * @param value supplied property text
      * @return converted value
      * @since 4.5.0

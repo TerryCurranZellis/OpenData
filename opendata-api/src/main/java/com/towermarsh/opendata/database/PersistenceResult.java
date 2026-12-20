@@ -8,6 +8,7 @@ import com.towermarsh.opendata.plugin.PluginMetrics;
 
 /**
  * Provider persistence counts, independent of the number of records read.
+ *
  * @param inserted inserted records
  * @param updated updated records
  * @param skipped skipped records
@@ -15,10 +16,14 @@ import com.towermarsh.opendata.plugin.PluginMetrics;
  * @since 4.5.0
  * @version 4.5.1
  */
-public record PersistenceResult(long inserted, long updated, long skipped) {
+public record PersistenceResult(
+        long inserted,
+        long updated,
+        long skipped) {
 
     /**
      * Validates persistence counts.
+     *
      * @param inserted inserted records
      * @param updated updated records
      * @param skipped skipped records
@@ -31,6 +36,7 @@ public record PersistenceResult(long inserted, long updated, long skipped) {
 
     /**
      * Creates execution metrics using the caller's actual read count.
+     *
      * @param read records read by the provider
      * @return execution metrics
      */

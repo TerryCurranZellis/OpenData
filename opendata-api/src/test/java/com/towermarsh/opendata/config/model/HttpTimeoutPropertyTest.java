@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 class HttpTimeoutPropertyTest {
     /** Checks canonical and legacy units and invalid values. */
     @Test
+    @SuppressWarnings("ThrowableResultIgnored")
     void preservesTimeoutContracts() {
         var property = HttpTimeoutProperty.CONNECT_TIMEOUT;
         assertEquals(Duration.ofSeconds(30), property.defaultValue());

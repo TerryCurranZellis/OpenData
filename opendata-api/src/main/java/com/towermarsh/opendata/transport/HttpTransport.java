@@ -11,8 +11,8 @@ import java.net.http.HttpResponse;
 import java.nio.file.Path;
 
 /**
- * Framework GET transport for text responses and streaming file downloads.
- * The implementation owns HTTP clients, response streams and staging files.
+ * Framework GET transport for text responses and streaming file downloads. The
+ * implementation owns HTTP clients, response streams and staging files.
  *
  * @author Terry Curran
  * @since 4.5.1
@@ -22,6 +22,7 @@ public interface HttpTransport {
 
     /**
      * Returns a fully read text response using the supplied JDK text decoder.
+     *
      * @param request repeatable GET with headers and request timeout
      * @param options connection and retry policy
      * @param handler text response body handler
@@ -33,7 +34,9 @@ public interface HttpTransport {
             HttpResponse.BodyHandler<String> handler) throws IOException, InterruptedException;
 
     /**
-     * Returns a fully read byte response for formats that determine their own encoding.
+     * Returns a fully read byte response for formats that determine their own
+     * encoding.
+     *
      * @param request repeatable GET with headers and request timeout
      * @param options connection and retry policy
      * @return accepted HTTP response
@@ -44,7 +47,9 @@ public interface HttpTransport {
             throws IOException, InterruptedException;
 
     /**
-     * Downloads a response into a staged sibling file before publishing the result.
+     * Downloads a response into a staged sibling file before publishing the
+     * result.
+     *
      * @param request repeatable GET with headers and request timeout
      * @param options connection and retry policy
      * @param destination final local file
@@ -59,24 +64,31 @@ public interface HttpTransport {
 
     /**
      * Supplies an unavailable transport for contexts that do not download.
+     *
      * @return transport that fails explicitly if called
      */
     static HttpTransport unavailable() {
         return new HttpTransport() {
-            /** {@inheritDoc} */
+            /**
+             * {@inheritDoc}
+             */
             @Override
             public HttpResponse<String> getText(HttpRequest request, HttpTransportOptions options,
                     HttpResponse.BodyHandler<String> handler) throws IOException {
                 throw new IOException("HTTP transport service is not configured");
             }
 
-            /** {@inheritDoc} */
+            /**
+             * {@inheritDoc}
+             */
             @Override
             public HttpResponse<byte[]> getBytes(HttpRequest request, HttpTransportOptions options) throws IOException {
                 throw new IOException("HTTP transport service is not configured");
             }
 
-            /** {@inheritDoc} */
+            /**
+             * {@inheritDoc}
+             */
             @Override
             public ResolvedDownload download(HttpRequest request, HttpTransportOptions options,
                     Path destination, boolean overwrite, long maximumBytes) throws IOException {

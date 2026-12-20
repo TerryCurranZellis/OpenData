@@ -19,8 +19,8 @@ import java.sql.SQLException;
 public interface JdbcConnectionCleanup {
 
     /**
-     * Performs connection cleanup after successful commit or rollback.
-     * Any cleanup SQL transaction must be completed before returning.
+     * Performs connection cleanup after successful commit or rollback. Any
+     * cleanup SQL transaction must be completed before returning.
      *
      * @param connection open connection
      * @throws SQLException when cleanup fails

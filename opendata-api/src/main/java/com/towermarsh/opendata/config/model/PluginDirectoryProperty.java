@@ -13,19 +13,24 @@ package com.towermarsh.opendata.config.model;
  */
 public enum PluginDirectoryProperty {
 
-    /** Directory containing input files. */
+    /**
+     * Directory containing input files.
+     */
     INPUT("input.directory"),
-
-    /** Directory used for temporary processing. */
+    /**
+     * Directory used for temporary processing.
+     */
     WORKING("working.directory"),
-
-    /** Directory receiving completed source files. */
+    /**
+     * Directory receiving completed source files.
+     */
     ARCHIVE("archive.directory");
 
     private final String key;
 
     /**
      * Associates a directory role with its configuration key.
+     *
      * @param key property name
      */
     PluginDirectoryProperty(String key) {

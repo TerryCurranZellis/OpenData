@@ -138,8 +138,7 @@ public final class JdbcUpsertExecutor {
         var inserted = 0L;
         var updated = 0L;
         // Both statements are closed before transaction commit.
-        try (var update = connection.prepareStatement(updateSql);
-                var insert = connection.prepareStatement(insertSql)) {
+        try (var update = connection.prepareStatement(updateSql); var insert = connection.prepareStatement(insertSql)) {
             for (var record : records) {
                 updateBinder.bind(update, record);
                 if (update.executeUpdate() > 0) {

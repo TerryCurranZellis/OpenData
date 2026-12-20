@@ -62,8 +62,8 @@ public final class DateTimeParsers {
 
     private static final DateTimeFormatter LOG_TIMESTAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
     private static final DateTimeFormatter STARTUP_TIMESTAMP = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
-    private static final DateTimeFormatter LAST_RUN_TIMESTAMP =
-            DateTimeFormatter.ofPattern("dd MMM yyyy HH:mm", Locale.UK);
+    private static final DateTimeFormatter LAST_RUN_TIMESTAMP
+            = DateTimeFormatter.ofPattern("dd MMM yyyy HH:mm", Locale.UK);
 
     /**
      * Creates a date time parsers instance.
@@ -108,7 +108,8 @@ public final class DateTimeParsers {
      * @return first successfully parsed result
      * @throws DateTimeParseException when no formatter succeeds
      * @throws IllegalArgumentException when the formatter list is empty
-     * @throws NullPointerException when a required argument or attempted formatter is null
+     * @throws NullPointerException when a required argument or attempted
+     * formatter is null
      * @since 4.5.0
      */
     public static <T> T parse(String text, TemporalQuery<T> query,
@@ -118,6 +119,7 @@ public final class DateTimeParsers {
 
     /**
      * Tries the accepted formats in order, retaining the last parse failure.
+     *
      * @param <T> result type
      * @param text temporal text
      * @param query temporal result query
@@ -196,8 +198,11 @@ public final class DateTimeParsers {
             LocalDate date, DateTimeFormatter formatter) {
         return format(Objects.requireNonNull(date, "date"), formatter);
     }
+
     /**
-     * Parses an ISO local date only, without trimming or accepting alternate formats.
+     * Parses an ISO local date only, without trimming or accepting alternate
+     * formats.
+     *
      * @param text ISO date text
      * @return parsed date
      */
@@ -207,6 +212,7 @@ public final class DateTimeParsers {
 
     /**
      * Parses an ISO local time only, without trimming.
+     *
      * @param text ISO time text
      * @return parsed time
      */
@@ -216,6 +222,7 @@ public final class DateTimeParsers {
 
     /**
      * Parses an ISO local date-time only, without trimming or assigning a zone.
+     *
      * @param text ISO date-time text
      * @return parsed date-time
      */
@@ -225,6 +232,7 @@ public final class DateTimeParsers {
 
     /**
      * Parses an ISO instant without the flexible local-timestamp fallback.
+     *
      * @param text ISO instant text
      * @return parsed instant
      */
@@ -233,7 +241,9 @@ public final class DateTimeParsers {
     }
 
     /**
-     * Parses a year-month using the caller's exact formatter and whitespace policy.
+     * Parses a year-month using the caller's exact formatter and whitespace
+     * policy.
+     *
      * @param text month text
      * @param formatter accepted formatter
      * @return parsed year-month
@@ -244,6 +254,7 @@ public final class DateTimeParsers {
 
     /**
      * Parses an HTTP date using the RFC 1123 format.
+     *
      * @param text HTTP date text
      * @return parsed zoned timestamp
      */
@@ -253,6 +264,7 @@ public final class DateTimeParsers {
 
     /**
      * Formats any supported temporal value using the caller's formatter.
+     *
      * @param value temporal value
      * @param formatter output format
      * @return formatted text
@@ -263,6 +275,7 @@ public final class DateTimeParsers {
 
     /**
      * Formats an instant using the existing ISO UTC representation.
+     *
      * @param instant instant to format
      * @return ISO instant text
      */
@@ -272,6 +285,7 @@ public final class DateTimeParsers {
 
     /**
      * Formats a log timestamp in the supplied display zone.
+     *
      * @param instant event timestamp
      * @param zone display zone
      * @return timestamp in yyyy-MM-dd HH:mm form
@@ -282,6 +296,7 @@ public final class DateTimeParsers {
 
     /**
      * Formats a local startup timestamp for a log filename.
+     *
      * @param timestamp local startup time
      * @return timestamp in yyyyMMddHHmmss form
      */
@@ -291,6 +306,7 @@ public final class DateTimeParsers {
 
     /**
      * Formats the GUI's last-run timestamp in its existing UK display format.
+     *
      * @param timestamp zoned display timestamp
      * @return timestamp in dd MMM yyyy HH:mm form
      */

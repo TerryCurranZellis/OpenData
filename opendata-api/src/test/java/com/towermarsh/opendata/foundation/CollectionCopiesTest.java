@@ -35,6 +35,7 @@ class CollectionCopiesTest {
      * Copying isolates the resulting list from later source changes.
      */
     @Test
+    @SuppressWarnings("ThrowableResultIgnored")
     void sourceMutationsDoNotChangeSnapshot() {
         var source = new ArrayList<>(List.of("first"));
         var snapshot = CollectionCopies.immutableOrEmpty(source);
@@ -47,6 +48,7 @@ class CollectionCopiesTest {
      * Null elements are rejected rather than silently removed.
      */
     @Test
+    @SuppressWarnings("ThrowableResultIgnored")
     void nullElementsAreRejected() {
         assertThrows(NullPointerException.class,
                 () -> CollectionCopies.immutableOrEmpty(Arrays.asList("first", null)));

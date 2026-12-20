@@ -24,7 +24,8 @@ import java.util.Optional;
 /**
  * Provides consistent typed access to resolved plugin property values.
  *
- * <p>Error messages identify the plugin and property but deliberately omit the
+ * <p>
+ * Error messages identify the plugin and property but deliberately omit the
  * property value so that sensitive configuration is not accidentally logged.
  *
  * @author Terry Curran
@@ -178,7 +179,8 @@ public final class PluginPropertyValues {
     }
 
     /**
-     * Reads optional per-plugin HTTP retry settings, falling back to shared defaults.
+     * Reads optional per-plugin HTTP retry settings, falling back to shared
+     * defaults.
      *
      * @return validated retry policy
      * @since 4.5.0
@@ -342,6 +344,7 @@ public final class PluginPropertyValues {
 
     /**
      * Resolves a property and applies its legacy trim/non-empty policy.
+     *
      * @param name property name
      * @return optional normalised property text
      */
@@ -354,6 +357,7 @@ public final class PluginPropertyValues {
 
     /**
      * Converts a property with plugin-specific error context.
+     *
      * @param <T> converted type
      * @param name property name
      * @param value property text
@@ -374,6 +378,7 @@ public final class PluginPropertyValues {
 
     /**
      * Creates the diagnostic for a missing required property.
+     *
      * @param name property name
      * @return validation exception
      */
@@ -383,7 +388,9 @@ public final class PluginPropertyValues {
     }
 
     /**
-     * Creates the diagnostic for an invalid typed property without including its raw value in the message.
+     * Creates the diagnostic for an invalid typed property without including
+     * its raw value in the message.
+     *
      * @param name property name
      * @param expectedDescription expected format
      * @param cause original conversion error
@@ -395,7 +402,7 @@ public final class PluginPropertyValues {
             Exception cause) {
         return new IllegalArgumentException(
                 "Plugin '" + definition.id() + "' property '" + name
-                        + "' must be " + expectedDescription + '.',
+                + "' must be " + expectedDescription + '.',
                 cause);
     }
 

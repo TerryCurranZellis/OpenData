@@ -12,19 +12,27 @@ import java.util.Objects;
 
 /**
  * Connection, redirect, retry and response acceptance policy for one GET.
+ *
  * @param connectTimeout connection timeout
  * @param retryPolicy bounded retry policy
- * @param followRedirects whether normal redirects are followed (never HTTPS to HTTP)
+ * @param followRedirects whether normal redirects are followed (never HTTPS to
+ * HTTP)
  * @param httpsOnly whether both requested and final URI must be HTTPS
  * @param requireStatus200 whether to reject successful statuses other than 200
  * @author Terry Curran
  * @since 4.5.1
  * @version 4.5.1
  */
-public record HttpTransportOptions(Duration connectTimeout, HttpRetryPolicy retryPolicy,
-        boolean followRedirects, boolean httpsOnly, boolean requireStatus200) {
+public record HttpTransportOptions(
+        Duration connectTimeout,
+        HttpRetryPolicy retryPolicy,
+        boolean followRedirects,
+        boolean httpsOnly,
+        boolean requireStatus200) {
 
-    /** Validates transport settings. */
+    /**
+     * Validates transport settings.
+     */
     public HttpTransportOptions {
         DataValues.requirePositive(connectTimeout, "connectTimeout");
         Objects.requireNonNull(retryPolicy, "retryPolicy");
@@ -32,6 +40,7 @@ public record HttpTransportOptions(Duration connectTimeout, HttpRetryPolicy retr
 
     /**
      * Standard downloads accept 2xx responses and normal redirects.
+     *
      * @param timeout connection timeout
      * @param retryPolicy bounded retry policy
      * @return standard policy
@@ -41,7 +50,9 @@ public record HttpTransportOptions(Duration connectTimeout, HttpRetryPolicy retr
     }
 
     /**
-     * Requests that do not follow redirects, preserving the existing Open-Meteo policy.
+     * Requests that do not follow redirects, preserving the existing Open-Meteo
+     * policy.
+     *
      * @param timeout connection timeout
      * @param retryPolicy bounded retry policy
      * @return no-redirect policy
@@ -52,6 +63,7 @@ public record HttpTransportOptions(Duration connectTimeout, HttpRetryPolicy retr
 
     /**
      * Secure dataset retrieval accepts only HTTPS and HTTP 200.
+     *
      * @param timeout connection timeout
      * @param retryPolicy bounded retry policy
      * @return secure policy

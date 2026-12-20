@@ -35,6 +35,7 @@ class DataValuesParsingTest {
 
     /** Verifies invalid tokens are not silently converted to false. */
     @Test
+    @SuppressWarnings("ThrowableResultIgnored")
     void rejectsInvalidTokens() {
         assertTrue(DataValues.booleanValue("").isEmpty());
         assertTrue(DataValues.booleanValue("unknown").isEmpty());

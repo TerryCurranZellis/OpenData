@@ -25,6 +25,7 @@ class DataValuesValidationTest {
      * Verifies that the implementation trims text and checks length.
      */
     @Test
+    @SuppressWarnings("ThrowableResultIgnored")
     void trimsTextAndChecksLength() {
         assertEquals("OpenData", DataValues.requireText(" OpenData ", "name", 20));
         assertThrows(
@@ -36,6 +37,7 @@ class DataValuesValidationTest {
      * Verifies that the implementation validates ranges durations and date order.
      */
     @Test
+    @SuppressWarnings("ThrowableResultIgnored")
     void validatesRangesDurationsAndDateOrder() {
         assertEquals(500, DataValues.requireRange(500, 1, 10_000, "batchSize"));
         assertEquals(
@@ -53,6 +55,7 @@ class DataValuesValidationTest {
      * Verifies that the implementation validates and qualifies sql identifiers.
      */
     @Test
+    @SuppressWarnings("ThrowableResultIgnored")
     void validatesAndQualifiesSqlIdentifiers() {
         assertEquals("[openmeteo].[DailyWeather]",
                 SqlNames.qualify("openmeteo", "DailyWeather"));
@@ -63,6 +66,7 @@ class DataValuesValidationTest {
 
     /** Verifies generic validation preserves values and reports duplicate keys. */
     @Test
+    @SuppressWarnings("ThrowableResultIgnored")
     void validatesTypedValuesAndUniqueKeys() throws java.io.IOException {
         assertEquals(42, DataValues.requireValue(42, "value"));
         assertThrows(IllegalArgumentException.class, () -> DataValues.requireValue(null, "value"));
@@ -74,6 +78,7 @@ class DataValuesValidationTest {
 
     /** Verifies that Unicode blankness, legacy trim and null errors remain distinct. */
     @Test
+    @SuppressWarnings("ThrowableResultIgnored")
     void preservesDistinctTextValidationContracts() {
         assertEquals("value", DataValues.requireTrimmedNonBlank(" value ", "invalid"));
         assertEquals("value", DataValues.requireTrimmedNonEmpty(" value ", "field", "invalid"));
@@ -112,6 +117,7 @@ class DataValuesValidationTest {
     }
     /** Verifies non-blank validation does not alter password whitespace or default handling. */
     @Test
+    @SuppressWarnings("ThrowableResultIgnored")
     void preservesUnnormalisedText() {
         assertEquals(" secret ", DataValues.requireNonBlank(" secret ", "required"));
         assertEquals("required", assertThrows(IllegalArgumentException.class,

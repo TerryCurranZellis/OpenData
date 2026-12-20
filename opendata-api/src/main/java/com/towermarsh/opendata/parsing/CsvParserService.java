@@ -22,6 +22,7 @@ public interface CsvParserService {
 
     /**
      * Reads a header-based CSV file, maps records and filters mapped values.
+     *
      * @param <T> output record type
      * @param file source file
      * @param options source dialect
@@ -36,6 +37,7 @@ public interface CsvParserService {
 
     /**
      * Reads and maps every record.
+     *
      * @param <T> output record type
      * @param file source file
      * @param options source dialect
@@ -49,12 +51,17 @@ public interface CsvParserService {
     }
 
     /**
-     * Supplies an explicit unavailable service for contexts that do not parse files.
+     * Supplies an explicit unavailable service for contexts that do not parse
+     * files.
+     *
      * @return service that fails if invoked without a framework implementation
      */
+    @SuppressWarnings("Convert2Lambda")
     static CsvParserService unavailable() {
         return new CsvParserService() {
-            /** {@inheritDoc} */
+            /**
+             * {@inheritDoc}
+             */
             @Override
             public <T> List<T> read(Path file, CsvParserOptions options,
                     Function<? super DataRow, ? extends T> mapper,

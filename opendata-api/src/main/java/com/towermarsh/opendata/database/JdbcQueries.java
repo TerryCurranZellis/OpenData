@@ -14,8 +14,9 @@ import java.util.function.IntConsumer;
 import java.util.Objects;
 
 /**
- * Executes parameterised JDBC queries and updates within a caller-owned connection scope.
- * The caller retains transaction ownership and must return detached results.
+ * Executes parameterised JDBC queries and updates within a caller-owned
+ * connection scope. The caller retains transaction ownership and must return
+ * detached results.
  *
  * @author Terry Curran
  * @since 4.5.0
@@ -29,6 +30,7 @@ public final class JdbcQueries {
 
     /**
      * Executes a query without parameters.
+     *
      * @param <T> detached result type
      * @param connection caller-owned connection
      * @param sql SQL query
@@ -38,11 +40,14 @@ public final class JdbcQueries {
      */
     public static <T> T query(Connection connection, String sql, ResultReader<T> reader)
             throws SQLException {
-        return query(connection, sql, statement -> { }, reader);
+        return query(connection, sql, statement -> {
+        }, reader);
     }
 
     /**
-     * Binds parameters, executes a query and closes its statement and result set.
+     * Binds parameters, executes a query and closes its statement and result
+     * set.
+     *
      * @param <T> detached result type
      * @param connection caller-owned connection
      * @param sql parameterised query
@@ -67,6 +72,7 @@ public final class JdbcQueries {
 
     /**
      * Executes a prepared update without parameters.
+     *
      * @param connection caller-owned connection
      * @param sql SQL update
      * @return JDBC affected-row count
@@ -74,12 +80,14 @@ public final class JdbcQueries {
      * @since 4.5.1
      */
     public static int update(Connection connection, String sql) throws SQLException {
-        return update(connection, sql, statement -> { });
+        return update(connection, sql, statement -> {
+        });
     }
 
     /**
-     * Binds parameters and executes a single prepared update.
-     * The caller determines whether its affected-row count is acceptable.
+     * Binds parameters and executes a single prepared update. The caller
+     * determines whether its affected-row count is acceptable.
+     *
      * @param connection caller-owned connection
      * @param sql parameterised SQL
      * @param binder parameter binder
@@ -99,6 +107,7 @@ public final class JdbcQueries {
 
     /**
      * Executes an insert and reads the first generated long key.
+     *
      * @param connection caller-owned connection
      * @param sql parameterised insert
      * @param binder parameter binder
@@ -109,11 +118,14 @@ public final class JdbcQueries {
      */
     public static long insertReturningKey(Connection connection, String sql, ParameterBinder binder,
             String description) throws SQLException {
-        return insertReturningKey(connection, sql, binder, description, count -> { });
+        return insertReturningKey(connection, sql, binder, description, count -> {
+        });
     }
 
     /**
-     * Executes an insert, validates its update count and reads its first generated key.
+     * Executes an insert, validates its update count and reads its first
+     * generated key.
+     *
      * @param connection caller-owned connection
      * @param sql parameterised insert
      * @param binder parameter binder
@@ -146,12 +158,15 @@ public final class JdbcQueries {
         }
     }
 
-    /** Binds parameters to a prepared statement. */
+    /**
+     * Binds parameters to a prepared statement.
+     */
     @FunctionalInterface
     public interface ParameterBinder {
 
         /**
          * Binds query parameters.
+         *
          * @param statement prepared statement
          * @throws SQLException when binding fails
          */
@@ -160,6 +175,7 @@ public final class JdbcQueries {
 
     /**
      * Reads a detached result while its result set remains open.
+     *
      * @param <T> result type
      */
     @FunctionalInterface
@@ -167,6 +183,7 @@ public final class JdbcQueries {
 
         /**
          * Reads the query results.
+         *
          * @param results open result set
          * @return detached result
          * @throws SQLException when reading fails
