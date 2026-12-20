@@ -1,8 +1,8 @@
 # Plugin Architecture
 
 **Document ID:** ARCH-007  
-**Version:** 4.0.0  
-**Status:** Current version 4 documentation
+**Version:** 4.5.1  
+**Status:** Current 4.5.1 architecture
 **Baseline date:** 10 November 2026  
 **Minimum Java version:** 24
 
@@ -14,7 +14,8 @@ A plugin represents one dataset family and implements
 `OpenDataPlugin.execute(PluginExecutionContext)`. A `PluginDescriptor` supplies
 identity, display name, implementation class and enabled state. A resolved
 `PluginDefinition` supplies endpoint and typed property values. The execution
-context supplies run identity, database access, clock and dry-run state.
+context supplies run identity, database access, clock, dry-run state and
+shared parser, PDF, HTTP and HTML discovery services through API contracts.
 
 ## Registry and definitions
 
@@ -28,8 +29,8 @@ All provider implementations live in `opendata-plugins/src/main/java`, with
 provider-specific Java packages and one shared JAR. Each plugin owns its own
 SQL script and definition; one `config/plugins/index.properties` lists all
 six plugin IDs. Octopus and electricity each retain shared family-specific
-packages. `opendata-launcher` is a POM-only assembly depending on Core,
-Common and Plugins. Core itself depends on API only.
+packages. `opendata-launcher` is the executable assembly depending on Core and Plugins,
+with API transitively. Core and Plugins depend on API only among sibling modules.
 
 Every plugin follows the same five steps: **initialise** (configuration and
 orchestration), **extract**, **transform**, **load** and **finalise**
@@ -91,7 +92,7 @@ cancellation, audit lifecycle and audit-completion errors.
 - plugins are required to honour `context.dryRun()` and return `PluginMetrics`;
 - plugins do not implement their own CLI or read global bootstrap files;
 - provider-specific SQL and source parsing remain in the provider package;
-- provider implementations may share code only through shared API/Common or family-specific packages, not through another provider implementation;
+- provider implementations may share code only through shared API contracts/utilities or family-specific packages, not through another provider implementation;
 - finalisation must distinguish dry run, successful completion and failure.
 
 Ofgem is the HTML-to-XLSX reference, OpenMeteo is the parameterised JSON API

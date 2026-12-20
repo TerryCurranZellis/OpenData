@@ -1,8 +1,8 @@
 # Adding a JSON Plugin
 
 **Document ID:** GUIDE-JSON-001  
-**Version:** 4.0.0  
-**Status:** Current version 4 documentation
+**Version:** 4.5.1  
+**Status:** Current 4.5.1 architecture
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24
 
@@ -10,17 +10,21 @@
 
 ## Choose the correct JSON path
 
-The generic `JsonDataParser` accepts a top-level JSON array whose members can be
-deserialised as `Map<String,String>`. It is suitable only for flat, text-valued
-records.
+The API `JsonParserService` supplied by `context.jsonParser()` supports typed
+arrays, typed documents and a detached dynamic tree. Core owns Jackson decoding;
+provider code must not create an ObjectMapper or import Core.
 
 ```java
-var rows = new JsonDataParser().parse(file);
+record Observation(String name, int value) { }
+var rows = context.jsonParser().readList(file, Observation.class);
+var document = context.jsonParser().readDocument(file, Observation.class);
+var tree = context.jsonParser().readTree(responseBody);
 ```
 
-Nested objects, arrays, numeric/boolean values requiring typed handling or
-provider-specific envelopes should use a dedicated Jackson model and extractor,
-as the OpenMeteo plugin does.
+Use the operation matching the actual source shape. The example document and
+array calls are alternatives for different files. OpenMeteo maps a typed
+response containing parallel arrays; NESO maps the CKAN envelope via JsonValue.
+Nested provider semantics remain in the plugin.
 
 ## Plugin responsibilities
 
