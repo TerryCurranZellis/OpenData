@@ -1,10 +1,12 @@
 # OpenData
 
-Documentation version: **4.5.0**.xml`).
+Documentation version: **4.5.1** (Maven coordinates remain 4.5.0).
 
-OpenData is a modular Java application targeting Java 24 bytecode and currently requiring JDK 27 for full Maven builds for acquiring, validating, and loading
-OpenData sources through a shared framework, a JavaFX desktop interface, and a
-command-line entry point.
+OpenData is a modular Java application for acquiring, validating and loading
+public datasets through a shared framework, a JavaFX desktop interface and a
+command-line entry point. The compiler targets Java 24, full builds require
+JDK 27 or later, and JavaFX 27.0.1.1 sets the provisional application runtime
+floor at Java 25, subject to release runtime acceptance.
 
 ## Maven modules
 
@@ -56,8 +58,9 @@ its required dependencies, for example:
 mvn -pl opendata-plugins -am verify
 ```
 
-Older JDKs may still be used for limited compilation checks of the non-JavaFX
-modules, but the full reactor currently requires JDK 27 or later.
+All Maven module builds use the enforced build JDK. An already built application
+has a separate runtime floor: Java 25, pending CLI/GUI verification on that
+runtime. The Windows package uses the JDK supplied to jpackage.
 
 To launch a complete plugin-capable application from the repository root, install
 the reactor artifacts and run the launcher:
@@ -83,7 +86,10 @@ Two independent plugins: `electric-demand` and `electric-supply`. See [electrici
 
 ## Code quality and architectural review
 
-The current reactor runs strict Checkstyle, SpotBugs and test verification:
+The current reactor runs strict Checkstyle, SpotBugs, dependency convergence,
+upper-bound dependency and test verification. All explicitly managed library
+and plugin versions are owned by the root POM under
+[ADR-0074](docs/decisions/ADR-0074-centralised-maven-dependency-and-build-plugin-version-management.md):
 
 ```powershell
 mvn -Dquality.failOnViolation=true clean verify

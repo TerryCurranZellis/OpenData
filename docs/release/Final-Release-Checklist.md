@@ -23,6 +23,9 @@ only on expectation or documentation review.
 
 - [ ] `mvn clean verify` succeeds on the JDK 27 with compiler release 24.
 - [ ] The same release is smoke-tested with the packaged release runtime JDK 27.
+- [ ] The already-built CLI and GUI are separately smoke-tested on Java 25; confirm the minimum runtime of all production dependencies.
+- [ ] Dependency convergence and upper-bound checks pass in all four modules; compare the resolved graph to the ADR-0074 baseline.
+- [ ] Windows app-image and any intended installer are validated using the build JDK.
 - [ ] Checkstyle, SpotBugs, JaCoCo and dependency analysis results are
       reviewed according to the active POM configuration.
 - [ ] Direct/transitive dependency and licence inventory is retained and agrees

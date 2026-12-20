@@ -11,13 +11,16 @@ you confirm that you have the right to contribute it under Apache 2.0.
 
 ## Development baseline
 
-- Java 24 or later; JDK 26 is the current development JDK.
+- JDK 27 or later for Maven builds; compiler release 24; provisional application runtime minimum Java 25 (JavaFX 27).
 - Maven 3.9 or later.
 - SQL Server for registration and persistence integration testing.
 - PowerShell 5.1 or later for repository scripts.
 - Pandoc and PlantUML only when rebuilding generated manuals/diagrams.
 
 Apache NetBeans 31 is the current maintainer IDE but is not required.
+
+All explicit library and build-plugin versions belong in the root POM. See
+[dependency management](docs/development/dependency-management.md) and ADR-0074.
 
 ## Change workflow
 

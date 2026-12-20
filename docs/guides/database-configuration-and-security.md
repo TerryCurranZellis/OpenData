@@ -1,7 +1,7 @@
 # Configure Database Access Securely — AES-256-GCM
 
 **Applies to:** OpenData 4.x with the external AES key-file setting  
-**Build requirements:** Windows PowerShell 5.1 for the supplied key generator; current Maven reactor requires JDK 26+
+**Build requirements:** Windows PowerShell 5.1 for the supplied key generator; current Maven reactor requires JDK 27+
 
 ## Encryption design
 

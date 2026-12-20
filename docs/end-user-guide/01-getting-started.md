@@ -20,7 +20,7 @@ Obtain the following from your administrator or the person responsible for the i
 | Approved private folder for the encryption key | Needed to protect the stored application database password. |
 | Internet access to the public data providers | Required for online plugins; access may be restricted by your network. |
 
-If OpenData is supplied as a complete Windows application image, its Java runtime may be included. If it is supplied as JAR files or a source checkout, ask the administrator to prepare the launcher and compatible JDK/JavaFX runtime using the Technical User Guide. The 4.5.0 source build uses JDK 27 or later. You do not need NetBeans or Maven for routine use of an already packaged application.
+If OpenData is supplied as a complete Windows application image, its Java runtime may be included. If it is supplied as JAR files or a source checkout, ask the administrator to prepare the launcher and compatible JDK/JavaFX runtime using the Technical User Guide. The source build uses JDK 27 or later and targets Java 24 bytecode. JavaFX 27 requires at least Java 25; acceptance of the complete application on Java 25 remains a release check. You do not need NetBeans or Maven for routine use of an already packaged application.
 
 ## Start the application
 

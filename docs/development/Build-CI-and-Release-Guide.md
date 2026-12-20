@@ -4,7 +4,9 @@
 **Version:** 4.0.0  
 **Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
-**Minimum Java version:** 24
+**Compiler target:** Java 24  
+**Build JDK:** 27+  
+**Provisional application runtime minimum:** Java 25
 
 ---
 
@@ -12,12 +14,12 @@
 
 ## Build environment
 
-The checked-in full reactor build enforces Maven 3.9 or later and **JDK 26 or later** because
-`opendata-core` packages the JavaFX application. Maven compilation uses
-`release=24`. The current developer workstation baseline is JDK 26 with Apache
-NetBeans 31. JavaFX 27 is selected in Core; a Java 24 bytecode target is not
-proof that the GUI will run on JDK 24. Older JDKs may
-still be used for limited compilation checks of non-JavaFX modules.
+The full reactor enforces Maven 3.9+ and JDK 27+. Maven compilation uses
+release 24; the developer baseline is JDK 27 with Apache NetBeans 31.
+JavaFX 27.0.1.1 requires Java 25 or later; that is the provisional runtime
+minimum, not a claim of runtime acceptance. Use JDK 27+ for jpackage as well.
+Parent properties own versions, and both dependency convergence and upper-bound
+checks run in all four modules.
 
 ## Local build stages
 
@@ -42,7 +44,7 @@ Workshop.
 
 ## GitHub workflows
 
-The repository build workflow must use a JDK matching the Maven Enforcer rule (26+) to verify the current branch. The
+The repository build workflow must use a JDK matching the Maven Enforcer rule (27+) to verify the current branch. The
 documentation workflow validates/generated maintained manuals and the release
 workflow handles tagged or manually dispatched releases according to repository
 configuration.
@@ -50,12 +52,13 @@ configuration.
 Hosted CI does not replace SQL Server/live-provider acceptance, GUI interaction
 acceptance, Windows Help verification or final distribution inspection.
 
-## Version 4.0.0 baseline and 4.1.0 release preparation
+## Current release preparation
 
 A release candidate must satisfy the
 [final release checklist](../release/Final-Release-Checklist.md), including:
 
-- clean strict `mvn -Dquality.failOnViolation=true clean verify` on JDK 26+;
+- clean strict `mvn -Dquality.failOnViolation=true clean verify` on JDK 27+;
+- separate CLI and GUI acceptance on Java 25 and the JDK 27 package runtime;
 - GUI acceptance and final screenshot capture;
 - CHM Help plus JavaFX fallback verification;
 - clean documentation validation and diagram rendering;

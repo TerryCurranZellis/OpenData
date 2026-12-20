@@ -3,7 +3,7 @@
 **Document ID:** GUIDE-INIT-040  
 **Release:** 4.5.0  
 **Applies to:** SQL Server installations running the JavaFX desktop application  
-**Documentation version:** 4.0.0. Core selects JavaFX 27; full builds require JDK 26+.
+**Documentation version:** 4.0.0. Core selects JavaFX 27.0.1.1; full builds require JDK 27+, with a provisional Java 25 runtime minimum.
 
 ## When the wizard runs
 

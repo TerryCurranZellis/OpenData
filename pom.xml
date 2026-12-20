@@ -16,6 +16,9 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <maven.compiler.release>24</maven.compiler.release>
+        <!-- ADR-0074: distinguish compiler, build and provisional runtime requirements. -->
+        <opendata.java.build.minimum>27</opendata.java.build.minimum>
+        <opendata.java.runtime.minimum>25</opendata.java.runtime.minimum>
         <!-- JavaFX -->
         <javafx.version>27.0.1.1</javafx.version>
 
@@ -252,8 +255,8 @@
                                         <version>[3.9.0,)</version>
                                     </requireMavenVersion>
                                     <requireJavaVersion>
-                                        <version>[27,)</version>
-                                        <message>Full OpenData builds require JDK 27 or later (see Maven Enforcer requireJavaVersion); compiler release remains 24.</message>
+                                        <version>[${opendata.java.build.minimum},)</version>
+                                        <message>Full OpenData builds require JDK ${opendata.java.build.minimum} or later; compiler release remains ${maven.compiler.release}.</message>
                                     </requireJavaVersion>
                                     <!-- ADR-0074: include test and provided scopes as well as production. -->
                                     <dependencyConvergence>

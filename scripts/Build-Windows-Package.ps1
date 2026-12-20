@@ -52,8 +52,23 @@ if ($null -eq $jpackage) {
     $jpackage = Get-Command 'jpackage' -ErrorAction SilentlyContinue
 }
 if ($null -eq $jpackage) {
-    throw 'jpackage was not found. Run this script with JDK 26 or later on PATH.'
+    throw 'jpackage was not found. Run this script with the OpenData build JDK on PATH (currently JDK 27 or later).'
 }
+
+# Packaging uses the build JDK, not the application's lower runtime floor.
+[xml] $project = Get-Content -LiteralPath $pom -Raw
+$minimumBuildJdk = [int] $project.project.properties.'opendata.java.build.minimum'
+if ($minimumBuildJdk -le 0) {
+    throw 'The parent POM must declare opendata.java.build.minimum.'
+}
+$jpackageVersion = (& $jpackage.Path --version | Out-String).Trim()
+if ($LASTEXITCODE -ne 0 -or $jpackageVersion -notmatch '^\s*(\d+)(?:[.\s+-]|$)') {
+    throw "Unable to determine jpackage JDK version: $jpackageVersion"
+}
+if ([int] $Matches[1] -lt $minimumBuildJdk) {
+    throw "jpackage $jpackageVersion is too old. Use JDK $minimumBuildJdk or later."
+}
+Write-Host "Packaging JDK: $jpackageVersion (minimum $minimumBuildJdk)"
 
 Push-Location $RepositoryPath
 try {
@@ -63,7 +78,6 @@ try {
     Remove-Item -LiteralPath $input -Recurse -Force -ErrorAction SilentlyContinue
 
     if ([string]::IsNullOrWhiteSpace($Version)) {
-        [xml] $project = Get-Content -LiteralPath $pom -Raw
         $Version = [string] $project.project.version
     }
     if (-not $SkipBuild) {

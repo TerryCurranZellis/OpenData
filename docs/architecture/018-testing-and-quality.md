@@ -4,7 +4,9 @@
 **Version:** 4.0.0  
 **Status:** Strict Java 24 quality verification, 4.1.0 review branch  
 **Baseline date:** 10 November 2026  
-**Minimum Java version:** 24
+**Compiler target:** Java 24  
+**Build JDK:** 27+  
+**Provisional runtime minimum:** Java 25
 
 ---
 
@@ -29,6 +31,8 @@ across compiled, test and example source).
 | Checkstyle | Repository `config/quality/checkstyle.xml` | Fail on violations |
 | SpotBugs | Maximum effort, medium threshold | Fail on reported bugs |
 | Maven dependency analysis | Dependency Plugin | Fail on unresolved warnings |
+| Dependency convergence and upper bounds | Maven Enforcer | Fail on conflicting or too-low versions |
+| Version ownership | Core MavenVersionManagementTest | Fail on unmanaged versions or child overrides |
 | JaCoCo | Coverage reports | Report only |
 | Javadoc | Maven Javadoc Plugin | Generate per-module API docs as a separate CI step |
 
@@ -40,7 +44,7 @@ verification, and uploads module reports.
 mvn -Dquality.failOnViolation=true clean verify
 ```
 
-GitHub Actions exercises JDK 24 and JavaFX 26.0.2. Desktop UI, live SQL
+GitHub Actions uses JDK 27 and the parent-managed JavaFX 27.0.1.1. Desktop UI, live SQL
 Server provisioning, provider API connectivity and document screenshot
 captures still require environment-specific validation.
 
