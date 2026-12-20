@@ -7,6 +7,7 @@ package com.towermarsh.opendata.config;
 import com.towermarsh.opendata.database.DatabaseAccessException;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.database.JdbcBatchExecutor;
+import com.towermarsh.opendata.database.JdbcQueries;
 import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.plugin.PluginDescriptor;
 import java.io.IOException;
@@ -102,19 +103,19 @@ final class JdbcConfigurationSnapshotStore {
     private static void insertRegistration(Connection connection,
             ConfigurationDatabaseSnapshot.PluginState state) throws SQLException {
         var descriptor = state.descriptor();
-        try (var statement = connection.prepareStatement("""
+        var count = JdbcQueries.update(connection, """
                 INSERT INTO core.plugin_registry
                     (plugin_id, display_name, description, implementation_class, is_enabled, configuration_version)
                 VALUES (?, ?, ?, ?, ?, ?)
-                """)) {
+                """, statement -> {
             statement.setString(1, descriptor.id());
             statement.setString(2, descriptor.displayName());
             statement.setString(3, descriptor.description());
             statement.setString(4, descriptor.implementationClass());
             statement.setBoolean(5, descriptor.enabled());
             statement.setInt(6, descriptor.configurationVersion());
-            requireOne(statement.executeUpdate());
-        }
+        });
+        requireOne(count);
         insertPlugins(connection, Map.of(descriptor.id(), state.properties()));
     }
 
@@ -255,18 +256,18 @@ final class JdbcConfigurationSnapshotStore {
      * @throws SQLException on SQL failure or missing registry entry
      */
     private static void recoverRegistry(Connection connection, PluginDescriptor descriptor) throws SQLException {
-        try (var statement = connection.prepareStatement("""
+        var count = JdbcQueries.update(connection, """
                 UPDATE core.plugin_registry SET display_name = ?, description = ?, is_enabled = ?,
                     updated_at = SYSUTCDATETIME()
                 WHERE plugin_id = ? AND configuration_version = ?
-                """)) {
+                """, statement -> {
             statement.setString(1, descriptor.displayName());
             statement.setString(2, descriptor.description());
             statement.setBoolean(3, descriptor.enabled());
             statement.setString(4, descriptor.id());
             statement.setInt(5, descriptor.configurationVersion());
-            requireOne(statement.executeUpdate());
-        }
+        });
+        requireOne(count);
     }
 
     /**
@@ -391,16 +392,16 @@ final class JdbcConfigurationSnapshotStore {
         if (before.descriptor().configurationVersion() == after.descriptor().configurationVersion()) {
             return;
         }
-        try (var statement = connection.prepareStatement("""
+        var count = JdbcQueries.update(connection, """
                 UPDATE core.plugin_registry SET configuration_version = ?, updated_at = SYSUTCDATETIME()
                 WHERE plugin_id = ? AND configuration_version = ?
-                """)) {
+                """, statement -> {
             statement.setInt(1, after.descriptor().configurationVersion());
             statement.setString(2, id);
             statement.setInt(3, before.descriptor().configurationVersion());
-            if (statement.executeUpdate() != 1) {
-                throw new SQLException("Expected registry version was not updated.");
-            }
+        });
+        if (count != 1) {
+            throw new SQLException("Expected registry version was not updated.");
         }
     }
 
@@ -417,66 +418,62 @@ final class JdbcConfigurationSnapshotStore {
      */
     private static ConfigurationDatabaseSnapshot read(Connection connection, boolean application,
             List<String> ids, boolean allPlugins) throws SQLException {
-        String server;
-        String name;
-        try (var statement = connection.prepareStatement(
-                "SELECT CONVERT(nvarchar(128), SERVERPROPERTY('ServerName')), DB_NAME()");
-                var rows = statement.executeQuery()) {
-            if (!rows.next()) {
-                throw new SQLException("Unable to resolve configuration database identity.");
-            }
-            server = rows.getString(1);
-            name = rows.getString(2);
-        }
+        var identity = JdbcQueries.query(connection,
+                "SELECT CONVERT(nvarchar(128), SERVERPROPERTY('ServerName')), DB_NAME()", rows -> {
+                    if (!rows.next()) {
+                        throw new SQLException("Unable to resolve configuration database identity.");
+                    }
+                    return new DatabaseIdentity(rows.getString(1), rows.getString(2));
+                });
         var settings = new LinkedHashMap<String, ConfigurationDatabaseSnapshot.StoredProperty>();
         if (application) {
-            try (var statement = connection.prepareStatement("""
+            JdbcQueries.query(connection, """
                     SELECT property_key, property_value, is_encrypted
                     FROM core.application_property WITH (UPDLOCK, HOLDLOCK)
                     ORDER BY property_key
-                    """); var rows = statement.executeQuery()) {
+                    """, rows -> {
                 while (rows.next()) {
                     settings.put(rows.getString(1),
                             new ConfigurationDatabaseSnapshot.StoredProperty(rows.getString(2), rows.getBoolean(3)));
                 }
-            }
+                return null;
+            });
         }
         var plugins = new LinkedHashMap<String, ConfigurationDatabaseSnapshot.PluginState>();
         if (allPlugins || !ids.isEmpty()) {
-            var descriptors = new java.util.ArrayList<PluginDescriptor>();
-            try (var statement = connection.prepareStatement("""
+            List<PluginDescriptor> descriptors = JdbcQueries.query(connection, """
                     SELECT plugin_id, display_name, description, implementation_class, is_enabled, configuration_version
                     FROM core.plugin_registry WITH (UPDLOCK, HOLDLOCK)
                     ORDER BY plugin_id
-                    """); var rows = statement.executeQuery()) {
+                    """, rows -> {
+                var found = new ArrayList<PluginDescriptor>();
                 while (rows.next()) {
                     if (allPlugins || ids.contains(rows.getString(1))) {
-                        descriptors.add(new PluginDescriptor(rows.getString(1), rows.getString(2),
+                        found.add(new PluginDescriptor(rows.getString(1), rows.getString(2),
                                 rows.getString(3), rows.getString(4), rows.getBoolean(5), rows.getInt(6)));
                     }
                 }
-            }
+                return found;
+            });
             for (var descriptor : descriptors) {
-                var properties = new LinkedHashMap<String, String>();
-                try (var statement = connection.prepareStatement("""
+                Map<String, String> properties = JdbcQueries.query(connection, """
                         SELECT property_key, property_value
                         FROM core.plugin_property WITH (UPDLOCK, HOLDLOCK)
                         WHERE plugin_id = ? ORDER BY property_key
-                        """)) {
-                    statement.setString(1, descriptor.id());
-                    try (var rows = statement.executeQuery()) {
-                        while (rows.next()) {
-                            properties.put(rows.getString(1), rows.getString(2));
-                        }
+                        """, statement -> statement.setString(1, descriptor.id()), rows -> {
+                    var values = new LinkedHashMap<String, String>();
+                    while (rows.next()) {
+                        values.put(rows.getString(1), rows.getString(2));
                     }
-                }
+                    return values;
+                });
                 plugins.put(descriptor.id(), new ConfigurationDatabaseSnapshot.PluginState(descriptor, properties));
             }
             if (!allPlugins && !plugins.keySet().containsAll(ids)) {
                 throw new ConfigurationException("A selected plugin is not registered.");
             }
         }
-        return new ConfigurationDatabaseSnapshot(server, name, application, allPlugins, settings, plugins);
+        return new ConfigurationDatabaseSnapshot(identity.server(), identity.name(), application, allPlugins, settings, plugins);
     }
 
     /**
@@ -592,4 +589,10 @@ final class JdbcConfigurationSnapshotStore {
      * @param value property value
      */
     private record PluginPropertyInsert(String pluginId, String key, String value) { }
+    /**
+     * Detached database identity read before the locked property snapshot.
+     * @param server server name
+     * @param name database name
+     */
+    private record DatabaseIdentity(String server, String name) { }
 }

@@ -6,6 +6,7 @@ package com.towermarsh.opendata.setup;
 
 import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.database.SqlBatchParser;
+import com.towermarsh.opendata.database.JdbcQueries;
 import com.towermarsh.opendata.config.PluginRegistration;
 import com.towermarsh.opendata.core.plugin.PluginRegistrarLocator;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
@@ -27,7 +28,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
  *
  * @author Terry Curran
  * @since 4.0.0
- * @version 4.5.0
+ * @version 4.5.1
  */
 public final class SqlServerInitialiser {
 
@@ -156,13 +157,11 @@ public final class SqlServerInitialiser {
     private static void createDatabase(Connection master, InitialisationRequest request)
             throws SQLException {
         var db = request.database();
-        try (var check = master.prepareStatement("SELECT DB_ID(?)")) {
-            check.setString(1, db);
-            try (var result = check.executeQuery()) {
-                if (result.next() && result.getObject(1) != null) {
-                    return;
-                }
-            }
+        var exists = JdbcQueries.query(master, "SELECT DB_ID(?)",
+                statement -> statement.setString(1, db),
+                result -> result.next() && result.getObject(1) != null);
+        if (exists) {
+            return;
         }
         try (var sql = master.createStatement()) {
             sql.execute("CREATE DATABASE " + SqlNames.quote(db, "database"));
@@ -183,15 +182,14 @@ public final class SqlServerInitialiser {
             + "and the password SQL literal has apostrophes escaped.")
     private static void createSqlLogin(Connection master, InitialisationRequest request)
             throws SQLException {
-        try (var check = master.prepareStatement(
-                "SELECT COUNT(*) FROM sys.server_principals WHERE name = ?")) {
-            check.setString(1, request.applicationUser());
-            try (var result = check.executeQuery()) {
-                result.next();
-                if (result.getInt(1) != 0) {
-                    return;
-                }
-            }
+        var exists = JdbcQueries.query(master,
+                "SELECT COUNT(*) FROM sys.server_principals WHERE name = ?",
+                statement -> statement.setString(1, request.applicationUser()), result -> {
+                    result.next();
+                    return result.getInt(1) != 0;
+                });
+        if (exists) {
+            return;
         }
         // SQL Server CREATE LOGIN forbids bind placeholders in the PASSWORD DDL.
         // Escape the SQL literal and restrict the login to a validated identifier.
