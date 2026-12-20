@@ -1,7 +1,7 @@
 # Shared Validation and JDBC Reference
 
 **Document ID:** REF-SHARED-VALIDATION-JDBC-001
-**Version:** 4.0.0  
+**Version:** 4.5.1  
 **Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
 **Minimum Java version:** 24
@@ -141,11 +141,18 @@ var loaded = JdbcBatchExecutor.execute(
         (statement, record) -> bindRecord(statement, record));
 ```
 
-In 4.1.0, the generic signature accepts an `Iterable<? extends T>` and a
-`JdbcStatementBinder<? super T>`, so a binder handling a base record type can
-process records of its subtypes without casts. The executor rejects blank SQL, null records and non-positive batch sizes. It
-counts normal update results, treats `Statement.SUCCESS_NO_INFO` as one affected
-record and fails if the driver reports `Statement.EXECUTE_FAILED`.
+The API package `com.towermarsh.opendata.database` owns both `JdbcBatchExecutor`
+and `JdbcStatementBinder` as of 4.5.1. The generic signature accepts
+`Iterable<? extends T>` with `JdbcStatementBinder<? super T>`.
+Use `execute` for an int affected-row count and `executeLong` for a long count.
+The executor rejects blank SQL, null records and non-positive batch sizes.
+It counts non-negative results, estimates `SUCCESS_NO_INFO` as one,
+rejects failed or unrecognised negative counts, mismatched result-array lengths,
+and overflow of the selected count range. An empty iterable submits no batch.
+The helper closes its prepared statement but never commits, rolls back,
+changes auto-commit or closes the caller's connection.
+A driver BatchUpdateException is propagated with its original update counts.
+The caller remains responsible for all-or-nothing transactions.
 
 ## `JdbcUpsertAdapter` and `JdbcUpsertExecutor`
 

@@ -19,6 +19,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -31,7 +32,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.4.0
+ * @version 4.5.1
  */
 @ExtendWith(MockitoExtension.class)
 class JdbcConfigurationPropertiesSourceTest {
@@ -83,6 +84,7 @@ class JdbcConfigurationPropertiesSourceTest {
         when(connection.getAutoCommit()).thenReturn(true);
         when(connection.prepareStatement(contains("MERGE [core].[application_property]")))
                 .thenReturn(statement);
+        when(statement.executeBatch()).thenReturn(new int[]{1});
 
         new JdbcConfigurationPropertiesSource(database)
                 .saveApplicationProperties(Map.of("database.password", "{aes}secret"),
@@ -103,6 +105,7 @@ class JdbcConfigurationPropertiesSourceTest {
                 .thenReturn(deleteStatement);
         when(connection.prepareStatement(contains("MERGE [core].[plugin_property]")))
                 .thenReturn(upsertStatement);
+        when(upsertStatement.executeBatch()).thenReturn(new int[]{Statement.SUCCESS_NO_INFO});
 
         new JdbcConfigurationPropertiesSource(database)
                 .savePluginProperties("ofgem", Map.of("plugin.enabled", "false"));
@@ -152,4 +155,23 @@ class JdbcConfigurationPropertiesSourceTest {
         verify(connection).setAutoCommit(true);
     }
 
+    /** Verifies an explicit driver failure result rolls back a preceding property deletion. */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void failedBatchResultRollsBackPluginReplacement() throws Exception {
+        when(database.getConnection()).thenReturn(connection);
+        when(connection.getAutoCommit()).thenReturn(true);
+        when(connection.prepareStatement(contains("DELETE FROM [core].[plugin_property]")))
+                .thenReturn(deleteStatement);
+        when(connection.prepareStatement(contains("MERGE [core].[plugin_property]")))
+                .thenReturn(upsertStatement);
+        when(upsertStatement.executeBatch()).thenReturn(new int[]{Statement.EXECUTE_FAILED});
+        assertThrows(DatabaseAccessException.class, () -> new JdbcConfigurationPropertiesSource(database)
+                .savePluginProperties("ofgem", Map.of("dataset.id", "test")));
+        verify(deleteStatement).executeUpdate();
+        verify(upsertStatement).close();
+        verify(connection).rollback();
+        verify(connection, never()).commit();
+        verify(connection).setAutoCommit(true);
+    }
 }

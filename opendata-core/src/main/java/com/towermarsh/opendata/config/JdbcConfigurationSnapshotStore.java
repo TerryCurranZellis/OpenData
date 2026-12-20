@@ -6,12 +6,14 @@ package com.towermarsh.opendata.config;
 
 import com.towermarsh.opendata.database.DatabaseAccessException;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
+import com.towermarsh.opendata.database.JdbcBatchExecutor;
 import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.plugin.PluginDescriptor;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,7 +24,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.5.1
  */
 final class JdbcConfigurationSnapshotStore {
 
@@ -488,17 +490,15 @@ final class JdbcConfigurationSnapshotStore {
         if (additions.isEmpty()) {
             return;
         }
-        try (var statement = connection.prepareStatement("""
+        var sql = """
                 INSERT INTO core.application_property (property_key, property_value, is_encrypted)
                 VALUES (?, ?, 0)
-                """)) {
-            for (var entry : additions.entrySet()) {
-                statement.setString(1, entry.getKey());
-                statement.setString(2, entry.getValue());
-                statement.addBatch();
-            }
-            statement.executeBatch();
-        }
+                """;
+        JdbcBatchExecutor.executeLong(connection, sql, additions.entrySet(), additions.size(),
+                (statement, entry) -> {
+                    statement.setString(1, entry.getKey());
+                    statement.setString(2, entry.getValue());
+                });
     }
 
     /**
@@ -512,20 +512,22 @@ final class JdbcConfigurationSnapshotStore {
         if (additions.isEmpty()) {
             return;
         }
-        try (var statement = connection.prepareStatement("""
+        var sql = """
                 INSERT INTO core.plugin_property (plugin_id, property_key, property_value)
                 VALUES (?, ?, ?)
-                """)) {
-            for (var plugin : additions.entrySet()) {
-                for (var property : plugin.getValue().entrySet()) {
-                    statement.setString(1, plugin.getKey());
-                    statement.setString(2, property.getKey());
-                    statement.setString(3, property.getValue());
-                    statement.addBatch();
-                }
+                """;
+        var rows = new ArrayList<PluginPropertyInsert>();
+        for (var plugin : additions.entrySet()) {
+            for (var property : plugin.getValue().entrySet()) {
+                rows.add(new PluginPropertyInsert(plugin.getKey(), property.getKey(), property.getValue()));
             }
-            statement.executeBatch();
         }
+        JdbcBatchExecutor.executeLong(connection, sql, rows, Math.max(1, rows.size()),
+                (statement, row) -> {
+                    statement.setString(1, row.pluginId());
+                    statement.setString(2, row.key());
+                    statement.setString(3, row.value());
+                });
     }
 
     /**
@@ -583,4 +585,11 @@ final class JdbcConfigurationSnapshotStore {
          */
         T run(Connection connection) throws SQLException, IOException;
     }
+    /**
+     * One validated plugin-property addition for the shared batch binder.
+     * @param pluginId registered plugin identifier
+     * @param key property key
+     * @param value property value
+     */
+    private record PluginPropertyInsert(String pluginId, String key, String value) { }
 }

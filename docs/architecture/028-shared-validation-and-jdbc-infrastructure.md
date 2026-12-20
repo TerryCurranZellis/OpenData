@@ -1,7 +1,7 @@
 # Shared Validation and JDBC Infrastructure
 
 **Document ID:** ARCH-028
-**Version:** 4.0.0  
+**Version:** 4.5.1  
 **Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
 **Minimum Java version:** 24
@@ -58,17 +58,15 @@ method and applying domain constraints after conversion.
 
 ## Shared JDBC package
 
-The Common package `com.towermarsh.opendata.common.database.jdbc` contains execution
-mechanics that do not know a plugin schema. Provider implementations can use
-these utilities; Core must not depend on Common.
+The Common package `com.towermarsh.opendata.common.database.jdbc` retains transaction and upsert mechanics pending later ADR-0071 batches. Core must not depend on Common. API now owns the generic JDBC batch executor and typed binder in `com.towermarsh.opendata.database`.
 
 | Component | Responsibility |
 |---|---|
 | `JdbcTransactionTemplate` | Borrow connection, disable auto-commit, commit, roll back and restore state |
 | `JdbcConnectionCleanup` | Remove connection-scoped state before a pooled session is returned |
 | `JdbcTransaction<T>` | Typed transaction callback |
-| `JdbcBatchExecutor` | Execute typed prepared-statement batches with subtype record collections and supertype binders |
-| `JdbcStatementBinder<T>` | Bind one record to a prepared statement |
+| `JdbcBatchExecutor` (API) | Execute typed prepared-statement batches with subtype record collections and supertype binders |
+| `JdbcStatementBinder<T>` (API) | Bind one record to a prepared statement |
 | `JdbcUpsertAdapter<T,C>` | Define record-specific existence, insert and update SQL operations |
 | `JdbcUpsertExecutor` | Execute typed exists/insert/update loops, accepting subtype records and supertype adapters |
 | `JdbcUpsertResult` | Combine inserted and updated counts safely |
@@ -92,7 +90,7 @@ across subtype records without unsafe casts. Dedicated JDBC tests verify both.
 rejects failed or unrecognised negative update-count entries, and throws
 `SQLException` if the accumulated `int` affected-row count would overflow.
 Tests check overflow both within and across batches; this protects metric
-accuracy rather than silently reporting a wrapped negative count.
+accuracy rather than silently reporting a wrapped negative count. Since 4.5.1, `executeLong` supports long totals and both entry points validate one returned count per submitted command. Core inserts and configuration batches use the same executor. Transaction ownership is unchanged.
 
 ## Core configuration persistence
 

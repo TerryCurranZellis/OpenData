@@ -137,6 +137,33 @@ class ModuleBoundariesTest {
         assertFalse(Files.exists(retired.resolve("HtmlLinkDiscoveryStrategy.java")));
     }
 
+    /** Verifies prepared JDBC batch execution and typed binders have one API owner. */
+    @Test
+    void jdbcBatchExecutionBelongsToApi() throws IOException {
+        var root = repositoryRoot();
+        var api = root.resolve("opendata-api/src/main/java/com/towermarsh/opendata/database");
+        var common = root.resolve("opendata-common/src/main/java/com/towermarsh/opendata/common/database/jdbc");
+        for (var name : List.of("JdbcBatchExecutor.java", "JdbcStatementBinder.java")) {
+            assertTrue(Files.isRegularFile(api.resolve(name)));
+            assertFalse(Files.exists(common.resolve(name)));
+        }
+        for (var module : List.of("opendata-api", "opendata-common", "opendata-core", "opendata-plugins")) {
+            var sourceRoot = root.resolve(module + "/src/main/java");
+            checkImports(sourceRoot, "import com.towermarsh.opendata.common.database.jdbc.JdbcBatchExecutor;",
+                    "import com.towermarsh.opendata.common.database.jdbc.JdbcStatementBinder;");
+            try (var sources = Files.walk(sourceRoot)) {
+                for (var source : sources.filter(path -> path.toString().endsWith(".java")).toList()) {
+                    if (source.equals(api.resolve("JdbcBatchExecutor.java"))) {
+                        continue;
+                    }
+                    var content = Files.readString(source);
+                    assertFalse(content.contains(".executeBatch("), () -> "Duplicate JDBC batch execution: " + source);
+                    assertFalse(content.contains(".addBatch("), () -> "Duplicate JDBC batch binding: " + source);
+                }
+            }
+        }
+    }
+
     /** Verifies HTML parsing belongs to Core alone. */
     @Test
     void htmlDiscoveryBelongsToCore() throws IOException {

@@ -8,6 +8,7 @@ package com.towermarsh.opendata.config;
 import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.database.DatabaseAccessException;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
+import com.towermarsh.opendata.database.JdbcBatchExecutor;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
@@ -21,7 +22,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.4.0
+ * @version 4.5.1
  */
 public final class JdbcConfigurationPropertiesSource
         implements ConfigurationPropertiesSource {
@@ -115,17 +116,14 @@ public final class JdbcConfigurationPropertiesSource
         var encryptedLookup = List.copyOf(encryptedKeys);
         try (var connection = database.getConnection()) {
             inTransaction(connection, () -> {
-                try (var statement = connection.prepareStatement(UPSERT_APPLICATION_SQL)) {
-                    var updatedAt = LocalDateTime.now();
-                    for (var entry : values.entrySet()) {
-                        statement.setString(1, entry.getKey());
-                        statement.setString(2, entry.getValue());
-                        statement.setBoolean(3, encryptedLookup.contains(entry.getKey()));
-                        statement.setObject(4, updatedAt);
-                        statement.addBatch();
-                    }
-                    statement.executeBatch();
-                }
+                var updatedAt = LocalDateTime.now();
+                JdbcBatchExecutor.executeLong(connection, UPSERT_APPLICATION_SQL, values.entrySet(),
+                        Math.max(1, values.size()), (statement, entry) -> {
+                            statement.setString(1, entry.getKey());
+                            statement.setString(2, entry.getValue());
+                            statement.setBoolean(3, encryptedLookup.contains(entry.getKey()));
+                            statement.setObject(4, updatedAt);
+                        });
             });
         } catch (SQLException exception) {
             throw new DatabaseAccessException("Unable to store application properties.", exception);
@@ -147,17 +145,14 @@ public final class JdbcConfigurationPropertiesSource
                     deleteStatement.setString(1, pluginId);
                     deleteStatement.executeUpdate();
                 }
-                try (var upsertStatement = connection.prepareStatement(UPSERT_PLUGIN_SQL)) {
-                    var updatedAt = LocalDateTime.now();
-                    for (var entry : values.entrySet()) {
-                        upsertStatement.setString(1, pluginId);
-                        upsertStatement.setString(2, entry.getKey());
-                        upsertStatement.setString(3, entry.getValue());
-                        upsertStatement.setObject(4, updatedAt);
-                        upsertStatement.addBatch();
-                    }
-                    upsertStatement.executeBatch();
-                }
+                var updatedAt = LocalDateTime.now();
+                JdbcBatchExecutor.executeLong(connection, UPSERT_PLUGIN_SQL, values.entrySet(),
+                        Math.max(1, values.size()), (statement, entry) -> {
+                            statement.setString(1, pluginId);
+                            statement.setString(2, entry.getKey());
+                            statement.setString(3, entry.getValue());
+                            statement.setObject(4, updatedAt);
+                        });
             });
         } catch (SQLException exception) {
             throw new DatabaseAccessException("Unable to store properties for plugin: " + pluginId, exception);
