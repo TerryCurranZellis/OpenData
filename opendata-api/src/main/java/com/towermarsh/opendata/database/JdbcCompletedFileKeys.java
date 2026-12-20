@@ -3,11 +3,8 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.common.database.jdbc;
+package com.towermarsh.opendata.database;
 
-import com.towermarsh.opendata.database.DatabaseAccessException;
-import com.towermarsh.opendata.database.DatabaseResourceManager;
-import com.towermarsh.opendata.database.JdbcQueries;
 import com.towermarsh.opendata.foundation.SqlNames;
 import java.sql.SQLException;
 import java.util.HashSet;
@@ -24,7 +21,7 @@ import java.util.Set;
  *
  * @author Terry Curran
  * @since 4.2.0
- * @version 4.5.0
+ * @version 4.5.1
  */
 public final class JdbcCompletedFileKeys {
 

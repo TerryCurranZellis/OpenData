@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.common.database.jdbc;
+package com.towermarsh.opendata.database;
 
 import com.towermarsh.opendata.foundation.DataValues;
 import java.sql.Connection;
@@ -23,7 +23,7 @@ import java.util.Objects;
  * @param <C> operation context type
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  * @since 4.5.0
  */
 public abstract class AbstractJdbcUpsertAdapter<T, C>
@@ -63,12 +63,8 @@ public abstract class AbstractJdbcUpsertAdapter<T, C>
         Objects.requireNonNull(connection, "connection");
         Objects.requireNonNull(record, "record");
         Objects.requireNonNull(context, "context");
-        try (var statement = connection.prepareStatement(existsSql)) {
-            bindKey(statement, record, 1);
-            try (var result = statement.executeQuery()) {
-                return result.next();
-            }
-        }
+        return JdbcQueries.query(connection, existsSql,
+                statement -> bindKey(statement, record, 1), java.sql.ResultSet::next);
     }
 
     /**
@@ -84,10 +80,7 @@ public abstract class AbstractJdbcUpsertAdapter<T, C>
         Objects.requireNonNull(connection, "connection");
         Objects.requireNonNull(record, "record");
         Objects.requireNonNull(context, "context");
-        try (var statement = connection.prepareStatement(insertSql)) {
-            bindInsert(statement, record, context);
-            statement.executeUpdate();
-        }
+        JdbcQueries.update(connection, insertSql, statement -> bindInsert(statement, record, context));
     }
 
     /**
@@ -103,10 +96,7 @@ public abstract class AbstractJdbcUpsertAdapter<T, C>
         Objects.requireNonNull(connection, "connection");
         Objects.requireNonNull(record, "record");
         Objects.requireNonNull(context, "context");
-        try (var statement = connection.prepareStatement(updateSql)) {
-            bindUpdate(statement, record, context);
-            statement.executeUpdate();
-        }
+        JdbcQueries.update(connection, updateSql, statement -> bindUpdate(statement, record, context));
     }
 
     /**

@@ -3,7 +3,9 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.common.database.jdbc;
+package com.towermarsh.opendata.core.database;
+
+import com.towermarsh.opendata.database.JdbcCompletedFileKeys;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -26,7 +28,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Terry Curran
  * @since 4.2.0
- * @version 4.4.0
+ * @version 4.5.1
  */
 class JdbcCompletedFileKeysTest {
 

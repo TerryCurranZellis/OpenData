@@ -4,7 +4,7 @@
  */
 package com.towermarsh.opendata.plugin.octopus.extract;
 
-import com.towermarsh.opendata.common.database.jdbc.JdbcCompletedFileKeys;
+import com.towermarsh.opendata.database.JdbcCompletedFileKeys;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.octopus.common.extract.ExtractedOctopusStatement;
 import com.towermarsh.opendata.plugin.octopus.common.extract.PdfTextExtractor;
@@ -27,7 +27,7 @@ import java.util.regex.Pattern;
  * Discovers, filters and reads local Octopus Energy statement PDFs.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
 public class OctopusExtract {
 

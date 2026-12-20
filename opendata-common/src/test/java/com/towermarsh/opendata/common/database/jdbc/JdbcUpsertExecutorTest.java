@@ -5,6 +5,8 @@
  */
 package com.towermarsh.opendata.common.database.jdbc;
 
+import com.towermarsh.opendata.database.JdbcUpsertAdapter;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 
@@ -19,7 +21,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.4.0
+ * @version 4.5.1
  */
 class JdbcUpsertExecutorTest {
 
