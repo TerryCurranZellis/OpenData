@@ -107,7 +107,6 @@ public final class SqlServerIngestionAuditRepository
         Objects.requireNonNull(datasetCode, "datasetCode");
         try (var connection = connectionManager.getConnection()) {
             return JdbcQueries.insertReturningKey(connection, START_RUN_SQL, statement -> {
-    
                 statement.setString(1, sourcePageUri == null ? null : sourcePageUri.toString());
                 statement.setString(2, hostName());
                 statement.setString(3, applicationVersion);
@@ -115,10 +114,10 @@ public final class SqlServerIngestionAuditRepository
             }, "ingestion run", count -> {
                 if (count != 1) {
                     throw new DatabaseException("Unknown dataset code: " + datasetCode);
-        }
+                }
             });
         } catch (SQLException ex) {
-            throw new DatabaseException(ex.getMessage());
+            throw new DatabaseException(ex.getMessage(), ex);
         }
     }
 
@@ -137,7 +136,6 @@ public final class SqlServerIngestionAuditRepository
         Objects.requireNonNull(metadata, "metadata");
         try (var connection = connectionManager.getConnection()) {
             return JdbcQueries.insertReturningKey(connection, SOURCE_FILE_SQL, statement -> {
-    
                 statement.setLong(1, ingestionRunId);
                 statement.setString(2, metadata.sourceUri().toString());
                 statement.setString(3, metadata.fileName());
@@ -147,7 +145,7 @@ public final class SqlServerIngestionAuditRepository
                 statement.setTimestamp(7, Timestamp.from(metadata.downloadedAt()));
             }, "source file");
         } catch (SQLException ex) {
-            throw new DatabaseException(ex.getMessage());
+            throw new DatabaseException(ex.getMessage(), ex);
         }
     }
 
@@ -165,7 +163,6 @@ public final class SqlServerIngestionAuditRepository
         Objects.requireNonNull(completion, "completion");
         try (var connection = connectionManager.getConnection()) {
             var count = JdbcQueries.update(connection, COMPLETE_RUN_SQL, statement -> {
-    
                 statement.setString(1, completion.status().name());
                 statement.setTimestamp(2, Timestamp.from(completion.finishedAt()));
                 statement.setLong(3, completion.rowsExtracted());
@@ -180,7 +177,7 @@ public final class SqlServerIngestionAuditRepository
                         + ingestionRunId);
             }
         } catch (SQLException ex) {
-            throw new DatabaseException(ex.getMessage());
+            throw new DatabaseException(ex.getMessage(), ex);
         }
     }
 
@@ -207,7 +204,6 @@ public final class SqlServerIngestionAuditRepository
             String rawPayload) throws DatabaseException {
         try (var connection = connectionManager.getConnection()) {
             JdbcQueries.update(connection, ERROR_SQL, statement -> {
-    
                 statement.setLong(1, ingestionRunId);
                 setNullableLong(statement, 2, sourceFileId);
                 setNullableLong(statement, 3, sourceRowNumber);
@@ -217,7 +213,7 @@ public final class SqlServerIngestionAuditRepository
                 statement.setString(7, rawPayload);
             });
         } catch (SQLException ex) {
-            throw new DatabaseException(ex.getMessage());
+            throw new DatabaseException(ex.getMessage(), ex);
         }
     }
 
@@ -240,7 +236,7 @@ public final class SqlServerIngestionAuditRepository
                 statement.setLong(index, value);
             }
         } catch (SQLException ex) {
-            throw new DatabaseException(ex.getMessage());
+            throw new DatabaseException(ex.getMessage(), ex);
         }
     }
 

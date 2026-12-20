@@ -164,6 +164,22 @@ class ModuleBoundariesTest {
         }
     }
 
+    /** Verifies the relocated query and upsert contracts have one API owner. */
+    @Test
+    void jdbcQueryHelpersBelongToApi() throws IOException {
+        var root = repositoryRoot();
+        var api = root.resolve("opendata-api/src/main/java/com/towermarsh/opendata/database");
+        var common = root.resolve("opendata-common/src/main/java/com/towermarsh/opendata/common/database/jdbc");
+        for (var name : List.of("AbstractJdbcUpsertAdapter", "JdbcUpsertAdapter", "JdbcCompletedFileKeys")) {
+            assertTrue(Files.isRegularFile(api.resolve(name + ".java")));
+            assertFalse(Files.exists(common.resolve(name + ".java")));
+            for (var module : List.of("opendata-common", "opendata-core", "opendata-plugins")) {
+                checkImports(root.resolve(module + "/src/main/java"),
+                        "import com.towermarsh.opendata.common.database.jdbc." + name + ";");
+            }
+        }
+    }
+
     /** Verifies HTML parsing belongs to Core alone. */
     @Test
     void htmlDiscoveryBelongsToCore() throws IOException {

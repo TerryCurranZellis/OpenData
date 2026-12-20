@@ -46,7 +46,7 @@ Core remains independent of Common.
 
 API also owns the JDK-only `JdbcQueries` helper, which scopes prepared
 statements and result sets without assuming connection or transaction ownership.
-Core and provider repositories retain their SQL and exception contracts.
+Core and provider repositories retain their SQL and exception contracts. In 4.5.1, JdbcQueries also executes single updates and generated-key inserts, and API owns AbstractJdbcUpsertAdapter, JdbcUpsertAdapter and JdbcCompletedFileKeys. Provider locks, row-count policies and connection ownership remain local.
 
 `PluginPropertyValues` reports the plugin and property names when conversion
 fails but does not echo the source value. This prevents a sensitive property
@@ -67,7 +67,7 @@ The Common package `com.towermarsh.opendata.common.database.jdbc` retains transa
 | `JdbcTransaction<T>` | Typed transaction callback |
 | `JdbcBatchExecutor` (API) | Execute typed prepared-statement batches with subtype record collections and supertype binders |
 | `JdbcStatementBinder<T>` (API) | Bind one record to a prepared statement |
-| `JdbcUpsertAdapter<T,C>` | Define record-specific existence, insert and update SQL operations |
+| `JdbcUpsertAdapter<T,C>` (API) | Define record-specific existence, insert and update SQL operations |
 | `JdbcUpsertExecutor` | Execute typed exists/insert/update loops, accepting subtype records and supertype adapters |
 | `JdbcUpsertResult` | Combine inserted and updated counts safely |
 

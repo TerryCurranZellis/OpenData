@@ -74,7 +74,6 @@ public final class JdbcPluginRunAudit implements PluginRunAudit {
             Instant startedAt) {
         try (var connection = database.getConnection()) {
             var count = JdbcQueries.update(connection, INSERT_SQL, statement -> {
-    
                 statement.setObject(1, runId);
                 statement.setString(2, pluginId);
                 statement.setObject(3, utcDateTime(startedAt));
@@ -99,7 +98,6 @@ public final class JdbcPluginRunAudit implements PluginRunAudit {
     public void completed(PluginRunResult result) {
         try (var connection = database.getConnection()) {
             var count = JdbcQueries.update(connection, UPDATE_SQL, statement -> {
-    
                 statement.setString(1, result.status().name());
                 statement.setObject(2, utcDateTime(result.completedAt()));
                 statement.setLong(3, result.metrics().read());

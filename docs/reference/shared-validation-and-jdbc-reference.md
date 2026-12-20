@@ -54,6 +54,8 @@ Both `com.towermarsh.opendata.validation.PluginPropertyValues` and `com.towermar
 
 `JdbcQueries.query(connection, sql, binder, reader)` binds parameters and executes a prepared query. Its result reader consumes the result set before the helper closes both statement and result set. The caller owns the connection, transaction, SQL and exception translation. An overload supports queries without parameters.
 
+In 4.5.1, `JdbcQueries.update(connection, sql, binder)` returns the JDBC affected-row count; the caller decides which counts are acceptable. `insertReturningKey(connection, sql, binder, description)` reads the first generated long key and rejects missing or SQL-null keys. An overload accepts a caller-supplied update-count validator before key retrieval. Both close statements and key result sets without closing the connection. `AbstractJdbcUpsertAdapter`, `JdbcUpsertAdapter` and `JdbcCompletedFileKeys` now reside in the API database package. Reused prepared statements in multi-record loops retain their existing lifetime.
+
 ## `DataValues`
 
 | Method | Rule |

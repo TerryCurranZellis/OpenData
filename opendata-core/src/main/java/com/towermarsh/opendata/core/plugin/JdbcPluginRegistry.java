@@ -90,7 +90,6 @@ public final class JdbcPluginRegistry implements PluginRegistry {
     public List<PluginDescriptor> list() {
         try (var connection = database.getConnection()) {
             return JdbcQueries.query(connection, SELECT_ALL_SQL, resultSet -> {
-    
                 List<PluginDescriptor> plugins = new ArrayList<>();
                 while (resultSet.next()) {
                     plugins.add(readDescriptor(resultSet));
@@ -181,7 +180,6 @@ public final class JdbcPluginRegistry implements PluginRegistry {
             inTransaction(connection, () -> {
                 var updatedAt = LocalDateTime.now();
                 var count = JdbcQueries.update(connection, UPDATE_ENABLED_SQL, statement -> {
-
                     statement.setBoolean(1, enabled);
                     statement.setObject(2, updatedAt);
                     statement.setString(3, id);

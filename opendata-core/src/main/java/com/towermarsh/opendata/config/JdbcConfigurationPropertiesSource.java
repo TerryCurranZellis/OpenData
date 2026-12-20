@@ -165,7 +165,6 @@ public final class JdbcConfigurationPropertiesSource
     private Map<String, String> readApplicationProperties() {
         try (var connection = database.getConnection()) {
             return JdbcQueries.query(connection, SELECT_APPLICATION_SQL, resultSet -> {
-    
                 Map<String, String> values = new LinkedHashMap<>();
                 while (resultSet.next()) {
                     var key = resultSet.getString(1);
@@ -202,9 +201,9 @@ public final class JdbcConfigurationPropertiesSource
                 Map<String, String> values = new LinkedHashMap<>();
                 while (resultSet.next()) {
                     values.put(resultSet.getString(1), resultSet.getString(2));
-                });
+                }
                 return values;
-            }
+            });
         } catch (SQLException exception) {
             throw new DatabaseAccessException("Unable to load plugin properties for: " + pluginId, exception);
         }
