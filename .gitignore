@@ -25,6 +25,7 @@ replay_pid*
 
 # Maven build output
 target/
+.flattened-pom.xml
 
 # NetBeans project files
 nbproject/private/
