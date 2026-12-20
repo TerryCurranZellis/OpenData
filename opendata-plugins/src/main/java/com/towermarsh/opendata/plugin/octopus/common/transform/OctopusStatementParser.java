@@ -47,12 +47,9 @@ import java.util.regex.Pattern;
  * <b>Example</b>
  * <pre>
  *   Path pdfDir = Path.of("samples");
- *   Path outDir = Path.of("output");
- *   OctopusStatementParser parser = new OctopusStatementParser(pdfDir);
- *   List&lt;ElectricityRecord&gt; elec = parser.parseElectricity();
- *   List&lt;GasRecord&gt; gas = parser.parseGas();
- *   OctopusStatementParser.writeElectricityCsv(elec, outDir.resolve("electric_data.csv"));
- *   OctopusStatementParser.writeGasCsv(gas, outDir.resolve("gas_data.csv"));
+ *   OctopusStatementParser parser =
+ *           new OctopusStatementParser(pdfDir, context.pdfTextExtractor());
+ *   OctopusParseResult result = parser.parseAll();
  * </pre>
  *
  * @author Terry Curran
@@ -60,7 +57,7 @@ import java.util.regex.Pattern;
  * @version 4.5.1
  *
  */
-public class OctopusStatementParser {
+public final class OctopusStatementParser {
 
     private static final List<DateTimeFormatter> BILL_DATE_FORMATTERS = List.of(
             new DateTimeFormatterBuilder().parseCaseInsensitive()
@@ -162,6 +159,7 @@ public class OctopusStatementParser {
      * @param inputDirectory directory containing
      * {@code octopus-energy-statement-YYYY-MM-DD.pdf} files; must exist
      * @param pdfTextExtractor injected PDF text service
+     * @throws NullPointerException if the extraction service is null
      */
     public OctopusStatementParser(Path inputDirectory, PdfTextExtractorService pdfTextExtractor) {
         this.inputDirectory = inputDirectory;

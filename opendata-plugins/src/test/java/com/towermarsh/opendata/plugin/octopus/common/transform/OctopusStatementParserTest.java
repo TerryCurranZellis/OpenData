@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigDecimal;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 
@@ -16,7 +17,7 @@ import org.junit.jupiter.api.Test;
  * Tests typed Octopus statement parsing helpers.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
 class OctopusStatementParserTest {
 
@@ -85,5 +86,13 @@ class OctopusStatementParserTest {
         assertEquals("", OctopusStatementParser.convertOctopusDate("1st Jan. 2026 trailing"));
         assertEquals("", OctopusStatementParser.convertOctopusDate(null));
         assertEquals("", OctopusStatementParser.convertOctopusDate(" "));
+    }
+    /** Verifies that the parser cannot be constructed without a PDF service. */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void rejectsMissingPdfService() {
+        var failure = assertThrows(NullPointerException.class,
+                () -> new OctopusStatementParser(Path.of("samples"), null));
+        assertEquals("pdfTextExtractor", failure.getMessage());
     }
 }
