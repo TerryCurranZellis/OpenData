@@ -4,6 +4,8 @@
  */
 package com.towermarsh.opendata.config;
 
+import com.towermarsh.opendata.foundation.FileOperations;
+import com.towermarsh.opendata.foundation.DateTimeParsers;
 import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.foundation.ApplicationIdentity;
 import java.io.IOException;
@@ -12,7 +14,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.time.Instant;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -24,7 +25,7 @@ import java.util.Properties;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.5.1
  */
 public final class ConfigurationDefaultsExporter {
 
@@ -74,15 +75,15 @@ public final class ConfigurationDefaultsExporter {
                     "catalogue.kind", "release-defaults",
                     "catalogue.format-version", "1",
                     "catalogue.application-version", ApplicationIdentity.current().version(),
-                    "catalogue.created-at", Instant.now().toString(),
+                    "catalogue.created-at", DateTimeParsers.formatInstant(Instant.now()),
                     "catalogue.application-included", Boolean.toString(application),
                     "catalogue.plugins", String.join(",", plugins)));
             // No REPLACE_EXISTING: a concurrent export must not overwrite a catalogue.
-            Files.move(staging, destination);
+            FileOperations.moveCompleted(staging, destination, false);
             return destination;
         } catch (IOException | RuntimeException exception) {
             try {
-                deleteStaging(staging);
+                FileOperations.deleteTree(staging);
             } catch (IOException cleanup) {
                 exception.addSuppressed(cleanup);
             }
@@ -101,21 +102,6 @@ public final class ConfigurationDefaultsExporter {
         properties.putAll(values);
         try (var writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8, StandardOpenOption.CREATE_NEW)) {
             properties.store(writer, "OpenData release defaults — not an installation backup");
-        }
-    }
-
-    /**
-     * Removes an unpublished staging tree after an export failure.
-     * @param directory staging directory
-     * @throws IOException on cleanup failure
-     */
-    private static void deleteStaging(Path directory) throws IOException {
-        List<Path> paths;
-        try (var stream = Files.walk(directory)) {
-            paths = stream.sorted(Comparator.reverseOrder()).toList();
-        }
-        for (var path : paths) {
-            Files.deleteIfExists(path);
         }
     }
 

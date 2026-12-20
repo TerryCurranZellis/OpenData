@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.download;
 
+import com.towermarsh.opendata.foundation.FileOperations;
 import com.towermarsh.opendata.foundation.HttpRequests;
 import com.towermarsh.opendata.transport.HttpTransport;
 import com.towermarsh.opendata.transport.HttpTransportOptions;
@@ -16,10 +17,8 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.time.Instant;
 import java.util.Objects;
 
@@ -93,7 +92,7 @@ public final class JdkHttpTransport implements HttpTransport {
                     bytes = copyWithLimit(input, output, maximumBytes);
                 }
             }
-            moveCompletedFile(part, target, overwrite);
+            FileOperations.moveCompleted(part, target, overwrite);
             return new ResolvedDownload(request.uri(), response.uri(), target, bytes,
                     response.headers().firstValue("Content-Type"), Instant.now());
         } catch (IOException | RuntimeException | InterruptedException exception) {
@@ -155,16 +154,4 @@ public final class JdkHttpTransport implements HttpTransport {
         return total;
     }
 
-    private static void moveCompletedFile(Path source, Path destination, boolean overwrite) throws IOException {
-        if (!overwrite) {
-            // ATOMIC_MOVE has implementation-specific behaviour when the target exists.
-            Files.move(source, destination);
-            return;
-        }
-        try {
-            Files.move(source, destination, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-        } catch (AtomicMoveNotSupportedException exception) {
-            Files.move(source, destination, StandardCopyOption.REPLACE_EXISTING);
-        }
-    }
 }

@@ -84,6 +84,7 @@ public final class FileOperations {
             Path directory,
             Predicate<? super Path> filter,
             Comparator<? super Path> order) throws IOException {
+        Objects.requireNonNull(filter, "filter");
         return listEntries(directory, path -> Files.isRegularFile(path) && filter.test(path), order);
     }
 
@@ -147,6 +148,7 @@ public final class FileOperations {
      * @throws IOException if the directory cannot be read
      */
     public static List<Path> listFiles(Path directory, Predicate<? super Path> filter) throws IOException {
+        Objects.requireNonNull(filter, "filter");
         return listEntries(directory, path -> Files.isRegularFile(path) && filter.test(path));
     }
 

@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.parser;
 
+import com.towermarsh.opendata.foundation.FileOperations;
 import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Objects;
@@ -13,7 +14,7 @@ import java.util.Objects;
  * Tabular and structured file formats understood by the parser factory.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.1
  */
 public enum DataFormat {
 
@@ -42,11 +43,7 @@ public enum DataFormat {
      */
     public static DataFormat fromPath(Path file) {
         Objects.requireNonNull(file, "file");
-        var fileName = file.getFileName();
-        if (fileName == null) {
-            throw new IllegalArgumentException("Path must include a file name: " + file);
-        }
-        var name = fileName.toString().toLowerCase(Locale.ROOT);
+        var name = FileOperations.fileName(file).toLowerCase(Locale.ROOT);
         var index = name.lastIndexOf('.');
         var extension = index >= 0 ? name.substring(index) : "";
         return switch (extension) {

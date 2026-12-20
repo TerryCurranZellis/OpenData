@@ -6,12 +6,12 @@
  */
 package com.towermarsh.opendata.core.logging;
 
+import com.towermarsh.opendata.foundation.DateTimeParsers;
 import com.towermarsh.opendata.config.LoggingConfiguration;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 import java.util.logging.ConsoleHandler;
 import java.util.logging.FileHandler;
@@ -22,7 +22,7 @@ import java.util.logging.Logger;
  * Central java util logging configuration.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
 @SuppressWarnings("ClassWithMultipleLoggers")
 public class LoggingManager {
@@ -32,14 +32,8 @@ public class LoggingManager {
     private static final String JAVAFX_CONFIGURATION_WARNING
             = "Unsupported JavaFX configuration:";
 
-    /**
-     * Used to include the startup timestamp in the log file name.
-     */
-    private static final DateTimeFormatter STARTUP_TIMESTAMP_FORMAT
-            = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
-
     private static final String STARTUP_TIMESTAMP
-            = LocalDateTime.now().format(STARTUP_TIMESTAMP_FORMAT);
+            = DateTimeParsers.formatStartupTimestamp(LocalDateTime.now());
 
     private static final Logger ROOT = Logger.getLogger("");
     private static final Logger LOGGER = Logger.getLogger(LOGGER_NAME);
