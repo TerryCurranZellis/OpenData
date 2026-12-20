@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Date | 2026-12-20 |
-| Status | Validated; Phase 3 approval pending |
+| Status | Validated; Phase 3 approved |
 | Baseline commit | `2095ae3043dd6103116062198bcbd6b00ca0f986` |
 | Maven coordinates | 4.5.0 |
 | Compiler release | 24 |
@@ -159,7 +159,7 @@ No raw environment logs or personal filesystem paths are committed.
 - [x] Redundant/unused child version properties reviewed and removed.
 - [x] Static version and non-property POM equivalence verified.
 - [x] Strict JDK 27 Maven build and dependency graph comparison passed; 502 tests, zero quality findings, identical resolved dependency and runtime graphs.
-- [ ] Owner approval to proceed with Phase 3.
+- [x] Owner approved proceeding with Phase 3 on 20 December 2026. See [Phase 3 record](adr-0074-phase-3-dependency-management.md).
 
 No production Java change, library upgrade, new dependency, release
 increment or runtime acceptance claim is made.

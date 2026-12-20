@@ -4,7 +4,9 @@
 **Version:** 4.5.1  
 **Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
-**Minimum Java version:** 24
+**Java compiler target:** 24  
+**Build JDK:** 27  
+**Provisional minimum application runtime:** 25
 
 ---
 
@@ -65,6 +67,16 @@ not yet covered by parent management temporarily reference those inherited
 properties. Phases 3–5 will move the remaining version references into
 management and remove them from child declarations. See the
 [Phase 2 record](adr-0074-phase-2-version-properties.md).
+
+Phase 3 completes parent dependencyManagement for every direct dependency,
+including the existing internal module coordinates. Version-only management
+of Commons Pool2 and Commons Logging aligns the conflicting requests to
+the already selected versions. JavaFX base, graphics, controls and FXML
+share one property; the platform classifier remains selected by OpenJFX.
+Module dependency scopes remain local. No child dependency declaration
+contains a version; remaining child build-plugin references are handled in
+Phase 4. BOM adoption and blanket transitive pinning are not required for
+this baseline. See the [Phase 3 record](adr-0074-phase-3-dependency-management.md).
 
 ## Update procedure
 
