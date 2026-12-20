@@ -64,7 +64,7 @@ Choose **Help > About** to view the application version, Java runtime and other 
 
 ## Close OpenData
 
-After any active operation has finished, select **Close** in its execution window, then choose **File > Exit**, the Exit toolbar button or the ordinary window close control.
+After any active operation has finished, select **Close** in its execution window, then choose **File > Exit**, the Exit toolbar button, **Alt+X** in the main window or the ordinary window close control.
 
 Your registered plugins, saved settings and collected database data remain available for the next session. You do not need to repeat initialisation.
 
