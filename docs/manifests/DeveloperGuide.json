@@ -6,7 +6,7 @@
   "metadata": {
     "documentType": "Developer guide",
     "audience": "OpenData maintainers and plugin developers",
-    "revisionSummary": "Version 4.5.0: shared utilities, configuration catalogue and six-provider architecture"
+    "revisionSummary": "4.5.1 architecture: four modules, shared services and ADR-0071 consolidation; final acceptance pending"
   },
   "sections": [
     "shared/introduction.md",
@@ -55,6 +55,7 @@
     "decisions/ADR-0069-centralised-metadata-defaults-and-constants.md",
     "decisions/ADR-0070-versioned-configuration-catalogue-synchronisation-and-backup.md",
     "decisions/ADR-0071-module-simplification-and-generic-framework-services.md",
+    "decisions/ADR-0072-extended-data-format-parsing-and-structured-data-acquisition.md",
     "development/shared-values-inventory-4.5.0.md",
     "development/test-ownership-4.5.0.md",
     "release/Release-4.5.0.md",

@@ -2,7 +2,7 @@
 
 | Attribute | Value |
 |---|---|
-| Status | Accepted; module retirement implemented, acceptance pending |
+| Status | Accepted; implementation batches complete; documentation and acceptance open |
 | Date | 2026-12-19 |
 | Project | OpenData |
 | Baseline | 4.5.0 |
@@ -95,7 +95,7 @@ treated as final from illustrative examples.
 | 7.7 | Consolidate JDBC execution and transaction mechanics |
 | 7.8 | Migrate remaining plugin consumers and verify behavioural parity |
 | 7.9 | Remove redundant classes, packages and dependencies |
-| 7.10 | Remove opendata-common from reactor, launcher and packaging (P7-C09B implemented; local verification pending) |
+| 7.10 | Remove opendata-common from reactor, launcher and packaging (P7-C09B implemented; owner continued to C10) |
 | 7.11 | Full regression, acceptance, Javadoc, diagrams and documentation reconciliation |
 
 Each implementation batch must be independently buildable and reviewable.
@@ -105,7 +105,23 @@ or release version change is authorised by this ADR alone.
 
 ## Implementation progress (20 December 2026)
 
-P7-C09A relocated the remaining foundational classes and tests. The owner confirmed that the code works. P7-C09B removes the empty Common module from the reactor, launcher dependencies and release collection. The module boundary tests enforce the four-module architecture. PDF and validation consolidation (P7-C10/P7-C11), full build and live regression, and generated documentation reconciliation remain outstanding. Earlier ADRs and baseline inventories retain their historical wording.
+The owner confirmed P7-C10 following its constructor-safety correction and
+authorised P7-C11. The thirteen implementation batches C01–C11 including C09A
+and C09B have been implemented. Common is retired; API owns foundational
+utilities and generic JDBC, and Core owns CSV, Excel, JSON, PDF, HTTP and HTML
+discovery engines. Provider interpretation and persistence policy remain local.
+P7-C11 consolidates remaining identified text and uniqueness checks while
+preserving distinct configuration and secret policies.
+
+Phase 7.11 remains open. All 55 production package descriptors were inspected;
+selected incomplete Javadoc and obsolete guidance were corrected. Complete
+repository-wide member Javadoc coverage, tag/link correctness, regenerated
+Javadoc, diagrams and manuals, local strict Maven build and the owner's
+post-merge end-to-end SQL Server test are not yet verified. Do not mark the
+ADR complete or merge solely on the basis of this source review. See
+[closure evidence and outstanding gates](../development/phase-7-p7-c11-validation-and-closure.md).
+ADR-0072 is a separate future proposal brought into this branch without
+implementing any new formats.
 
 ## 6. Acceptance criteria
 
