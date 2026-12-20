@@ -38,7 +38,7 @@ PluginPropertyValues was already moved to API during the prior consolidation. Do
 
 ## Source-confirmed implementation candidates
 
-Implementation status: P7-C01 through P7-C06 owner confirmed working; P7-C07 implemented for 4.5.1, acceptance pending. See [JDBC batches](phase-7-p7-c06-jdbc-batch-implementation.md) and [JDBC queries](phase-7-p7-c07-jdbc-query-implementation.md). Other proposals remain open.
+Implementation status: P7-C01 through P7-C07 owner confirmed working; P7-C08 implemented for 4.5.1, acceptance pending. See [JDBC queries](phase-7-p7-c07-jdbc-query-implementation.md) and [SQL scripts](phase-7-p7-c08-sql-script-implementation.md). Other proposals remain open.
 
 | ID | Current implementations and consumers | Decision |
 |---|---|---|

@@ -180,6 +180,23 @@ class ModuleBoundariesTest {
         }
     }
 
+    /** Verifies SQL script loading, execution and registration have one API owner. */
+    @Test
+    void sqlScriptExecutionBelongsToApi() throws IOException {
+        var root = repositoryRoot();
+        var api = root.resolve("opendata-api/src/main/java/com/towermarsh/opendata/database");
+        var common = root.resolve("opendata-common/src/main/java/com/towermarsh/opendata/common/database");
+        for (var name : List.of("SqlScriptExecutor", "SqlResourcePluginRegistrar")) {
+            assertTrue(Files.isRegularFile(api.resolve(name + ".java")));
+            assertFalse(Files.exists(common.resolve(name + ".java")));
+            for (var module : List.of("opendata-core", "opendata-common", "opendata-plugins")) {
+                checkImports(root.resolve(module + "/src/main/java"),
+                        "import com.towermarsh.opendata.common.database." + name + ";");
+            }
+        }
+        assertFalse(Files.exists(common.resolve("package-info.java")));
+    }
+
     /** Verifies HTML parsing belongs to Core alone. */
     @Test
     void htmlDiscoveryBelongsToCore() throws IOException {

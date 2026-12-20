@@ -107,8 +107,9 @@ Do not add provider selection code to the application main class.
 ## 5a. Add the plugin's own `RegisterPlugin`
 
 Create `plugin.<id>.RegisterPlugin` in the same package as the plugin
-implementation class, extending `SqlResourcePluginRegistrar` with the plugin id
-and the name of an idempotent SQL script at
+implementation class, implementing `com.towermarsh.opendata.database.SqlResourcePluginRegistrar`
+with a public no-argument constructor and `pluginId()` and `scriptResource()` methods.
+The default registration method runs the idempotent SQL script at
 `opendata-plugins/src/main/resources/sql/plugins/<id>.sql`.
 Do not write
 `USE [OpenData]`, `SET` options or `schema_version` inserts in the script.

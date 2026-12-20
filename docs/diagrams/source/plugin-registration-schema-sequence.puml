@@ -9,7 +9,8 @@ participant ConfigurationRegistrationService as Service
 participant JdbcPluginRegistry as Registry
 participant PluginRegistrarLocator as Locator
 participant "plugin.<id>.RegisterPlugin" as RegisterPlugin
-participant SqlScriptExecutor as Runner
+participant "API SqlResourcePluginRegistrar" as Registrar
+participant "API SqlScriptExecutor" as Runner
 participant JdbcConfigurationSnapshotStore as Store
 collections "Encrypted backups" as Backup
 database "SQL Server" as DB
@@ -28,7 +29,8 @@ loop each new plugin
   Registry -> Locator : install(descriptor, database)
   Locator -> RegisterPlugin : instantiate <implementation package>.RegisterPlugin
   Locator -> RegisterPlugin : register(database)
-  RegisterPlugin -> Runner : run sql/plugins/<id>.sql
+  RegisterPlugin -> Registrar : default register(database)
+  Registrar -> Runner : executeResource(database, loader, resource)
   Runner -> DB : each GO batch (IF ... IS NULL guards)
 end
 opt configuration changes required

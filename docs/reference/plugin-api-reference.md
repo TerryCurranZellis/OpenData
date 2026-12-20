@@ -18,8 +18,10 @@ selection, factories, and execution orchestration are compiled from
 provides as a class named `RegisterPlugin` in the same package as its
 `OpenDataPlugin`. `register(DatabaseResourceManager)` must be idempotent and
 creates the plugin's schema and tables. `SqlResourcePluginRegistrar`
-(`opendata-common`) runs a classpath SQL script whose batches are separated by
-`GO` lines; plugins normally only extend it with their script name.
+(in the API `database` package since 4.5.1) runs a classpath SQL script whose batches are separated by
+`GO` lines. Plugins implement the interface and supply `pluginId()` and `scriptResource()`;
+its default `register` method delegates to the shared `SqlScriptExecutor`. The conventional
+public no-argument `RegisterPlugin` constructor is unchanged.
 
 ## `OpenDataPlugin`
 
