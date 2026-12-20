@@ -56,6 +56,7 @@
     "decisions/ADR-0070-versioned-configuration-catalogue-synchronisation-and-backup.md",
     "decisions/ADR-0071-module-simplification-and-generic-framework-services.md",
     "decisions/ADR-0072-extended-data-format-parsing-and-structured-data-acquisition.md",
+    "decisions/ADR-0073-uk-data-centre-electricity-data-and-deferred-analysis.md",
     "development/shared-values-inventory-4.5.0.md",
     "development/test-ownership-4.5.0.md",
     "release/Release-4.5.0.md",

@@ -92,4 +92,5 @@
 | [ADR-0070](ADR-0070-versioned-configuration-catalogue-synchronisation-and-backup.md) | Versioned configuration catalogue, synchronisation and backup | Accepted; in progress | Target 4.5.0; phase 1 CLI contract, phase 2 GUI verified; phase 3G static review corrections; local build and acceptance pending |
 | [ADR-0071](ADR-0071-module-simplification-and-generic-framework-services.md) | Simplify module architecture and consolidate generic framework services | Accepted; implementation batches complete, documentation and acceptance open | Baseline 4.5.0; P7-C11 implemented; final Javadoc, documentation and end-to-end checks outstanding |
 | [ADR-0072](ADR-0072-extended-data-format-parsing-and-structured-data-acquisition.md) | Extended data format parsing and structured data acquisition | Proposed | XML and HTML tables; optional archive extraction; after ADR-0071 acceptance |
+| [ADR-0073](ADR-0073-uk-data-centre-electricity-data-and-deferred-analysis.md) | UK data centre electricity data acquisition, source-specific and integrated ETL, monthly/annual summaries and deferred demand analysis | Proposed | Post-4.5.0; separate OpenDataAnlysis project on hold |
 :::
