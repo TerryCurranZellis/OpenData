@@ -79,6 +79,7 @@ The menus are:
 | Menu | Commands |
 |---|---|
 | File | Settings, Exit |
+| Edit | Select All |
 | Register | Unregister, Register, Register from File |
 | Enable | Disable, Enable |
 | Execute | Dry-run, Execute |
@@ -91,6 +92,9 @@ About and Help. The Help icon is a blue circle with a white question mark.
 
 | Action | Keyboard shortcut |
 |---|---|
+| Exit | Alt+X |
+| Settings / Configuration Management | Alt+S |
+| Select All | Alt+A |
 | Unregister | Alt+U |
 | Register | Alt+R |
 | Disable | Alt+D |
@@ -103,6 +107,9 @@ Menu, toolbar and keyboard actions invoke the same controller handler. The
 shortcuts are displayed in the menus and toolbar tooltips. Selection checks,
 confirmations and temporary disablement during active tasks still apply.
 These accelerators apply to the main window; modal dialogs keep their own controls.
+Alt+A or Edit > Select All checks all displayed plugins, including disabled
+plugins; repeated presses leave all rows selected. Clear the selection using the
+header checkbox. Select All is unavailable when the table is disabled or empty.
 
 ![OpenData main window — screenshot placeholder](../screenshots/gui-main-window.png)
 
