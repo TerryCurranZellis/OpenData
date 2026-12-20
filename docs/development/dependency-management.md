@@ -105,6 +105,16 @@ continues to protect module and package boundaries. Build-plugin realms
 remain separate from application dependency resolution. See the
 [Phase 6 record](adr-0074-phase-6-dependency-enforcement.md).
 
+Phase 7 records completion of ADR-0074. The parent POM also owns the
+build JDK minimum (27) and provisional application runtime minimum (25)
+as separate requirement properties, not external dependency versions.
+API build metadata exposes those requirements and the Java 24 compiler
+release. The Windows packaging script checks jpackage against the
+parent's build JDK minimum. The Phase 6 Windows audit and Linux CI
+establish the validated implementation baseline; final local validation
+of Phase 7 metadata and packaging and all release gates remain separate.
+See [Phase 7 closure](adr-0074-phase-7-closure.md).
+
 ## Update procedure
 
 1. read the library release notes and Java-version requirements;

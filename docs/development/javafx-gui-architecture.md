@@ -4,7 +4,9 @@
 **Version:** 4.5.1  
 **Status:** Implemented Version 3.0.0 baseline  
 **Baseline date:** 15 August 2026  
-**Minimum Java version:** 24
+**Compiler target:** Java 24  
+**Build JDK:** 27+  
+**Provisional application runtime minimum:** Java 25
 
 ---
 
@@ -19,8 +21,8 @@ reimplement SQL, plugin selection or ETL business logic in controllers.
 This document retains the original Version 3.0.0 GUI architecture for
 historical context. The **current Maven reactor** requires JDK 27+
 under Maven Enforcer, selects JavaFX 27 in Core, and compiles with `release=24`.
-Compiling bytecode for Java 24 does not establish that the selected JavaFX
-runtime supports JDK 24. The development environment uses JDK 27 and Apache
+JavaFX 27.0.1.1 requires Java 25 or later. The complete application's Java 25
+runtime acceptance remains a release gate. The development environment uses JDK 27 and Apache
 NetBeans 31. Earlier 3.x GUI builds used JavaFX 26.x and a Java 24 baseline.
 
 For current installation and release verification, follow

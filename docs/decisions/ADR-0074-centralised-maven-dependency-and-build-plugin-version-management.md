@@ -2,7 +2,7 @@
 
 | Attribute | Value |
 |---|---|
-| Status | Accepted; Phase 6 validated, Phase 7 approval pending |
+| Status | Completed — implementation closed 20 December 2026; release acceptance tracked separately |
 | Date | 2026-12-20 |
 | Project | OpenData |
 | Baseline | Maven coordinates 4.5.0; maintenance 4.5.1 |
@@ -112,7 +112,29 @@ dependencies changes classpaths; blindly importing BOMs or pinning all
 transitives may change compatibility. Central management simplifies
 maintenance but requires resolved evidence and runtime testing.
 
-## 7. Related records
+## 7. Closure and residual release gates
+
+The owner requested completion and closure on 20 December 2026. Phases
+1–6 are validated by the supplied Windows audits; Phase 7 repository
+review, requirement metadata, packaging prerequisite and documentation
+updates are complete. The dependency-management decision is implemented:
+39 external version properties, 29 managed dependency coordinates,
+20 managed Maven plugins, no child version overrides, 52 selected
+coordinates and 506 passing tests in the validated Phase 6 Windows
+baseline. Both dependency rules passed in all four modules. The Phase 6
+Linux CI build and Javadoc generation and documentation validation also
+passed.
+
+Closure is an implementation decision, not an approval of a binary
+release. Retain the exact audited dependency versions. The new Phase 7
+metadata/packaging changes require a final local build and package check;
+minimum Java 25 runtime acceptance, live SQL Server/provider and GUI
+testing, Windows packaging/manual generation, and preview JDBC release
+approval remain in the final release checklist. No release waiver is
+granted by this closure. See the Phase 7 closure record for evidence and
+commands.
+
+## 8. Related records
 
 - [ADR-0018 — Specialist libraries](ADR-0018-minimal-dependencies-standard-java-first.md)
 - [ADR-0060 — Module-local verification](ADR-0060-module-local-build-verification.md)
@@ -123,5 +145,7 @@ maintenance but requires resolved evidence and runtime testing.
 - [Phase 4 build plugin management](../development/adr-0074-phase-4-build-plugin-management.md)
 - [Phase 5 module POM simplification](../development/adr-0074-phase-5-module-pom-simplification.md)
 - [Phase 6 dependency enforcement](../development/adr-0074-phase-6-dependency-enforcement.md)
+- [Phase 7 implementation closure](../development/adr-0074-phase-7-closure.md)
+- [Final release checklist](../release/Final-Release-Checklist.md)
 - [Dependency management](../development/dependency-management.md)
 - [Dependency and attribution management](../governance/dependency-and-attribution-management.md)

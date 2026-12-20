@@ -7,7 +7,9 @@
 
 ---
 
-OpenData is a Java 24 command-line and JavaFX desktop application that extracts data from external
+OpenData is a command-line and JavaFX desktop application, compiled for Java 24.
+JavaFX 27.0.1.1 sets the provisional runtime minimum at Java 25, pending
+release acceptance; builds require JDK 27 or later. It extracts data from external
 or local sources, transforms it into validated records and loads it into
 Microsoft SQL Server.
 

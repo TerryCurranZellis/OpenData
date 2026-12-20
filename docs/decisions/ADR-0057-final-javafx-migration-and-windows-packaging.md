@@ -58,7 +58,9 @@ Create and test an `app-image` before producing an EXE or MSI installer.
 ## Supersedes
 
 This decision completes the staged Swing-retirement portion of ADR-0052. The
-Java 24 minimum and JavaFX lifecycle decisions in ADR-0052 remain in force.
+JavaFX lifecycle decisions in ADR-0052 remain in force. ADR-0074 supersedes
+the historical runtime minimum: compiler release 24, build/packaging JDK 27+
+and provisional application runtime minimum Java 25.
 
 ## Related decisions
 

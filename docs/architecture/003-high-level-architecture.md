@@ -4,7 +4,9 @@
 **Version:** 4.5.1  
 **Status:** Current module boundaries as refactored for 4.1.0  
 **Baseline date:** 10 November 2026  
-**Minimum Java version:** 24
+**Compiler target:** Java 24  
+**Build JDK:** 27+  
+**Provisional runtime minimum:** Java 25
 
 ---
 
@@ -41,7 +43,8 @@ No Core compilation or Maven runtime dependency points to any provider plugin. T
 
 A single launcher classpath carries provider implementations and resources
 while application Core depends only on API. Packaged-plugin integration tests
-live in Plugins, using a test-scoped Core dependency; Launcher contains no tests. Normal `mvn clean verify` requires JDK 26 or
-later (bytecode target Java 24), and Checkstyle and SpotBugs are strict verification gates.
+live in Plugins, using a test-scoped Core dependency; Launcher contains no tests. Normal `mvn clean verify` requires JDK 27 or
+later (bytecode target Java 24). Checkstyle, SpotBugs and both dependency
+convergence and upper-bound rules are strict verification gates.
 
 ![Component architecture](../diagrams/generated/component-architecture.svg)

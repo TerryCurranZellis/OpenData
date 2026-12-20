@@ -4,6 +4,14 @@ Release baseline: ADR-0069 shared identity, timeout/retry defaults, DataValues, 
 
 ---
 
+## 4.5.1 — ADR-0074 maintenance (20 December 2026)
+
+- Centralised 39 library/build-tool version properties, 29 managed dependency coordinates and 20 managed Maven plugins in the parent POM without upgrading libraries.
+- Aligned Commons Pool2 and Commons Logging to their previously selected versions; removed child version overrides and redundant lifecycle declarations.
+- Added Maven Enforcer convergence and upper-bound checks and four Core POM ownership tests. Phase 6 Windows validation: 506 tests passed, zero conflicts or quality findings; Linux CI and Javadoc checks passed.
+- Recorded Java 24 compiler, JDK 27 build and provisional Java 25 runtime requirements separately; updated packaging prerequisite and current guides. ADR-0074 implementation completed; final release acceptance remains outstanding. Maven coordinates remain 4.5.0.
+- JDBC preview update considered separately; no dependency version changes.
+
 ## [4.0.0] - 2026-11-07
 
 ## 4.4.0 — provider consolidation

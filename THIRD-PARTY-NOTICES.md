@@ -1,7 +1,7 @@
 # OpenData Third-Party Software Notices
 
 **Project version:** 4.5.0  
-**Review date:** 11 December 2026  
+**Review date:** 20 December 2026  
 **Project licence:** Apache License, Version 2.0
 
 ## Purpose
@@ -10,7 +10,7 @@ OpenData uses third-party libraries and external development, build and
 documentation tools. Those components retain their own licences and notices.
 The OpenData Apache 2.0 licence does not relicense them.
 
-The component versions below are taken from the Version 4.5.0 declared POM baseline (resolved graph verification pending).
+The component versions below reflect the Version 4.5.0 Maven coordinates and ADR-0074 Phase 6 resolved Windows baseline (52 selected coordinates). Exact redistributed artifact licences and notices still require release review.
 A release that redistributes dependency JARs must also preserve the licence and
 notice material supplied with the exact resolved artifacts, including transitive
 dependencies.
@@ -42,7 +42,7 @@ exact platform-specific JavaFX artifacts included in a binary distribution.
 The Microsoft JDBC coordinate is a **preview** release. That is a release-
 readiness concern rather than a licensing exception. A formal release must
 either approve that dependency explicitly or replace it through a separate
-source/build change.
+source/build change. As of 20 December 2026, Microsoft publishes 14.1.1.jre11-preview (9 December) and stable 13.6.3.jre11 (27 November). Retain the audited 14.1.0.jre11-preview until a separate dependency update is reviewed and tested; no preview release waiver is granted here. See https://github.com/microsoft/mssql-jdbc/releases and https://learn.microsoft.com/en-gb/sql/connect/jdbc/download-microsoft-jdbc-driver-for-sql-server.
 
 ## Test and provided dependencies
 
@@ -51,7 +51,7 @@ source/build change.
 | JUnit Jupiter | `org.junit.jupiter:junit-jupiter` | 6.1.3 | Test | EPL-2.0 |
 | Mockito Core | `org.mockito:mockito-core` | 5.25.0 | Test | MIT |
 | Mockito JUnit Jupiter | `org.mockito:mockito-junit-jupiter` | 5.25.0 | Test | MIT |
-| SpotBugs Annotations | `com.github.spotbugs:spotbugs-annotations` | 4.10.5 | Common compile / Core provided | LGPL-2.1 |
+| SpotBugs Annotations | `com.github.spotbugs:spotbugs-annotations` | 4.10.5 | Core provided | LGPL-2.1 |
 
 The resolved test and provided dependency graphs include transitive components;
 the exact release graph must be retained as evidence.
