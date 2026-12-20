@@ -12,6 +12,7 @@ import com.towermarsh.opendata.plugin.octopus.common.load.GasRecordUpsertAdapter
 import com.towermarsh.opendata.plugin.octopus.common.load.OctopusBillingTarget;
 
 import com.towermarsh.opendata.database.DatabaseResourceManager;
+import com.towermarsh.opendata.database.JdbcQueries;
 import com.towermarsh.opendata.common.database.jdbc.JdbcTransactionTemplate;
 import com.towermarsh.opendata.common.database.jdbc.JdbcUpsertExecutor;
 import com.towermarsh.opendata.plugin.octopusadjustment.extract.ExtractedOctopusAdjustment;
@@ -29,7 +30,7 @@ import java.util.UUID;
  * upserts and file-ledger completion share one transaction.</p>
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  * @since 3.1.0
  */
 public final class OctopusAdjustmentPersistenceRepository {
@@ -133,7 +134,7 @@ public final class OctopusAdjustmentPersistenceRepository {
                             status, last_run_id, processed_at)
                     VALUES (?, ?, ?, 'COMPLETED', ?, SYSUTCDATETIME());
                 """;
-        try (var statement = connection.prepareStatement(sql)) {
+        JdbcQueries.update(connection, sql, statement -> {
             var parameter = 1;
             statement.setString(parameter++, source.fileName());
             statement.setString(parameter++, source.sha256());
@@ -143,7 +144,6 @@ public final class OctopusAdjustmentPersistenceRepository {
             statement.setString(parameter++, source.sha256());
             statement.setLong(parameter++, source.sizeBytes());
             statement.setObject(parameter, runId, Types.VARCHAR);
-            statement.executeUpdate();
-        }
+        });
     }
 }

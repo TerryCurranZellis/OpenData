@@ -12,6 +12,7 @@ import com.towermarsh.opendata.plugin.octopus.common.load.GasRecordUpsertAdapter
 import com.towermarsh.opendata.plugin.octopus.common.load.OctopusBillingTarget;
 
 import com.towermarsh.opendata.database.DatabaseResourceManager;
+import com.towermarsh.opendata.database.JdbcQueries;
 import com.towermarsh.opendata.common.database.jdbc.JdbcTransactionTemplate;
 import com.towermarsh.opendata.common.database.jdbc.JdbcUpsertExecutor;
 import com.towermarsh.opendata.plugin.octopus.common.extract.ExtractedOctopusStatement;
@@ -30,7 +31,7 @@ import java.util.UUID;
  * retaining separate typed SQL adapters for their different columns.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  * @since 2.0.0
  */
 public final class OctopusPersistenceRepository {
@@ -133,7 +134,7 @@ public final class OctopusPersistenceRepository {
                             status, last_run_id, processed_at)
                     VALUES (?, ?, ?, ?, 'COMPLETED', ?, SYSUTCDATETIME());
                 """;
-        try (var preparedStatement = connection.prepareStatement(sql)) {
+        JdbcQueries.update(connection, sql, preparedStatement -> {
             var parameter = 1;
             preparedStatement.setString(parameter++, statement.fileName());
             preparedStatement.setString(parameter++, statement.sha256());
@@ -145,7 +146,6 @@ public final class OctopusPersistenceRepository {
             preparedStatement.setString(parameter++, statement.sha256());
             preparedStatement.setLong(parameter++, statement.sizeBytes());
             preparedStatement.setObject(parameter, runId, Types.VARCHAR);
-            preparedStatement.executeUpdate();
-        }
+        });
     }
 }

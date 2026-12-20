@@ -6,6 +6,7 @@
 package com.towermarsh.opendata.core.plugin;
 
 import com.towermarsh.opendata.database.DatabaseAccessException;
+import com.towermarsh.opendata.database.JdbcQueries;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.plugin.PluginDescriptor;
 import java.sql.Connection;
@@ -27,7 +28,7 @@ import java.util.Optional;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.5.0
+ * @version 4.5.1
  */
 public final class JdbcPluginRegistry implements PluginRegistry {
 
@@ -87,14 +88,15 @@ public final class JdbcPluginRegistry implements PluginRegistry {
      */
     @Override
     public List<PluginDescriptor> list() {
-        try (var connection = database.getConnection();
-                var statement = connection.prepareStatement(SELECT_ALL_SQL);
-                var resultSet = statement.executeQuery()) {
-            List<PluginDescriptor> plugins = new ArrayList<>();
-            while (resultSet.next()) {
-                plugins.add(readDescriptor(resultSet));
-            }
-            return List.copyOf(plugins);
+        try (var connection = database.getConnection()) {
+            return JdbcQueries.query(connection, SELECT_ALL_SQL, resultSet -> {
+    
+                List<PluginDescriptor> plugins = new ArrayList<>();
+                while (resultSet.next()) {
+                    plugins.add(readDescriptor(resultSet));
+                }
+                return List.copyOf(plugins);
+            });
         } catch (SQLException exception) {
             throw new DatabaseAccessException("Unable to list registered plugins.", exception);
         }
@@ -109,14 +111,12 @@ public final class JdbcPluginRegistry implements PluginRegistry {
     @Override
     public Optional<PluginDescriptor> find(String pluginId) {
         var id = normaliseId(pluginId);
-        try (var connection = database.getConnection();
-                var statement = connection.prepareStatement(SELECT_ONE_SQL)) {
-            statement.setString(1, id);
-            try (var resultSet = statement.executeQuery()) {
+        try (var connection = database.getConnection()) {
+            return JdbcQueries.query(connection, SELECT_ONE_SQL, statement -> statement.setString(1, id), resultSet -> {
                 return resultSet.next()
                         ? Optional.of(readDescriptor(resultSet))
                         : Optional.empty();
-            }
+            });
         } catch (SQLException exception) {
             throw new DatabaseAccessException("Unable to find registered plugin: " + id, exception);
         }
@@ -159,15 +159,9 @@ public final class JdbcPluginRegistry implements PluginRegistry {
         var id = normaliseId(pluginId);
         try (var connection = database.getConnection()) {
             inTransaction(connection, () -> {
-                try (var properties = connection.prepareStatement(DELETE_PROPERTIES_SQL)) {
-                    properties.setString(1, id);
-                    properties.executeUpdate();
-                }
-                try (var registry = connection.prepareStatement(DELETE_REGISTRY_SQL)) {
-                    registry.setString(1, id);
-                    if (registry.executeUpdate() == 0) {
-                        throw new PluginRegistryException("Plugin is not registered: " + id);
-                    }
+                JdbcQueries.update(connection, DELETE_PROPERTIES_SQL, statement -> statement.setString(1, id));
+                if (JdbcQueries.update(connection, DELETE_REGISTRY_SQL, statement -> statement.setString(1, id)) == 0) {
+                    throw new PluginRegistryException("Plugin is not registered: " + id);
                 }
             });
         } catch (SQLException exception) {
@@ -186,13 +180,14 @@ public final class JdbcPluginRegistry implements PluginRegistry {
         try (var connection = database.getConnection()) {
             inTransaction(connection, () -> {
                 var updatedAt = LocalDateTime.now();
-                try (var statement = connection.prepareStatement(UPDATE_ENABLED_SQL)) {
+                var count = JdbcQueries.update(connection, UPDATE_ENABLED_SQL, statement -> {
+
                     statement.setBoolean(1, enabled);
                     statement.setObject(2, updatedAt);
                     statement.setString(3, id);
-                    if (statement.executeUpdate() == 0) {
-                        throw new PluginRegistryException("Plugin is not registered: " + id);
-                    }
+                });
+                if (count == 0) {
+                    throw new PluginRegistryException("Plugin is not registered: " + id);
                 }
                 upsertEnabledProperty(connection, id, enabled, updatedAt);
             });
@@ -235,12 +230,11 @@ public final class JdbcPluginRegistry implements PluginRegistry {
             String pluginId,
             boolean enabled,
             LocalDateTime updatedAt) throws SQLException {
-        try (var statement = connection.prepareStatement(UPSERT_ENABLED_PROPERTY_SQL)) {
+        JdbcQueries.update(connection, UPSERT_ENABLED_PROPERTY_SQL, statement -> {
             statement.setString(1, pluginId);
             statement.setString(2, Boolean.toString(enabled));
             statement.setObject(3, updatedAt);
-            statement.executeUpdate();
-        }
+        });
     }
 
     /**

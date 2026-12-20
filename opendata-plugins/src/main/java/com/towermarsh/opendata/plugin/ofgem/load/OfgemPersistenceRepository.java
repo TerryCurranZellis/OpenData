@@ -9,6 +9,7 @@ import com.towermarsh.opendata.common.database.jdbc.PersistenceResult;
 
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
+import com.towermarsh.opendata.database.JdbcQueries;
 import com.towermarsh.opendata.database.JdbcBatchExecutor;
 import com.towermarsh.opendata.common.database.jdbc.JdbcTransactionTemplate;
 import com.towermarsh.opendata.transport.ResolvedDownload;
@@ -22,7 +23,6 @@ import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.sql.Types;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -149,27 +149,25 @@ public final class OfgemPersistenceRepository {
                          dataset_id
                 """;
 
-        try (var statement = connection.prepareStatement(sql)) {
+        return JdbcQueries.query(connection, sql, statement -> {
             statement.setString(1, datasetCode);
             statement.setString(2, pluginCode);
             statement.setString(3, datasetCode);
-
-            try (var results = statement.executeQuery()) {
-                if (!results.next()) {
-                    throw new SQLException(
-                            "Dataset is not seeded in core.dataset: " + datasetCode
-                            + " (plugin " + pluginCode + ")");
-                }
-
-                var datasetId = results.getLong(1);
-                if (results.next()) {
-                    throw new SQLException(
-                            "More than one active dataset is configured for plugin: "
-                            + pluginCode);
-                }
-                return datasetId;
+        }, results -> {
+            if (!results.next()) {
+                throw new SQLException(
+                        "Dataset is not seeded in core.dataset: " + datasetCode
+                        + " (plugin " + pluginCode + ")");
             }
-        }
+
+            var datasetId = results.getLong(1);
+            if (results.next()) {
+                throw new SQLException(
+                        "More than one active dataset is configured for plugin: "
+                        + pluginCode);
+            }
+            return datasetId;
+        });
     }
 
     /**
@@ -191,14 +189,10 @@ public final class OfgemPersistenceRepository {
                     (dataset_id, status, source_page_url)
                 VALUES (?, 'STARTED', ?)
                 """;
-        try (var statement = connection.prepareStatement(
-                sql,
-                Statement.RETURN_GENERATED_KEYS)) {
+        return JdbcQueries.insertReturningKey(connection, sql, statement -> {
             statement.setLong(1, datasetId);
             statement.setString(2, download.requestedUri().toString());
-            statement.executeUpdate();
-            return generatedKey(statement, "ingestion run");
-        }
+        }, "ingestion run");
     }
 
     /**
@@ -223,21 +217,18 @@ public final class OfgemPersistenceRepository {
                      content_type, size_bytes, sha256, downloaded_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
                 """;
-        try (var statement = connection.prepareStatement(
-                sql,
-                Statement.RETURN_GENERATED_KEYS)) {
+        var sha256 = FileOperations.sha256(download.localFile());
+        return JdbcQueries.insertReturningKey(connection, sql, statement -> {
             statement.setLong(1, ingestionRunId);
             statement.setString(2, download.resolvedUri().toString());
             statement.setString(3, localFileName(download.localFile()));
             statement.setString(4, download.contentType().orElse(null));
             statement.setLong(5, download.byteCount());
-            statement.setString(6, FileOperations.sha256(download.localFile()));
+            statement.setString(6, sha256);
             statement.setObject(
                     7,
                     LocalDateTime.ofInstant(download.completedAtUtc(), ZoneOffset.UTC));
-            statement.executeUpdate();
-            return generatedKey(statement, "source file");
-        }
+        }, "source file");
     }
 
     /**
@@ -272,13 +263,12 @@ public final class OfgemPersistenceRepository {
                 WHERE effective_from = ?
                   AND effective_to = ?
                 """;
-        try (var statement = connection.prepareStatement(sql)) {
+        return JdbcQueries.query(connection, sql, statement -> {
             statement.setDate(1, Date.valueOf(period.effectiveFrom()));
             statement.setDate(2, Date.valueOf(period.effectiveTo()));
-            try (var results = statement.executeQuery()) {
-                return results.next() ? results.getLong(1) : null;
-            }
-        }
+        }, results -> {
+            return results.next() ? results.getLong(1) : null;
+        });
     }
 
     /**
@@ -301,13 +291,9 @@ public final class OfgemPersistenceRepository {
                      source_column_reference, source_file_id, is_current)
                 VALUES (?, ?, ?, ?, ?, 1)
                 """;
-        try (var statement = connection.prepareStatement(
-                sql,
-                Statement.RETURN_GENERATED_KEYS)) {
+        return JdbcQueries.insertReturningKey(connection, sql, statement -> {
             setPeriod(statement, period, sourceFileId);
-            statement.executeUpdate();
-            return generatedKey(statement, "price-cap period");
-        }
+        }, "price-cap period");
     }
 
     /**
@@ -332,11 +318,10 @@ public final class OfgemPersistenceRepository {
                        is_current = 1, updated_at = SYSUTCDATETIME()
                  WHERE price_cap_period_id = ?
                 """;
-        try (var statement = connection.prepareStatement(sql)) {
+        JdbcQueries.update(connection, sql, statement -> {
             setPeriod(statement, period, sourceFileId);
             statement.setLong(6, periodId);
-            statement.executeUpdate();
-        }
+        });
     }
 
     /**
@@ -376,9 +361,7 @@ public final class OfgemPersistenceRepository {
                        updated_at = SYSUTCDATETIME()
                  WHERE is_current = 1
                 """;
-        try (var statement = connection.prepareStatement(sql)) {
-            statement.executeUpdate();
-        }
+        JdbcQueries.update(connection, sql);
     }
 
     /**
@@ -396,10 +379,9 @@ public final class OfgemPersistenceRepository {
                 DELETE FROM ofgem.price_cap_level
                 WHERE price_cap_period_id = ?
                 """;
-        try (var statement = connection.prepareStatement(sql)) {
+        JdbcQueries.update(connection, sql, statement -> {
             statement.setLong(1, periodId);
-            statement.executeUpdate();
-        }
+        });
     }
 
     /**
@@ -466,32 +448,13 @@ public final class OfgemPersistenceRepository {
                        status_message = ?
                  WHERE ingestion_run_id = ?
                 """;
-        try (var statement = connection.prepareStatement(sql)) {
+        JdbcQueries.update(connection, sql, statement -> {
             statement.setInt(1, extracted);
             statement.setInt(2, loaded);
             statement.setString(3, "Ofgem price-cap workbook imported successfully");
             statement.setLong(4, ingestionRunId);
-            statement.executeUpdate();
-        }
+        });
     }
 
-    /**
-     * Generated key.
-     *
-     * @param statement input statement
-     * @param description input description
-     * @return result of generated key
-     * @throws SQLException if generated key fails
-     */
-    private static long generatedKey(
-            PreparedStatement statement,
-            String description) throws SQLException {
-        try (var keys = statement.getGeneratedKeys()) {
-            if (!keys.next()) {
-                throw new SQLException("No generated key returned for " + description);
-            }
-            return keys.getLong(1);
-        }
-    }
 
 }

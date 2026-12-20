@@ -6,6 +6,7 @@
 package com.towermarsh.opendata.core.plugin;
 
 import com.towermarsh.opendata.database.DatabaseAccessException;
+import com.towermarsh.opendata.database.JdbcQueries;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
@@ -21,7 +22,7 @@ import java.util.UUID;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.4.0
+ * @version 4.5.1
  */
 public final class JdbcPluginRunAudit implements PluginRunAudit {
 
@@ -71,15 +72,16 @@ public final class JdbcPluginRunAudit implements PluginRunAudit {
             String pluginId,
             String threadName,
             Instant startedAt) {
-        try (var connection
-                = database.getConnection(); var statement
-                = connection.prepareStatement(INSERT_SQL)) {
-            statement.setObject(1, runId);
-            statement.setString(2, pluginId);
-            statement.setObject(3, utcDateTime(startedAt));
-            statement.setString(4, truncate(threadName, 128));
-            statement.setString(5, truncate(hostName, 128));
-            if (statement.executeUpdate() != 1) {
+        try (var connection = database.getConnection()) {
+            var count = JdbcQueries.update(connection, INSERT_SQL, statement -> {
+    
+                statement.setObject(1, runId);
+                statement.setString(2, pluginId);
+                statement.setObject(3, utcDateTime(startedAt));
+                statement.setString(4, truncate(threadName, 128));
+                statement.setString(5, truncate(hostName, 128));
+            });
+            if (count != 1) {
                 throw new DatabaseAccessException(
                         "Plugin run audit start did not insert exactly one row: " + runId);
             }
@@ -95,18 +97,19 @@ public final class JdbcPluginRunAudit implements PluginRunAudit {
      */
     @Override
     public void completed(PluginRunResult result) {
-        try (var connection
-                = database.getConnection(); var statement
-                = connection.prepareStatement(UPDATE_SQL)) {
-            statement.setString(1, result.status().name());
-            statement.setObject(2, utcDateTime(result.completedAt()));
-            statement.setLong(3, result.metrics().read());
-            statement.setLong(4, result.metrics().inserted());
-            statement.setLong(5, result.metrics().updated());
-            statement.setLong(6, result.metrics().skipped());
-            statement.setString(7, result.errorMessage().map(value -> truncate(value, PluginFailureReport.MAX_LENGTH)).orElse(null));
-            statement.setObject(8, result.runId());
-            if (statement.executeUpdate() != 1) {
+        try (var connection = database.getConnection()) {
+            var count = JdbcQueries.update(connection, UPDATE_SQL, statement -> {
+    
+                statement.setString(1, result.status().name());
+                statement.setObject(2, utcDateTime(result.completedAt()));
+                statement.setLong(3, result.metrics().read());
+                statement.setLong(4, result.metrics().inserted());
+                statement.setLong(5, result.metrics().updated());
+                statement.setLong(6, result.metrics().skipped());
+                statement.setString(7, result.errorMessage().map(value -> truncate(value, PluginFailureReport.MAX_LENGTH)).orElse(null));
+                statement.setObject(8, result.runId());
+            });
+            if (count != 1) {
                 throw new DatabaseAccessException("Plugin run audit row was not found: " + result.runId());
             }
         } catch (SQLException exception) {

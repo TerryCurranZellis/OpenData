@@ -7,6 +7,7 @@ package com.towermarsh.opendata.config;
 
 import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.database.DatabaseAccessException;
+import com.towermarsh.opendata.database.JdbcQueries;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.database.JdbcBatchExecutor;
 import java.sql.Connection;
@@ -141,10 +142,7 @@ public final class JdbcConfigurationPropertiesSource
         Objects.requireNonNull(values, "values");
         try (var connection = database.getConnection()) {
             inTransaction(connection, () -> {
-                try (var deleteStatement = connection.prepareStatement(DELETE_PLUGIN_SQL)) {
-                    deleteStatement.setString(1, pluginId);
-                    deleteStatement.executeUpdate();
-                }
+                JdbcQueries.update(connection, DELETE_PLUGIN_SQL, statement -> statement.setString(1, pluginId));
                 var updatedAt = LocalDateTime.now();
                 JdbcBatchExecutor.executeLong(connection, UPSERT_PLUGIN_SQL, values.entrySet(),
                         Math.max(1, values.size()), (statement, entry) -> {
@@ -165,26 +163,27 @@ public final class JdbcConfigurationPropertiesSource
      * @return stored application properties
      */
     private Map<String, String> readApplicationProperties() {
-        try (var connection = database.getConnection();
-                var statement = connection.prepareStatement(SELECT_APPLICATION_SQL);
-                var resultSet = statement.executeQuery()) {
-            Map<String, String> values = new LinkedHashMap<>();
-            while (resultSet.next()) {
-                var key = resultSet.getString(1);
-                var value = resultSet.getString(2);
-                var encrypted = resultSet.getBoolean(3);
-                // Retain the self-describing cipher prefix. Legacy unprefixed
-                // database values must be re-registered, not guessed as AES.
-                if (encrypted && value != null
-                        && !value.startsWith(AesConfigurationPasswordCipher.ENCRYPTED_PREFIX)
-                        && !value.startsWith("{enc}")) {
-                    throw new ConfigurationException(
-                            "Encrypted database property has no supported cipher prefix: " + key
-                            + ". Re-register application configuration.");
+        try (var connection = database.getConnection()) {
+            return JdbcQueries.query(connection, SELECT_APPLICATION_SQL, resultSet -> {
+    
+                Map<String, String> values = new LinkedHashMap<>();
+                while (resultSet.next()) {
+                    var key = resultSet.getString(1);
+                    var value = resultSet.getString(2);
+                    var encrypted = resultSet.getBoolean(3);
+                    // Retain the self-describing cipher prefix. Legacy unprefixed
+                    // database values must be re-registered, not guessed as AES.
+                    if (encrypted && value != null
+                            && !value.startsWith(AesConfigurationPasswordCipher.ENCRYPTED_PREFIX)
+                            && !value.startsWith("{enc}")) {
+                        throw new ConfigurationException(
+                                "Encrypted database property has no supported cipher prefix: " + key
+                                + ". Re-register application configuration.");
+                    }
+                    values.put(key, value);
                 }
-                values.put(key, value);
-            }
-            return values;
+                return values;
+            });
         } catch (SQLException exception) {
             throw new DatabaseAccessException("Unable to load application properties.", exception);
         }
@@ -197,14 +196,13 @@ public final class JdbcConfigurationPropertiesSource
      * @return stored plugin properties
      */
     private Map<String, String> readPluginProperties(String pluginId) {
-        try (var connection = database.getConnection();
-                var statement = connection.prepareStatement(SELECT_PLUGIN_SQL)) {
-            statement.setString(1, pluginId);
-            try (var resultSet = statement.executeQuery()) {
+        try (var connection = database.getConnection()) {
+            return JdbcQueries.query(connection, SELECT_PLUGIN_SQL,
+                    statement -> statement.setString(1, pluginId), resultSet -> {
                 Map<String, String> values = new LinkedHashMap<>();
                 while (resultSet.next()) {
                     values.put(resultSet.getString(1), resultSet.getString(2));
-                }
+                });
                 return values;
             }
         } catch (SQLException exception) {
