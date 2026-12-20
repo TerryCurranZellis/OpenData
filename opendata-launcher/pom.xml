@@ -12,16 +12,11 @@
     <artifactId>opendata-launcher</artifactId>
     <packaging>jar</packaging>
     <name>OpenData Executable Launcher</name>
-    <description>Distribution and integration assembly for Core, Common and provider plugins.</description>
+    <description>Distribution and integration assembly for Core and provider plugins.</description>
     <dependencies>
         <dependency>
             <groupId>com.towermarsh</groupId>
             <artifactId>opendata-core</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.towermarsh</groupId>
-            <artifactId>opendata-common</artifactId>
-            <scope>runtime</scope>
         </dependency>
         <dependency>
             <groupId>com.towermarsh</groupId>

@@ -33,6 +33,9 @@ jobs:
           pages=(
             index.html
             com/towermarsh/opendata/config/model/AuthenticationType.html
+            com/towermarsh/opendata/foundation/DateTimeParsers.html
+            com/towermarsh/opendata/foundation/FileOperations.html
+            com/towermarsh/opendata/database/JdbcTransactions.html
             com/towermarsh/opendata/database/SqlScriptExecutor.html
             com/towermarsh/opendata/database/SqlResourcePluginRegistrar.html
             com/towermarsh/opendata/OpenData.html
@@ -53,7 +56,7 @@ jobs:
               exit 1
             fi
           done
-          echo "Unified Javadoc includes API, Common, Core and each provider."
+          echo "Unified Javadoc includes API, Core and each provider."
       - name: Upload test and quality reports
         if: always()
         uses: actions/upload-artifact@v4
