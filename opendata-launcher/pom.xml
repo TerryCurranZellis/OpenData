@@ -12,7 +12,7 @@
     <artifactId>opendata-launcher</artifactId>
     <packaging>jar</packaging>
     <name>OpenData Executable Launcher</name>
-    <description>Distribution and integration assembly for Core and provider plugins.</description>
+    <description>Executable startup and runtime assembly for Core and provider plugins.</description>
     <dependencies>
         <dependency>
             <groupId>com.towermarsh</groupId>
@@ -22,11 +22,6 @@
             <groupId>com.towermarsh</groupId>
             <artifactId>opendata-plugins</artifactId>
             <scope>runtime</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter</artifactId>
-            <scope>test</scope>
         </dependency>
     </dependencies>
     <build>
@@ -38,10 +33,6 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-surefire-plugin</artifactId>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

@@ -3,14 +3,11 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.launcher;
+package com.towermarsh.opendata.plugin.electric;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import com.towermarsh.opendata.parser.CsvDataParser;
-import com.towermarsh.opendata.plugin.electric.NesoExtraction;
-import com.towermarsh.opendata.plugin.electric.NesoResource;
-import com.towermarsh.opendata.plugin.electric.NesoSettings;
 import com.towermarsh.opendata.plugin.electricdemand.transform.ElectricDemandTransform;
 import com.towermarsh.opendata.plugin.electricsupply.transform.ElectricSupplyTransform;
 import java.nio.file.Files;

@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.launcher;
+package com.towermarsh.opendata.core.architecture;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -29,7 +29,8 @@ class ModuleBoundariesTest {
 
     private static final Pattern DEPENDENCY = Pattern.compile(
             "(?s)<dependency>\\s*<groupId>\\s*(?:com\\.towermarsh|\\$\\{project\\.groupId\\})"
-            + "\\s*</groupId>\\s*<artifactId>\\s*(opendata-[^<]+)\\s*</artifactId>");
+            + "\\s*</groupId>\\s*<artifactId>\\s*(opendata-[^<]+)\\s*</artifactId>(.*?)</dependency>");
+    private static final Pattern TEST_SCOPE = Pattern.compile("<scope>\\s*test\\s*</scope>");
 
     /**
      * Verifies that every module's declared Maven dependencies follow the rules.
@@ -39,11 +40,27 @@ class ModuleBoundariesTest {
     @Test
     void mavenDependenciesRespectModuleBoundaries() throws IOException {
         var root = repositoryRoot();
-        checkPom(root.resolve("opendata-api/pom.xml"), Set.of());
-        checkPom(root.resolve("opendata-core/pom.xml"), Set.of("opendata-api"));
-        checkPom(root.resolve("opendata-plugins/pom.xml"), Set.of("opendata-api"));
+        checkPom(root.resolve("opendata-api/pom.xml"), Set.of(), Set.of());
+        checkPom(root.resolve("opendata-core/pom.xml"), Set.of("opendata-api"), Set.of());
+        checkPom(root.resolve("opendata-plugins/pom.xml"), Set.of("opendata-api"), Set.of("opendata-core"));
         checkPom(root.resolve("opendata-launcher/pom.xml"),
-                Set.of("opendata-api", "opendata-core", "opendata-plugins"));
+                Set.of("opendata-api", "opendata-core", "opendata-plugins"), Set.of());
+    }
+
+    /**
+     * Verifies that the startup-only launcher contains no Java tests or JUnit dependency.
+     * @throws IOException if the launcher cannot be inspected
+     */
+    @Test
+    void launcherDoesNotOwnTests() throws IOException {
+        var launcher = repositoryRoot().resolve("opendata-launcher");
+        var testSources = launcher.resolve("src/test/java");
+        if (Files.isDirectory(testSources)) {
+            try (var files = Files.walk(testSources)) {
+                assertFalse(files.anyMatch(path -> path.toString().endsWith(".java")));
+            }
+        }
+        assertFalse(Files.readString(launcher.resolve("pom.xml")).contains("org.junit.jupiter"));
     }
 
     /**
@@ -344,13 +361,16 @@ class ModuleBoundariesTest {
      *
      * @param pom POM file to inspect
      * @param allowed permitted internal Maven artifacts
+     * @param testOnly extra internal artifacts allowed only in test scope
      * @throws IOException when the POM cannot be read
      */
-    private static void checkPom( Path pom, Set<String> allowed) throws IOException {
+    private static void checkPom(Path pom, Set<String> allowed, Set<String> testOnly) throws IOException {
         var matcher = DEPENDENCY.matcher(Files.readString(pom));
         while (matcher.find()) {
             var dependency = matcher.group(1);
-            assertTrue(allowed.contains(dependency), pom + " declares forbidden dependency " + dependency);
+            var testScoped = TEST_SCOPE.matcher(matcher.group(2)).find();
+            assertTrue(allowed.contains(dependency) || (testScoped && testOnly.contains(dependency)),
+                    pom + " declares forbidden dependency " + dependency);
         }
     }
 
@@ -376,7 +396,7 @@ class ModuleBoundariesTest {
     }
 
     /**
-     * Finds the reactor root from an IDE or the Maven launcher project directory.
+     * Finds the reactor root from an IDE or the Maven Core project directory.
      *
      * @return project root containing all Maven modules
      */

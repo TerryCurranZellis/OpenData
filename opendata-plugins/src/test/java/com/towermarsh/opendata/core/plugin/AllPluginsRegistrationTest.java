@@ -13,12 +13,12 @@ import org.junit.jupiter.api.Test;
 /**
  * Integration checks for packaged plugin registrars and their SQL resources.
  *
- * <p>This test runs in the executable launcher where all provider JARs and
- * their registration resources are present.</p>
+ * <p>This integration test runs in Plugins, where the provider implementations and
+ * registration resources are present alongside the test-only Core dependency.</p>
  *
  * @author Terry Curran
  * @since 4.0.0
- * @version 4.4.0
+ * @version 4.5.1
  */
 class AllPluginsRegistrationTest {
 

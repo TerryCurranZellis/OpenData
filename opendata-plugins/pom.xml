@@ -17,6 +17,23 @@
         <mockito.agent.argLine>${mockito.startup.agent}</mockito.agent.argLine>
     </properties>
     <dependencies>
+        <!-- Real provider/framework integration tests only; no production Core dependency. -->
+        <dependency>
+            <groupId>com.towermarsh</groupId>
+            <artifactId>opendata-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Ofgem integration tests construct workbook fixtures directly. -->
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>com.towermarsh</groupId>
             <artifactId>opendata-api</artifactId>

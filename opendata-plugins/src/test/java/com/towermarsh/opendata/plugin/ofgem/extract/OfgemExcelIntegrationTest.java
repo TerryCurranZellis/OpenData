@@ -3,13 +3,12 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.launcher;
+package com.towermarsh.opendata.plugin.ofgem.extract;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapWorkbookData;
-import com.towermarsh.opendata.plugin.ofgem.extract.OfgemPriceCapWorkbookExtractor;
 import com.towermarsh.opendata.parser.ExcelDataParser;
 import java.io.OutputStream;
 import java.math.BigDecimal;
@@ -24,6 +23,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
+ * Verifies Ofgem workbook extraction using the real Core Excel parser.
  * @author Terry Curran
  * @version 4.5.1
  */
