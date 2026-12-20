@@ -16,17 +16,35 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <maven.compiler.release>24</maven.compiler.release>
-        <commons-io.version>2.22.0</commons-io.version>
+        <!-- JavaFX -->
+        <javafx.version>27.0.1.1</javafx.version>
+
+        <!-- Apache Commons -->
+        <commons-cli.version>1.11.0</commons-cli.version>
         <commons-codec.version>1.23.0</commons-codec.version>
+        <commons-csv.version>1.14.1</commons-csv.version>
+        <commons-dbcp2.version>2.14.0</commons-dbcp2.version>
+        <commons-io.version>2.22.0</commons-io.version>
+        <commons-pool2.version>2.13.1</commons-pool2.version>
+
+        <!-- Document, HTML and JSON processing -->
+        <jackson.version>2.23.0</jackson.version>
+        <jackson-annotations.version>2.23</jackson-annotations.version>
         <jsoup.version>1.24.1</jsoup.version>
+        <pdfbox.version>3.0.8</pdfbox.version>
+        <poi.version>6.0.0</poi.version>
+
+        <!-- Database and logging -->
+        <mssql-jdbc.version>14.1.0.jre11-preview</mssql-jdbc.version>
+        <log4j.version>2.26.1</log4j.version>
+
+        <!-- Testing and code quality -->
         <junit.version>6.1.3</junit.version>
         <mockito.version>5.25.0</mockito.version>
-        <!-- Modules using Mockito opt in to its startup agent; JaCoCo adds its own agent. -->
-        <argLine></argLine>
-        <mockito.agent.argLine></mockito.agent.argLine>
-        <mockito.startup.agent>-javaagent:"${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar"</mockito.startup.agent>
-        <log4j.version>2.26.1</log4j.version>
+        <spotbugs-annotations.version>4.10.5</spotbugs-annotations.version>
         <checkstyle.version>10.26.1</checkstyle.version>
+
+        <!-- Maven build and reporting plugins -->
         <maven.resources.plugin.version>3.5.0</maven.resources.plugin.version>
         <maven.jar.plugin.version>3.5.1</maven.jar.plugin.version>
         <maven.compiler.plugin.version>3.16.0</maven.compiler.plugin.version>
@@ -34,11 +52,18 @@
         <maven.checkstyle.plugin.version>3.6.0</maven.checkstyle.plugin.version>
         <spotbugs.plugin.version>4.10.5.0</spotbugs.plugin.version>
         <javadoc.plugin.version>3.12.0</javadoc.plugin.version>
-        <opendata.javadoc.doclint>none</opendata.javadoc.doclint>
-        <opendata.javadoc.failOnWarnings>false</opendata.javadoc.failOnWarnings>
         <maven.enforcer.plugin.version>3.7.0</maven.enforcer.plugin.version>
         <jacoco.plugin.version>0.8.16</jacoco.plugin.version>
         <dependency.plugin.version>3.11.0</dependency.plugin.version>
+        <javafx-maven-plugin.version>0.0.8</javafx-maven-plugin.version>
+        <exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
+
+        <!-- Modules using Mockito opt in to its startup agent; JaCoCo adds its own agent. -->
+        <argLine></argLine>
+        <mockito.agent.argLine></mockito.agent.argLine>
+        <mockito.startup.agent>-javaagent:"${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar"</mockito.startup.agent>
+        <opendata.javadoc.doclint>none</opendata.javadoc.doclint>
+        <opendata.javadoc.failOnWarnings>false</opendata.javadoc.failOnWarnings>
         <quality.failOnViolation>true</quality.failOnViolation>
     </properties>
 
@@ -69,7 +94,7 @@
             <dependency>
                 <groupId>com.github.spotbugs</groupId>
                 <artifactId>spotbugs-annotations</artifactId>
-                <version>4.10.5</version>
+                <version>${spotbugs-annotations.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.logging.log4j</groupId>
@@ -94,37 +119,37 @@
             <dependency>
                 <groupId>org.apache.commons</groupId>
                 <artifactId>commons-csv</artifactId>
-                <version>1.14.1</version>
+                <version>${commons-csv.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.fasterxml.jackson.core</groupId>
                 <artifactId>jackson-databind</artifactId>
-                <version>2.23.0</version>
+                <version>${jackson.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.fasterxml.jackson.core</groupId>
                 <artifactId>jackson-core</artifactId>
-                <version>2.23.0</version>
+                <version>${jackson.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.fasterxml.jackson.core</groupId>
                 <artifactId>jackson-annotations</artifactId>
-                <version>2.23</version>
+                <version>${jackson-annotations.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.poi</groupId>
                 <artifactId>poi-ooxml</artifactId>
-                <version>6.0.0</version>
+                <version>${poi.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.poi</groupId>
                 <artifactId>poi</artifactId>
-                <version>6.0.0</version>
+                <version>${poi.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.pdfbox</groupId>
                 <artifactId>pdfbox</artifactId>
-                <version>3.0.8</version>
+                <version>${pdfbox.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.junit.jupiter</groupId>

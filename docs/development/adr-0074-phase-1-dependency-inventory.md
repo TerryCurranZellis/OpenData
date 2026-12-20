@@ -4,7 +4,7 @@
 |---|---|
 | Date | 2026-12-20 |
 | Baseline commit | `463f0cc9337828c89346d95a960c69d0ccb47ec6` |
-| Status | Static and resolved baseline reviewed; Phase 2 approval pending |
+| Status | Phase 1 complete; Phase 2 approved |
 | Maven coordinates | 4.5.0 |
 | Java compiler release | 24 |
 | Complete build | JDK 27 |
@@ -278,4 +278,4 @@ committed.
 - [x] Evidence-collection script added and successfully executed by owner.
 - [x] Clean JDK 27 baseline build and resolved evidence collected.
 - [x] Review supplied application conflict paths and observed lifecycle tools; minimum-runtime validation and isolated plugin checks remain later gates.
-- [ ] Approve Phase 2 mappings; no unintended dependency upgrades.
+- [x] Owner approved proceeding with Phase 2 on 20 December 2026; no library upgrades authorised. See [Phase 2 record](adr-0074-phase-2-version-properties.md).

@@ -2,7 +2,7 @@
 
 | Attribute | Value |
 |---|---|
-| Status | Accepted; Phase 1 baseline reviewed, Phase 2 approval pending |
+| Status | Accepted; Phase 2 implemented, local validation pending |
 | Date | 2026-12-20 |
 | Project | OpenData |
 | Baseline | Maven coordinates 4.5.0; maintenance 4.5.1 |
@@ -118,5 +118,6 @@ maintenance but requires resolved evidence and runtime testing.
 - [ADR-0060 — Module-local verification](ADR-0060-module-local-build-verification.md)
 - [ADR-0071 — Module simplification](ADR-0071-module-simplification-and-generic-framework-services.md)
 - [Phase 1 inventory](../development/adr-0074-phase-1-dependency-inventory.md)
+- [Phase 2 version properties](../development/adr-0074-phase-2-version-properties.md)
 - [Dependency management](../development/dependency-management.md)
 - [Dependency and attribution management](../governance/dependency-and-attribution-management.md)

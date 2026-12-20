@@ -59,6 +59,7 @@
     "decisions/ADR-0073-uk-data-centre-electricity-data-and-deferred-analysis.md",
     "decisions/ADR-0074-centralised-maven-dependency-and-build-plugin-version-management.md",
     "development/adr-0074-phase-1-dependency-inventory.md",
+    "development/adr-0074-phase-2-version-properties.md",
     "development/shared-values-inventory-4.5.0.md",
     "development/test-ownership-4.5.0.md",
     "release/Release-4.5.0.md",
