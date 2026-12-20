@@ -1,7 +1,7 @@
 # Collecting data
 
 **Document ID:** USER-END-005  
-**Version:** 4.0.0 (documentation); applies to OpenData 4.5.0  
+**Version:** 4.0.0 (documentation); applies to OpenData 4.5.1  
 **Status:** Release candidate — screenshots and walkthrough acceptance pending  
 **Baseline date:** 7 December 2026
 
@@ -22,7 +22,7 @@ Before starting, make sure you have completed initialisation, checked the stored
 
 1. In the main window clear other selections, then tick `ofgem` in **Selected**.
 2. Confirm that it is enabled.
-3. Choose **Execute > Dry-run**.
+3. Choose **Execute > Dry-run**, click the Dry-run toolbar button or press **Alt+Y**.
 4. Check that the confirmation lists only `ofgem` and explains that provider data will not be written.
 5. Select **OK** to begin, or **Cancel** to abandon the operation.
 
@@ -73,7 +73,7 @@ Counts and exact meanings vary by provider. A skipped row is not automatically a
 Proceed only if the Dry-run succeeded, the settings are correct and you have permission to write to the target database.
 
 1. Select only the same enabled Ofgem plugin.
-2. Choose **Execute > Execute**.
+2. Choose **Execute > Execute**, click the Execute (Process) toolbar button or press **Alt+P**.
 3. Read the confirmation. It warns that persistent data may be inserted or updated.
 4. Select **OK** if you intend to store the data.
 
