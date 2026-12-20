@@ -12,7 +12,7 @@ import java.util.List;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.5.1
  */
 public enum HttpTimeoutProperty {
 
@@ -27,6 +27,11 @@ public enum HttpTimeoutProperty {
     private final Duration defaultValue;
     private final List<String> keys;
 
+    /**
+     * Associates a canonical timeout with its default and accepted property keys.
+     * @param defaultValue default timeout
+     * @param keys canonical and legacy property keys in resolution order
+     */
     HttpTimeoutProperty(Duration defaultValue, String... keys) {
         this.defaultValue = defaultValue;
         this.keys = List.of(keys);
