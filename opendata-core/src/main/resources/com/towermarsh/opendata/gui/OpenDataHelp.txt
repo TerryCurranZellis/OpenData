@@ -9,12 +9,13 @@ Using the graphical interface
 • Enable (Alt+E), Disable (Alt+D) and Unregister (Alt+U) operate on the plugins checked in the Selected column.
 • Plugin Detail shows the stored configuration for one checked plugin. Sensitive values are hidden.
 • Logs opens the current OpenData application log in a scrollable window.
-• Settings shows the effective application configuration without exposing passwords.
+• Settings (Alt+S) opens Configuration Management; sensitive values are protected.
+• Exit (Alt+X) closes OpenData.
 • Execute (Alt+P) runs the checked enabled plugins in the background and displays the live OpenData log while they run.
 • Dry-run (Alt+Y) executes the checked enabled plugins without provider database writes or generic run-audit rows and displays the same live log window.
 • The execution window cannot be closed until processing has completed, after which the Close button becomes available.
 
-Select plugins by checking the Selected box in the main table. The lower-right status reports how many plugins are checked.
+Select plugins by checking the Selected box in the main table. Press Alt+A or choose Edit > Select All to check every displayed plugin, including disabled plugins. Pressing Alt+A again leaves all plugins selected. Use the header checkbox to clear the selection. The lower-right status reports how many plugins are checked.
 
 The toolbar pairs are Unregister/Register, Disable/Enable and Dry-run/Execute, from left to right.
 Press F1 in the main window or click the blue question-mark icon to open Help.
