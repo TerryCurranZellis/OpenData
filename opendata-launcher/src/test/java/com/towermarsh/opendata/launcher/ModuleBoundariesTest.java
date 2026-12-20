@@ -42,12 +42,12 @@ class ModuleBoundariesTest {
         checkPom(root.resolve("opendata-api/pom.xml"),
                 Set.of("opendata-core", "opendata-common", "opendata-launcher"), true);
         checkPom(root.resolve("opendata-common/pom.xml"),
-                Set.of("opendata-core", "opendata-launcher"), true);
+                Set.of("opendata-api", "opendata-core", "opendata-launcher"), true);
         checkPom(root.resolve("opendata-core/pom.xml"),
                 Set.of("opendata-common", "opendata-launcher"), true);
 
         checkPom(root.resolve("opendata-plugins/pom.xml"),
-                Set.of("opendata-core", "opendata-launcher"), false);
+                Set.of("opendata-common", "opendata-core", "opendata-launcher"), false);
     }
 
     /**
@@ -222,6 +222,24 @@ class ModuleBoundariesTest {
                     assertFalse(content.contains(".rollback("), () -> "Duplicate transaction rollback: " + source);
                 }
             }
+        }
+    }
+
+    /** Verifies foundational utilities have a single API owner and Common contains no Java source. */
+    @Test
+    void foundationalUtilitiesBelongToApi() throws IOException {
+        var root = repositoryRoot();
+        var api = root.resolve("opendata-api/src/main/java/com/towermarsh/opendata/foundation");
+        for (var name : List.of("DateTimeParsers", "FileOperations")) {
+            assertTrue(Files.isRegularFile(api.resolve(name + ".java")));
+        }
+        try (var sources = Files.walk(root.resolve("opendata-common/src/main/java"))) {
+            assertFalse(sources.anyMatch(path -> path.toString().endsWith(".java")),
+                    "Common must contain no production Java source after P7-C09A");
+        }
+        for (var module : List.of("opendata-api", "opendata-core", "opendata-plugins")) {
+            checkImports(root.resolve(module + "/src/main/java"),
+                    "import com.towermarsh.opendata.util.");
         }
     }
 

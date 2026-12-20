@@ -217,8 +217,13 @@ API `CsvParserService`, `CsvParserOptions` and `DataRow` contracts (4.5.1).
 Core `CsvDataParser` owns the single Commons CSV engine; Common `CsvRecordReader`
 and `CsvFields` have been retired. The caller supplies aliases, conversion and
 filtering rules; the service owns reading and resource closure.
-`FileOperations.listFiles` filters and orders regular
-files, and `countFiles` supports diagnostics. `DataValues.requireValue`
+API `FileOperations.listFiles` filters and orders regular
+files, `listEntries` supports directory scanning, and `countFiles` supports diagnostics.
+`moveCompleted` centralises atomic replacement with fallback or no-overwrite publication,
+`deleteTree` removes caller-owned staging trees, and `moveAll` preserves archive semantics.
+The same API package owns `DateTimeParsers` for date/time conversion and formatting.
+Use strict ISO helpers at configuration and protocol boundaries and explicit provider
+formatters for source-specific inputs. `DataValues.requireValue`
 validates non-null typed values; `requireUnique` accepts a caller-provided key
 set and checked exception factory. `JdbcUpsertExecutor.executePrepared` preserves
 update-then-insert semantics, one transaction and dry-run isolation;
@@ -231,7 +236,7 @@ to zero. Provider-specific SQL and date/business-key mappings remain local.
 
 
 ## Phase 6.1h consolidation (4.5.0)
-Common FileOperations replaces FileArchives and PathDigestSupport; API HttpRequests.applyHeaders replaces Common HttpRequestHeaders; PluginPropertyType owns conversion functions for declared configuration types. SqlNames shares bounded SQL identifier validation while setup preserves its stricter leading-letter policy. No defaults or module edges changed. Verification and generated Javadoc refresh pending.
+FileOperations (originally Common, relocated to API in 4.5.1) replaces FileArchives and PathDigestSupport; API HttpRequests.applyHeaders replaces Common HttpRequestHeaders; PluginPropertyType owns conversion functions for declared configuration types. SqlNames shares bounded SQL identifier validation while setup preserves its stricter leading-letter policy. No defaults or module edges changed. Verification and generated Javadoc refresh pending.
 
 
 ## Batch 6.2 update (4.5.0)

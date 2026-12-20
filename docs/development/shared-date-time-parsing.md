@@ -1,6 +1,6 @@
 # Shared date/time parsing utilities
 
-The `opendata-common` Maven module provides `com.towermarsh.opendata.util.DateTimeParsers` for reusable parsing and formatting. `opendata-api` stays focused on plugin interfaces and records; plugins must not depend on `opendata-core`.
+Since 4.5.1 (P7-C09A), `opendata-api` owns `com.towermarsh.opendata.foundation.DateTimeParsers`. It is the shared date/time conversion utility for API, Core and providers. Plugins must not depend on `opendata-core`.
 
 ## Supported local dates
 
@@ -18,7 +18,7 @@ Abbreviated month names are **case-insensitive and English-locale-specific**. A 
 ## API examples
 
 ```java
-import com.towermarsh.opendata.util.DateTimeParsers;
+import com.towermarsh.opendata.foundation.DateTimeParsers;
 import java.time.LocalDate;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
@@ -36,11 +36,11 @@ LocalDate special = DateTimeParsers.parseDate("12/31/2023", List.of(us));
 
 `parseInstant` accepts an ISO instant, an ISO offset timestamp, or a local ISO timestamp (space or `T` separator). **Local timestamps with no offset are interpreted as UTC**, matching existing NESO behaviour. Use explicit offset timestamps for sources in local time zones.
 
-The deprecated `NesoCsv.parseDate` and `NesoCsv.parseInstant` wrappers are removed in 4.5.0; Electricity Demand/Supply transforms already call `DateTimeParsers` directly. Generic parsing is available through `DateTimeParsers.parse(text, query, formatters)`, for example `DateTimeParsers.parse("12:30", java.time.LocalTime::from, List.of(DateTimeFormatter.ISO_LOCAL_TIME))`. The existing date and instant convenience methods retain their contracts. Other plugins can migrate incrementally once their specific date conventions are verified.
+The deprecated `NesoCsv.parseDate` and `NesoCsv.parseInstant` wrappers are removed in 4.5.0; Electricity Demand/Supply transforms already call `DateTimeParsers` directly. Generic parsing is available through `DateTimeParsers.parse(text, query, formatters)`, for example `DateTimeParsers.parse("12:30", java.time.LocalTime::from, List.of(DateTimeFormatter.ISO_LOCAL_TIME))`. The existing date and instant convenience methods retain their contracts. Core, API configuration and provider callers use the shared utility. The ISO-only methods `parseIsoDate`, `parseIsoTime`, `parseIsoDateTime` and `parseIsoInstant` preserve the original strict syntax and whitespace behaviour. `parseYearMonth` accepts the Ofgem source formatter, and `parseHttpDate` implements the RFC 1123 protocol format. The generic `format` method accepts an explicit temporal formatter. Named `formatDate`, `formatInstant`, `formatLogTimestamp`, `formatStartupTimestamp` and `formatLastRun` methods retain the existing external and display formats. Use explicit time zones where required; no blanket local-to-UTC conversion is performed.
 
 ## Maven dependency and rebuild
 
-The electricity support module adds the already-managed `opendata-common` dependency. Any new provider using the utilities should also declare `opendata-common` as a Maven dependency.
+Providers use their existing `opendata-api` dependency. No Common dependency is necessary.
 
 From the OpenData repository root:
 
@@ -48,7 +48,7 @@ From the OpenData repository root:
 mvn clean verify
 ```
 
-If using a packaged application, replace/rebuild all runtime JARs together so `opendata-common` and `opendata-plugins` are from the same build. Run the unit tests and a demand-plugin dry run after deploying.
+If using a packaged application, replace/rebuild all runtime JARs together so the API, Core and provider JARs are from the same build. Run the unit tests and a demand-plugin dry run after deploying.
 
 ## Octopus bill dates (4.5.0)
 

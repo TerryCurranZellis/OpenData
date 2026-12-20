@@ -10,20 +10,7 @@
     <artifactId>opendata-common</artifactId>
     <packaging>jar</packaging>
     <name>OpenData Common</name>
-    <description>Shared JDK-only date/time and file utilities pending ADR-0071 retirement.</description>
-    <dependencies>
-        <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter-api</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <!-- Service-loaded by Surefire to execute JUnit Jupiter tests. -->
-        <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter-engine</artifactId>
-            <scope>test</scope>
-        </dependency>
-    </dependencies>
+    <description>Empty compatibility module pending removal in ADR-0071 P7-C09B.</description>
     <build>
         <plugins>
             <plugin>
@@ -68,12 +55,6 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-dependency-plugin</artifactId>
-                <configuration>
-                    <ignoredUnusedDeclaredDependencies>
-                        <!-- JUnit engine is discovered via ServiceLoader, not imports. -->
-                        <ignoredUnusedDeclaredDependency>org.junit.jupiter:junit-jupiter-engine</ignoredUnusedDeclaredDependency>
-                    </ignoredUnusedDeclaredDependencies>
-                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

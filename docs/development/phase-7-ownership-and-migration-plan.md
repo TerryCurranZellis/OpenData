@@ -38,7 +38,7 @@ PluginPropertyValues was already moved to API during the prior consolidation. Do
 
 ## Source-confirmed implementation candidates
 
-Implementation status: P7-C01 through P7-C08 owner confirmed ready to proceed; P7-C09 implemented for 4.5.1, acceptance pending. See [SQL scripts](phase-7-p7-c08-sql-script-implementation.md) and [transactions](phase-7-p7-c09-jdbc-transaction-implementation.md). Other proposals remain open.
+Implementation status: P7-C01 through P7-C08 accepted; P7-C09 implemented with dependency correction; P7-C09A implemented for 4.5.1, acceptance pending. [Foundational utilities](phase-7-p7-c09a-foundational-utilities.md) completes the previously deferred Phase 7.1 relocation. P7-C09B retires the empty Common module before P7-C10 and P7-C11.
 
 | ID | Current implementations and consumers | Decision |
 |---|---|---|
@@ -51,6 +51,8 @@ Implementation status: P7-C01 through P7-C08 owner confirmed ready to proceed; P
 | P7-C07 | Common AbstractJdbcUpsertAdapter and JdbcUpsertExecutor, Core configuration snapshot/initialisation and provider repositories use prepared query/update patterns | Consolidate compatible resource/binding mechanics via JdbcQueries and update helper; retain SQL, generated keys, locks, affected-row validation |
 | P7-C08 | Common SqlScriptExecutor and Core SqlServerInitialiser execute batches via API SqlBatchParser | Share execution of compatible batches, preserve bootstrap administrative connection and error semantics |
 | P7-C09 | Common transaction primitives and OpenMeteoRepository explicit commit; Core configuration and provider transactions require further detailed inspection | Verify nesting, isolation, auto-commit, rollback, cleanup and connection ownership before consolidation |
+| P7-C09A | Relocate DateTimeParsers and FileOperations to API foundation; migrate shared conversion and filesystem callers | Preserve formats, source policies, file ownership and tests |
+| P7-C09B | Retire empty Common reactor module and runtime/packaging references | After C09A validation |
 | P7-C10 | Octopus family PdfTextExtractor already shares PDFBox text extraction | No proven duplicate PDF engine; consider Core service only when justified, preserve bill-specific parsing |
 | P7-C11 | API DataValues, API PluginPropertyValues and Core configuration validation facades | Reuse primitive validation; retain distinct missing-value, property default and diagnostic semantics |
 
