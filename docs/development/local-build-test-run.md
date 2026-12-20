@@ -53,7 +53,7 @@ Run the executable `opendata-launcher` classpath with:
 Main class: com.towermarsh.opendata.OpenData
 Project: opendata-launcher
 Working directory: repository root
-Classpath: launcher runtime dependencies (Core, Common and providers)
+Classpath: launcher runtime dependencies (Core, API and providers)
 ```
 
 From a Maven terminal, first install reactor modules, then run the

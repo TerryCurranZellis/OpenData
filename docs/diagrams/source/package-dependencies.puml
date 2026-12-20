@@ -7,13 +7,9 @@ top to bottom direction
 [OpenDataLauncher (JAR)] as Launcher
 [opendata-core (JAR)] as Core
 [opendata-plugins (JAR)] as Plugins
-[opendata-common (JAR)] as Common
 [opendata-api (JAR)] as Api
 Launcher --> Core : assembly
-Launcher --> Common : runtime
 Launcher --> Plugins : runtime
 Core --> Api : compile
 Plugins --> Api : compile
-Plugins --> Common : compile
-Common --> Api : compile
 @enduml

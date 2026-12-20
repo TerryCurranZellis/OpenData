@@ -1,7 +1,7 @@
 # Package Structure
 
 **Document ID:** ARCH-004  
-**Version:** 4.0.0  
+**Version:** 4.5.1  
 **Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
 **Minimum Java version:** 24
@@ -15,10 +15,9 @@
 | `opendata-api` | `config.model` | Immutable endpoint, property and configuration contracts |
 | `opendata-api` | `database` | JDBC resource contract, database exceptions and `SqlBatchParser` |
 | `opendata-api` | `exception` | Shared checked application, plugin and validation exceptions |
-| `opendata-api` | `foundation` | Validation rules, duration formatting, cause messages and discovery normalisation |
+| `opendata-api` | `foundation` | Validation, date/time and duration formatting, file operations, cause messages and discovery normalisation |
+| `opendata-api` | `parsing`, `transport`, `validation` | Typed parser, HTTP/discovery and validation contracts |
 | `opendata-api` | `plugin` | `OpenDataPlugin`, `PluginRegistrar`, descriptor, metrics, context and log scope |
-| `opendata-common` | `common.database`, `common.database.jdbc`, `common.csv` | Reusable provider database helpers and compatibility adapters |
-| `opendata-common` | `download.strategy`, `util`, `validation`, `common.logging` | Provider-oriented parsing, download, validation and compatibility helpers |
 | `opendata-core` | `app`, `cli`, root entry point | Application entry and CLI policy |
 | `opendata-core` | `config`, `core.database`, `core.plugin` | Runtime configuration, SQL Server and execution infrastructure |
 | `opendata-core` | `setup`, `gui` | First-run provisioning and JavaFX presentation |

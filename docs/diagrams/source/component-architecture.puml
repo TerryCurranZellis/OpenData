@@ -24,16 +24,13 @@ package "opendata-core" {
 package "opendata-api" {
   [OpenDataPlugin / PluginRegistrar] as Contracts
   [DatabaseResourceManager] as DbContract
-}
-package "opendata-common" {
-  [JDBC helpers and provider support] as Support
+  [JDBC helpers and foundational utilities] as Support
 }
 database "SQL Server OpenData" as Sql
 folder "config/application.properties" as Config
 
 Launcher --> Main : provides runtime classpath
 Launcher --> Providers : provides provider classes/resources
-Launcher --> Support : supplies helpers
 Main --> Cli
 Main --> Gui
 Main --> Registry
@@ -48,6 +45,7 @@ Coordinator --> Factory : resolve classes from configuration
 Factory --> Contracts : instantiate by API interface
 Providers --> Contracts : implement
 Providers --> Support : reuse
+Main --> Support : reuse
 Registry --> Resource
 Resource --> DbContract : implement
 Resource --> Sql

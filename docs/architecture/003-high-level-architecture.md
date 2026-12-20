@@ -1,7 +1,7 @@
 # High-Level Architecture
 
 **Document ID:** ARCH-003  
-**Version:** 4.0.0  
+**Version:** 4.5.1  
 **Status:** Current module boundaries as refactored for 4.1.0  
 **Baseline date:** 10 November 2026  
 **Minimum Java version:** 24
@@ -16,13 +16,11 @@ one consolidated provider JAR and explicit compile-time dependency boundaries.
 | Module | Responsibility | Internal dependencies |
 |---|---|---|
 | `opendata-api` | Plugin, configuration and database interfaces; shared exception contracts and dependency-free helpers | None |
-| `opendata-common` | JDBC helpers, provider-facing download strategies and legacy utility adapters | API |
 | `opendata-core` | JavaFX/CLI, first-run setup, plugin registry, execution coordination, SQL Server resources and logging | API only |
-| `opendata-plugins` | One JAR for six providers and electricity/Octopus support packages | API, Common |
-| `opendata-launcher` | POM-only application classpath and integration tests requiring packaged plugins | Core, Common, provider implementations |
+| `opendata-plugins` | One JAR for six providers and electricity/Octopus support packages | API only |
+| `opendata-launcher` | Executable launcher JAR and application classpath and integration tests requiring packaged plugins | Core, provider implementations (API transitively) |
 
-No Core compilation or Maven runtime dependency points to Common or any
-provider plugin. The launcher owns assembly, so Core remains provider-neutral.
+No Core compilation or Maven runtime dependency points to any provider plugin. The launcher owns assembly, so Core remains provider-neutral.
 
 ## Principal components
 

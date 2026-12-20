@@ -4,7 +4,6 @@ title OpenData Repository Structure
 * OpenData/
 ** opendata-api/
 ** opendata-core/
-** opendata-common/
 ** opendata-plugins/
 *** src/main/java
 *** src/main/resources

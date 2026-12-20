@@ -10,8 +10,7 @@ command-line entry point.
 
 | Module | Responsibility |
 |---|---|
-| `opendata-api` | Shared plugin contracts, immutable configuration records, database interfaces, exception hierarchy and dependency-free validation/formatting |
-| `opendata-common` | Provider-oriented JDBC helpers, compatibility utilities and reusable download-support strategies |
+| `opendata-api` | Shared plugin contracts, immutable configuration records, database interfaces, exception hierarchy and JDK-only validation, formatting, filesystem and JDBC helpers, parsing and transport contracts |
 | `opendata-core` | JavaFX/CLI, first-run setup, execution orchestration, SQL Server infrastructure; depends on API only |
 | `opendata-plugins` | Single JAR containing all six independently executable plugins and provider-family support |
 | `opendata-launcher` | Executable launcher JAR and runtime assembly; owns packaged-plugin integration tests |
@@ -19,9 +18,10 @@ command-line entry point.
 All six providers (Ofgem, OpenMeteo, Octopus, Octopus Adjustment, Electric Demand
 and Electric Supply) share the `opendata-plugins` Maven project and a single
 classpath catalogue, but remain independently selectable. Octopus and electricity
-share family-specific packages. The four framework/provider JARs are API, Common, Core and
-Plugins; `opendata-launcher` is a launcher JAR and integration-test module.
-Core depends on API only, not Common or provider implementations.
+share family-specific packages. The four reactor modules are API, Core, Plugins and Launcher. The former Common module
+was retired in ADR-0071 P7-C09B; reusable JDK-only helpers belong to API and shared
+third-party service implementations belong to Core. Core and Plugins depend on API,
+not on each other. Launcher assembles the runtime and integration tests.
 
 ## New in version 4: first-run configuration
 
@@ -91,8 +91,8 @@ mvn -Dquality.failOnViolation=true clean verify
 
 The earlier module-boundary migration is documented in the
 [4.1.0 module-boundary review](docs/architecture/031-module-boundaries-4.1-review.md).
-The current Maven reactor includes `opendata-launcher` and isolates Core from Common
-and provider implementations. The checked-in Core POM selects JavaFX 27; verify
+The current Maven reactor includes `opendata-launcher` and isolates Core from
+provider implementations. The checked-in Core POM selects JavaFX 27; verify
 runtime support and GUI acceptance with the actual release JDK before distribution.
 
 For first-time users, see the [OpenData User Guide](docs/end-user-guide/README.md).

@@ -50,7 +50,7 @@ Audit --> Database
 Setup --> Database
 Registry --> Database
 note bottom of Coordinator
-Providers use shared API/Common contracts and JDBC support.
+Providers use shared API contracts and JDBC support.
 Maven dependency direction is shown separately.
 end note
 @enduml

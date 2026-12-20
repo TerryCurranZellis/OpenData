@@ -13,19 +13,15 @@ package "opendata-core (JAR)" {
   component "ReflectionPluginFactory" as Factory
 }
 component "opendata-api (JAR)" as API
-component "opendata-common (JAR)" as Common
 component "opendata-plugins (JAR)" as Plugins
 Operator --> Launcher : CLI or GUI
 Launcher --> Core : delegate arguments unchanged
-Launcher ..> Common : runtime dependency
 Launcher ..> Plugins : runtime dependency
 Core --> Entry
 Entry --> Factory : selected plugin
 Factory ..> Plugins : context class loader
 Core ..> API : compile
-Common ..> API : compile
 Plugins ..> API : compile
-Plugins ..> Common : compile
 note right of Launcher
 Runtime dependencies must be available.
 Launcher is not a self-contained fat JAR.

@@ -1,7 +1,7 @@
 # Dependency Management
 
 **Document ID:** DEV-DEPENDENCY-001  
-**Version:** 4.0.0  
+**Version:** 4.5.1  
 **Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
 **Minimum Java version:** 24
@@ -18,27 +18,23 @@ notices when the dependency set changes.
 ## Module dependency rules
 
 - `opendata-api` must not depend on sibling OpenData modules.
-- `opendata-common` may depend on `opendata-api` but not on Core or providers.
-- Provider projects depend on `opendata-api`, `opendata-common`, and only the
-  API/Common and external libraries they use.
+- Provider projects depend on `opendata-api` and only the external libraries they use.
 - `opendata-core` depends on `opendata-api` only; it may not declare a
-  runtime or compile dependency on Common or provider implementations.
-- `opendata-launcher` assembles Core, Common and the consolidated Plugins runtime JAR.
+  runtime or compile dependency on provider implementations or Launcher.
+- `opendata-launcher` assembles Core, API and the consolidated Plugins runtime JAR.
 
-Keep shared contracts and Core-facing validation in `opendata-api`, provider
-implementation helpers in `opendata-common`, provider code in its own package under `opendata-plugins`,
-and application/runtime orchestration, registry, and execution infrastructure
-in `opendata-core`.
+Keep shared contracts and JDK-only utilities in `opendata-api`, provider code in its own package under `opendata-plugins`, and shared library-backed services, application/runtime orchestration, registry and execution infrastructure in `opendata-core`.
 
 ## Current runtime dependencies
 
 | Dependency | Primary module | Purpose |
 |---|---|---|
 | Apache Commons CLI | `opendata-core` | Command-line parsing |
-| Jackson Databind | `opendata-core`, `opendata-plugins` | Generic JSON parsing and provider response handling |
-| Apache Commons CSV | `opendata-core`, `opendata-common`, `opendata-plugins` | Standards-compliant CSV parsing |
-| Jsoup | `opendata-common` | Static HTML link discovery support |
-| Apache POI OOXML | `opendata-core`, `opendata-plugins` | XLS and XLSX workbook parsing |
+| Jackson Databind | `opendata-core` | Generic JSON parsing |
+| Jackson Annotations | `opendata-plugins` | Provider response model mapping |
+| Apache Commons CSV | `opendata-core` | Standards-compliant CSV parsing |
+| Jsoup | `opendata-core` | Static HTML link discovery support |
+| Apache POI OOXML | `opendata-core` | XLS and XLSX workbook parsing |
 | Apache Commons DBCP | `opendata-core` | JDBC connection pooling |
 | Microsoft JDBC Driver | `opendata-core` | SQL Server access |
 | Apache PDFBox | `opendata-plugins` | Octopus Energy PDF text extraction |
