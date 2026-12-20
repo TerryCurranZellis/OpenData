@@ -97,7 +97,7 @@ working database merely to simulate an error.
 
 Recapture the main-window, first-run and after-execute images using the revised
 toolbar. Verify the left-to-right action pairs, the correct icons and tooltip
-shortcuts, all six Alt accelerators, F1 and the normal Help button, and the
+shortcuts, all nine Alt accelerators (including Alt+X, Alt+S and Alt+A; verify repeated Alt+A and disabled/empty-table behaviour), F1 and the normal Help button, and the
 existing selection/confirmation/disablement rules. The existing screenshot
 filenames are unchanged; do not replace placeholders with invented UI captures.
 
