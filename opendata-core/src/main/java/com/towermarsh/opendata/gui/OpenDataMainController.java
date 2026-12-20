@@ -28,6 +28,7 @@ import javafx.scene.control.MenuItem;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.CheckBoxTableCell;
+import javafx.scene.input.KeyCombination;
 import javafx.stage.Window;
 
 /**
@@ -40,7 +41,7 @@ import javafx.stage.Window;
  *
  * @author Terry Curran
  * @since 3.3.0
- * @version 4.5.0
+ * @version 4.5.1
  */
 public final class OpenDataMainController {
 
@@ -109,6 +110,9 @@ public final class OpenDataMainController {
 
     @FXML
     private MenuItem dryRunMenuItem;
+
+    @FXML
+    private MenuItem helpMenuItem;
 
     @FXML
     private Button registerButton;
@@ -188,10 +192,26 @@ public final class OpenDataMainController {
     }
 
     /**
+     * Assigns main-window shortcuts to the same menu actions as the toolbar.
+     * Menu item disablement prevents shortcuts from bypassing task-state guards.
+     * F1 uses the existing Help action and Windows CHM/JavaFX fallback.
+     */
+    private void configureAccelerators() {
+        unregisterMenuItem.setAccelerator(KeyCombination.keyCombination("Alt+U"));
+        registerMenuItem.setAccelerator(KeyCombination.keyCombination("Alt+R"));
+        disableMenuItem.setAccelerator(KeyCombination.keyCombination("Alt+D"));
+        enableMenuItem.setAccelerator(KeyCombination.keyCombination("Alt+E"));
+        dryRunMenuItem.setAccelerator(KeyCombination.keyCombination("Alt+Y"));
+        executeMenuItem.setAccelerator(KeyCombination.keyCombination("Alt+P"));
+        helpMenuItem.setAccelerator(KeyCombination.keyCombination("F1"));
+    }
+
+    /**
      * Configures the main page once the FXML has been loaded.
      */
     @FXML
     private void initialize() {
+        configureAccelerators();
         pluginTable.setEditable(true);
         pluginTable.setColumnResizePolicy(
         TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
