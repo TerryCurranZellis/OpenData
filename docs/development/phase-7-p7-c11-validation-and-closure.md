@@ -66,7 +66,9 @@ exercise significant password whitespace and identifier rules.
 
 The main toolbar and related menus now place Unregister before Register,
 Disable before Enable, and Dry-run before Execute. Main-window accelerators
-are Alt+U/R/D/E/Y/P and F1. They invoke existing menu actions, preserving
+are Alt+X/S/A/U/R/D/E/Y/P and F1. Alt+A uses the shared bulk-selection
+helper via Edit > Select All, is idempotent and follows the header checkbox's
+disabled state. They invoke existing menu actions, preserving
 confirmation and disablement behaviour. An original blue/white Help icon
 replaces the existing PNG. The user guide, GUI architecture, ADR-0051,
 built-in help and screenshot plan have been updated. The headless resource
