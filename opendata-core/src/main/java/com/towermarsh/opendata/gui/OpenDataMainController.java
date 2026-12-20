@@ -27,6 +27,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.Tooltip;
 import javafx.scene.control.cell.CheckBoxTableCell;
 import javafx.scene.input.KeyCombination;
 import javafx.stage.Window;
@@ -89,6 +90,15 @@ public final class OpenDataMainController {
 
     @FXML
     private Label tablePlaceholderLabel;
+
+    @FXML
+    private MenuItem settingsMenuItem;
+
+    @FXML
+    private MenuItem exitMenuItem;
+
+    @FXML
+    private MenuItem selectAllMenuItem;
 
     @FXML
     private MenuItem registerMenuItem;
@@ -192,11 +202,14 @@ public final class OpenDataMainController {
     }
 
     /**
-     * Assigns main-window shortcuts to the same menu actions as the toolbar.
+     * Assigns main-window shortcuts to the existing menu, toolbar and selection actions.
      * Menu item disablement prevents shortcuts from bypassing task-state guards.
      * F1 uses the existing Help action and Windows CHM/JavaFX fallback.
      */
     private void configureAccelerators() {
+        exitMenuItem.setAccelerator(KeyCombination.keyCombination("Alt+X"));
+        settingsMenuItem.setAccelerator(KeyCombination.keyCombination("Alt+S"));
+        selectAllMenuItem.setAccelerator(KeyCombination.keyCombination("Alt+A"));
         unregisterMenuItem.setAccelerator(KeyCombination.keyCombination("Alt+U"));
         registerMenuItem.setAccelerator(KeyCombination.keyCombination("Alt+R"));
         disableMenuItem.setAccelerator(KeyCombination.keyCombination("Alt+D"));
@@ -233,14 +246,34 @@ public final class OpenDataMainController {
     private void configureSelectAllCheckBox() {
         selectAllCheckBox.setAllowIndeterminate(false);
         selectAllCheckBox.setFocusTraversable(false);
-        selectAllCheckBox.setOnAction(event -> {
-            if (updatingSelectAllState) {
-                return;
-            }
-            PluginSelectionSupport.setAllSelected(pluginTable.getItems(), selectAllCheckBox.isSelected());
-            updateSelectionCount();
-        });
+        selectAllCheckBox.setAccessibleText("Select or clear all plugins");
+        selectAllCheckBox.setTooltip(new Tooltip("Select or clear all plugins (Alt+A selects all)"));
+        selectAllMenuItem.disableProperty().bind(selectAllCheckBox.disableProperty());
+        selectAllCheckBox.setOnAction(event -> applyBulkSelection(selectAllCheckBox.isSelected()));
         selectedColumn.setGraphic(selectAllCheckBox);
+    }
+
+    /**
+     * Selects every displayed plugin without toggling an existing full selection.
+     * Used by Edit > Select All and its Alt+A accelerator.
+     */
+    @FXML
+    private void onSelectAll() {
+        applyBulkSelection(true);
+    }
+
+    /**
+     * Applies a shared bulk selection for the header checkbox and Select All menu.
+     * Does nothing while selection is disabled or the header state is being refreshed.
+     *
+     * @param selected whether to select or clear all displayed plugins
+     */
+    private void applyBulkSelection(boolean selected) {
+        if (updatingSelectAllState || selectAllCheckBox.isDisabled()) {
+            return;
+        }
+        PluginSelectionSupport.setAllSelected(pluginTable.getItems(), selected);
+        updateSelectionCount();
     }
 
     /**
