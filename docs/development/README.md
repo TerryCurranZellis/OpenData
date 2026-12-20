@@ -1,7 +1,7 @@
 # Developer Documentation
 
 **Document ID:** DEV-INDEX-001  
-**Version:** 4.0.0  
+**Version:** 4.5.1  
 **Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
 **Minimum Java version:** 24
@@ -14,10 +14,10 @@
 - Current development JDK: 26.
 - Current development IDE: Apache NetBeans 31.
 - Maven: 3.9 or later.
-- OpenData is one Maven reactor with `opendata-api`, `opendata-common`,
+- OpenData is one Maven reactor with `opendata-api`,
   `opendata-core`, `opendata-plugins` and a separate executable
   `opendata-launcher` module. The launcher assembles the consolidated provider JAR
-  without making Core depend on Common or provider implementations.
+  without making Core depend on provider implementations. Common has been retired.
 
 ## Start here
 

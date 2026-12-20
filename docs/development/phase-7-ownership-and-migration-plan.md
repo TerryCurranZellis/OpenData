@@ -38,7 +38,7 @@ PluginPropertyValues was already moved to API during the prior consolidation. Do
 
 ## Source-confirmed implementation candidates
 
-Implementation status: P7-C01 through P7-C08 accepted; P7-C09 implemented with dependency correction; P7-C09A implemented for 4.5.1, acceptance pending. [Foundational utilities](phase-7-p7-c09a-foundational-utilities.md) completes the previously deferred Phase 7.1 relocation. P7-C09B retires the empty Common module before P7-C10 and P7-C11.
+Implementation status: P7-C01 through P7-C09A accepted for continuation; P7-C09B implemented for 4.5.1, acceptance pending. [Foundational utilities](phase-7-p7-c09a-foundational-utilities.md) completes Phase 7.1; [Common retirement](phase-7-p7-c09b-common-retirement.md) implements Phase 7.10 ahead of P7-C10/P7-C11. Full regression and generated-document reconciliation remain open.
 
 | ID | Current implementations and consumers | Decision |
 |---|---|---|
@@ -68,7 +68,7 @@ Plugin execution stage methods (initialise/extract/transform/load/finalise), des
 - Design HTTP download versus in-memory response access separately; CKAN and OpenMeteo need response bodies, and HTTP retry must not accidentally retry non-idempotent requests or leak streams.
 - Parser contract: List<T> as primary return, mapper for tabular rows, typed JSON document binding plus list support. Specify missing/blank values, row numbering, ordering, filtering, aliases, error context, encoding, Excel options and null handling. Preserve dry-run and provenance. No reflection-only CSV mapping requirement.
 - JDBC: preserve caller-owned connection lifetime, bounded batches, count overflow, SUCCESS_NO_INFO/EXECUTE_FAILED, transaction boundaries, isolation and checked exception translation.
-- Before each relocation run whole-repository reference checks including resources, scripts, build, Javadoc configuration and module boundary tests. Keep provider tests with providers and implementation tests with their new owner. Delete Common only after zero active consumers and full reactor/packaging validation.
+- Before each relocation run whole-repository reference checks including resources, scripts, build, Javadoc configuration and module boundary tests. Keep provider tests with providers and implementation tests with their new owner. Common retired after owner validation of C09A and static build/packaging review; full reactor/packaging validation remains the C09B acceptance gate.
 - Phase 7.11 regenerate Javadoc rather than manually edit generated files; reconcile active documentation and historical ADR status. Live SQL Server and provider regression remain owner validation gates.
 
 ## Review/approval

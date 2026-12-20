@@ -2,7 +2,7 @@
 
 | Attribute | Value |
 |---|---|
-| Status | Accepted; implementation pending |
+| Status | Accepted; module retirement implemented, acceptance pending |
 | Date | 2026-12-19 |
 | Project | OpenData |
 | Baseline | 4.5.0 |
@@ -95,13 +95,17 @@ treated as final from illustrative examples.
 | 7.7 | Consolidate JDBC execution and transaction mechanics |
 | 7.8 | Migrate remaining plugin consumers and verify behavioural parity |
 | 7.9 | Remove redundant classes, packages and dependencies |
-| 7.10 | Remove opendata-common from reactor, launcher and packaging |
+| 7.10 | Remove opendata-common from reactor, launcher and packaging (P7-C09B implemented; local verification pending) |
 | 7.11 | Full regression, acceptance, Javadoc, diagrams and documentation reconciliation |
 
 Each implementation batch must be independently buildable and reviewable.
 Use the existing Maven/JDK baseline and quality gates; retain module-owned
 tests and update architecture checks as responsibilities change. No schema
 or release version change is authorised by this ADR alone.
+
+## Implementation progress (20 December 2026)
+
+P7-C09A relocated the remaining foundational classes and tests. The owner confirmed that the code works. P7-C09B removes the empty Common module from the reactor, launcher dependencies and release collection. The module boundary tests enforce the four-module architecture. PDF and validation consolidation (P7-C10/P7-C11), full build and live regression, and generated documentation reconciliation remain outstanding. Earlier ADRs and baseline inventories retain their historical wording.
 
 ## 6. Acceptance criteria
 

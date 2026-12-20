@@ -32,7 +32,7 @@ This decision applies to:
 - Constructor parameters  
 - Lambda expression parameters
 - Test method parameters
-- All modules: core, plugins, common, API, examples, and templates
+- All current modules: Core, Plugins, API and Launcher; also examples and templates
 
 This decision explicitly does NOT affect:
 - Class field declarations (`private final String field;` remains valid)

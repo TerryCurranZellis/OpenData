@@ -1,11 +1,11 @@
 /**
  * OpenData application, JavaFX presentation, execution and first-run setup.
- * Depends on API contracts, not on Common or provider implementation modules.
- * Provider JARs and Common are assembled by the executable launcher.
+ * Depends on API contracts, not on provider implementation modules.
+ * Provider JARs are assembled by the executable launcher.
  *
  * @author Terry Curran
  * @since 4.0.0
- * @version 4.5.0
+ * @version 4.5.1
  */
 module com.towermarsh.opendata.core {
     requires com.towermarsh.opendata.api;
