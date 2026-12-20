@@ -3,7 +3,9 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.common.database.jdbc;
+package com.towermarsh.opendata.core.database;
+
+import com.towermarsh.opendata.database.JdbcTransactionTemplate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -27,7 +29,7 @@ import org.mockito.InOrder;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.5.0
+ * @version 4.5.1
  */
 class JdbcTransactionTemplateTest {
 
@@ -81,13 +83,13 @@ class JdbcTransactionTemplateTest {
     }
 
     /**
-     * A runtime cleanup failure must not prevent restoring the connection's
-     * original auto-commit mode after a successful commit.
+     * A failed cleanup aborts the unsafe session after a successful commit.
+     * It must not cause a second commit or a rollback of committed work.
      *
      * @throws SQLException if mock setup fails
      */
     @Test
-    void restoresAutoCommitWhenCleanupThrowsUncheckedException() throws SQLException {
+    void abortsWhenCleanupThrowsUncheckedException() throws SQLException {
         DatabaseResourceManager database = mock(DatabaseResourceManager.class);
         Connection connection = mock(Connection.class);
         when(database.getConnection()).thenReturn(connection);
@@ -107,18 +109,18 @@ class JdbcTransactionTemplateTest {
         InOrder order = inOrder(connection);
         order.verify(connection).setAutoCommit(false);
         order.verify(connection).commit();
-        order.verify(connection).setAutoCommit(true);
+        order.verify(connection).abort(org.mockito.ArgumentMatchers.any());
         order.verify(connection).close();
+        verify(connection, never()).setAutoCommit(true);
     }
 
     /**
-     * Rollback and unchecked cleanup errors are suppressed on the primary
-     * database failure so the original cause remains diagnosable.
+     * A failed rollback prevents cleanup and auto-commit restoration.
      *
      * @throws SQLException if mock setup fails
      */
     @Test
-    void preservesOriginalSqlFailureWhenCleanupAlsoFails() throws SQLException {
+    void skipsCleanupWhenRollbackFails() throws SQLException {
         DatabaseResourceManager database = mock(DatabaseResourceManager.class);
         Connection connection = mock(Connection.class);
         when(database.getConnection()).thenReturn(connection);
@@ -137,10 +139,10 @@ class JdbcTransactionTemplateTest {
                         }));
 
         assertSame(original, thrown.getCause());
-        assertEquals(2, original.getSuppressed().length);
+        assertEquals(1, original.getSuppressed().length);
         assertSame(rollbackFailure, original.getSuppressed()[0]);
-        assertSame(cleanupFailure, original.getSuppressed()[1]);
-        verify(connection).setAutoCommit(true);
+        verify(connection).abort(org.mockito.ArgumentMatchers.any());
+        verify(connection, never()).setAutoCommit(true);
         verify(connection).close();
     }
 
@@ -170,7 +172,8 @@ class JdbcTransactionTemplateTest {
         assertSame(original, thrown);
         assertTrue(java.util.Arrays.asList(original.getSuppressed()).contains(cleanupFailure));
         verify(connection).rollback();
-        verify(connection).setAutoCommit(true);
+        verify(connection).abort(org.mockito.ArgumentMatchers.any());
+        verify(connection, never()).setAutoCommit(true);
     }
 
 
@@ -194,7 +197,8 @@ class JdbcTransactionTemplateTest {
 
         assertSame(original, thrown.getCause());
         assertSame(rollbackFailure, original.getSuppressed()[0]);
-        verify(connection).setAutoCommit(true);
+        verify(connection).abort(org.mockito.ArgumentMatchers.any());
+        verify(connection, never()).setAutoCommit(true);
         verify(connection).close();
     }
 }

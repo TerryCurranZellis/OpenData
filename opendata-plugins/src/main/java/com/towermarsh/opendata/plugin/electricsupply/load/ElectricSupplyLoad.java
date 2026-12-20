@@ -5,7 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.electricsupply.load;
 
-import com.towermarsh.opendata.common.database.jdbc.JdbcUpsertExecutor;
+import com.towermarsh.opendata.database.JdbcUpsertExecutor;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
 import com.towermarsh.opendata.plugin.electricsupply.transform.GenerationMixRecord;
@@ -19,7 +19,7 @@ import java.util.logging.Logger;
  * in one transaction. A dry run reports the records as skipped and writes nothing.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
 public class ElectricSupplyLoad {
 

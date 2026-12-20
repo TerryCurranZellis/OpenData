@@ -5,7 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.openmeteo.load;
 
-import com.towermarsh.opendata.common.database.jdbc.PersistenceResult;
+import com.towermarsh.opendata.database.PersistenceResult;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -40,7 +40,7 @@ import org.junit.jupiter.api.Test;
  * Tests Open-Meteo integration with the shared JDBC transaction and batch helpers.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  * @since 2.0.0
  */
 class OpenMeteoRepositoryTest {

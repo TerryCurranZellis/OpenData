@@ -16,12 +16,12 @@
  *
  * <h2>Records</h2>
  * <ul>
- * <li>{@link com.towermarsh.opendata.plugin.octopusadjustment.load.com.towermarsh.opendata.common.database.jdbc.PersistenceResult}
+ * <li>{@link com.towermarsh.opendata.database.PersistenceResult}
  * &mdash; Insert, update and skip counts.</li>
  * </ul>
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  * @since 3.1.0
  */
 package com.towermarsh.opendata.plugin.octopusadjustment.load;

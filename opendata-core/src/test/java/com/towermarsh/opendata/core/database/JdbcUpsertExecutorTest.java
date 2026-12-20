@@ -3,7 +3,9 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.common.database.jdbc;
+package com.towermarsh.opendata.core.database;
+
+import com.towermarsh.opendata.database.JdbcUpsertExecutor;
 
 import com.towermarsh.opendata.database.JdbcUpsertAdapter;
 

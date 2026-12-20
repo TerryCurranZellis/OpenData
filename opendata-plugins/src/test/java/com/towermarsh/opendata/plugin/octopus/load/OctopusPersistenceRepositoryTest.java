@@ -5,7 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.octopus.load;
 
-import com.towermarsh.opendata.common.database.jdbc.PersistenceResult;
+import com.towermarsh.opendata.database.PersistenceResult;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -38,7 +38,7 @@ import org.junit.jupiter.api.Test;
  * Tests Octopus integration with the shared transaction and upsert framework.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  * @since 2.0.0
  */
 class OctopusPersistenceRepositoryTest {

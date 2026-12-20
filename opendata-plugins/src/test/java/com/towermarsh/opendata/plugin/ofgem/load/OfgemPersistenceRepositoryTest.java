@@ -5,7 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.ofgem.load;
 
-import com.towermarsh.opendata.common.database.jdbc.PersistenceResult;
+import com.towermarsh.opendata.database.PersistenceResult;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyString;

@@ -2,7 +2,9 @@
  * Copyright © 2026 Terry Curran
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.common.database.jdbc;
+package com.towermarsh.opendata.core.database;
+
+import com.towermarsh.opendata.database.JdbcUpsertResult;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -11,7 +13,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Regression coverage for JdbcUpsertResult.
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
 class JdbcUpsertResultTest {
     /** Checks addition and overflow rejection. */

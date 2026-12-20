@@ -5,13 +5,13 @@
  */
 package com.towermarsh.opendata.plugin.ofgem.load;
 
-import com.towermarsh.opendata.common.database.jdbc.PersistenceResult;
+import com.towermarsh.opendata.database.PersistenceResult;
 
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.database.JdbcQueries;
 import com.towermarsh.opendata.database.JdbcBatchExecutor;
-import com.towermarsh.opendata.common.database.jdbc.JdbcTransactionTemplate;
+import com.towermarsh.opendata.database.JdbcTransactionTemplate;
 import com.towermarsh.opendata.transport.ResolvedDownload;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapLevel;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapPeriod;

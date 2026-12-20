@@ -17,10 +17,10 @@
  *
  * <h2>Records</h2>
  * <ul>
- * <li>{@link com.towermarsh.opendata.common.database.jdbc.PersistenceResult} &mdash; results of loading the octopus data</li>
+ * <li>{@link com.towermarsh.opendata.database.PersistenceResult} &mdash; results of loading the octopus data</li>
  * </ul>
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
 package com.towermarsh.opendata.plugin.octopus.load;

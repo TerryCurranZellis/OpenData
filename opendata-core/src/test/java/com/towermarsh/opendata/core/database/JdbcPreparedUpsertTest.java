@@ -2,7 +2,9 @@
  * Copyright © 2026 Terry Curran
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.common.database.jdbc;
+package com.towermarsh.opendata.core.database;
+
+import com.towermarsh.opendata.database.JdbcUpsertExecutor;
 
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
@@ -35,7 +37,7 @@ import static org.mockito.Mockito.when;
  *
  * @author Terry Curran
  * @since 4.4.0
- * @version 4.4.0
+ * @version 4.5.1
  */
 class JdbcPreparedUpsertTest {
 

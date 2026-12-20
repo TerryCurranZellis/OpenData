@@ -5,12 +5,12 @@
  */
 package com.towermarsh.opendata.plugin.openmeteo.load;
 
-import com.towermarsh.opendata.common.database.jdbc.PersistenceResult;
+import com.towermarsh.opendata.database.PersistenceResult;
 
 import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.database.JdbcBatchExecutor;
 import com.towermarsh.opendata.database.JdbcQueries;
-import com.towermarsh.opendata.common.database.jdbc.JdbcTransactionTemplate;
+import com.towermarsh.opendata.database.JdbcTransactionTemplate;
 import com.towermarsh.opendata.plugin.openmeteo.OpenMeteoConfiguration;
 import com.towermarsh.opendata.plugin.openmeteo.transform.DailyWeatherRecord;
 import com.towermarsh.opendata.foundation.SqlNames;
@@ -406,7 +406,7 @@ public final class OpenMeteoRepository {
             failure = combine(failure, exception);
         }
         try {
-            if (!connection.getAutoCommit()) {
+            if (failure == null && !connection.getAutoCommit()) {
                 connection.commit();
             }
         } catch (SQLException exception) {
