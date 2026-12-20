@@ -3,11 +3,12 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.util;
+package com.towermarsh.opendata.foundation;
 
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Files;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
@@ -21,10 +22,10 @@ import java.util.function.Function;
 import java.util.Objects;
 
 /**
- * Shared filesystem listing, filename, digest and archive operations for plugin sources.
+ * Shared filesystem listing, filename, digest, publication and archive operations.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  * @since 4.5.0
  */
 public final class FileOperations {
@@ -83,9 +84,7 @@ public final class FileOperations {
             Path directory,
             Predicate<? super Path> filter,
             Comparator<? super Path> order) throws IOException {
-        try (var files = Files.list(directory)) {
-            return files.filter(Files::isRegularFile).filter(filter).sorted(order).toList();
-        }
+        return listEntries(directory, path -> Files.isRegularFile(path) && filter.test(path), order);
     }
 
     /**
@@ -138,6 +137,82 @@ public final class FileOperations {
                 throw new IOException("Archive filename must be a single file name.");
             }
             Files.move(sourcePath.apply(source), directory.resolve(relative), StandardCopyOption.REPLACE_EXISTING);
+        }
+    }
+    /**
+     * Lists regular files in encounter order, without imposing a sort.
+     * @param directory source directory
+     * @param filter candidate selection rule
+     * @return unmodifiable list of matching files
+     * @throws IOException if the directory cannot be read
+     */
+    public static List<Path> listFiles(Path directory, Predicate<? super Path> filter) throws IOException {
+        return listEntries(directory, path -> Files.isRegularFile(path) && filter.test(path));
+    }
+
+    /**
+     * Lists matching directory entries in encounter order, including directories if selected.
+     * @param directory source directory
+     * @param filter candidate selection rule
+     * @return unmodifiable list
+     * @throws IOException if the directory cannot be read
+     */
+    public static List<Path> listEntries(Path directory, Predicate<? super Path> filter) throws IOException {
+        try (var entries = Files.list(directory)) {
+            return entries.filter(filter).toList();
+        }
+    }
+
+    /**
+     * Lists matching directory entries in the specified order.
+     * @param directory source directory
+     * @param filter candidate selection rule
+     * @param order processing order
+     * @return unmodifiable list
+     * @throws IOException if the directory cannot be read
+     */
+    public static List<Path> listEntries(Path directory, Predicate<? super Path> filter,
+            Comparator<? super Path> order) throws IOException {
+        try (var entries = Files.list(directory)) {
+            return entries.filter(filter).sorted(order).toList();
+        }
+    }
+
+    /**
+     * Publishes a completed staging path, optionally replacing its destination.
+     * Overwrite-enabled moves attempt atomic replacement with a non-atomic fallback.
+     * Non-overwriting moves never request ATOMIC_MOVE because existing-target
+     * behaviour is implementation-specific. The caller owns staging cleanup.
+     * @param source completed staging path
+     * @param destination final path
+     * @param overwrite whether replacement is permitted
+     * @throws IOException if moving fails
+     */
+    public static void moveCompleted(Path source, Path destination, boolean overwrite) throws IOException {
+        if (!overwrite) {
+            Files.move(source, destination);
+            return;
+        }
+        try {
+            Files.move(source, destination, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } catch (AtomicMoveNotSupportedException exception) {
+            Files.move(source, destination, StandardCopyOption.REPLACE_EXISTING);
+        }
+    }
+
+    /**
+     * Removes a caller-owned temporary tree in child-before-parent order.
+     * Symbolic links are not followed. Failure stops further deletion.
+     * @param directory caller-owned staging directory
+     * @throws IOException if listing or deletion fails
+     */
+    public static void deleteTree(Path directory) throws IOException {
+        List<Path> paths;
+        try (var stream = Files.walk(directory)) {
+            paths = stream.sorted(Comparator.reverseOrder()).toList();
+        }
+        for (var path : paths) {
+            Files.deleteIfExists(path);
         }
     }
 }

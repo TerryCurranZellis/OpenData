@@ -7,6 +7,7 @@ package com.towermarsh.opendata.validation;
 
 import com.towermarsh.opendata.foundation.HttpRetryPolicy;
 import com.towermarsh.opendata.foundation.DataValues;
+import com.towermarsh.opendata.foundation.DateTimeParsers;
 import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.config.model.PluginPropertyDefinition;
@@ -27,7 +28,7 @@ import java.util.Optional;
  * property value so that sensitive configuration is not accidentally logged.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
 public final class PluginPropertyValues {
 
@@ -196,7 +197,7 @@ public final class PluginPropertyValues {
      * @return parsed date
      */
     public LocalDate requiredDate(String name) {
-        return parseRequired(name, LocalDate::parse, "an ISO date in yyyy-MM-dd form");
+        return parseRequired(name, DateTimeParsers::parseIsoDate, "an ISO date in yyyy-MM-dd form");
     }
 
     /**
@@ -206,7 +207,7 @@ public final class PluginPropertyValues {
      * @return optional parsed date
      */
     public Optional<LocalDate> optionalDate(String name) {
-        return parseOptional(name, LocalDate::parse, "an ISO date in yyyy-MM-dd form");
+        return parseOptional(name, DateTimeParsers::parseIsoDate, "an ISO date in yyyy-MM-dd form");
     }
 
     /**
@@ -217,7 +218,7 @@ public final class PluginPropertyValues {
      * @since 4.5.0
      */
     public LocalTime requiredTime(String name) {
-        return parseRequired(name, LocalTime::parse, "an ISO local time");
+        return parseRequired(name, DateTimeParsers::parseIsoTime, "an ISO local time");
     }
 
     /**
@@ -228,7 +229,7 @@ public final class PluginPropertyValues {
      * @since 4.5.0
      */
     public Optional<LocalTime> optionalTime(String name) {
-        return parseOptional(name, LocalTime::parse, "an ISO local time");
+        return parseOptional(name, DateTimeParsers::parseIsoTime, "an ISO local time");
     }
 
     /**
@@ -239,7 +240,7 @@ public final class PluginPropertyValues {
      * @since 4.5.0
      */
     public LocalDateTime requiredDateTime(String name) {
-        return parseRequired(name, LocalDateTime::parse, "an ISO local date-time");
+        return parseRequired(name, DateTimeParsers::parseIsoDateTime, "an ISO local date-time");
     }
 
     /**
@@ -250,7 +251,7 @@ public final class PluginPropertyValues {
      * @since 4.5.0
      */
     public Optional<LocalDateTime> optionalDateTime(String name) {
-        return parseOptional(name, LocalDateTime::parse, "an ISO local date-time");
+        return parseOptional(name, DateTimeParsers::parseIsoDateTime, "an ISO local date-time");
     }
 
     /**

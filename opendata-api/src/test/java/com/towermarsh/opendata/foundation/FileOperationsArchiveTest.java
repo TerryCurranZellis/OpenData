@@ -2,7 +2,7 @@
  * Copyright © 2026 Terry Curran
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.util;
+package com.towermarsh.opendata.foundation;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Tests shared source-file archiving.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
 class FileOperationsArchiveTest {
 
@@ -59,5 +59,29 @@ class FileOperationsArchiveTest {
             assertTrue(Files.exists(source));
         }
         assertFalse(Files.exists(directory.resolve("outside.pdf")));
+    }
+    /** Checks publication preserves a pre-existing file unless replacement is enabled. */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void publishesCompletedPaths() throws IOException {
+        var staging = Files.writeString(directory.resolve("staging.part"), "new");
+        var target = Files.writeString(directory.resolve("final.txt"), "old");
+        assertThrows(IOException.class, () -> FileOperations.moveCompleted(staging, target, false));
+        assertEquals("old", Files.readString(target));
+        assertTrue(Files.exists(staging));
+        FileOperations.moveCompleted(staging, target, true);
+        assertFalse(Files.exists(staging));
+        assertEquals("new", Files.readString(target));
+    }
+
+    /** Checks deletion is limited to the supplied staging tree. */
+    @Test
+    void deletesOnlyStagingTree() throws IOException {
+        var staging = Files.createDirectories(directory.resolve("staging/nested"));
+        Files.writeString(staging.resolve("data.txt"), "data");
+        var retained = Files.writeString(directory.resolve("retained.txt"), "keep");
+        FileOperations.deleteTree(staging.getParent());
+        assertFalse(Files.exists(staging.getParent()));
+        assertEquals("keep", Files.readString(retained));
     }
 }

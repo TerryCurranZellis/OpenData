@@ -3,24 +3,29 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.util;
+package com.towermarsh.opendata.foundation;
 
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.YearMonth;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
+import java.time.temporal.TemporalAccessor;
 import java.time.temporal.TemporalQuery;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
 /**
- * Common date and timestamp parsing for OpenData providers.
+ * Shared date, time and timestamp parsing and formatting for OpenData.
  *
  * <p>
  * Built-in local-date formats are ISO ({@code 2023-01-01}), UK numeric
@@ -35,7 +40,7 @@ import java.util.Objects;
  * dates are rejected rather than silently corrected.</p>
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
 public final class DateTimeParsers {
 
@@ -54,6 +59,11 @@ public final class DateTimeParsers {
                     .toFormatter(Locale.ENGLISH)
                     .withResolverStyle(ResolverStyle.STRICT)
     );
+
+    private static final DateTimeFormatter LOG_TIMESTAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    private static final DateTimeFormatter STARTUP_TIMESTAMP = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+    private static final DateTimeFormatter LAST_RUN_TIMESTAMP =
+            DateTimeFormatter.ofPattern("dd MMM yyyy HH:mm", Locale.UK);
 
     /**
      * Creates a date time parsers instance.
@@ -106,6 +116,15 @@ public final class DateTimeParsers {
         return parse(text, query, formatters, "Unsupported or invalid temporal value: ");
     }
 
+    /**
+     * Tries the accepted formats in order, retaining the last parse failure.
+     * @param <T> result type
+     * @param text temporal text
+     * @param query temporal result query
+     * @param formatters ordered accepted formats
+     * @param errorPrefix diagnostic prefix
+     * @return parsed value
+     */
     private static <T> T parse(String text, TemporalQuery<T> query,
             List<DateTimeFormatter> formatters, String errorPrefix) {
         var value = Objects.requireNonNull(text, "text").trim();
@@ -163,8 +182,7 @@ public final class DateTimeParsers {
      * @return ISO date text
      */
     public static String formatDate(LocalDate date) {
-        return DateTimeFormatter.ISO_LOCAL_DATE.format(
-                Objects.requireNonNull(date, "date"));
+        return formatDate(date, DateTimeFormatter.ISO_LOCAL_DATE);
     }
 
     /**
@@ -176,7 +194,107 @@ public final class DateTimeParsers {
      */
     public static String formatDate(
             LocalDate date, DateTimeFormatter formatter) {
-        return Objects.requireNonNull(formatter, "formatter")
-                .format(Objects.requireNonNull(date, "date"));
+        return format(Objects.requireNonNull(date, "date"), formatter);
+    }
+    /**
+     * Parses an ISO local date only, without trimming or accepting alternate formats.
+     * @param text ISO date text
+     * @return parsed date
+     */
+    public static LocalDate parseIsoDate(String text) {
+        return LocalDate.parse(text);
+    }
+
+    /**
+     * Parses an ISO local time only, without trimming.
+     * @param text ISO time text
+     * @return parsed time
+     */
+    public static LocalTime parseIsoTime(String text) {
+        return LocalTime.parse(text);
+    }
+
+    /**
+     * Parses an ISO local date-time only, without trimming or assigning a zone.
+     * @param text ISO date-time text
+     * @return parsed date-time
+     */
+    public static LocalDateTime parseIsoDateTime(String text) {
+        return LocalDateTime.parse(text);
+    }
+
+    /**
+     * Parses an ISO instant without the flexible local-timestamp fallback.
+     * @param text ISO instant text
+     * @return parsed instant
+     */
+    public static Instant parseIsoInstant(String text) {
+        return Instant.parse(text);
+    }
+
+    /**
+     * Parses a year-month using the caller's exact formatter and whitespace policy.
+     * @param text month text
+     * @param formatter accepted formatter
+     * @return parsed year-month
+     */
+    public static YearMonth parseYearMonth(String text, DateTimeFormatter formatter) {
+        return YearMonth.parse(text, formatter);
+    }
+
+    /**
+     * Parses an HTTP date using the RFC 1123 format.
+     * @param text HTTP date text
+     * @return parsed zoned timestamp
+     */
+    public static ZonedDateTime parseHttpDate(String text) {
+        return ZonedDateTime.parse(text, DateTimeFormatter.RFC_1123_DATE_TIME);
+    }
+
+    /**
+     * Formats any supported temporal value using the caller's formatter.
+     * @param value temporal value
+     * @param formatter output format
+     * @return formatted text
+     */
+    public static String format(TemporalAccessor value, DateTimeFormatter formatter) {
+        return Objects.requireNonNull(formatter, "formatter").format(Objects.requireNonNull(value, "value"));
+    }
+
+    /**
+     * Formats an instant using the existing ISO UTC representation.
+     * @param instant instant to format
+     * @return ISO instant text
+     */
+    public static String formatInstant(Instant instant) {
+        return format(instant, DateTimeFormatter.ISO_INSTANT);
+    }
+
+    /**
+     * Formats a log timestamp in the supplied display zone.
+     * @param instant event timestamp
+     * @param zone display zone
+     * @return timestamp in yyyy-MM-dd HH:mm form
+     */
+    public static String formatLogTimestamp(Instant instant, ZoneId zone) {
+        return format(instant, LOG_TIMESTAMP.withZone(Objects.requireNonNull(zone, "zone")));
+    }
+
+    /**
+     * Formats a local startup timestamp for a log filename.
+     * @param timestamp local startup time
+     * @return timestamp in yyyyMMddHHmmss form
+     */
+    public static String formatStartupTimestamp(LocalDateTime timestamp) {
+        return format(timestamp, STARTUP_TIMESTAMP);
+    }
+
+    /**
+     * Formats the GUI's last-run timestamp in its existing UK display format.
+     * @param timestamp zoned display timestamp
+     * @return timestamp in dd MMM yyyy HH:mm form
+     */
+    public static String formatLastRun(ZonedDateTime timestamp) {
+        return format(timestamp, LAST_RUN_TIMESTAMP);
     }
 }

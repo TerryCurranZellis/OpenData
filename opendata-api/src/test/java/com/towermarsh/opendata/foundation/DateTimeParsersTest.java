@@ -2,7 +2,7 @@
  * Copyright © 2026 Terry Curran
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.util;
+package com.towermarsh.opendata.foundation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies shared date/time conversions across providers.
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
 class DateTimeParsersTest {
 
@@ -109,5 +109,31 @@ class DateTimeParsersTest {
                 () -> DateTimeParsers.parse("2025-01-01", null, formats));
         assertThrows(IllegalArgumentException.class,
                 () -> DateTimeParsers.parse("2025-01-01", LocalDate::from, List.of()));
+    }
+    /** Verifies strict ISO entry points do not broaden configuration acceptance. */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void preservesStrictIsoPolicies() {
+        assertEquals(LocalDate.of(2026, 12, 20), DateTimeParsers.parseIsoDate("2026-12-20"));
+        assertEquals(java.time.LocalTime.of(10, 46), DateTimeParsers.parseIsoTime("10:46"));
+        assertEquals(java.time.LocalDateTime.of(2026, 12, 20, 10, 46),
+                DateTimeParsers.parseIsoDateTime("2026-12-20T10:46"));
+        assertThrows(DateTimeParseException.class, () -> DateTimeParsers.parseIsoDate("20/12/2026"));
+        assertThrows(DateTimeParseException.class, () -> DateTimeParsers.parseIsoDate(" 2026-12-20 "));
+        assertThrows(DateTimeParseException.class, () -> DateTimeParsers.parseIsoInstant("2026-12-20T10:46:00"));
+    }
+
+    /** Verifies existing log, GUI and external timestamp representations. */
+    @Test
+    void formatsExistingTimestampPolicies() {
+        var instant = Instant.parse("2026-07-01T09:08:07.123Z");
+        var london = java.time.ZoneId.of("Europe/London");
+        assertEquals("2026-07-01 10:08", DateTimeParsers.formatLogTimestamp(instant, london));
+        assertEquals("01 Jul 2026 10:08", DateTimeParsers.formatLastRun(instant.atZone(london)));
+        assertEquals("20260701100807", DateTimeParsers.formatStartupTimestamp(instant.atZone(london).toLocalDateTime()));
+        assertEquals(instant.toString(), DateTimeParsers.formatInstant(instant));
+        assertEquals(instant, DateTimeParsers.parseIsoInstant(DateTimeParsers.formatInstant(instant)));
+        assertEquals(Instant.parse("2026-07-01T09:08:07Z"),
+                DateTimeParsers.parseHttpDate("Wed, 1 Jul 2026 09:08:07 GMT").toInstant());
     }
 }

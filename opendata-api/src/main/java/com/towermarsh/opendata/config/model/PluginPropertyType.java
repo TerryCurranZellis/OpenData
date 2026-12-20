@@ -6,19 +6,17 @@
 package com.towermarsh.opendata.config.model;
 
 import com.towermarsh.opendata.foundation.DataValues;
+import com.towermarsh.opendata.foundation.DateTimeParsers;
 import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.time.Duration;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.function.Function;
 
 /**
  * Declared type of a plugin-specific configuration property.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
 public enum PluginPropertyType {
 
@@ -65,17 +63,17 @@ public enum PluginPropertyType {
     /**
      * ISO-8601 local date (yyyy-MM-dd).
      */
-    DATE(LocalDate::parse),
+    DATE(DateTimeParsers::parseIsoDate),
     
     /**
      * ISO-8601 local time, without an offset.
      */
-    TIME(LocalTime::parse),
+    TIME(DateTimeParsers::parseIsoTime),
     
     /**
      * ISO-8601 local date and time, without an offset.
      */
-    DATETIME(LocalDateTime::parse);
+    DATETIME(DateTimeParsers::parseIsoDateTime);
 
     private final Function<String, ?> parser;
 
