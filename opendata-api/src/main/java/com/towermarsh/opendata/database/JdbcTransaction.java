@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.common.database.jdbc;
+package com.towermarsh.opendata.database;
 
 import java.sql.Connection;
 
@@ -14,7 +14,7 @@ import java.sql.Connection;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.4.0
+ * @version 4.5.1
  */
 @FunctionalInterface
 public interface JdbcTransaction<T> {

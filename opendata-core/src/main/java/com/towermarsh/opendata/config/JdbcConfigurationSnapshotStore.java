@@ -8,6 +8,7 @@ import com.towermarsh.opendata.database.DatabaseAccessException;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.database.JdbcBatchExecutor;
 import com.towermarsh.opendata.database.JdbcQueries;
+import com.towermarsh.opendata.database.JdbcTransactions;
 import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.plugin.PluginDescriptor;
 import java.io.IOException;
@@ -538,32 +539,10 @@ final class JdbcConfigurationSnapshotStore {
      */
     private <T> T transaction(TransactionWork<T> work) throws IOException {
         try (var connection = database.getConnection()) {
-            if (!connection.getAutoCommit()) {
-                throw new SQLException("Configuration transaction requires an auto-commit connection.");
-            }
-            connection.setAutoCommit(false);
-            T result;
-            try {
-                result = work.run(connection);
-                connection.commit();
-            } catch (SQLException | IOException | RuntimeException exception) {
-                try {
-                    connection.rollback();
-                    connection.setAutoCommit(true);
-                } catch (SQLException rollback) {
-                    exception.addSuppressed(rollback);
-                    // Abort rather than return an unresolved transaction to the pool.
-                    try {
-                        connection.abort(Runnable::run);
-                    } catch (SQLException abort) {
-                        exception.addSuppressed(abort);
-                    }
-                }
-                throw exception;
-            }
-            connection.setAutoCommit(true);
-            return result;
-        } catch (SQLException exception) {
+            return JdbcTransactions.executeFresh(connection, work::run);
+        } catch (IOException | RuntimeException exception) {
+            throw exception;
+        } catch (Exception exception) {
             throw new DatabaseAccessException("Configuration snapshot transaction failed.", exception);
         }
     }

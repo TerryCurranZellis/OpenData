@@ -7,6 +7,7 @@ package com.towermarsh.opendata.core.plugin;
 
 import com.towermarsh.opendata.database.DatabaseAccessException;
 import com.towermarsh.opendata.database.JdbcQueries;
+import com.towermarsh.opendata.database.JdbcTransactions;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.plugin.PluginDescriptor;
 import java.sql.Connection;
@@ -245,20 +246,15 @@ public final class JdbcPluginRegistry implements PluginRegistry {
     private static void inTransaction(
             Connection connection,
             SqlWork work) throws SQLException {
-        var originalAutoCommit = connection.getAutoCommit();
-        connection.setAutoCommit(false);
         try {
-            work.run();
-            connection.commit();
+            JdbcTransactions.execute(connection, current -> {
+                work.run();
+                return null;
+            });
         } catch (SQLException | RuntimeException exception) {
-            try {
-                connection.rollback();
-            } catch (SQLException rollbackException) {
-                exception.addSuppressed(rollbackException);
-            }
             throw exception;
-        } finally {
-            connection.setAutoCommit(originalAutoCommit);
+        } catch (Exception exception) {
+            throw new SQLException("Unexpected checked transaction failure", exception);
         }
     }
 

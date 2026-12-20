@@ -2,7 +2,7 @@
  * Copyright © 2026 Terry Curran
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.common.database.jdbc;
+package com.towermarsh.opendata.database;
 
 import com.towermarsh.opendata.plugin.PluginMetrics;
 
@@ -13,7 +13,7 @@ import com.towermarsh.opendata.plugin.PluginMetrics;
  * @param skipped skipped records
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.5.1
  */
 public record PersistenceResult(long inserted, long updated, long skipped) {
 
