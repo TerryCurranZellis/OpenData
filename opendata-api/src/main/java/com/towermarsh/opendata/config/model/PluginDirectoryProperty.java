@@ -9,7 +9,7 @@ package com.towermarsh.opendata.config.model;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.5.1
  */
 public enum PluginDirectoryProperty {
 
@@ -24,6 +24,10 @@ public enum PluginDirectoryProperty {
 
     private final String key;
 
+    /**
+     * Associates a directory role with its configuration key.
+     * @param key property name
+     */
     PluginDirectoryProperty(String key) {
         this.key = key;
     }

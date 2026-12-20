@@ -4,10 +4,11 @@
  *
  * @author Terry Curran
  * @since 4.0.0
- * @version 4.5.0
+ * @version 4.5.1
  */
 module com.towermarsh.opendata.api {
     requires transitive java.sql;
+    requires java.logging;
     requires transitive java.net.http;
     exports com.towermarsh.opendata.config.model;
     exports com.towermarsh.opendata.database;
@@ -15,6 +16,8 @@ module com.towermarsh.opendata.api {
     exports com.towermarsh.opendata.domain.energy;
     exports com.towermarsh.opendata.domain.weather;
     exports com.towermarsh.opendata.exception;
+    exports com.towermarsh.opendata.parsing;
     exports com.towermarsh.opendata.plugin;
     exports com.towermarsh.opendata.validation;
+    exports com.towermarsh.opendata.transport;
 }

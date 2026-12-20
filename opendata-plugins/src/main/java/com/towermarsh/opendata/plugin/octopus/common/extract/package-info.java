@@ -4,12 +4,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 /**
- * Shared Octopus statement PDF extraction and source-file provenance.
- *
- * <h2>Classes</h2>
- * <ul>
- * <li>{@link PdfTextExtractor} &mdash; Extracts statement text using Apache PDFBox.</li>
- * </ul>
+ * Shared Octopus statement contents and source-file provenance.
+ * PDF text extraction is provided through the API service.
  *
  * <h2>Records</h2>
  * <ul>
@@ -18,6 +14,6 @@
  *
  * @author Terry Curran
  * @since 4.1.0
- * @version 4.4.0
+ * @version 4.5.1
  */
 package com.towermarsh.opendata.plugin.octopus.common.extract;

@@ -7,23 +7,22 @@
 package com.towermarsh.opendata.plugin.electric;
 
 import com.towermarsh.opendata.foundation.HttpRequests;
-import com.towermarsh.opendata.foundation.ApplicationIdentity;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.towermarsh.opendata.transport.HttpTransport;
+import com.towermarsh.opendata.transport.HttpTransportOptions;
+import com.towermarsh.opendata.parsing.JsonParserService;
+import com.towermarsh.opendata.parsing.JsonValue;
 import java.io.IOException;
 import java.net.URI;
 import static java.net.URI.create;
 import static java.net.URLEncoder.encode;
 import static java.net.http.HttpRequest.newBuilder;
-import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -35,28 +34,29 @@ import java.util.logging.Logger;
  * Handles CKAN's relative, HTTP and DataStore resource URL variants.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
 public final class NesoCkanClient {
 
     private static final Logger LOG = Logger.getLogger(NesoCkanClient.class.getName());
-    private static final ObjectMapper JSON = new ObjectMapper();
 
     private final NesoSettings settings;
-    private final HttpClient http;
+    private final JsonParserService jsonParser;
+    private final HttpTransport transport;
+    private final HttpTransportOptions transportOptions;
 
     /**
      * Creates a client.
      *
      * @param settings NESO settings
+     * @param jsonParser framework JSON service
+     * @param transport shared HTTP transport
      */
-    public NesoCkanClient( NesoSettings settings) {
+    public NesoCkanClient(NesoSettings settings, JsonParserService jsonParser, HttpTransport transport) {
         this.settings = Objects.requireNonNull(settings, "settings");
-        this.http = HttpClient.newBuilder()
-                .connectTimeout(settings.connectTimeout())
-                // Follow HTTPS redirects, but never downgrade HTTPS to HTTP.
-                .followRedirects(HttpClient.Redirect.NORMAL)
-                .build();
+        this.jsonParser = Objects.requireNonNull(jsonParser, "jsonParser");
+        this.transport = Objects.requireNonNull(transport, "transport");
+        this.transportOptions = HttpTransportOptions.secure(settings.connectTimeout(), settings.retryPolicy());
     }
 
     /**
@@ -74,21 +74,29 @@ public final class NesoCkanClient {
         var separator = settings.baseUrl().contains("?") ? "&" : "?";
         var uri = create(settings.baseUrl() + separator + "id="
                 + encode(settings.datasetId(), StandardCharsets.UTF_8));
-        var response = HttpRequests.send(http, request(uri), BodyHandlers.ofString(), settings.retryPolicy());
-        if (response.statusCode() != 200) {
-            throw new IOException("NESO catalogue request failed with HTTP %d for %s"
-                    .formatted(response.statusCode(), HttpRequests.destination(uri)));
-        }
-        var manifest = JSON.readTree(response.body());
-        if (!manifest.path("success").asBoolean()) {
+        var response = transport.getText(request(uri), transportOptions, BodyHandlers.ofString());
+        return parseManifest(response.body(), nameFilter);
+    }
+
+    /**
+     * Interprets catalogue metadata independently of its HTTP transport.
+     * @param json CKAN response body
+     * @param nameFilter resource name filter
+     * @return matching CSV resources
+     * @throws IOException if the catalogue or resource metadata is invalid
+     */
+    public List<NesoResource> parseManifest(String json, Predicate<String> nameFilter) throws IOException {
+        Objects.requireNonNull(nameFilter, "nameFilter");
+        var manifest = jsonParser.readTree(json);
+        if (!manifest.field("success").booleanValue(false)) {
             throw new IOException("CKAN dataset lookup failed: " + settings.datasetId()
-                    + "; details: " + manifest.path("error"));
+                    + "; details: " + manifest.field("error").json());
         }
         List<NesoResource> resources = new ArrayList<>();
-        for (var resource : manifest.path("result").path("resources")) {
-            var name = resource.path("name").asText("");
+        for (var resource : manifest.field("result").field("resources").elements()) {
+            var name = resource.field("name").text("");
 
-            if (!"CSV".equalsIgnoreCase(resource.path("format").asText(""))
+            if (!"CSV".equalsIgnoreCase(resource.field("format").text(""))
                     || !nameFilter.test(name)) {
                 continue;
             }
@@ -108,16 +116,16 @@ public final class NesoCkanClient {
      * HTTP URLs even when HTTPS works on its API host. DataStore resources have
      * a canonical HTTPS export path based on their ID.
      */
-    private URI resolveDownloadUrl( JsonNode resource, String name)
+    private URI resolveDownloadUrl( JsonValue resource, String name)
             throws IOException {
 
         var base = create(settings.baseUrl()).resolve("/");
-        var id = resource.path("id").asText("").trim();
-        var rawUrl = resource.path("url").asText("").trim();
+        var id = resource.field("id").text("").trim();
+        var rawUrl = resource.field("url").text("").trim();
         var datastore = "datastore".equalsIgnoreCase(
-                resource.path("url_type").asText(""));
+                resource.field("url_type").text(""));
         var datastoreActive
-                = resource.path("datastore_active").asBoolean(false);
+                = resource.field("datastore_active").booleanValue(false);
         var datastoreUrl = (datastore || datastoreActive) && isUuid(id)
                 ? base.resolve("datastore/dump/" + id) : null;
         // DataStore exports have a reliable canonical URL; CKAN may return
@@ -206,28 +214,8 @@ public final class NesoCkanClient {
         }
         LOG.log(Level.INFO, "Downloading {0} from NESO", resource.name());
         var target = directory.resolve("resource-%03d.csv".formatted(index));
-        var response = HttpRequests.send(http, request(uri), BodyHandlers.ofInputStream(), settings.retryPolicy());
-        var part = target.resolveSibling(target.getFileName() + ".part");
-        try (var stream = response.body()) {
-            if (!"https".equalsIgnoreCase(response.uri().getScheme())) {
-                throw new IOException("NESO redirected download to a non-HTTPS URL: "
-                        + response.uri());
-            }
-            if (response.statusCode() != 200) {
-                throw new IOException("NESO download failed with HTTP %d for %s"
-                        .formatted(response.statusCode(), HttpRequests.destination(uri)));
-            }
-            Files.copy(stream, part, StandardCopyOption.REPLACE_EXISTING);
-            Files.move(part, target, StandardCopyOption.REPLACE_EXISTING);
-        } catch (IOException | RuntimeException exception) {
-            try {
-                Files.deleteIfExists(part);
-            } catch (IOException cleanup) {
-                exception.addSuppressed(cleanup);
-            }
-            throw exception;
-        }
-        return resource.withFile(target);
+        var result = transport.download(request(uri), transportOptions, target, true, 0);
+        return resource.withFile(result.localFile());
     }
 
     /**
@@ -237,10 +225,8 @@ public final class NesoCkanClient {
      * @return result of request
      */
     private HttpRequest request( URI uri) {
-        return newBuilder(uri)
-                .timeout(settings.requestTimeout())
-                .header("User-Agent", ApplicationIdentity.current().userAgent())
-                .GET()
-                .build();
+        var builder = newBuilder(uri).timeout(settings.requestTimeout()).GET();
+        HttpRequests.applyHeaders(builder, Map.of());
+        return builder.build();
     }
 }

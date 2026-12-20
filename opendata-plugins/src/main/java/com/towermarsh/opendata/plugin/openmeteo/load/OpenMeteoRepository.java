@@ -5,11 +5,12 @@
  */
 package com.towermarsh.opendata.plugin.openmeteo.load;
 
-import com.towermarsh.opendata.common.database.jdbc.PersistenceResult;
+import com.towermarsh.opendata.database.PersistenceResult;
 
 import com.towermarsh.opendata.database.DatabaseResourceManager;
-import com.towermarsh.opendata.common.database.jdbc.JdbcBatchExecutor;
-import com.towermarsh.opendata.common.database.jdbc.JdbcTransactionTemplate;
+import com.towermarsh.opendata.database.JdbcBatchExecutor;
+import com.towermarsh.opendata.database.JdbcQueries;
+import com.towermarsh.opendata.database.JdbcTransactionTemplate;
 import com.towermarsh.opendata.plugin.openmeteo.OpenMeteoConfiguration;
 import com.towermarsh.opendata.plugin.openmeteo.transform.DailyWeatherRecord;
 import com.towermarsh.opendata.foundation.SqlNames;
@@ -25,7 +26,7 @@ import java.util.UUID;
  * Transactional and idempotent SQL Server writer for Open-Meteo daily data.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  * @since 2.0.0
  */
 public final class OpenMeteoRepository {
@@ -140,18 +141,17 @@ public final class OpenMeteoRepository {
                     @DbPrincipal = 'public';
                 SELECT @result;
                 """;
-        try (var statement = connection.prepareStatement(sql)) {
+        JdbcQueries.query(connection, sql, statement -> {
             statement.setString(
                     1, "OpenData:openmeteo:" + configuration.locationKey());
             statement.setInt(
                     2, Math.toIntExact(configuration.databaseLockTimeout().toMillis()));
-            try (var result = statement.executeQuery()) {
-                if (!result.next() || result.getInt(1) < 0) {
-                    throw new SQLException(
-                            "Unable to acquire Open-Meteo transaction application lock.");
-                }
+        }, result -> {
+            if (!result.next() || result.getInt(1) < 0) {
+                throw new SQLException("Unable to acquire Open-Meteo transaction application lock.");
             }
-        }
+            return null;
+        });
     }
 
     /**
@@ -174,29 +174,26 @@ public final class OpenMeteoRepository {
                         + "[TimeZone] = ?, [UpdatedAt] = SYSUTCDATETIME() "
                         + "WHERE [LocationKey] = ?")
                 .formatted(table);
-        try (var statement = connection.prepareStatement(update)) {
+        var count = JdbcQueries.update(connection, update, statement -> {
             statement.setString(1, configuration.locationName());
             statement.setDouble(2, configuration.latitude());
             statement.setDouble(3, configuration.longitude());
             statement.setString(4, configuration.timezone().getId());
             statement.setString(5, configuration.locationKey());
-            if (statement.executeUpdate() == 0) {
-                insertLocation(connection, configuration, table);
-            }
+        });
+        if (count == 0) {
+            insertLocation(connection, configuration, table);
         }
 
         var select = "SELECT [LocationId] FROM %s WITH "
                 + "(UPDLOCK, HOLDLOCK) WHERE [LocationKey] = ?";
-        try (var statement = connection.prepareStatement(select.formatted(table))) {
-            statement.setString(1, configuration.locationKey());
-            try (var result = statement.executeQuery()) {
-                if (!result.next()) {
-                    throw new SQLException(
-                            "Open-Meteo location row was not found after upsert.");
-                }
-                return result.getLong(1);
-            }
-        }
+        return JdbcQueries.query(connection, select.formatted(table),
+                statement -> statement.setString(1, configuration.locationKey()), result -> {
+                    if (!result.next()) {
+                        throw new SQLException("Open-Meteo location row was not found after upsert.");
+                    }
+                    return result.getLong(1);
+                });
     }
 
     /**
@@ -216,14 +213,13 @@ public final class OpenMeteoRepository {
                         + "([LocationKey], [LocationName], [Latitude], [Longitude], [TimeZone]) "
                         + "VALUES (?, ?, ?, ?, ?)")
                 .formatted(table);
-        try (var statement = connection.prepareStatement(insert)) {
+        JdbcQueries.update(connection, insert, statement -> {
             statement.setString(1, configuration.locationKey());
             statement.setString(2, configuration.locationName());
             statement.setDouble(3, configuration.latitude());
             statement.setDouble(4, configuration.longitude());
             statement.setString(5, configuration.timezone().getId());
-            statement.executeUpdate();
-        }
+        });
     }
 
     /**
@@ -329,11 +325,10 @@ public final class OpenMeteoRepository {
                         + "OR target.[WeatherCode] <> source.[WeatherCode] "
                         + "OR target.[WeatherDescription] <> source.[WeatherDescription])")
                 .formatted(table);
-        try (var statement = connection.prepareStatement(sql)) {
+        return JdbcQueries.update(connection, sql, statement -> {
             statement.setObject(1, runId);
             statement.setLong(2, locationId);
-            return statement.executeUpdate();
-        }
+        });
     }
 
     /**
@@ -369,12 +364,11 @@ public final class OpenMeteoRepository {
                         + "WHERE target.[LocationId] = ? "
                         + "AND target.[ObservationDate] = source.[ObservationDate])")
                 .formatted(table, table);
-        try (var statement = connection.prepareStatement(sql)) {
+        return JdbcQueries.update(connection, sql, statement -> {
             statement.setLong(1, locationId);
             statement.setObject(2, runId);
             statement.setLong(3, locationId);
-            return statement.executeUpdate();
-        }
+        });
     }
 
     /**
@@ -412,7 +406,7 @@ public final class OpenMeteoRepository {
             failure = combine(failure, exception);
         }
         try {
-            if (!connection.getAutoCommit()) {
+            if (failure == null && !connection.getAutoCommit()) {
                 connection.commit();
             }
         } catch (SQLException exception) {

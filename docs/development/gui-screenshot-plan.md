@@ -1,14 +1,14 @@
-# OpenData 4.5.0 GUI Screenshot Capture Plan
+# OpenData 4.5.1 GUI Screenshot Capture Plan
 
 **Document ID:** DEV-GUI-SCREENSHOTS-001  
-**Application baseline:** 4.5.0  
-**Documentation version:** 4.0.0  
+**Application baseline:** 4.5.1  
+**Documentation version:** 4.5.1  
 **Status:** Screenshots pending operator capture  
 **Build JDK:** 27+ (compiler release 24)
 
 ## Purpose and storage
 
-This supersedes the Version 3.0.0 screenshot checklist. Screenshots must depict **actual 4.5.0 application behaviour**, not mock-ups. The documentation includes **temporary, visibly labelled PNG placeholders** in `docs/screenshots/`. Replace each placeholder with a reviewed, real application screenshot in that same directory, retaining the filename. Keep original captures in a secure working area outside the repository until approved; do not mix screenshot assets with PlantUML sources. The document-generation pipeline supplies captions and figure numbers.
+This supersedes the Version 3.0.0 screenshot checklist. Screenshots must depict **actual approved 4.5.1 application behaviour**, not mock-ups. The documentation includes **temporary, visibly labelled PNG placeholders** in `docs/screenshots/`. Replace each placeholder with a reviewed, real application screenshot in that same directory, retaining the filename. Keep original captures in a secure working area outside the repository until approved; do not mix screenshot assets with PlantUML sources. The document-generation pipeline supplies captions and figure numbers.
 
 A first-run SQL Server test environment is required to capture the initialisation wizard. Use a disposable database, isolated test credentials and a non-production AES key; never display usable passwords, tokens or sensitive customer data. Record the application build or commit alongside the screenshots.
 
@@ -31,7 +31,7 @@ The first-run wizard has **three input/review steps and an additional progress s
 
 | Filename | Required content | Suggested documentation placement |
 |---|---|---|
-| [`gui-main-window.png`](../screenshots/gui-main-window.png) | Full main window, menu, toolbar, populated plugin table, status bar and selected rows | GUI user guide: overview |
+| [`gui-main-window.png`](../screenshots/gui-main-window.png) | Full main window, menu, revised paired toolbar order and blue question-mark Help, populated plugin table, status bar and selected rows | GUI user guide: overview |
 | [`gui-register-discovered.png`](../screenshots/gui-register-discovered.png) | Register-discovered-plugins confirmation containing plugin IDs and definitions | GUI user guide: discovery |
 | [`gui-register-from-file.png`](../screenshots/gui-register-from-file.png) | FileChooser selecting a representative `.properties` plugin definition | GUI user guide: registration |
 | [`gui-plugin-administration-confirm.png`](../screenshots/gui-plugin-administration-confirm.png) | Enable/Disable/Unregister confirmation for selected plugin rows | GUI user guide: administration |
@@ -47,7 +47,7 @@ The first-run wizard has **three input/review steps and an additional progress s
 | [`gui-execution-log-running.png`](../screenshots/gui-execution-log-running.png) | Live log scrolling during execution, with Close disabled | GUI user guide: live execution |
 | [`gui-execution-log-complete.png`](../screenshots/gui-execution-log-complete.png) | Final execution result and enabled Close control | GUI user guide: completion |
 | [`gui-log-viewer.png`](../screenshots/gui-log-viewer.png) | Existing formatted application logfile in the scrollable viewer | GUI user guide: logs |
-| [`gui-help.png`](../screenshots/gui-help.png) | Installed CHM help opened from GUI, or the implemented fallback when CHM is not packaged | GUI user guide: Help |
+| [`gui-help.png`](../screenshots/gui-help.png) | Installed CHM Help opened with F1 (also test the menu and blue Help icon), or the JavaFX fallback when CHM is not packaged | GUI user guide: Help |
 | [`gui-dry-run-confirm.png`](../screenshots/gui-dry-run-confirm.png) | Dry-run confirmation with its distinct non-writing explanation | User Guide: first Dry-run |
 
 ## D. Additional first-time User Guide states (4 images)
@@ -93,9 +93,17 @@ rather than a console screenshot. Do not capture decrypted backup contents,
 AES material, real account details or actual sensitive paths. Do not alter a
 working database merely to simulate an error.
 
+## 4.5.1 toolbar amendment acceptance
+
+Recapture the main-window, first-run and after-execute images using the revised
+toolbar. Verify the left-to-right action pairs, the correct icons and tooltip
+shortcuts, all nine Alt accelerators (including Alt+X, Alt+S and Alt+A; verify repeated Alt+A and disabled/empty-table behaviour), F1 and the normal Help button, and the
+existing selection/confirmation/disablement rules. The existing screenshot
+filenames are unchanged; do not replace placeholders with invented UI captures.
+
 ## Capture checklist
 
-1. Use the same approved 4.5.0 build for all images; note its Git commit in the release evidence.
+1. Use the same approved 4.5.1 build for all images; note its Git commit in the release evidence.
 2. Capture at native Windows scale where possible; keep captions outside the image.
 3. Remove personal paths, account numbers, passwords, SQL administrator credentials, AES key material and statement content. Do not retouch a genuinely unmasked secret: treat it as a defect.
 4. Use real application states and a disposable SQL Server database for initialisation. Do not claim completion when setup fails.

@@ -6,6 +6,7 @@
 package com.towermarsh.opendata.core.plugin;
 
 import com.towermarsh.opendata.plugin.PluginDescriptor;
+import com.towermarsh.opendata.parser.PdfBoxTextExtractor;
 import com.towermarsh.opendata.plugin.PluginMetrics;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -43,7 +44,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Terry Curran
  * @since 2.1.0
- * @version 4.4.0
+ * @version 4.5.1
  */
 class PluginExecutionCoordinatorTest {
 
@@ -59,6 +60,7 @@ class PluginExecutionCoordinatorTest {
         var active = new AtomicInteger();
         var maximum = new AtomicInteger();
         PluginFactory factory = ignored -> context -> {
+            assertInstanceOf(PdfBoxTextExtractor.class, context.pdfTextExtractor());
             int now = active.incrementAndGet();
             maximum.accumulateAndGet(now, Math::max);
             try {

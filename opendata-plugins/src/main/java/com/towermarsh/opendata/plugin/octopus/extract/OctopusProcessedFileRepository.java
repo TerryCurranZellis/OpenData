@@ -4,7 +4,7 @@
  */
 package com.towermarsh.opendata.plugin.octopus.extract;
 
-import com.towermarsh.opendata.common.database.jdbc.JdbcCompletedFileKeys;
+import com.towermarsh.opendata.database.JdbcCompletedFileKeys;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
 import java.util.Objects;
 import java.util.Set;
@@ -13,7 +13,7 @@ import java.util.Set;
  * Reads the names and hashes of successfully processed Octopus statements.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
 public final class OctopusProcessedFileRepository {
 

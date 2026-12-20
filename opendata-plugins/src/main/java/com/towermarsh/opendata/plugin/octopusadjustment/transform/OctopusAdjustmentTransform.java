@@ -6,6 +6,7 @@
 package com.towermarsh.opendata.plugin.octopusadjustment.transform;
 
 import com.towermarsh.opendata.plugin.octopus.common.transform.OctopusStatementParser;
+import com.towermarsh.opendata.parsing.PdfTextExtractorService;
 import com.towermarsh.opendata.plugin.octopus.common.transform.model.ElectricityRecord;
 import com.towermarsh.opendata.plugin.octopus.common.transform.model.GasRecord;
 import com.towermarsh.opendata.plugin.octopusadjustment.extract.ExtractedOctopusAdjustment;
@@ -18,13 +19,13 @@ import java.util.logging.Logger;
 /**
  * Parses adjustment PDFs using the existing public Octopus statement parser.
  *
- * <p>{@link OctopusStatementParser#parseAllFromFile(java.nio.file.Path)} reads
+ * <p>{@link OctopusStatementParser#parseAllFromFile(java.nio.file.Path, PdfTextExtractorService)} reads
  * each PDF once, derives bill dates and bill periods from document content, and
  * returns the same validated electricity and gas records used by the ordinary
  * Octopus plugin.</p>
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  * @since 3.1.0
  */
 public class OctopusAdjustmentTransform {
@@ -35,19 +36,21 @@ public class OctopusAdjustmentTransform {
      * Transforms all extracted adjustment PDFs.
      *
      * @param sources source adjustment PDFs
+     * @param pdfTextExtractor injected PDF text service
      * @return parsed adjustment batch
      * @throws IOException if a PDF cannot be read
      * @since 3.1.0
      */
     public OctopusAdjustmentParseResult transform(
-            List<ExtractedOctopusAdjustment> sources) throws IOException {
+            List<ExtractedOctopusAdjustment> sources, PdfTextExtractorService pdfTextExtractor) throws IOException {
         Objects.requireNonNull(sources, "sources");
+        Objects.requireNonNull(pdfTextExtractor, "pdfTextExtractor");
 
         List<ElectricityRecord> electricity = new ArrayList<>();
         List<GasRecord> gas = new ArrayList<>();
         for (var source : sources) {
             Objects.requireNonNull(source, "source");
-            var parsed = OctopusStatementParser.parseAllFromFile(source.path());
+            var parsed = OctopusStatementParser.parseAllFromFile(source.path(), pdfTextExtractor);
             electricity.addAll(parsed.electricityRecords());
             gas.addAll(parsed.gasRecords());
         }

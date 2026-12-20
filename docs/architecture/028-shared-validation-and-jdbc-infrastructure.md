@@ -1,7 +1,7 @@
 # Shared Validation and JDBC Infrastructure
 
 **Document ID:** ARCH-028
-**Version:** 4.0.0  
+**Version:** 4.5.1  
 **Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
 **Minimum Java version:** 24
@@ -46,7 +46,7 @@ Core remains independent of Common.
 
 API also owns the JDK-only `JdbcQueries` helper, which scopes prepared
 statements and result sets without assuming connection or transaction ownership.
-Core and provider repositories retain their SQL and exception contracts.
+Core and provider repositories retain their SQL and exception contracts. In 4.5.1, JdbcQueries also executes single updates and generated-key inserts, and API owns AbstractJdbcUpsertAdapter, JdbcUpsertAdapter and JdbcCompletedFileKeys. Provider locks, row-count policies and connection ownership remain local.
 
 `PluginPropertyValues` reports the plugin and property names when conversion
 fails but does not echo the source value. This prevents a sensitive property
@@ -58,30 +58,28 @@ method and applying domain constraints after conversion.
 
 ## Shared JDBC package
 
-The Common package `com.towermarsh.opendata.common.database.jdbc` contains execution
-mechanics that do not know a plugin schema. Provider implementations can use
-these utilities; Core must not depend on Common.
+All generic JDBC transaction, query, batch, upsert and persistence-result infrastructure now resides in API's `com.towermarsh.opendata.database` package. The former Common JDBC package has been retired. Core remains independent of Common.
 
 | Component | Responsibility |
 |---|---|
+| `JdbcTransactions` | Caller-owned transaction lifecycle, including strict fresh-connection mode and abort on unsafe state |
 | `JdbcTransactionTemplate` | Borrow connection, disable auto-commit, commit, roll back and restore state |
 | `JdbcConnectionCleanup` | Remove connection-scoped state before a pooled session is returned |
 | `JdbcTransaction<T>` | Typed transaction callback |
-| `JdbcBatchExecutor` | Execute typed prepared-statement batches with subtype record collections and supertype binders |
-| `JdbcStatementBinder<T>` | Bind one record to a prepared statement |
-| `JdbcUpsertAdapter<T,C>` | Define record-specific existence, insert and update SQL operations |
+| `JdbcBatchExecutor` (API) | Execute typed prepared-statement batches with subtype record collections and supertype binders |
+| `JdbcStatementBinder<T>` (API) | Bind one record to a prepared statement |
+| `JdbcUpsertAdapter<T,C>` (API) | Define record-specific existence, insert and update SQL operations |
 | `JdbcUpsertExecutor` | Execute typed exists/insert/update loops, accepting subtype records and supertype adapters |
 | `JdbcUpsertResult` | Combine inserted and updated counts safely |
 
-Checked failures leaving `JdbcTransactionTemplate` are wrapped in the
-Common compatibility `DatabaseAccessException`; the independent API database
-exception contract is available to Core. Runtime exceptions retain their original type.
-Rollback and cleanup failures are attached as suppressed exceptions rather than
-concealing the primary failure. Checked and unchecked cleanup failures do not
-prevent the template from attempting to restore the original auto-commit mode;
-an original transaction error retains precedence even if cleanup also fails.
-The 4.1.0 regression tests cover cleanup callback exceptions, rollback failures,
-auto-commit restoration and error suppression.
+Checked failures leaving `JdbcTransactionTemplate` are wrapped in the API
+`DatabaseAccessException`; runtime exceptions retain their type. Rollback failures
+prevent session cleanup and auto-commit restoration. Failed rollback, cleanup or
+restoration causes a JDBC abort attempt; secondary failures remain suppressed.
+After commit, cleanup failure is reported but cannot undo already committed work.
+The caller closes its borrowed connection; driver and pool termination behaviour
+requires live verification. Isolation is not changed and nested transactions are
+not supported.
 
 For 4.1.0, `JdbcBatchExecutor.execute` accepts `Iterable<? extends T>`
 paired with `JdbcStatementBinder<? super T>`. `JdbcUpsertExecutor.execute`
@@ -92,17 +90,15 @@ across subtype records without unsafe casts. Dedicated JDBC tests verify both.
 rejects failed or unrecognised negative update-count entries, and throws
 `SQLException` if the accumulated `int` affected-row count would overflow.
 Tests check overflow both within and across batches; this protects metric
-accuracy rather than silently reporting a wrapped negative count.
+accuracy rather than silently reporting a wrapped negative count. Since 4.5.1, `executeLong` supports long totals and both entry points validate one returned count per submitted command. Core inserts and configuration batches use the same executor. Transaction ownership is unchanged.
 
 ## Core configuration persistence
 
-The Core module cannot depend on Common's JDBC transaction helpers under the
-4.1.0 module-boundary rules. Its `JdbcConfigurationPropertiesSource` therefore
-owns a small local transaction wrapper for application-property upserts and
-plugin-property replacements. Deleting a plugin's previous configuration and
-inserting the replacement values must commit or roll back together. The
-connection's original auto-commit mode is restored before it returns to the
-pool. JUnit/Mockito tests cover both successful commits and failed writes;
+Core configuration property and plugin registry writes now delegate to the API
+`JdbcTransactions` lifecycle. The snapshot store uses `executeFresh` to retain
+its initially auto-commit requirement and checked backup I/O handling. Existing
+lock hints, SQL, transaction boundaries and connection ownership are retained.
+JUnit/Mockito tests cover commits, rollback, abort and error suppression;
 these do not replace SQL Server integration tests.
 
 ## Core SQL Server connection-pool lifecycle
@@ -156,7 +152,7 @@ the same `JdbcTransactionTemplate` transaction.
 
 ## Dependency rules
 
-- plugin code may depend on `validation` and `database.jdbc`;
+- plugin code may depend on API `validation` and `database`;
 - shared packages must not import a provider package;
 - a plugin must not import another provider plugin;
 - configuration parsing belongs in the typed configuration record, not in the

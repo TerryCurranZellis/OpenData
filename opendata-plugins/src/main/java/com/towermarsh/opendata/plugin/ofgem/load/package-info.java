@@ -14,10 +14,10 @@
  *
  * <h2>Records</h2>
  * <ul>
- * <li>{@link com.towermarsh.opendata.common.database.jdbc.PersistenceResult} &mdash; Persistence counts returned to the generic plugin coordinator.</li>
+ * <li>{@link com.towermarsh.opendata.database.PersistenceResult} &mdash; Persistence counts returned to the generic plugin coordinator.</li>
  * </ul>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.1
  */
 package com.towermarsh.opendata.plugin.ofgem.load;

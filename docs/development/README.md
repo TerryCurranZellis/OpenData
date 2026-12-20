@@ -1,7 +1,7 @@
 # Developer Documentation
 
 **Document ID:** DEV-INDEX-001  
-**Version:** 4.0.0  
+**Version:** 4.5.1  
 **Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
 **Minimum Java version:** 24
@@ -10,14 +10,14 @@
 
 ## Development baseline
 
-- Full Maven build JDK: **26 or later**, enforced by the checked-in root POM; bytecode compilation target is 24.
-- Current development JDK: 26.
+- Full Maven build JDK: **27 or later**, enforced by the checked-in root POM; bytecode compilation target is 24.
+- Current development JDK: 27.
 - Current development IDE: Apache NetBeans 31.
 - Maven: 3.9 or later.
-- OpenData is one Maven reactor with `opendata-api`, `opendata-common`,
+- OpenData is one Maven reactor with `opendata-api`,
   `opendata-core`, `opendata-plugins` and a separate executable
   `opendata-launcher` module. The launcher assembles the consolidated provider JAR
-  without making Core depend on Common or provider implementations.
+  without making Core depend on provider implementations. Common has been retired.
 
 ## Start here
 
@@ -61,9 +61,15 @@ Every production package containing Java types must have `package-info.java` in
 its owning module. Package pages must describe only the types actually compiled
 from that module.
 
+## Phase 7 completion
+
+- [Final consolidation and acceptance evidence](phase-7-p7-c11-validation-and-closure.md)
+- [Shared parser and transport contracts](../reference/plugin-api-reference.md)
+
 ## Mandatory local verification
 
-Run `mvn clean verify` with JDK 26 or later. Checkstyle and SpotBugs are
+Run `mvn clean verify` with JDK 27 or later. Checkstyle and SpotBugs are
 configured to fail on detected violations; the CI equivalent explicitly sets
 `-Dquality.failOnViolation=true`. Tests requiring all six providers in the Plugins JAR
 run in `opendata-launcher`, not in the API-only Core dependency tree.
+Run the Java documentation audit and strict aggregate Javadoc described in the local build guide before ADR-0071 closure.

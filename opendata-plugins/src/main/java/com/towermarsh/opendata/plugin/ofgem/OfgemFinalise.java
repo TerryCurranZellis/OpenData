@@ -1,7 +1,7 @@
 /* Copyright © 2026 Terry Curran; SPDX-License-Identifier: Apache-2.0 */
 package com.towermarsh.opendata.plugin.ofgem;
 
-import com.towermarsh.opendata.download.strategy.ResolvedDownload;
+import com.towermarsh.opendata.transport.ResolvedDownload;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
 import com.towermarsh.opendata.plugin.ofgem.extract.OfgemWorkbookDownloader;
@@ -14,7 +14,7 @@ import java.util.logging.Logger;
 /**
  * Performs Ofgem post-step cleanup and successful-download archiving.
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
 public final class OfgemFinalise {
     private static final Logger LOGGER = Logger.getLogger(OfgemFinalise.class.getName());

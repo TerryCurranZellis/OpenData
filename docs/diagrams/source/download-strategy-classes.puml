@@ -1,18 +1,28 @@
 @startuml
 !include _opendata-style.iuml
 !pragma layout smetana
-title Download Strategy Classes
-class PluginEndpointDefinition
-class LinkDiscoveryDefinition
-class ResolvedDownload
-class DirectHttpDownloadStrategy
-class HtmlLinkDiscoveryStrategy
-class HtmlLinkResolver
+title Shared HTTP Transport and HTML Discovery
+package "API" {
+  class PluginEndpointDefinition
+  class LinkDiscoveryDefinition
+  class HttpTransportOptions
+  interface HttpTransport
+  interface HtmlDiscoveryService
+  class ResolvedDownload
+}
+package "Core" {
+  class JdkHttpTransport
+  class JsoupHtmlLinkDiscoverer
+  class HttpDataDownloader
+}
 class HttpClient
 PluginEndpointDefinition --> LinkDiscoveryDefinition : optional
-HtmlLinkDiscoveryStrategy --> HtmlLinkResolver
-HtmlLinkDiscoveryStrategy --> DirectHttpDownloadStrategy
-DirectHttpDownloadStrategy --> HttpClient
-DirectHttpDownloadStrategy --> ResolvedDownload
-HtmlLinkResolver --> LinkDiscoveryDefinition
+JdkHttpTransport ..|> HttpTransport
+JsoupHtmlLinkDiscoverer ..|> HtmlDiscoveryService
+JsoupHtmlLinkDiscoverer --> HttpTransport
+HttpDataDownloader --> HttpTransport
+HttpTransport --> HttpTransportOptions
+HttpTransport --> ResolvedDownload
+HtmlDiscoveryService --> LinkDiscoveryDefinition
+JdkHttpTransport --> HttpClient
 @enduml

@@ -1,7 +1,7 @@
 # Dependency Rules
 
 **Document ID:** ARCH-005  
-**Version:** 4.0.0  
+**Version:** 4.5.1  
 **Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
 **Minimum Java version:** 24
@@ -12,11 +12,10 @@
 
 | Consumer | Permitted dependencies | Forbidden dependencies |
 |---|---|---|
-| `opendata-api` | JDK and third-party contracts only | Core, Common, all provider modules |
-| `opendata-common` | API and external libraries | Core and all provider modules |
-| `opendata-core` | API and external libraries | Common and all provider modules |
-| `opendata-plugins` | API, Common and external libraries | Core and launcher |
-| `opendata-launcher` | Core, Common, API and provider JARs | No reverse dependency into launcher |
+| `opendata-api` | JDK only in production | Every sibling OpenData module |
+| `opendata-core` | API and external libraries | Plugins and Launcher |
+| `opendata-plugins` | API and provider-specific external libraries | Core and Launcher |
+| `opendata-launcher` | Core, API and Plugins | No reverse dependency into Launcher |
 
 Runtime-scoped dependencies are **still dependencies**: they are not permitted
 in Core merely because they are declared with `<scope>runtime</scope>`.
@@ -33,7 +32,7 @@ resources using interfaces defined in API.
   application services.
 - Provider-to-provider implementation references are not permitted; shared family-specific packages may be reused within Plugins.
 - Provider-specific SQL and transaction logic belongs in provider-owned load
-  repositories; Common supplies reusable helpers where appropriate.
+  repositories; API supplies reusable JDK-only JDBC helpers. Core supplies library-backed shared services via API contracts.
 - Dry-run execution must not write provider data, normal run-audit rows or
   final archives.
 - Configuration and provider data models should prefer immutable records.
@@ -43,7 +42,7 @@ resources using interfaces defined in API.
 ## Verification
 
 `opendata-launcher` contains `ModuleBoundariesTest`, which checks POM
-declarations, Java imports and the Core module descriptor. Run the full
+declarations, Java imports, the API and Core module descriptors, and the exact four-module reactor. Run the full
 reactor with strict Checkstyle, SpotBugs and tests:
 
 ```powershell

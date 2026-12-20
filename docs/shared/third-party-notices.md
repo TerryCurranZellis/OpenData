@@ -152,4 +152,4 @@ release authority.
 
 ## Electricity plugin additions (NESO)
 
-New electricity plugins use Apache Commons CSV 1.14.1 (Apache-2.0) and Jackson Databind 2.23.0 (Apache-2.0), and JUnit Jupiter (EPL-2.0; tests only). Historical GB demand and generation datasets are supplied by NESO under NESO Open Data Licence. See `docs/third-party-electricity-addendum.md`.
+Electricity plugins consume Core-owned CSV and JSON services through API. Apache Commons CSV and Jackson Databind remain in the runtime; provider tests use JUnit Jupiter (EPL-2.0; tests only). Historical GB demand and generation datasets are supplied by NESO under NESO Open Data Licence. See `docs/third-party-electricity-addendum.md`.

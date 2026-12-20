@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 /**
- * Stable, dependency-free validation and formatting helpers shared across the
- * OpenData application and provider implementations.
+ * JDK-only validation, conversion, temporal formatting, HTTP and filesystem helpers shared across API,
+ * Core and provider implementations. Preserve the caller's chosen blank, null, trim and error policies.
  *
  * <h2>Records</h2>
  * <ul>
@@ -24,6 +24,8 @@
  * <li>{@link com.towermarsh.opendata.foundation.ExceptionMessages}
  * &mdash; obtains stable exception cause messages.</li>
  * <li>{@link HttpRequests} &mdash; Shared HTTP GET retries and safe network diagnostics.</li>
+ * <li>{@link DateTimeParsers} &mdash; Shared temporal parsing and formatting.</li>
+ * <li>{@link FileOperations} &mdash; Shared file listing, hashing, publication and cleanup.</li>
  * <li>{@link DataValues} &mdash; parses, normalises and validates values, including generic conversions.</li>
  * <li>{@link com.towermarsh.opendata.foundation.SqlNames}
  * &mdash; validates and quotes SQL Server identifiers.</li>
@@ -31,6 +33,6 @@
  *
  * @author Terry Curran
  * @since 4.1.0
- * @version 4.5.0
+ * @version 4.5.1
  */
 package com.towermarsh.opendata.foundation;

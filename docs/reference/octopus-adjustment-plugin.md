@@ -1,7 +1,7 @@
 # Octopus Adjustment Plugin Reference
 
 **Document ID:** REF-OCTOPUS-ADJUSTMENT-PLUGIN-001  
-**Version:** 4.0.0  
+**Version:** 4.5.1  
 **Baseline date:** 15 August 2026  
 
 ---
@@ -23,8 +23,8 @@
 | `OctopusAdjustmentPlugin` | OpenData plugin entry point |
 | `OctopusAdjustmentConfiguration` | Typed paths and account-number configuration |
 | `OctopusAdjustmentInitialise` | Stage orchestration and setup |
-| `OctopusAdjustmentExtract` | Account-prefix discovery, hashing and PDF extraction |
-| `OctopusAdjustmentTransform` | Delegates compatible statement parsing |
+| `OctopusAdjustmentExtract` | Account-prefix discovery, hashing and source provenance |
+| `OctopusAdjustmentTransform` | Reads text once via the injected PDF service, then delegates Octopus statement interpretation |
 | `OctopusAdjustmentLoad` | Dry-run/write load boundary |
 | `OctopusAdjustmentPersistenceRepository` | Transactional adjustment persistence |
 | `AdjustmentElectricityRecordUpsertAdapter` | Adjustment electricity SQL and bindings |
@@ -44,7 +44,6 @@ implementations.
 Primary candidates are:
 
 ```text
-PdfTextExtractor
 ExtractedOctopusStatement
 OctopusStatementParser
 OctopusParseResult
@@ -93,7 +92,10 @@ and end with `.pdf`.
 
 ## Transform contract
 
-Input is extracted PDF text.
+Input is the list of adjustment source identities and the injected API `PdfTextExtractorService`.
+The Core implementation `PdfBoxTextExtractor` reads each PDF once. Octopus-specific
+bill period, two-column text normalisation and electricity/gas parsing remain within
+`OctopusStatementParser`. The service does not infer billing fields or document layouts.
 
 Output contains zero or more electricity and gas records.
 

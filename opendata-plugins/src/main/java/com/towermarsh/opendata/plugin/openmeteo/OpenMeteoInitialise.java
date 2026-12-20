@@ -10,6 +10,8 @@ import com.towermarsh.opendata.plugin.openmeteo.extract.OpenMeteoExtract;
 import com.towermarsh.opendata.plugin.openmeteo.transform.OpenMeteoTransform;
 import com.towermarsh.opendata.plugin.openmeteo.transform.DailyWeatherRecord;
 import com.towermarsh.opendata.plugin.openmeteo.load.OpenMeteoLoad;
+import com.towermarsh.opendata.parsing.JsonParserService;
+import com.towermarsh.opendata.transport.HttpTransport;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
@@ -18,7 +20,7 @@ import java.util.Objects;
  * Sets up Open-Meteo configuration and controls the plugin flow. 
  * 
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
 public final class OpenMeteoInitialise {
     private final OpenMeteoConfiguration configuration;
@@ -45,20 +47,23 @@ public final class OpenMeteoInitialise {
     public PluginMetrics execute( PluginExecutionContext context) throws Exception {
         var metrics = PluginMetrics.ZERO;
         try {
-            var records = transform.transform(extract.extract());
+            var records = transform.transform(context.jsonParser(), extract.extract(context.httpTransport()));
             metrics = load.load(configuration, records, context);
             return metrics;
         } finally { finalise.complete(metrics); }
     }
     /**
      * execute the plugin step
+     * @param parser framework JSON service
+     * @param transport shared HTTP transport
      * @param start start
      * @param end end
      * @return the execute result
      * @throws Exception if the operation fails
      */
-    public List<DailyWeatherRecord> execute( LocalDate start, LocalDate end) throws Exception {
-        return transform.transform(extract.extract(start, end));
+    public List<DailyWeatherRecord> execute(JsonParserService parser, HttpTransport transport,
+            LocalDate start, LocalDate end) throws Exception {
+        return transform.transform(parser, extract.extract(transport, start, end));
     }
     /**
      * Get the configuration

@@ -70,7 +70,7 @@
 | [ADR-0048](ADR-0048-persistent-plugin-registry-and-cli-lifecycle.md) | Persist plugin lifecycle state and administer it through the CLI | Accepted | Implemented; extends ADR-0013/0047 |
 | [ADR-0049](ADR-0049-shared-validation-and-jdbc-execution.md) | Share validation and JDBC execution mechanics | Accepted | Implemented across Ofgem, OpenMeteo and Octopus |
 | [ADR-0050](ADR-0050-application-metadata-validation-and-utilities.md) | Centralise application metadata, validation and focused utilities | Accepted | Implemented in version 2.1 |
-| [ADR-0051](ADR-0051-javafx-graphical-interface.md) | Use JavaFX for the OpenData graphical interface | Accepted | Version 3 GUI implementation in progress |
+| [ADR-0051](ADR-0051-javafx-graphical-interface.md) | Use JavaFX for the OpenData graphical interface | Accepted | JavaFX implemented; 4.5.1 toolbar order, shortcuts and Help amendment; local verification pending |
 | [ADR-0052](ADR-0052-java-24-javafx-lifecycle-and-swing-retirement.md) | Use Java 24 minimum and let JavaFX own the desktop lifecycle | Accepted | JavaFX 26.x baseline; Swing retirement staged |
 | [ADR-0053](ADR-0053-javafx-controller-service-boundary.md) | Keep JavaFX controllers behind asynchronous application-service boundaries | Accepted | Batch 3 persistent plugin-table integration |
 | [ADR-0054](ADR-0054-gui-plugin-registration-discovery.md) | Discover GUI plugin registrations from configuration files | Accepted | Batch 4 JavaFX administration workflow |
@@ -90,5 +90,6 @@
 | [ADR-0068](ADR-0068-simplified-plugin-package-structure.md) | Simplify provider implementation package structure | Accepted | Five runtime stages unchanged; family sharing retained |
 | [ADR-0069](ADR-0069-centralised-metadata-defaults-and-constants.md) | Centralise application metadata, configuration defaults and shared constants | Accepted; in progress | Target 4.5.0; phased implementation |
 | [ADR-0070](ADR-0070-versioned-configuration-catalogue-synchronisation-and-backup.md) | Versioned configuration catalogue, synchronisation and backup | Accepted; in progress | Target 4.5.0; phase 1 CLI contract, phase 2 GUI verified; phase 3G static review corrections; local build and acceptance pending |
+| [ADR-0071](ADR-0071-module-simplification-and-generic-framework-services.md) | Simplify module architecture and consolidate generic framework services | Accepted; implementation batches complete, documentation and acceptance open | Baseline 4.5.0; P7-C11 implemented; final Javadoc, documentation and end-to-end checks outstanding |
 | [ADR-0072](ADR-0072-extended-data-format-parsing-and-structured-data-acquisition.md) | Extended data format parsing and structured data acquisition | Proposed | XML and HTML tables; optional archive extraction; after ADR-0071 acceptance |
 :::

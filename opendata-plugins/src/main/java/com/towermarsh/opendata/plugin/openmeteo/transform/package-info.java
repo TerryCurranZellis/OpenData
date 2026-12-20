@@ -9,7 +9,7 @@
  * <h2>Classes</h2>
  * <ul>
  * <li>{@link OpenMeteoResponseValidator} &mdash; Validates the parallel daily arrays returned by Open-Meteo.</li>
- * <li>{@link OpenMeteoResponseExtractor} &mdash; Parses raw Open-Meteo JSON into the API response model.</li>
+
  * <li>{@link OpenMeteoTransform} &mdash; Converts downloaded Open-Meteo JSON into validated database records.</li>
  * <li>{@link OpenMeteoTransformer} &mdash; Converts a validated Open-Meteo API response into domain records.</li>
  * </ul>
@@ -21,6 +21,6 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
 package com.towermarsh.opendata.plugin.openmeteo.transform;

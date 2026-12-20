@@ -1,7 +1,7 @@
 # Pipeline Engine
 
 **Document ID:** ARCH-008  
-**Version:** 4.0.0  
+**Version:** 4.5.1  
 **Status:** Implemented coordinator and provider-owned pipelines  
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24
@@ -25,12 +25,12 @@ When database-backed configuration is enabled, step 4 opens SQL Server even for
 a dry run. The connection is closed before plugin execution and the coordinator
 then receives `UnavailableDatabaseResourceManager` with `NoOpPluginRunAudit`.
 This prevents plugin persistence but does not make registry/configuration loading
-independent of the database. Octopus now skips its processed-file-ledger query
+independent of the database. Both Octopus plugins skip their processed-file-ledger query
 during dry run and therefore respects the same boundary.
 
 ## Provider sequence
 
-All three current plugins use an explicit provider-owned sequence for normal
+All six current plugins use an explicit provider-owned sequence for normal
 write execution:
 
 1. initialise typed configuration and stage objects;
@@ -41,10 +41,15 @@ write execution:
    source files.
 
 Ofgem and OpenMeteo archive or clean up provider work as part of finalisation.
-Octopus archives successfully loaded PDF statements only after the database
+Both Octopus plugins archive successfully loaded PDF statements only after the database
 transaction completes. Its extract, load and finalise stages avoid database and archive side effects
 during dry run. A plugin failure stops that task but does not cancel other
 selected plugins automatically.
+
+The coordinator supplies shared typed CSV, Excel and JSON parsing, generic PDF
+text extraction, HTTP transport and HTML link discovery via the execution context.
+The plugins own the source and business interpretation; reusable JDBC execution
+and validation live in API.
 
 `ExtractService`, `TransformService` and `LoadService` remain reusable contracts.
 There is no generic `PipelineEngine` composing them in the active runtime.

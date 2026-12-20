@@ -5,6 +5,8 @@
  */
 package com.towermarsh.opendata.plugin.electric;
 
+import com.towermarsh.opendata.parsing.JsonParserService;
+import com.towermarsh.opendata.transport.HttpTransport;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -17,7 +19,7 @@ import java.util.logging.Logger;
  *
  * @author Terry Curran
  * @since 4.4.0
- * @version 4.4.0
+ * @version 4.5.1
  */
 public final class NesoResourceDownloader {
 
@@ -31,6 +33,8 @@ public final class NesoResourceDownloader {
     /**
      * Downloads matching CSV resources into a temporary directory.
      *
+     * @param jsonParser framework JSON service
+     * @param transport shared HTTP transport
      * @param settings NESO dataset settings
      * @param pluginId provider identifier used in log messages and temporary paths
      * @param filter catalogue resource name predicate
@@ -39,13 +43,15 @@ public final class NesoResourceDownloader {
      * @throws IOException if discovery or download fails
      * @throws InterruptedException if interrupted
      */
-    public static NesoExtraction download( 
+    public static NesoExtraction download(
+            JsonParserService jsonParser,
+            HttpTransport transport,
             NesoSettings settings, 
             String pluginId,
             Predicate<String> filter, 
             Logger logger) throws IOException, InterruptedException {
         Objects.requireNonNull(settings, "settings");
-        var client = new NesoCkanClient(settings);
+        var client = new NesoCkanClient(settings, jsonParser, transport);
         var resources = client.listCsvResources(filter);
         if (resources.isEmpty()) {
             throw new IOException("No matching CSV resources found for NESO dataset " + settings.datasetId());

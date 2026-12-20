@@ -8,7 +8,7 @@ participant OctopusAdjustmentPlugin
 participant OctopusAdjustmentInitialise
 participant OctopusAdjustmentConfiguration
 participant OctopusAdjustmentExtract
-participant "Octopus PDF extraction\n(reused where compatible)" as PdfExtract
+participant "Core PDF text service\n(API contract)" as PdfExtract
 participant OctopusAdjustmentTransform
 participant "OctopusStatementParser\n(reused)" as Parser
 participant OctopusAdjustmentLoad
@@ -24,10 +24,11 @@ Operator -> OctopusAdjustmentPlugin : --plugin octopus-adjustment
 OctopusAdjustmentPlugin -> OctopusAdjustmentInitialise : execute(context)
 OctopusAdjustmentInitialise -> OctopusAdjustmentConfiguration : resolve/validate
 OctopusAdjustmentInitialise -> OctopusAdjustmentExtract : extract()
-OctopusAdjustmentExtract -> PdfExtract : matching <account>-*.pdf
-PdfExtract --> OctopusAdjustmentExtract : text + hash metadata
-OctopusAdjustmentInitialise -> OctopusAdjustmentTransform : transform(extracted)
-OctopusAdjustmentTransform -> Parser : parse statement text
+OctopusAdjustmentExtract --> OctopusAdjustmentInitialise : source identity + hash metadata
+OctopusAdjustmentInitialise -> OctopusAdjustmentTransform : transform(sources, pdfService)
+OctopusAdjustmentTransform -> Parser : parseAllFromFile(path, pdfService)
+Parser -> PdfExtract : extract(path)
+PdfExtract --> Parser : raw text
 Parser --> OctopusAdjustmentTransform : electricity + gas records
 
 alt dry run

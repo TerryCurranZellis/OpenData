@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.gui;
 
+import com.towermarsh.opendata.foundation.FileOperations;
 import com.towermarsh.opendata.core.logging.LoggingManager;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -12,14 +13,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.Optional;
-import java.util.stream.Stream;
 
 /**
  * Reads the current OpenData rotating log for the JavaFX log viewer.
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.4.0
+ * @version 4.5.1
  */
 public final class LogViewerService {
 
@@ -59,12 +59,8 @@ public final class LogViewerService {
         if (!Files.isDirectory(directory)) {
             return Optional.empty();
         }
-        try (Stream<Path> files = Files.list(directory)) {
-            return files
-                    .filter(Files::isRegularFile)
-                    .filter(LogViewerService::isOpenDataLogFile)
-                    .max(Comparator.comparingLong(LogViewerService::lastModified));
-        }
+        return FileOperations.listFiles(directory, LogViewerService::isOpenDataLogFile).stream()
+                .max(Comparator.comparingLong(LogViewerService::lastModified));
     }
 
     /**

@@ -4,8 +4,9 @@ OpenData documentation is maintained as Markdown and PlantUML and assembled into
 manifest-defined manuals.
 
 Use the [complete documentation index](DOCUMENTATION-INDEX.md) for navigation.
-This is version 4.5.0 documentation. The Maven reactor builds four framework/provider
-JARs: `opendata-api`, `opendata-common`, `opendata-core` and `opendata-plugins`.
+The 4.5.1 architecture uses four reactor modules: `opendata-api`, `opendata-core`,
+`opendata-plugins` and `opendata-launcher`. The former Common module was retired
+in ADR-0071 P7-C09B. The Maven artifact version remains 4.5.0 pending release reconciliation.
 The consolidated plugin JAR contains six independent providers, with shared
 Octopus and electricity support packages. The executable `opendata-launcher` JAR
 assembles the runtime and runs integration tests.

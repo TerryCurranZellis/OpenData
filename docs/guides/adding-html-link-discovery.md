@@ -1,8 +1,8 @@
 # Adding HTML Link Discovery
 
 **Document ID:** GUIDE-HTML-001  
-**Version:** 4.0.0  
-**Status:** Current version 4 documentation
+**Version:** 4.5.1  
+**Status:** Current 4.5.1 architecture
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24
 
@@ -27,9 +27,13 @@ endpoint.source.link-discovery.text-pattern=(?i).*latest.*
 endpoint.source.link-discovery.select-last=false
 ```
 
-`HtmlLinkResolver` applies the CSS selector, matches the raw `href`, optionally
+`context.htmlDiscovery()` supplies the API `HtmlDiscoveryService`; Core's
+`JsoupHtmlLinkDiscoverer` applies the CSS selector, matches the raw `href`, optionally
 matches visible text, resolves relative links and returns the first or last
-matching URI. No match is a download failure.
+matching URI. No match is a download failure. Use the service's `download`
+operation with the endpoint headers, transport policy, timeout and destination;
+Core handles both the landing-page fetch and selected file download. For local
+HTML fixtures, use `resolve(baseUri, html, definition)` without network access.
 
 ## Safety and maintainability
 
@@ -43,5 +47,5 @@ matching URI. No match is a download failure.
 
 Browser automation, authenticated API download and HTML-table extraction are
 represented in configuration enums but do not have an executable shared
-strategy in the current baseline. Do not select them merely because the enum
-value exists.
+strategy in the current baseline. HTML table parsing is proposed in ADR-0072, not implemented.
+Do not select an unsupported strategy merely because the enum value exists.

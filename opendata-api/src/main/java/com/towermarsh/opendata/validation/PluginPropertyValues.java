@@ -7,6 +7,7 @@ package com.towermarsh.opendata.validation;
 
 import com.towermarsh.opendata.foundation.HttpRetryPolicy;
 import com.towermarsh.opendata.foundation.DataValues;
+import com.towermarsh.opendata.foundation.DateTimeParsers;
 import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.config.model.PluginPropertyDefinition;
@@ -27,7 +28,7 @@ import java.util.Optional;
  * property value so that sensitive configuration is not accidentally logged.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
 public final class PluginPropertyValues {
 
@@ -196,7 +197,7 @@ public final class PluginPropertyValues {
      * @return parsed date
      */
     public LocalDate requiredDate(String name) {
-        return parseRequired(name, LocalDate::parse, "an ISO date in yyyy-MM-dd form");
+        return parseRequired(name, DateTimeParsers::parseIsoDate, "an ISO date in yyyy-MM-dd form");
     }
 
     /**
@@ -206,7 +207,7 @@ public final class PluginPropertyValues {
      * @return optional parsed date
      */
     public Optional<LocalDate> optionalDate(String name) {
-        return parseOptional(name, LocalDate::parse, "an ISO date in yyyy-MM-dd form");
+        return parseOptional(name, DateTimeParsers::parseIsoDate, "an ISO date in yyyy-MM-dd form");
     }
 
     /**
@@ -217,7 +218,7 @@ public final class PluginPropertyValues {
      * @since 4.5.0
      */
     public LocalTime requiredTime(String name) {
-        return parseRequired(name, LocalTime::parse, "an ISO local time");
+        return parseRequired(name, DateTimeParsers::parseIsoTime, "an ISO local time");
     }
 
     /**
@@ -228,7 +229,7 @@ public final class PluginPropertyValues {
      * @since 4.5.0
      */
     public Optional<LocalTime> optionalTime(String name) {
-        return parseOptional(name, LocalTime::parse, "an ISO local time");
+        return parseOptional(name, DateTimeParsers::parseIsoTime, "an ISO local time");
     }
 
     /**
@@ -239,7 +240,7 @@ public final class PluginPropertyValues {
      * @since 4.5.0
      */
     public LocalDateTime requiredDateTime(String name) {
-        return parseRequired(name, LocalDateTime::parse, "an ISO local date-time");
+        return parseRequired(name, DateTimeParsers::parseIsoDateTime, "an ISO local date-time");
     }
 
     /**
@@ -250,7 +251,7 @@ public final class PluginPropertyValues {
      * @since 4.5.0
      */
     public Optional<LocalDateTime> optionalDateTime(String name) {
-        return parseOptional(name, LocalDateTime::parse, "an ISO local date-time");
+        return parseOptional(name, DateTimeParsers::parseIsoDateTime, "an ISO local date-time");
     }
 
     /**
@@ -340,10 +341,9 @@ public final class PluginPropertyValues {
     }
 
     /**
-     * Raw.
-     *
-     * @param name requested name
-     * @return result of raw
+     * Resolves a property and applies its legacy trim/non-empty policy.
+     * @param name property name
+     * @return optional normalised property text
      */
     private Optional<String> raw(String name) {
         DataValues.requireText(name, "property name");
@@ -353,13 +353,13 @@ public final class PluginPropertyValues {
     }
 
     /**
-     * Parses or formats value.
-     *
-     * @param name requested name
-     * @param value value of value
-     * @param parser input parser
-     * @param expectedDescription input expected description
-     * @return result of parse value
+     * Converts a property with plugin-specific error context.
+     * @param <T> converted type
+     * @param name property name
+     * @param value property text
+     * @param parser type-specific conversion
+     * @param expectedDescription expected format
+     * @return converted value
      */
     private <T> T parseValue(
             String name,
@@ -373,10 +373,9 @@ public final class PluginPropertyValues {
     }
 
     /**
-     * Missing.
-     *
-     * @param name requested name
-     * @return result of missing
+     * Creates the diagnostic for a missing required property.
+     * @param name property name
+     * @return validation exception
      */
     private IllegalArgumentException missing(String name) {
         return new IllegalArgumentException(
@@ -384,12 +383,11 @@ public final class PluginPropertyValues {
     }
 
     /**
-     * Invalid.
-     *
-     * @param name requested name
-     * @param expectedDescription input expected description
-     * @param cause input cause
-     * @return result of invalid
+     * Creates the diagnostic for an invalid typed property without including its raw value in the message.
+     * @param name property name
+     * @param expectedDescription expected format
+     * @param cause original conversion error
+     * @return validation exception
      */
     private IllegalArgumentException invalid(
             String name,

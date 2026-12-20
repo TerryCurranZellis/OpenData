@@ -1,7 +1,7 @@
 # Download and Discovery Reference
 
 **Document ID:** REF-DOWNLOAD-001  
-**Version:** 4.0.0  
+**Version:** 4.5.1  
 **Status:** Current version 4 documentation
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24
@@ -19,13 +19,9 @@ The returned `DataFile` contains local path, byte size and download timestamp.
 
 ## Strategy download
 
-`DirectHttpDownloadStrategy` provides a second direct-download abstraction used
-by provider pipeline code. It applies non-secret headers, writes a `.part` file,
-uses atomic move when supported and returns `ResolvedDownload` including
-requested/resolved URI, local path, size, content type and completion time.
+`JdkHttpTransport` in Core is the shared direct-download engine. Its API `ResolvedDownload` includes requested/resolved URI, local path, size, content type and completion time. `HttpDataDownloader` delegates to the same engine.
 
-`HtmlLinkDiscoveryStrategy` resolves a file URI from a static landing page and
-then uses the direct strategy.
+`HtmlDiscoveryService`, implemented by Core `JsoupHtmlLinkDiscoverer`, retrieves a publication page through that transport, selects a link and delegates the file transfer. No Common download strategy remains.
 
 ## HTTP application identity
 
@@ -42,7 +38,7 @@ property.http.request-timeout.value=PT3M
 property.http.request-timeout.type=DURATION
 ```
 
-Use API `HttpTimeoutProperty` and Common `PluginPropertyValues.httpTimeout`.
+Use API `HttpTimeoutProperty` and API `PluginPropertyValues.httpTimeout`.
 The shared plugin defaults are 30 seconds for connection establishment and
 3 minutes for a request. Ofgem retains its 2-minute request default and OpenMeteo
 its 1-minute default. The generic Core downloader retains its existing 20-second
@@ -106,8 +102,7 @@ Warnings report the destination host, reason, delay and next attempt. Final
 exceptions preserve the original cause chain. The shared diagnostic messages
 omit URI user information, paths, query strings and response bodies; existing
 provider logs and original cause messages may still contain source details.
-The standalone legacy Jsoup discoverer uses the shared diagnostic formatter
-but retains its existing single-request behaviour.
+The standalone Jsoup discoverer now also uses the shared bounded GET retry policy; its default per-request timeout remains 30 seconds.
 
 Existing SQL-backed plugin definitions need no re-registration: missing retry
 properties use the same defaults. Explicitly stored max-attempts values are

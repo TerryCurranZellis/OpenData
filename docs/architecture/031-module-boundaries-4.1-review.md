@@ -1,5 +1,9 @@
 # OpenData 4.1.0 module-boundary review
 
+> Historical 4.1 review. The Common module described in this record was retired
+> by ADR-0071 P7-C09B. See [current dependency rules](005-dependency-rules.md).
+> The original findings are retained as historical evidence, not current guidance.
+
 **Documentation baseline:** OpenData 4.0.0  
 **Refactoring target:** OpenData 4.1.0  
 **Status:** Maven and Java module boundaries refactored on the review branch; final CI and desktop verification pending.

@@ -5,12 +5,12 @@
  */
 package com.towermarsh.opendata.core.logging;
 
+import com.towermarsh.opendata.foundation.DateTimeParsers;
 import com.towermarsh.opendata.plugin.PluginLogContext;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.time.Instant;
 import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.logging.Formatter;
 import java.util.logging.LogRecord;
 
@@ -19,13 +19,11 @@ import java.util.logging.LogRecord;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.4.0
+ * @version 4.5.1
  */
 public class ContextualLogFormatter extends Formatter {
 
-    private static final DateTimeFormatter TIMESTAMP
-            = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
-                    .withZone(ZoneId.systemDefault());
+    private static final ZoneId DISPLAY_ZONE = ZoneId.systemDefault();
 
     /**
      * Formats a log record and any attached exception stack trace.
@@ -37,7 +35,7 @@ public class ContextualLogFormatter extends Formatter {
     public String format(LogRecord record) {
 
         var builder = new StringBuilder()
-                .append("[").append(TIMESTAMP.format(Instant.ofEpochMilli(record.getMillis())))
+                .append("[").append(DateTimeParsers.formatLogTimestamp(Instant.ofEpochMilli(record.getMillis()), DISPLAY_ZONE))
                 .append("]:[").append(record.getLevel().getName())
                 .append("]:[").append(Thread.currentThread().getName()).append(']');
 

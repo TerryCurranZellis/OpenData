@@ -1,8 +1,8 @@
 # System Overview
 
 **Document ID:** ARCH-002  
-**Version:** 4.0.0  
-**Status:** Current application baseline; dependency separation under 4.1.0 review  
+**Version:** 4.5.1  
+**Status:** Current architecture after P7-C09B; full regression pending  
 **Baseline date:** 10 November 2026  
 **Minimum Java version:** 24
 
@@ -51,10 +51,10 @@ to `false` only on successful completion.
 
 ## Build and runtime boundary
 
-`opendata-api` supplies contracts; `opendata-common` supplies provider-oriented
-implementation helpers; `opendata-core` owns CLI/GUI, coordination and SQL
-Server services and depends on API only. The `opendata-launcher` module assembles
-Core, Common and provider JARs without reversing those dependencies.
+`opendata-api` supplies contracts and JDK-only shared utilities; `opendata-core`
+owns CLI/GUI, coordination, shared library-backed services and SQL Server infrastructure.
+Core and Plugins depend on API, not on each other. The `opendata-launcher` module
+assembles Core, API and provider JARs without reversing those dependencies.
 
 ## Operational cautions
 

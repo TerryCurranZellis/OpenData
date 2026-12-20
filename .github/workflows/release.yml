@@ -48,7 +48,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p target
-          for module in opendata-api opendata-common opendata-core opendata-plugins; do
+          for module in opendata-api opendata-core opendata-plugins opendata-launcher; do
             cp "$module/target/$module-${{ steps.version.outputs.version }}.jar" target/
           done
       - name: Create source archive

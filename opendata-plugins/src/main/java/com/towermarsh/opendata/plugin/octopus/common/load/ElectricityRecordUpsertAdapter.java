@@ -5,7 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.octopus.common.load;
 
-import com.towermarsh.opendata.common.database.jdbc.AbstractJdbcUpsertAdapter;
+import com.towermarsh.opendata.database.AbstractJdbcUpsertAdapter;
 import com.towermarsh.opendata.plugin.octopus.common.transform.model.ElectricityRecord;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -17,7 +17,7 @@ import java.util.UUID;
  * SQL Server bindings for Octopus electricity billing records.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  * @since 2.0.0
  */
 public final class ElectricityRecordUpsertAdapter

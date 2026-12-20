@@ -1,9 +1,9 @@
 # Current Code Inventory
 
 **Document ID:** ARCH-INVENTORY-001  
-**Documentation version:** 4.0.0  
+**Documentation version:** 4.5.1  
 **Architecture history:** 4.1.0 module-boundary review  
-**Updated:** 10 November 2026  
+**Updated:** 20 December 2026  
 **Build JDK:** 26+ (Maven Enforcer); **bytecode target:** Java 24
 
 This inventory reflects the current version 4 reactor, including the six
@@ -13,11 +13,10 @@ providers, the JavaFX first-run wizard and consolidated plugin packaging.
 
 | Module | Ownership | Dependencies and packaging |
 |---|---|---|
-| `opendata-api` | Plugin contracts, immutable configuration records, database interfaces, shared exception hierarchy and dependency-free formatting/validation utilities | No other OpenData module |
-| `opendata-common` | Reusable JDBC transaction/batch/upsert helpers, provider-oriented parsing/conversion, compatibility adapters and download strategies | API only |
+| `opendata-api` | Plugin contracts, immutable configuration records, database interfaces, shared exception hierarchy and JDK-only formatting, validation, filesystem and JDBC utilities; parsing and transport service contracts | No other OpenData module |
 | `opendata-core` | OpenData entry point, CLI, JavaFX GUI, initialisation wizard, configuration, SQL Server access, plugin registry/execution, downloads, parsers and audits | API only |
-| `opendata-plugins` | One JAR for six providers and their shared family-specific packages | API and Common; never Core |
-| `opendata-launcher` | POM-only application composition/packaged classpath provider discovery and integration tests | Core, Common and provider JARs; no reverse dependencies |
+| `opendata-plugins` | One JAR for six providers and their shared family-specific packages | API only; never Core |
+| `opendata-launcher` | Executable launcher JAR and classpath provider discovery and integration tests | Core and provider JARs (API transitively); no reverse dependencies |
 
 **Six independent providers:** Ofgem, OpenMeteo, Octopus, Octopus Adjustment,
 Electric Demand and Electric Supply. Provider-specific NESO electricity and
@@ -35,7 +34,7 @@ Octopus support code remains in shared Java packages within Plugins.
 | Execution | `PluginExecutionCoordinator`, `ReflectionPluginFactory`, run audit | Bounded concurrency, dry-run and live logging |
 | Data access | `SQLServerResource`, `DatabaseResourceManager`, JDBC transaction/batch/upsert helpers | SQL Server and Apache Commons DBCP |
 | Download/parsing | JDK HTTP, Jsoup and format-specific parsers | Provider-specific extraction remains within providers |
-| Shared API | `CollectionCopies`, `ValidationRules`, `SqlBatchParser`, shared exceptions | No Core or Common dependency from API |
+| Shared API | `CollectionCopies`, `ValidationRules`, `SqlBatchParser`, shared exceptions | No sibling OpenData dependency from API |
 | Quality | JUnit, Maven Enforcer, Checkstyle, SpotBugs, JaCoCo, dependency analysis | Checkstyle/SpotBugs fail the Maven build |
 
 ## Architecture and validation

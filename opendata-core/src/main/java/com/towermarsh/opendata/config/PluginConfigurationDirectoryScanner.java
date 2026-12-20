@@ -5,11 +5,13 @@
  */
 package com.towermarsh.opendata.config;
 
+import com.towermarsh.opendata.foundation.FileOperations;
 import com.towermarsh.opendata.exception.ConfigurationException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -31,7 +33,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.4.0
+ * @version 4.5.1
  */
 public final class PluginConfigurationDirectoryScanner {
 
@@ -85,10 +87,9 @@ public final class PluginConfigurationDirectoryScanner {
             if (!Files.isDirectory(directory)) {
                 continue;
             }
-            try (var files = Files.list(directory)) {
-                files.filter(Files::isRegularFile)
-                        .filter(PluginConfigurationDirectoryScanner::isPluginPropertiesFile)
-                        .sorted()
+            try {
+                FileOperations.listFiles(directory, PluginConfigurationDirectoryScanner::isPluginPropertiesFile,
+                        Comparator.naturalOrder()).stream()
                         .map(path -> path.toAbsolutePath().normalize())
                         .forEach(result::add);
             } catch (IOException exception) {
@@ -153,9 +154,8 @@ public final class PluginConfigurationDirectoryScanner {
             return;
         }
         directories.add(sourceDirectory(pluginsRoot));
-        try (var projects = Files.list(pluginsRoot)) {
-            projects.filter(Files::isDirectory)
-                    .sorted()
+        try {
+            FileOperations.listEntries(pluginsRoot, Files::isDirectory, Comparator.naturalOrder()).stream()
                     .map(PluginConfigurationDirectoryScanner::sourceDirectory)
                     .forEach(directories::add);
         } catch (IOException exception) {

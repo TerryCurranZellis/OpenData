@@ -6,54 +6,132 @@
 package com.towermarsh.opendata.parser;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.towermarsh.opendata.exception.ImportException;
-
+import com.towermarsh.opendata.parsing.JsonParserService;
+import com.towermarsh.opendata.parsing.JsonValue;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
- * Parser for JSON datasets.
+ * Core JSON dataset parser supporting typed documents, lists and dynamic values.
+ * The configured mapper is shared safely across concurrent plugin runs.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.1
  */
-public class JsonDataParser
-        implements DataParser<Map<String, String>> {
+public final class JsonDataParser implements DataParser<Map<String, String>>, JsonParserService {
 
-    private final ObjectMapper mapper;
+    private final ObjectMapper mapper = new ObjectMapper();
 
-    /**
-     * Creates a JSON parser backed by a default Jackson object mapper.
-     */
+    /** Creates a JSON parser using default mapping rules. */
     public JsonDataParser() {
-        mapper = new ObjectMapper();
+        // Configure the mapper before any reads.
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public List<Map<String, String>> parse(Path file) throws ImportException {
+        try {
+            return mapper.readValue(file.toFile(), new TypeReference<List<Map<String, String>>>() { });
+        } catch (IOException exception) {
+            throw new ImportException("Unable to parse JSON file", exception);
+        }
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public <T> T readDocument(Path file, Class<T> type) throws IOException {
+        return mapper.readValue(Objects.requireNonNull(file, "file").toFile(), type);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public <T> T readDocument(String json, Class<T> type) throws IOException {
+        return mapper.readValue(json, type);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public <T> List<T> readList(Path file, Class<T> type) throws IOException {
+        List<T> records = mapper.readValue(Objects.requireNonNull(file, "file").toFile(),
+                mapper.getTypeFactory().constructCollectionType(List.class, type));
+        return immutableRecords(records);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public <T> List<T> readList(String json, Class<T> type) throws IOException {
+        List<T> records = mapper.readValue(json, mapper.getTypeFactory().constructCollectionType(List.class, type));
+        return immutableRecords(records);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public JsonValue readTree(String json) throws IOException {
+        var node = mapper.readTree(json);
+        if (node == null || node.isMissingNode()) {
+            throw new IOException("JSON response does not contain a document");
+        }
+        return new JacksonValue(node);
     }
 
     /**
-     * {@inheritDoc}
-     *
-     * @param file target file
-     * @return result of parse
-     * @throws ImportException if parse fails
+     * Preserves array ordering and explicit null elements.
+     * @param <T> element type
+     * @param records parsed array
+     * @return unmodifiable list
+     * @throws IOException if the JSON root is null instead of an array
      */
-    @Override
-    public List<Map<String, String>> parse(Path file) throws ImportException {
+    private static <T> List<T> immutableRecords(List<T> records) throws IOException {
+        if (records == null) {
+            throw new IOException("Expected a JSON array, not null");
+        }
+        return Collections.unmodifiableList(records);
+    }
 
-        try {
+    /** Internal adapter; no mutable Jackson node is exposed. */
+    private static final class JacksonValue implements JsonValue {
 
-            return mapper.readValue(
-                    file.toFile(),
-                    new TypeReference<
-                        List<Map<String, String>>>() {
-            });
+        private final JsonNode node;
 
-        } catch (IOException ex) {
-            throw new ImportException(
-                    "Unable to parse JSON file",
-                    ex);
+        private JacksonValue(JsonNode node) {
+            this.node = node;
+        }
+
+        @Override
+        public JsonValue field(String name) {
+            return new JacksonValue(node.path(name));
+        }
+
+        @Override
+        public String text(String fallback) {
+            return node.asText(fallback);
+        }
+
+        @Override
+        public boolean booleanValue(boolean fallback) {
+            return node.asBoolean(fallback);
+        }
+
+        @Override
+        public List<JsonValue> elements() {
+            var values = new ArrayList<JsonValue>();
+            for (var child : node) {
+                values.add(new JacksonValue(child));
+            }
+            return List.copyOf(values);
+        }
+
+        @Override
+        public String json() {
+            return node.toString();
         }
     }
 }

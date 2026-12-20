@@ -7,7 +7,7 @@ skinparam packageStyle rectangle
 
 package "Configuration" {
   [PluginDefinition] as Definition
-  [Shared validation\nPluginPropertyValues\nValidationRules\nSqlIdentifiers] as Validation
+  [Shared validation\nPluginPropertyValues\nDataValues\nSqlNames] as Validation
   [Typed plugin configuration\nOfgemConfiguration\nOpenMeteoConfiguration\nOctopusConfiguration] as PluginConfiguration
 }
 
@@ -16,10 +16,10 @@ package "Plugin-owned persistence" {
   [Typed Octopus adapters\nElectricityRecordUpsertAdapter\nGasRecordUpsertAdapter] as Adapters
 }
 
-package "Shared JDBC execution" {
-  [Transaction and cleanup\nJdbcTransactionTemplate\nJdbcConnectionCleanup] as Transactions
+package "API shared JDBC execution" {
+  [Transaction and cleanup\nJdbcTransactions\nJdbcTransactionTemplate\nJdbcConnectionCleanup] as Transactions
   [Batch execution\nJdbcBatchExecutor\nJdbcStatementBinder] as Batches
-  [Typed upsert flow\nJdbcUpsertExecutor\nJdbcUpsertAdapter\nJdbcUpsertResult] as Upserts
+  [Typed upsert flow\nJdbcUpsertExecutor\nJdbcUpsertAdapter\nJdbcUpsertResult\nPersistenceResult] as Upserts
 }
 
 package "Database access" {

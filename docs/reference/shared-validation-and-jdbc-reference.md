@@ -1,7 +1,7 @@
 # Shared Validation and JDBC Reference
 
 **Document ID:** REF-SHARED-VALIDATION-JDBC-001
-**Version:** 4.0.0  
+**Version:** 4.5.1  
 **Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
 **Minimum Java version:** 24
@@ -54,10 +54,14 @@ Both `com.towermarsh.opendata.validation.PluginPropertyValues` and `com.towermar
 
 `JdbcQueries.query(connection, sql, binder, reader)` binds parameters and executes a prepared query. Its result reader consumes the result set before the helper closes both statement and result set. The caller owns the connection, transaction, SQL and exception translation. An overload supports queries without parameters.
 
+In 4.5.1, `JdbcQueries.update(connection, sql, binder)` returns the JDBC affected-row count; the caller decides which counts are acceptable. `insertReturningKey(connection, sql, binder, description)` reads the first generated long key and rejects missing or SQL-null keys. An overload accepts a caller-supplied update-count validator before key retrieval. Both close statements and key result sets without closing the connection. `AbstractJdbcUpsertAdapter`, `JdbcUpsertAdapter` and `JdbcCompletedFileKeys` now reside in the API database package. Reused prepared statements in multi-record loops retain their existing lifetime.
+
 ## `DataValues`
 
 | Method | Rule |
 |---|---|
+| `requireNonBlank(value, message)` | reject null/Unicode-blank; preserve all characters |
+| `nonBlankText(value)` | optional original non-blank text |
 | `requireText(value, name)` | non-null, non-blank, trimmed text |
 | `requireText(value, name, maximumLength)` | text with maximum length |
 | `requirePositive(duration, name)` | duration greater than zero |
@@ -66,6 +70,12 @@ Both `com.towermarsh.opendata.validation.PluginPropertyValues` and `com.towermar
 | `requireRange(double, min, max, name)` | finite inclusive decimal range |
 | `requireDateOrder(start, end, name)` | start must not follow end |
 
+Keep the missing-value contracts distinct. Application optional properties test
+Unicode blankness before legacy trim; plugin optional properties use
+`trimmedNonEmpty` (trim then test emptiness). Setup labels use strip, while
+passwords must retain significant whitespace. Configuration backup booleans
+remain canonical; do not replace strict authenticated values with permissive
+boolean aliases. Endpoint uniqueness uses `requireUnique` with Locale.ROOT.
 Use these methods after conversion to express domain constraints. Do not add a
 plugin-local copy of a rule already represented here.
 
@@ -113,6 +123,9 @@ return transactions.execute(
         connection -> {
             execute(connection, "DROP TABLE IF EXISTS #ExampleStage");
             execute(connection, "SET XACT_ABORT OFF");
+            if (!connection.getAutoCommit()) {
+                connection.commit(); // finish the cleanup transaction only
+            }
         });
 ```
 
@@ -123,9 +136,17 @@ The template:
 3. runs the callback;
 4. commits on success;
 5. rolls back on failure;
-6. runs optional cleanup after commit or rollback;
-7. restores the original auto-commit value;
-8. returns the connection through try-with-resources.
+6. runs optional cleanup only after a successful commit or rollback;
+7. restores the original auto-commit value only after successful cleanup;
+8. closes the borrowed handle through try-with-resources.
+
+If rollback fails, or cleanup or auto-commit restoration fails, the shared lifecycle
+requests JDBC connection termination with `abort` and retains secondary errors as
+suppressed exceptions. It never resets auto-commit after a failed rollback or cleanup.
+A post-commit cleanup failure does not undo the committed data. Actual connection
+termination and pool eviction depend on the JDBC driver and pool implementation.
+Cleanup callbacks must complete any SQL transaction they start. Transaction isolation
+is not modified; nested transactions and savepoint-based nesting are not supported.
 
 Do not commit or roll back inside the normal transaction callback. The callback
 may execute savepoints only when the plugin has a documented need.
@@ -141,11 +162,18 @@ var loaded = JdbcBatchExecutor.execute(
         (statement, record) -> bindRecord(statement, record));
 ```
 
-In 4.1.0, the generic signature accepts an `Iterable<? extends T>` and a
-`JdbcStatementBinder<? super T>`, so a binder handling a base record type can
-process records of its subtypes without casts. The executor rejects blank SQL, null records and non-positive batch sizes. It
-counts normal update results, treats `Statement.SUCCESS_NO_INFO` as one affected
-record and fails if the driver reports `Statement.EXECUTE_FAILED`.
+The API package `com.towermarsh.opendata.database` owns both `JdbcBatchExecutor`
+and `JdbcStatementBinder` as of 4.5.1. The generic signature accepts
+`Iterable<? extends T>` with `JdbcStatementBinder<? super T>`.
+Use `execute` for an int affected-row count and `executeLong` for a long count.
+The executor rejects blank SQL, null records and non-positive batch sizes.
+It counts non-negative results, estimates `SUCCESS_NO_INFO` as one,
+rejects failed or unrecognised negative counts, mismatched result-array lengths,
+and overflow of the selected count range. An empty iterable submits no batch.
+The helper closes its prepared statement but never commits, rolls back,
+changes auto-commit or closes the caller's connection.
+A driver BatchUpdateException is propagated with its original update counts.
+The caller remains responsible for all-or-nothing transactions.
 
 ## `JdbcUpsertAdapter` and `JdbcUpsertExecutor`
 
@@ -192,26 +220,35 @@ and Javadoc `@deprecated`, including the supported replacement.
 
 ## Consolidated provider shared helpers
 
-`CsvRecordReader.read` maps UTF-8 CSV records using a caller-selected dialect,
-mapper and predicate. `FileOperations.listFiles` filters and orders regular
-files, and `countFiles` supports diagnostics. `DataValues.requireValue`
+`context.csvParser().read(file, options, mapper, filter)` maps CSV records into a typed list using the
+API `CsvParserService`, `CsvParserOptions` and `DataRow` contracts (4.5.1).
+Core `CsvDataParser` owns the single Commons CSV engine; Common `CsvRecordReader`
+and `CsvFields` have been retired. The caller supplies aliases, conversion and
+filtering rules; the service owns reading and resource closure.
+API `FileOperations.listFiles` filters and orders regular
+files, `listEntries` supports directory scanning, and `countFiles` supports diagnostics.
+`moveCompleted` centralises atomic replacement with fallback or no-overwrite publication,
+`deleteTree` removes caller-owned staging trees, and `moveAll` preserves archive semantics.
+The same API package owns `DateTimeParsers` for date/time conversion and formatting.
+Use strict ISO helpers at configuration and protocol boundaries and explicit provider
+formatters for source-specific inputs. `DataValues.requireValue`
 validates non-null typed values; `requireUnique` accepts a caller-provided key
 set and checked exception factory. `JdbcUpsertExecutor.executePrepared` preserves
 update-then-insert semantics, one transaction and dry-run isolation;
 `bindNullableDecimals` binds numeric measures without converting missing values
 to zero. Provider-specific SQL and date/business-key mappings remain local.
 
-### Shared transaction lifecycle (4.5.0)
+### Shared transaction lifecycle (4.5.1)
 
-`JdbcTransactionTemplate` and `JdbcUpsertExecutor.executePrepared` delegate to the package-private `JdbcTransactions` utility. It owns commit, rollback, connection cleanup and restoration of auto-commit on the borrowed connection. The public entry points retain connection ownership and their existing exception contracts. Prepared statements close before commit; dry runs do not borrow a connection. `AbstractJdbcUpsertAdapter<T,C>` is available to other providers with compatible existence/insert/update SQL and typed parameter bindings.
+`JdbcTransactionTemplate` and `JdbcUpsertExecutor.executePrepared` delegate to the public API `JdbcTransactions` utility, which also serves Core configuration and registry transactions. It owns commit, rollback, connection cleanup and safe restoration of auto-commit on the borrowed connection. `executeFresh` retains the snapshot store's strict initially auto-commit policy; `execute` retains the existing caller-owned mode. The public entry points retain connection ownership and their existing exception contracts. Prepared statements close before commit; dry runs do not borrow a connection. `AbstractJdbcUpsertAdapter<T,C>` is available to other providers with compatible existence/insert/update SQL and typed parameter bindings.
 
 
 ## Phase 6.1h consolidation (4.5.0)
-Common FileOperations replaces FileArchives and PathDigestSupport; API HttpRequests.applyHeaders replaces Common HttpRequestHeaders; PluginPropertyType owns conversion functions for declared configuration types. SqlNames shares bounded SQL identifier validation while setup preserves its stricter leading-letter policy. No defaults or module edges changed. Verification and generated Javadoc refresh pending.
+FileOperations (originally Common, relocated to API in 4.5.1) replaces FileArchives and PathDigestSupport; API HttpRequests.applyHeaders replaces Common HttpRequestHeaders; PluginPropertyType owns conversion functions for declared configuration types. SqlNames shares bounded SQL identifier validation while setup preserves its stricter leading-letter policy. No defaults or module edges changed. Verification and generated Javadoc refresh pending.
 
 
 ## Batch 6.2 update (4.5.0)
-Common JDBC `PersistenceResult` replaces four provider persistence records and provides `toMetrics(read)`. The two-count `JdbcUpsertResult` and API `PluginMetrics` retain distinct contracts. Processed-file adapters and source metadata records remain distinct. No new module dependencies. Generated Javadoc and full verification pending.
+Originally Common JDBC, now API-owned `PersistenceResult` replaces four provider persistence records and provides `toMetrics(read)`. The two-count `JdbcUpsertResult` and API `PluginMetrics` retain distinct contracts. Processed-file adapters and source metadata records remain distinct. No new module dependencies. Generated Javadoc and full verification pending.
 
 
 ## Batch 6.3 (4.5.0)

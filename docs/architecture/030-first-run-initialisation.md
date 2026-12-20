@@ -23,8 +23,9 @@ JavaFX `Task` calls `InitialisationService.initialise`, which performs:
    to create the database, SQL login, and core tables from resource copies of
    `sql/setup/002-create-core-schema.sql`,
    `003-create-configuration-store.sql`, `003a-create-plugin-registry.sql`
-   and `006-create-plugin-run-audit.sql`, using the API `SqlBatchParser` GO
-   batch splitter.
+   and `006-create-plugin-run-audit.sql`, using the API `SqlScriptExecutor` resource loader and executor (which delegates GO
+   splitting to `SqlBatchParser`). Core alone replaces the original literal `USE [OpenData];`
+   directive for a custom database name. The administrator connection remains caller-owned.
 4. The shared registration service captures SQL configuration and plans insert-only
    seeding from the release catalogue; existing configuration is retained and
    backed up before any changes.

@@ -20,8 +20,6 @@ import java.net.http.HttpResponse;
 import java.net.http.HttpTimeoutException;
 import java.nio.channels.UnresolvedAddressException;
 import java.time.Duration;
-import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -36,7 +34,7 @@ import javax.net.ssl.SSLException;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.5.1
  */
 public final class HttpRequests {
 
@@ -154,7 +152,7 @@ public final class HttpRequests {
                 return Optional.of(Duration.ofSeconds(Math.max(0, seconds)));
             } catch (NumberFormatException ignored) {
                 try {
-                    var date = ZonedDateTime.parse(value.trim(), DateTimeFormatter.RFC_1123_DATE_TIME);
+                    var date = DateTimeParsers.parseHttpDate(value.trim());
                     var delay = Duration.between(java.time.Instant.now(), date.toInstant());
                     return Optional.of(delay.isNegative() ? Duration.ZERO : delay);
                 } catch (java.time.DateTimeException invalid) {

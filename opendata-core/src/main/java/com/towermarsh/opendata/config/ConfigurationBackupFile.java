@@ -4,6 +4,8 @@
  */
 package com.towermarsh.opendata.config;
 
+import com.towermarsh.opendata.foundation.FileOperations;
+import com.towermarsh.opendata.foundation.DateTimeParsers;
 import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.foundation.ApplicationIdentity;
 import java.io.IOException;
@@ -24,7 +26,7 @@ import java.util.Properties;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.5.1
  */
 final class ConfigurationBackupFile {
 
@@ -55,7 +57,7 @@ final class ConfigurationBackupFile {
         payload.putAll(snapshot.payload());
         payload.setProperty("backup.format-version", FORMAT);
         payload.setProperty("backup.application-version", ApplicationIdentity.current().version());
-        payload.setProperty("backup.created-at", Instant.now().toString());
+        payload.setProperty("backup.created-at", DateTimeParsers.formatInstant(Instant.now()));
         var serialized = new StringWriter();
         payload.store(serialized, null);
         var encrypted = cipher.encrypt(serialized.toString());
@@ -78,7 +80,7 @@ final class ConfigurationBackupFile {
                 outer.store(writer, "OpenData encrypted configuration backup");
             }
             verify(staging, snapshot);
-            Files.move(staging, target);
+            FileOperations.moveCompleted(staging, target, false);
             return target;
         } catch (IOException | RuntimeException exception) {
             try {
@@ -134,7 +136,7 @@ final class ConfigurationBackupFile {
         }
         Instant timestamp;
         try {
-            timestamp = Instant.parse(created);
+            timestamp = DateTimeParsers.parseIsoInstant(created);
         } catch (RuntimeException exception) {
             throw new ConfigurationException("Invalid authenticated backup timestamp.");
         }

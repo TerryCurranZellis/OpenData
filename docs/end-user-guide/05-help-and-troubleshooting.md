@@ -1,7 +1,7 @@
 # Logs, help and troubleshooting
 
 **Document ID:** USER-END-006  
-**Version:** 4.0.0 (documentation); applies to OpenData 4.5.0  
+**Version:** 4.0.0 (documentation); applies to OpenData 4.5.1  
 **Status:** Release candidate — screenshots and walkthrough acceptance pending  
 **Baseline date:** 7 December 2026
 
@@ -54,17 +54,17 @@ Do not send passwords, encryption key files, unredacted connection strings, priv
 
 ## Open Help and check the version
 
-Choose **Help > Help** or the Help toolbar button. OpenData opens the installed compiled Windows Help when available; otherwise it displays its built-in JavaFX Help viewer. The compiled Help contains this User Guide. When running from a source checkout, generate the User Guide CHM before opening Help. The installed Windows package includes the CHM when built with Help enabled.
+Press **F1** in the main window, choose **Help > Help**, or click the blue circle with a white question mark on the toolbar. OpenData opens the installed compiled Windows Help when available; otherwise it displays its built-in JavaFX Help viewer. The compiled Help contains this User Guide. When running from a source checkout, generate the User Guide CHM before opening Help. The installed Windows package includes the CHM when built with Help enabled.
 
 ![OpenData Help window](../screenshots/gui-help.png)
 
-Choose **Help > About** to view the application version, Java runtime and other product information. For this guide, the application version should be 4.5.0. Select **OK** to close the About dialog.
+Choose **Help > About** to view the application version, Java runtime and other product information. For this guide, the application version should be 4.5.1. Select **OK** to close the About dialog.
 
 ![OpenData About dialog](../screenshots/gui-about-dialog.png)
 
 ## Close OpenData
 
-After any active operation has finished, select **Close** in its execution window, then choose **File > Exit**, the Exit toolbar button or the ordinary window close control.
+After any active operation has finished, select **Close** in its execution window, then choose **File > Exit**, the Exit toolbar button, **Alt+X** in the main window or the ordinary window close control.
 
 Your registered plugins, saved settings and collected database data remain available for the next session. You do not need to repeat initialisation.
 

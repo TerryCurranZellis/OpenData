@@ -5,6 +5,7 @@
 package com.towermarsh.opendata.setup;
 
 import com.towermarsh.opendata.foundation.SqlNames;
+import com.towermarsh.opendata.foundation.DataValues;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.regex.Pattern;
@@ -24,7 +25,7 @@ import java.util.regex.Pattern;
  * @param trustServerCertificate whether to skip certificate-chain validation
  * @author Terry Curran
  * @since 4.0.0
- * @version 4.5.0
+ * @version 4.5.1
  */
 public record InitialisationRequest(
         String server,
@@ -99,10 +100,7 @@ public record InitialisationRequest(
      * @return trimmed non-empty text
      */
     private static String requireText(String value, String label) {
-        if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException(label + " is required.");
-        }
-        return value.strip();
+        return DataValues.requireNonBlank(value, label + " is required.").strip();
     }
 
     /**
@@ -117,10 +115,7 @@ public record InitialisationRequest(
      * @return unchanged non-blank password
      */
     private static String requirePassword(String value, String label) {
-        if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException(label + " is required.");
-        }
-        return value;
+        return DataValues.requireNonBlank(value, label + " is required.");
     }
 
     /**

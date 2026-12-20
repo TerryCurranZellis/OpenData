@@ -6,9 +6,9 @@
 /**
  * Transform step for the Octopus plugin.
  *
- * <p>Parses Octopus Energy statement PDF files (already present in the input
- * directory) into validated {@link com.towermarsh.opendata.plugin.octopus.common.transform.OctopusParseResult} records ready for the
- * load step.
+ * <p>Interprets previously extracted Octopus Energy statement text into validated
+ * {@link com.towermarsh.opendata.plugin.octopus.common.transform.OctopusParseResult}
+ * records ready for loading. Ordinary statement transformation does not reopen PDFs.
  *
  * <h2>Classes</h2>
  * <ul>
@@ -22,6 +22,6 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.1
  */
 package com.towermarsh.opendata.plugin.octopus.transform;

@@ -8,7 +8,8 @@
  *
  * <h2>Classes</h2>
  * <ul>
- * <li>{@link HttpDataDownloader} &mdash; Streaming HTTP implementation of {@link DataDownloader}.</li>
+ * <li>{@link HttpDataDownloader} &mdash; Facade for {@link DataDownloader} delegating to shared transport.</li>
+ * <li>{@link JdkHttpTransport} &mdash; Shared HTTP GET and staged file transfer engine.</li>
  * </ul>
  *
  * <h2>Records</h2>
@@ -23,6 +24,6 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.1
  */
 package com.towermarsh.opendata.download;

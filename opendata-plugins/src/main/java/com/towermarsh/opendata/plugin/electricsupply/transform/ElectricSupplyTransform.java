@@ -7,7 +7,7 @@ package com.towermarsh.opendata.plugin.electricsupply.transform;
 
 import com.towermarsh.opendata.plugin.electric.NesoCsv;
 import com.towermarsh.opendata.plugin.electric.NesoResourceReader;
-import com.towermarsh.opendata.util.DateTimeParsers;
+import com.towermarsh.opendata.foundation.DateTimeParsers;
 import com.towermarsh.opendata.plugin.electric.NesoExtraction;
 import com.towermarsh.opendata.plugin.electric.NesoSettings;
 import java.io.IOException;
@@ -15,14 +15,15 @@ import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.List;
 import java.util.logging.Logger;
-import org.apache.commons.csv.CSVRecord;
+import com.towermarsh.opendata.parsing.CsvParserService;
+import com.towermarsh.opendata.parsing.DataRow;
 
 /**
  * Transform step: parses downloaded generation mix CSV files into
  * {@link GenerationMixRecord}s inside the configured date range.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.1
  */
 public class ElectricSupplyTransform {
 
@@ -31,14 +32,15 @@ public class ElectricSupplyTransform {
     /**
      * Parses all downloaded files.
      *
+     * @param parser framework CSV service
      * @param extraction downloaded files
      * @param settings NESO settings (date range)
      * @return parsed records
      * @throws IOException when a file cannot be read
      */
-    public List<GenerationMixRecord> transform( NesoExtraction extraction, NesoSettings settings)
+    public List<GenerationMixRecord> transform(CsvParserService parser, NesoExtraction extraction, NesoSettings settings)
             throws IOException {
-        var records = NesoResourceReader.read(extraction, settings,
+        var records = NesoResourceReader.read(parser, extraction, settings,
                 ElectricSupplyTransform::parse, record -> record.dateTimeUtc().atOffset(ZoneOffset.UTC).toLocalDate());
         LOG.info(() -> "electric-supply transform: files=%d, records=%d"
                 .formatted(extraction.resources().size(), records.size()));
@@ -51,8 +53,8 @@ public class ElectricSupplyTransform {
      * @param row input row
      * @return result of parse
      */
-    static GenerationMixRecord parse( CSVRecord row) {
-        var instant = DateTimeParsers.parseInstant(NesoCsv.field(row, "DATETIME", "Date & Time"));
+    static GenerationMixRecord parse( DataRow row) {
+        var instant = DateTimeParsers.parseInstant(row.field("DATETIME", "Date & Time"));
         var values = Arrays.asList(
                 NesoCsv.number(row, "GAS"), NesoCsv.number(row, "COAL"), NesoCsv.number(row, "NUCLEAR"),
                 NesoCsv.number(row, "WIND"), NesoCsv.number(row, "WIND_EMB"), NesoCsv.number(row, "HYDRO"),

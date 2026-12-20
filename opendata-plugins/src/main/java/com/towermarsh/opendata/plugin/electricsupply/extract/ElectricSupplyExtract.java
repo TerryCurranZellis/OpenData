@@ -8,6 +8,8 @@ package com.towermarsh.opendata.plugin.electricsupply.extract;
 import com.towermarsh.opendata.plugin.electric.NesoExtraction;
 import com.towermarsh.opendata.plugin.electric.NesoResourceDownloader;
 import com.towermarsh.opendata.plugin.electric.NesoSettings;
+import com.towermarsh.opendata.parsing.JsonParserService;
+import com.towermarsh.opendata.transport.HttpTransport;
 import java.io.IOException;
 import java.util.Locale;
 import java.util.logging.Logger;
@@ -17,7 +19,7 @@ import java.util.logging.Logger;
  * NESO catalogue and downloads them to a temporary working directory.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.1
  */
 public class ElectricSupplyExtract {
 
@@ -26,13 +28,16 @@ public class ElectricSupplyExtract {
     /**
      * Downloads the matching resources.
      *
+     * @param jsonParser framework JSON service
+     * @param transport shared HTTP transport
      * @param settings NESO settings
      * @return downloaded files
      * @throws IOException on catalogue, download or file failure
      * @throws InterruptedException when interrupted
      */
-    public NesoExtraction extract( NesoSettings settings) throws IOException, InterruptedException {
-        return NesoResourceDownloader.download(settings, "electric-supply",
+    public NesoExtraction extract(JsonParserService jsonParser, HttpTransport transport, NesoSettings settings)
+            throws IOException, InterruptedException {
+        return NesoResourceDownloader.download(jsonParser, transport, settings, "electric-supply",
                 name -> name.toLowerCase(Locale.ROOT).contains("generation"), LOG);
     }
 }

@@ -31,7 +31,7 @@ import static org.mockito.Mockito.when;
  * Verifies guarded configuration persistence and recovery without a live database.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
 @ExtendWith(MockitoExtension.class)
 class JdbcConfigurationSnapshotStoreTest {
@@ -116,6 +116,7 @@ class JdbcConfigurationSnapshotStoreTest {
         var codec = codec();
         var backup = codec.write(directory.resolve("sync-backup"), expected);
         when(connection.prepareStatement(contains("INSERT INTO core.application_property"))).thenReturn(insert);
+        when(insert.executeBatch()).thenReturn(new int[]{1});
         new JdbcConfigurationSnapshotStore(database).synchronise(plan, backup, codec);
         verify(insert).setString(1, "logging.append");
         verify(insert).setString(2, "true");

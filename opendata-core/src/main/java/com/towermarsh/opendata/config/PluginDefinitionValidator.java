@@ -6,7 +6,9 @@
 package com.towermarsh.opendata.config;
 
 import com.towermarsh.opendata.exception.ConfigurationException;
+import com.towermarsh.opendata.foundation.DataValues;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -17,7 +19,7 @@ import com.towermarsh.opendata.config.model.PluginDefinition;
  * Validates structural and cross-reference rules for plugin definitions.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.1
  */
 public class PluginDefinitionValidator {
 
@@ -25,8 +27,9 @@ public class PluginDefinitionValidator {
     private static final Pattern PLUGIN_ID = Pattern.compile("[a-z][a-z0-9-]{1,99}");
 
     /**
-     * validate plugin 
+     * Validates plugin identity, configuration version, endpoint uniqueness and credential references.
      * @param definition the plugin definition
+     * @throws ConfigurationException if a structural or cross-reference rule fails
      */
     public void validate(PluginDefinition definition) {
         if (!PLUGIN_ID.matcher(definition.id()).matches()) {
@@ -45,26 +48,21 @@ public class PluginDefinitionValidator {
         }
 
         Set<String> endpointNames = new HashSet<>();
-        definition.endpoints().stream().map((var endpoint) -> {
-            if (!endpointNames.add(endpoint.name().toLowerCase())) {
-                throw new ConfigurationException(
-                        "Duplicate endpoint name: " + endpoint.name());
-            }
-            return endpoint;
-        }).map(endpoint -> {
+        for (var endpoint : definition.endpoints()) {
+            DataValues.requireUnique(endpointNames, endpoint.name().toLowerCase(Locale.ROOT),
+                    key -> new ConfigurationException("Duplicate endpoint name: " + endpoint.name()));
             endpoint.credentialName().ifPresent(name -> {
-                if (!definition.credentials().containsKey(name.toLowerCase())) {
+                if (!definition.credentials().containsKey(name.toLowerCase(Locale.ROOT))) {
                     throw new ConfigurationException(
                             "Endpoint '%s' refers to unknown credential '%s'."
                                     .formatted(endpoint.name(), name));
                 }
             });
-            return endpoint;
-        }).filter(endpoint -> (endpoint.strategy() == DownloadStrategyType.HTML_LINK_DISCOVERY
-                && endpoint.linkDiscovery().isEmpty())).forEachOrdered(endpoint -> {
-                    throw new ConfigurationException(
-                            "Endpoint '%s' requires link-discovery rules."
-                                    .formatted(endpoint.name()));
-        });
+            if (endpoint.strategy() == DownloadStrategyType.HTML_LINK_DISCOVERY
+                    && endpoint.linkDiscovery().isEmpty()) {
+                throw new ConfigurationException(
+                        "Endpoint '%s' requires link-discovery rules.".formatted(endpoint.name()));
+            }
+        }
     }
 }

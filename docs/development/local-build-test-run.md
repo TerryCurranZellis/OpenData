@@ -53,7 +53,7 @@ Run the executable `opendata-launcher` classpath with:
 Main class: com.towermarsh.opendata.OpenData
 Project: opendata-launcher
 Working directory: repository root
-Classpath: launcher runtime dependencies (Core, Common and providers)
+Classpath: launcher runtime dependencies (Core, API and providers)
 ```
 
 From a Maven terminal, first install reactor modules, then run the
@@ -86,6 +86,25 @@ No arguments starts the JavaFX GUI. Example explicit arguments are:
    confirm all six providers are registered disabled and review every wizard state;
 10. validate documentation and render diagrams; and
 11. run the SQL Server acceptance matrix for persistence/configuration changes.
+
+## Java documentation completeness gate (ADR-0071)
+
+Run from the repository root after updating the refactoring branch:
+
+```powershell
+java .\scripts\JavaDocumentationAudit.java
+mvn -DskipTests -Dopendata.javadoc.doclint=all -Dopendata.javadoc.failOnWarnings=true javadoc:aggregate
+```
+
+The compiler-based audit examines named source types, all explicit methods and
+constructors (including private, package-private, anonymous-class methods and tests),
+module descriptors and all production package descriptors. It reports file/line and
+exits nonzero for absent or empty comments or parse errors. Implicit constructors,
+record accessors and generated methods are not explicit source declarations. The
+strict Javadoc run additionally checks link/markup and documentation tags. Neither
+check establishes semantic accuracy by itself: review the descriptions and examples.
+Resolve every finding before closing Phase 7.11. Normal build defaults remain unchanged
+until the historical documentation baseline has been made clean.
 
 ## Documentation build
 

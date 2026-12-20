@@ -61,7 +61,7 @@ A release candidate must satisfy the
 - clean documentation validation and diagram rendering;
 - clean/repeat SQL Server installation;
 - provider-level dry-run/write, rollback and idempotency evidence for all six plugins;
-- confirmation that the runnable launcher includes Core, Common and plugin JAR resources;
+- confirmation that the runnable launcher includes Core, API and plugin JAR resources;
 - dependency and licence review, including JavaFX;
 - proof that credentials, private keys, statements and database backups are not
   present in release artifacts; and

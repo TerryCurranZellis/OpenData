@@ -19,11 +19,11 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 /**
- * Guards Maven and source boundaries between API, Common, Core and providers.
+ * Guards Maven and source boundaries between API, Core, providers and Launcher.
  *
  * @author Terry Curran
  * @since 4.1.0
- * @version 4.5.0
+ * @version 4.5.1
  */
 class ModuleBoundariesTest {
 
@@ -39,27 +39,51 @@ class ModuleBoundariesTest {
     @Test
     void mavenDependenciesRespectModuleBoundaries() throws IOException {
         var root = repositoryRoot();
-        checkPom(root.resolve("opendata-api/pom.xml"),
-                Set.of("opendata-core", "opendata-common", "opendata-launcher"), true);
-        checkPom(root.resolve("opendata-common/pom.xml"),
-                Set.of("opendata-core", "opendata-launcher"), true);
-        checkPom(root.resolve("opendata-core/pom.xml"),
-                Set.of("opendata-common", "opendata-launcher"), true);
-
-        checkPom(root.resolve("opendata-plugins/pom.xml"),
-                Set.of("opendata-core", "opendata-launcher"), false);
+        checkPom(root.resolve("opendata-api/pom.xml"), Set.of());
+        checkPom(root.resolve("opendata-core/pom.xml"), Set.of("opendata-api"));
+        checkPom(root.resolve("opendata-plugins/pom.xml"), Set.of("opendata-api"));
+        checkPom(root.resolve("opendata-launcher/pom.xml"),
+                Set.of("opendata-api", "opendata-core", "opendata-plugins"));
     }
 
     /**
-     * Verifies that Core does not require Common through the Java module system.
-     *
-     * @throws IOException when the module descriptor cannot be read
+     * Verifies the reactor has exactly the four supported modules and no Common dependency.
+     * @throws IOException when a POM cannot be read
      */
     @Test
-    void coreModuleDescriptorRequiresOnlyApi() throws IOException {
-        var descriptor = Files.readString(repositoryRoot().resolve("opendata-core/src/main/java/module-info.java"));
-        assertFalse(descriptor.contains("requires com.towermarsh.opendata.common"),
-                "Core must not require Common");
+    void reactorContainsExactlyFourModules() throws IOException {
+        var root = repositoryRoot();
+        var pom = Files.readString(root.resolve("pom.xml"));
+        var matcher = Pattern.compile("<module>\\s*([^<]+?)\\s*</module>").matcher(pom);
+        var modules = new java.util.ArrayList<String>();
+        while (matcher.find()) {
+            modules.add(matcher.group(1));
+        }
+        assertEquals(4, modules.size());
+        assertEquals(Set.of("opendata-api", "opendata-core", "opendata-plugins", "opendata-launcher"),
+                Set.copyOf(modules));
+        assertFalse(pom.contains("<artifactId>opendata-common</artifactId>"));
+        assertFalse(Files.exists(root.resolve("opendata-common/pom.xml")));
+    }
+
+    /**
+     * Verifies Java module descriptors follow the internal dependency direction.
+     * @throws IOException when a descriptor cannot be read
+     */
+    @Test
+    void moduleDescriptorsRespectInternalDependencies() throws IOException {
+        var root = repositoryRoot();
+        var requirement = Pattern.compile("requires\\s+(?:(?:transitive|static)\\s+)*"
+                + "com\\.towermarsh\\.opendata\\.(\\w+)\\s*;");
+        for (var module : List.of("opendata-api", "opendata-core")) {
+            var descriptor = Files.readString(root.resolve(module + "/src/main/java/module-info.java"));
+            var matcher = requirement.matcher(descriptor);
+            var dependencies = new java.util.HashSet<String>();
+            while (matcher.find()) {
+                dependencies.add(matcher.group(1));
+            }
+            assertEquals(module.equals("opendata-api") ? Set.of() : Set.of("api"), dependencies, module);
+        }
     }
 
     /**
@@ -73,11 +97,11 @@ class ModuleBoundariesTest {
         checkImports(root.resolve("opendata-api/src/main/java"),
                 "import com.towermarsh.opendata.common.",
                 "import com.towermarsh.opendata.core.");
-        checkImports(root.resolve("opendata-common/src/main/java"),
-                "import com.towermarsh.opendata.core.");
-        checkImports(root.resolve("opendata-core/src/main/java"),
-                "import com.towermarsh.opendata.common.",
-                "import com.towermarsh.opendata.util.");
+        for (var module : List.of("opendata-api", "opendata-core", "opendata-plugins", "opendata-launcher")) {
+            checkImports(root.resolve(module + "/src/main/java"),
+                    "import com.towermarsh.opendata.common.",
+                    "import com.towermarsh.opendata.util.");
+        }
     }
 
     /** Verifies that shared property validation has a single API owner. */
@@ -86,7 +110,6 @@ class ModuleBoundariesTest {
         var root = repositoryRoot();
         var relative = "src/main/java/com/towermarsh/opendata/validation/PluginPropertyValues.java";
         assertTrue(Files.isRegularFile(root.resolve("opendata-api").resolve(relative)));
-        assertFalse(Files.exists(root.resolve("opendata-common").resolve(relative)));
         assertFalse(Files.exists(root.resolve("opendata-core").resolve(relative)));
     }
 
@@ -101,13 +124,162 @@ class ModuleBoundariesTest {
         var root = repositoryRoot();
         var providerClass = Pattern.compile(
                 "^import\\s+(?:static\\s+)?com\\.towermarsh\\.opendata\\.plugin\\.[a-z][a-z0-9]*\\.");
-        for (var module : List.of("opendata-api", "opendata-common", "opendata-core")) {
+        for (var module : List.of("opendata-api", "opendata-core")) {
             checkMatchingImports(root.resolve(module + "/src/main/java"), providerClass);
         }
         checkImports(root.resolve("opendata-plugins/src/main/java"),
                 "import com.towermarsh.opendata.core.",
                 "import com.towermarsh.opendata.gui.",
-                "import com.towermarsh.opendata.app.");
+                "import com.towermarsh.opendata.app.",
+                "import com.towermarsh.opendata.parser.",
+                "import org.apache.commons.csv.",
+                "import org.apache.poi.",
+                "import com.fasterxml.jackson.databind.",
+                "import com.fasterxml.jackson.core.");
+    }
+
+    /** Prevents the reintroduction of provider-owned JDK HTTP clients or Core transport imports. */
+    @Test
+    void httpTransportBelongsToCore() throws IOException {
+        var root = repositoryRoot();
+        for (var module : List.of("opendata-api", "opendata-plugins")) {
+            var sourceRoot = root.resolve(module + "/src/main/java");
+            try (var sources = Files.walk(sourceRoot)) {
+                for (var source : sources.filter(path -> path.toString().endsWith(".java")).toList()) {
+                    var contents = Files.readString(source);
+                    assertFalse(contents.contains("HttpClient.newBuilder("), () -> "HTTP client outside Core: " + source);
+                    assertFalse(contents.contains("HttpClient.newHttpClient("), () -> "HTTP client outside Core: " + source);
+                }
+            }
+            checkImports(sourceRoot, "import com.towermarsh.opendata.download.JdkHttpTransport;");
+        }
+    }
+
+    /** Verifies prepared JDBC batch execution and typed binders have one API owner. */
+    @Test
+    void jdbcBatchExecutionBelongsToApi() throws IOException {
+        var root = repositoryRoot();
+        var api = root.resolve("opendata-api/src/main/java/com/towermarsh/opendata/database");
+        for (var name : List.of("JdbcBatchExecutor.java", "JdbcStatementBinder.java")) {
+            assertTrue(Files.isRegularFile(api.resolve(name)));
+        }
+        for (var module : List.of("opendata-api", "opendata-core", "opendata-plugins")) {
+            var sourceRoot = root.resolve(module + "/src/main/java");
+            checkImports(sourceRoot, "import com.towermarsh.opendata.common.database.jdbc.JdbcBatchExecutor;",
+                    "import com.towermarsh.opendata.common.database.jdbc.JdbcStatementBinder;");
+            try (var sources = Files.walk(sourceRoot)) {
+                for (var source : sources.filter(path -> path.toString().endsWith(".java")).toList()) {
+                    if (source.equals(api.resolve("JdbcBatchExecutor.java"))) {
+                        continue;
+                    }
+                    var content = Files.readString(source);
+                    assertFalse(content.contains(".executeBatch("), () -> "Duplicate JDBC batch execution: " + source);
+                    assertFalse(content.contains(".addBatch("), () -> "Duplicate JDBC batch binding: " + source);
+                }
+            }
+        }
+    }
+
+    /** Verifies the relocated query and upsert contracts have one API owner. */
+    @Test
+    void jdbcQueryHelpersBelongToApi() throws IOException {
+        var root = repositoryRoot();
+        var api = root.resolve("opendata-api/src/main/java/com/towermarsh/opendata/database");
+        for (var name : List.of("AbstractJdbcUpsertAdapter", "JdbcUpsertAdapter", "JdbcCompletedFileKeys")) {
+            assertTrue(Files.isRegularFile(api.resolve(name + ".java")));
+            for (var module : List.of("opendata-core", "opendata-plugins")) {
+                checkImports(root.resolve(module + "/src/main/java"),
+                        "import com.towermarsh.opendata.common.database.jdbc." + name + ";");
+            }
+        }
+    }
+
+    /** Verifies SQL script loading, execution and registration have one API owner. */
+    @Test
+    void sqlScriptExecutionBelongsToApi() throws IOException {
+        var root = repositoryRoot();
+        var api = root.resolve("opendata-api/src/main/java/com/towermarsh/opendata/database");
+        for (var name : List.of("SqlScriptExecutor", "SqlResourcePluginRegistrar")) {
+            assertTrue(Files.isRegularFile(api.resolve(name + ".java")));
+            for (var module : List.of("opendata-core", "opendata-plugins")) {
+                checkImports(root.resolve(module + "/src/main/java"),
+                        "import com.towermarsh.opendata.common.database." + name + ";");
+            }
+        }
+    }
+
+    /** Verifies transaction and persistence infrastructure has a single API owner. */
+    @Test
+    void jdbcTransactionsBelongToApi() throws IOException {
+        var root = repositoryRoot();
+        var api = root.resolve("opendata-api/src/main/java/com/towermarsh/opendata/database");
+        for (var name : List.of("JdbcConnectionCleanup", "JdbcTransaction", "JdbcTransactionTemplate",
+                "JdbcTransactions", "JdbcUpsertExecutor", "JdbcUpsertResult", "PersistenceResult")) {
+            assertTrue(Files.isRegularFile(api.resolve(name + ".java")));
+        }
+        for (var module : List.of("opendata-api", "opendata-core", "opendata-plugins")) {
+            var sourceRoot = root.resolve(module + "/src/main/java");
+            checkImports(sourceRoot, "import com.towermarsh.opendata.common.database.jdbc.");
+            try (var sources = Files.walk(sourceRoot)) {
+                for (var source : sources.filter(path -> path.toString().endsWith(".java")).toList()) {
+                    if (source.equals(api.resolve("JdbcTransactions.java"))) {
+                        continue;
+                    }
+                    var content = Files.readString(source);
+                    assertFalse(content.contains(".setAutoCommit("), () -> "Duplicate transaction lifecycle: " + source);
+                    assertFalse(content.contains(".rollback("), () -> "Duplicate transaction rollback: " + source);
+                }
+            }
+        }
+    }
+
+    /** Verifies foundational utilities have a single API owner. */
+    @Test
+    void foundationalUtilitiesBelongToApi() throws IOException {
+        var root = repositoryRoot();
+        var api = root.resolve("opendata-api/src/main/java/com/towermarsh/opendata/foundation");
+        for (var name : List.of("DateTimeParsers", "FileOperations")) {
+            assertTrue(Files.isRegularFile(api.resolve(name + ".java")));
+        }
+        for (var module : List.of("opendata-api", "opendata-core", "opendata-plugins")) {
+            checkImports(root.resolve(module + "/src/main/java"),
+                    "import com.towermarsh.opendata.util.");
+        }
+    }
+
+    /** Verifies PDFBox and generic PDF text extraction belong to Core alone. */
+    @Test
+    void pdfTextExtractionBelongsToCore() throws IOException {
+        var root = repositoryRoot();
+        assertTrue(Files.isRegularFile(root.resolve(
+                "opendata-api/src/main/java/com/towermarsh/opendata/parsing/PdfTextExtractorService.java")));
+        assertTrue(Files.isRegularFile(root.resolve(
+                "opendata-core/src/main/java/com/towermarsh/opendata/parser/PdfBoxTextExtractor.java")));
+        assertFalse(Files.exists(root.resolve(
+                "opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/octopus/common/extract/PdfTextExtractor.java")));
+        for (var module : List.of("opendata-api", "opendata-plugins")) {
+            checkImports(root.resolve(module + "/src/main/java"), "import org.apache.pdfbox.",
+                    "import com.towermarsh.opendata.parser.PdfBoxTextExtractor;");
+            assertFalse(Files.readString(root.resolve(module + "/pom.xml")).contains("<artifactId>pdfbox</artifactId>"));
+        }
+    }
+
+    /** Verifies HTML parsing belongs to Core alone. */
+    @Test
+    void htmlDiscoveryBelongsToCore() throws IOException {
+        var root = repositoryRoot();
+        for (var module : List.of("opendata-api", "opendata-plugins")) {
+            checkImports(root.resolve(module + "/src/main/java"), "import org.jsoup.",
+                    "import com.towermarsh.opendata.discovery.JsoupHtmlLinkDiscoverer;");
+        }
+    }
+
+    /** Verifies CSV infrastructure has one implementation owner. */
+    @Test
+    void csvParsingBelongsToCore() throws IOException {
+        var root = repositoryRoot();
+        checkImports(root.resolve("opendata-api/src/main/java"),
+                "import org.apache.commons.csv.", "import org.apache.poi.");
     }
 
     /**
@@ -171,17 +343,14 @@ class ModuleBoundariesTest {
      * Checks internal Maven dependencies for forbidden module identifiers.
      *
      * @param pom POM file to inspect
-     * @param forbidden forbidden Maven artifacts
-     * @param forbidProviders whether provider implementation dependencies are forbidden
+     * @param allowed permitted internal Maven artifacts
      * @throws IOException when the POM cannot be read
      */
-    private static void checkPom( Path pom, Set<String> forbidden, boolean forbidProviders) throws IOException {
+    private static void checkPom( Path pom, Set<String> allowed) throws IOException {
         var matcher = DEPENDENCY.matcher(Files.readString(pom));
         while (matcher.find()) {
             var dependency = matcher.group(1);
-            assertFalse(forbidden.contains(dependency)
-                    || (forbidProviders && (dependency.equals("opendata-plugins") || dependency.startsWith("opendata-plugin-"))),
-                    pom + " declares forbidden dependency " + dependency);
+            assertTrue(allowed.contains(dependency), pom + " declares forbidden dependency " + dependency);
         }
     }
 
@@ -196,7 +365,7 @@ class ModuleBoundariesTest {
         try (var files = Files.walk(sourceRoot)) {
             for (var path : files.filter(file -> file.toString().endsWith(".java")).toList()) {
                 for (var line : Files.readAllLines(path)) {
-                    var trimmed = line.stripLeading();
+                    var trimmed = line.stripLeading().replaceFirst("^import\\s+static\\s+", "import ");
                     for (var prefix : forbiddenPrefixes) {
                         assertFalse(trimmed.startsWith(prefix),
                                 path + " imports forbidden package: " + trimmed);

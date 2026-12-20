@@ -7,7 +7,10 @@ package com.towermarsh.opendata.config;
 
 import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.database.DatabaseAccessException;
+import com.towermarsh.opendata.database.JdbcQueries;
+import com.towermarsh.opendata.database.JdbcTransactions;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
+import com.towermarsh.opendata.database.JdbcBatchExecutor;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
@@ -21,7 +24,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.4.0
+ * @version 4.5.1
  */
 public final class JdbcConfigurationPropertiesSource
         implements ConfigurationPropertiesSource {
@@ -115,17 +118,14 @@ public final class JdbcConfigurationPropertiesSource
         var encryptedLookup = List.copyOf(encryptedKeys);
         try (var connection = database.getConnection()) {
             inTransaction(connection, () -> {
-                try (var statement = connection.prepareStatement(UPSERT_APPLICATION_SQL)) {
-                    var updatedAt = LocalDateTime.now();
-                    for (var entry : values.entrySet()) {
-                        statement.setString(1, entry.getKey());
-                        statement.setString(2, entry.getValue());
-                        statement.setBoolean(3, encryptedLookup.contains(entry.getKey()));
-                        statement.setObject(4, updatedAt);
-                        statement.addBatch();
-                    }
-                    statement.executeBatch();
-                }
+                var updatedAt = LocalDateTime.now();
+                JdbcBatchExecutor.executeLong(connection, UPSERT_APPLICATION_SQL, values.entrySet(),
+                        Math.max(1, values.size()), (statement, entry) -> {
+                            statement.setString(1, entry.getKey());
+                            statement.setString(2, entry.getValue());
+                            statement.setBoolean(3, encryptedLookup.contains(entry.getKey()));
+                            statement.setObject(4, updatedAt);
+                        });
             });
         } catch (SQLException exception) {
             throw new DatabaseAccessException("Unable to store application properties.", exception);
@@ -143,21 +143,15 @@ public final class JdbcConfigurationPropertiesSource
         Objects.requireNonNull(values, "values");
         try (var connection = database.getConnection()) {
             inTransaction(connection, () -> {
-                try (var deleteStatement = connection.prepareStatement(DELETE_PLUGIN_SQL)) {
-                    deleteStatement.setString(1, pluginId);
-                    deleteStatement.executeUpdate();
-                }
-                try (var upsertStatement = connection.prepareStatement(UPSERT_PLUGIN_SQL)) {
-                    var updatedAt = LocalDateTime.now();
-                    for (var entry : values.entrySet()) {
-                        upsertStatement.setString(1, pluginId);
-                        upsertStatement.setString(2, entry.getKey());
-                        upsertStatement.setString(3, entry.getValue());
-                        upsertStatement.setObject(4, updatedAt);
-                        upsertStatement.addBatch();
-                    }
-                    upsertStatement.executeBatch();
-                }
+                JdbcQueries.update(connection, DELETE_PLUGIN_SQL, statement -> statement.setString(1, pluginId));
+                var updatedAt = LocalDateTime.now();
+                JdbcBatchExecutor.executeLong(connection, UPSERT_PLUGIN_SQL, values.entrySet(),
+                        Math.max(1, values.size()), (statement, entry) -> {
+                            statement.setString(1, pluginId);
+                            statement.setString(2, entry.getKey());
+                            statement.setString(3, entry.getValue());
+                            statement.setObject(4, updatedAt);
+                        });
             });
         } catch (SQLException exception) {
             throw new DatabaseAccessException("Unable to store properties for plugin: " + pluginId, exception);
@@ -170,26 +164,26 @@ public final class JdbcConfigurationPropertiesSource
      * @return stored application properties
      */
     private Map<String, String> readApplicationProperties() {
-        try (var connection = database.getConnection();
-                var statement = connection.prepareStatement(SELECT_APPLICATION_SQL);
-                var resultSet = statement.executeQuery()) {
-            Map<String, String> values = new LinkedHashMap<>();
-            while (resultSet.next()) {
-                var key = resultSet.getString(1);
-                var value = resultSet.getString(2);
-                var encrypted = resultSet.getBoolean(3);
-                // Retain the self-describing cipher prefix. Legacy unprefixed
-                // database values must be re-registered, not guessed as AES.
-                if (encrypted && value != null
-                        && !value.startsWith(AesConfigurationPasswordCipher.ENCRYPTED_PREFIX)
-                        && !value.startsWith("{enc}")) {
-                    throw new ConfigurationException(
-                            "Encrypted database property has no supported cipher prefix: " + key
-                            + ". Re-register application configuration.");
+        try (var connection = database.getConnection()) {
+            return JdbcQueries.query(connection, SELECT_APPLICATION_SQL, resultSet -> {
+                Map<String, String> values = new LinkedHashMap<>();
+                while (resultSet.next()) {
+                    var key = resultSet.getString(1);
+                    var value = resultSet.getString(2);
+                    var encrypted = resultSet.getBoolean(3);
+                    // Retain the self-describing cipher prefix. Legacy unprefixed
+                    // database values must be re-registered, not guessed as AES.
+                    if (encrypted && value != null
+                            && !value.startsWith(AesConfigurationPasswordCipher.ENCRYPTED_PREFIX)
+                            && !value.startsWith("{enc}")) {
+                        throw new ConfigurationException(
+                                "Encrypted database property has no supported cipher prefix: " + key
+                                + ". Re-register application configuration.");
+                    }
+                    values.put(key, value);
                 }
-                values.put(key, value);
-            }
-            return values;
+                return values;
+            });
         } catch (SQLException exception) {
             throw new DatabaseAccessException("Unable to load application properties.", exception);
         }
@@ -202,16 +196,15 @@ public final class JdbcConfigurationPropertiesSource
      * @return stored plugin properties
      */
     private Map<String, String> readPluginProperties(String pluginId) {
-        try (var connection = database.getConnection();
-                var statement = connection.prepareStatement(SELECT_PLUGIN_SQL)) {
-            statement.setString(1, pluginId);
-            try (var resultSet = statement.executeQuery()) {
+        try (var connection = database.getConnection()) {
+            return JdbcQueries.query(connection, SELECT_PLUGIN_SQL,
+                    statement -> statement.setString(1, pluginId), resultSet -> {
                 Map<String, String> values = new LinkedHashMap<>();
                 while (resultSet.next()) {
                     values.put(resultSet.getString(1), resultSet.getString(2));
                 }
                 return values;
-            }
+            });
         } catch (SQLException exception) {
             throw new DatabaseAccessException("Unable to load plugin properties for: " + pluginId, exception);
         }
@@ -227,20 +220,15 @@ public final class JdbcConfigurationPropertiesSource
      */
     private static void inTransaction(Connection connection, SqlWork work)
             throws SQLException {
-        var originalAutoCommit = connection.getAutoCommit();
-        connection.setAutoCommit(false);
         try {
-            work.run();
-            connection.commit();
+            JdbcTransactions.execute(connection, current -> {
+                work.run();
+                return null;
+            });
         } catch (SQLException | RuntimeException exception) {
-            try {
-                connection.rollback();
-            } catch (SQLException rollbackException) {
-                exception.addSuppressed(rollbackException);
-            }
             throw exception;
-        } finally {
-            connection.setAutoCommit(originalAutoCommit);
+        } catch (Exception exception) {
+            throw new SQLException("Unexpected checked transaction failure", exception);
         }
     }
 

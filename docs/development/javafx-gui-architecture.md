@@ -1,7 +1,7 @@
 # JavaFX GUI Architecture
 
 **Document ID:** DEV-GUI-001  
-**Version:** 4.0.0  
+**Version:** 4.5.1  
 **Status:** Implemented Version 3.0.0 baseline  
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24
@@ -17,10 +17,10 @@ reimplement SQL, plugin selection or ETL business logic in controllers.
 ## Runtime baseline
 
 This document retains the original Version 3.0.0 GUI architecture for
-historical context. The **current Maven reactor** requires JDK 26+
+historical context. The **current Maven reactor** requires JDK 27+
 under Maven Enforcer, selects JavaFX 27 in Core, and compiles with `release=24`.
 Compiling bytecode for Java 24 does not establish that the selected JavaFX
-runtime supports JDK 24. The development environment uses JDK 26 and Apache
+runtime supports JDK 24. The development environment uses JDK 27 and Apache
 NetBeans 31. Earlier 3.x GUI builds used JavaFX 26.x and a Java 24 baseline.
 
 For current installation and release verification, follow
@@ -81,6 +81,28 @@ source tree.
 
 The FXML and CSS resources remain Scene Builder-editable and are kept under
 `src/main/resources/com/towermarsh/opendata/gui`.
+
+## Main-window action order and keyboard access (4.5.1)
+
+The paired toolbar groups are Unregister/Register, Disable/Enable and
+Dry-run/Execute. FXML keeps each button's own icon, accessible text, tooltip
+and action binding. Related menu entries follow the same order.
+The controller configures JavaFX MenuItem accelerators:
+Alt+X (Exit), Alt+S (Settings), Alt+A (Select All), Alt+U, Alt+R, Alt+D,
+Alt+E, Alt+Y, Alt+P and F1 (Help).
+They share the existing menu handlers and menu disablement; no independent
+keyboard processing or ETL code is introduced. Configuration-window shortcuts
+are unchanged. Edit > Select All and the header checkbox share the controller's
+bulk-selection method; the menu item binds its disabled state to the checkbox.
+Alt+A always selects all rows, including disabled plugins, without toggling them
+on repeated presses. The header checkbox retains select/clear behaviour.
+
+The Help resource is an original transparent 48-pixel PNG displaying a filled
+blue circle and a white question mark at the existing 24-pixel toolbar size.
+The headless resource tests verify toolbar ordering, button/action/icon
+association and PNG decoding. Windows visual and keyboard acceptance is
+still required. See [ADR-0051](../decisions/ADR-0051-javafx-graphical-interface.md)
+and the [GUI user guide](../user-guide/12-graphical-interface.md).
 
 ## Controller/service boundary
 
@@ -194,14 +216,13 @@ last-run date are visible.
 ## Help integration
 
 `OpenDataHelpLauncher` checks supported locations for
-`OpenData-Technical-User-Guide.chm`. On Windows it starts the file using
+`OpenData-User-Guide.chm`. On Windows it starts the file using
 `hh.exe`. If the file is absent or cannot be started, the built-in JavaFX help
 viewer is used instead. Help-launch failure is therefore non-fatal to the main
 GUI.
 
 A packaged image is expected to place the CHM below an `app/help` location near
-the application JAR; source-tree execution also checks the generated Technical
-User Guide Help output.
+the application JAR; source-tree execution also checks the generated User Guide Help output.
 
 ## Principal diagrams
 
@@ -220,7 +241,7 @@ build.
 
 ## Testing and release acceptance
 
-The current release candidate should be tested on JDK 26 or newer, consistent
+The current release candidate should be tested on JDK 27 or newer, consistent
 with the checked-in Maven Enforcer rule and JavaFX dependency. GUI acceptance covers:
 
 - startup/no-argument routing;

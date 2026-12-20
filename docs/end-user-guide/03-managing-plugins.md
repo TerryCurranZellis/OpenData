@@ -1,7 +1,7 @@
 # Working with plugins
 
 **Document ID:** USER-END-004  
-**Version:** 4.0.0 (documentation); applies to OpenData 4.5.0  
+**Version:** 4.0.0 (documentation); applies to OpenData 4.5.1  
 **Status:** Release candidate — screenshots and walkthrough acceptance pending  
 **Baseline date:** 7 December 2026
 
@@ -14,11 +14,29 @@ The main window contains four areas: the menu bar at the top, a toolbar with sho
 | Menu | Available commands |
 |---|---|
 | File | Settings, Exit |
-| Register | Register, Register from File, Unregister |
-| Enable | Enable, Disable |
-| Execute | Execute, Dry-run |
+| Edit | Select All |
+| Register | Unregister, Register, Register from File |
+| Enable | Disable, Enable |
+| Execute | Dry-run, Execute |
 | Details | Plugin Detail, Logs |
 | Help | Help, About |
+
+The toolbar runs left to right: Exit, Settings, Unregister, Register, Disable, Enable, Dry-run, Execute (Process), Logfile, About and Help. The Help icon is a blue filled circle with a white question mark.
+
+| Action | Keyboard shortcut |
+|---|---|
+| Exit | Alt+X |
+| Settings / Configuration Management | Alt+S |
+| Select All | Alt+A |
+| Unregister | Alt+U |
+| Register | Alt+R |
+| Disable | Alt+D |
+| Enable | Alt+E |
+| Dry-run | Alt+Y |
+| Execute (Process) | Alt+P |
+| Help | F1 |
+
+These shortcuts work in the main window and invoke the same actions as the menu and toolbar. Selection checks, confirmations and disabled states still apply. Hover over a toolbar icon to see its shortcut.
 
 The table provides the following information:
 
@@ -39,7 +57,7 @@ New plugins may have blank last-run columns because they have not yet been execu
 2. Tick the checkbox next to the plugin you want.
 3. Check the selection count before choosing an action.
 
-The checkbox in the column heading selects or clears all rows currently displayed. It can include disabled plugins, so avoid selecting everything until you understand the enabled states and data sources.
+Press **Alt+A** or choose **Edit > Select All** to check every displayed plugin. Repeating Alt+A keeps every row selected. The checkbox in the column heading selects or clears all rows currently displayed. It can include disabled plugins, so avoid selecting everything until you understand the enabled states and data sources.
 
 ## Check that the supplied plugins are registered
 

@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.electric;
 
+import com.towermarsh.opendata.foundation.FileOperations;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -22,7 +23,7 @@ import java.util.logging.Logger;
  * @param resources downloaded resources
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.1
  */
 public record NesoExtraction(
         Path workingDirectory,
@@ -56,14 +57,8 @@ public record NesoExtraction(
         if (".".equals(workingDirectory.toString())) {
             return;
         }
-        try (var files = Files.walk(workingDirectory)) {
-            files.sorted(java.util.Comparator.reverseOrder()).forEach(path -> {
-                try {
-                    Files.deleteIfExists(path);
-                } catch (IOException exception) {
-                    throw new UncheckedIOException(exception);
-                }
-            });
+        try {
+            FileOperations.deleteTree(workingDirectory);
         } catch (IOException | UncheckedIOException exception) {
             LOG.log(Level.WARNING,
                     "Unable to remove NESO working directory " + workingDirectory, exception);

@@ -1,31 +1,27 @@
 # JSON Parsing Reference
 
 **Document ID:** REF-JSON-001  
-**Version:** 4.0.0  
-**Status:** Generic flat-array parser implemented  
+**Version:** 4.5.1  
+**Status:** Typed and dynamic JSON parsing implemented  
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24
 
 ---
 
-`JsonDataParser` uses a default Jackson `ObjectMapper` and implements
-`DataParser`.
+Core `JsonDataParser` owns Jackson decoding. Plugins obtain `JsonParserService`
+from the execution context and select the operation matching the source:
 
-It expects a top-level JSON array that can be deserialised as:
+| Operation | Result |
+|---|---|
+| `readDocument(Path/String, Class<T>)` | typed document |
+| `readList(Path/String, Class<T>)` | unmodifiable typed array in source order |
+| `readTree(String)` | detached `JsonValue` view |
 
-```java
-List<Map<String, String>>
-```
+Nested objects, parallel arrays, metadata, units and response-error semantics
+remain the provider's responsibility. OpenMeteo uses typed response records;
+NESO navigates CKAN manifests through `JsonValue`. The Core legacy map facade
+remains available for compatible flat arrays but is not the provider contract.
 
-This is appropriate for flat records whose values are textual or naturally
-coercible to strings by the configured Jackson mapping. It is not a general
-schema-aware JSON ingestion engine.
-
-Provider responses containing envelopes, nested objects, arrays, typed numeric
-or boolean fields, metadata sections or error variants should use dedicated
-Jackson records/classes and provider validation. OpenMeteo follows this
-provider-specific approach.
-
-I/O and deserialisation failures are wrapped in `ImportException`. The generic
-parser has no configurable `ObjectMapper`, schema validation, streaming mode or
-archive behaviour in the current baseline.
+The API service reports checked `IOException`. No library type is exported.
+Streaming and schema validation are separate future requirements; parsing has no
+archive or database side effect.

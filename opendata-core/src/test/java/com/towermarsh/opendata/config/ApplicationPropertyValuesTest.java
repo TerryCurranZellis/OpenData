@@ -14,7 +14,7 @@ import java.time.Duration;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** Tests typed application-property access. @version 4.4.0
+/** Tests typed application-property access. @version 4.5.1
  * @author Terry Curran
  */
 class ApplicationPropertyValuesTest {
@@ -74,5 +74,16 @@ class ApplicationPropertyValuesTest {
         var values = new ApplicationPropertyValues(Map.of());
         assertEquals("", values.text("database.password", ""));
         assertThrows(ConfigurationException.class, () -> values.requiredText("database.url"));
+    }
+    /** Preserves the application-specific Unicode blank and trim policies. */
+    @Test
+    void preservesBlankAndDefaultSemantics() {
+        var values = new ApplicationPropertyValues(Map.of("blank", "\u2003", "nul", "\u0000"));
+        assertFalse(values.contains("blank"));
+        assertEquals("fallback", values.text("blank", " fallback "));
+        assertEquals(9, values.integer("blank", 9));
+        assertTrue(values.contains("nul"));
+        assertEquals("", values.text("nul", "fallback"));
+        assertThrows(ConfigurationException.class, () -> values.integer("nul", 9));
     }
 }

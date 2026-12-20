@@ -1,8 +1,8 @@
 # Adding a Plugin
 
 **Document ID:** GUIDE-PLUGIN-001
-**Version:** 4.0.0  
-**Status:** Current version 4 documentation
+**Version:** 4.5.1  
+**Status:** Current 4.5.1 architecture
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24
 
@@ -76,6 +76,15 @@ Use:
 Conversion error messages must not expose property values. Apply domain
 validation after conversion.
 
+## 4a. Use the injected shared services
+
+Use `context.csvParser()`, `context.excelParser()`, `context.jsonParser()`,
+`context.pdfTextExtractor()`, `context.httpTransport()` and `context.htmlDiscovery()`
+where appropriate. Core implements these API contracts; a provider must not
+import Core or instantiate parser-library objects. Keep data interpretation,
+layout-specific processing and record validation in the provider. Use API
+`DateTimeParsers` and `FileOperations` for shared conversion and file handling.
+
 ## 5. Add classpath registration properties
 
 Create:
@@ -107,8 +116,9 @@ Do not add provider selection code to the application main class.
 ## 5a. Add the plugin's own `RegisterPlugin`
 
 Create `plugin.<id>.RegisterPlugin` in the same package as the plugin
-implementation class, extending `SqlResourcePluginRegistrar` with the plugin id
-and the name of an idempotent SQL script at
+implementation class, implementing `com.towermarsh.opendata.database.SqlResourcePluginRegistrar`
+with a public no-argument constructor and `pluginId()` and `scriptResource()` methods.
+The default registration method runs the idempotent SQL script at
 `opendata-plugins/src/main/resources/sql/plugins/<id>.sql`.
 Do not write
 `USE [OpenData]`, `SET` options or `schema_version` inserts in the script.

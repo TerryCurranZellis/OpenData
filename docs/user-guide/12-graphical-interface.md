@@ -11,8 +11,8 @@ captures before publishing the final manual.
 
 
 **Document ID:** USER-GUI-001  
-**Version:** 4.0.0  
-**Status:** OpenData 4.0.0 baseline; 4.1.0 code refactor in review
+**Version:** 4.5.1  
+**Status:** 4.5.1 main-window changes; local visual acceptance pending
 **Baseline date:** 10 November 2026  
 **Minimum Java version:** 24
 
@@ -32,8 +32,8 @@ opendata --gui
 opendata -g
 ```
 
-The current development environment uses JDK 26 and Apache NetBeans 31. The
-minimum supported OpenData runtime remains Java 24.
+The full reactor and JavaFX runtime use JDK 27 or later; the compiler release
+target is 24. The development IDE is Apache NetBeans 31.
 
 ## 2. Starting OpenData
 
@@ -79,15 +79,37 @@ The menus are:
 | Menu | Commands |
 |---|---|
 | File | Settings, Exit |
-| Register | Register, Register from File, Unregister |
-| Enable | Enable, Disable |
-| Execute | Execute, Dry-run |
+| Edit | Select All |
+| Register | Unregister, Register, Register from File |
+| Enable | Disable, Enable |
+| Execute | Dry-run, Execute |
 | Details | Plugin Detail, Logs |
 | Help | Help, About |
 
-The toolbar provides quick access to Exit, Settings/Preferences, Register,
-Unregister, Enable, Disable, Execute, Dry-run, Logfile, About and Help. Menu and
-toolbar actions for the same operation use the same controller action.
+The toolbar provides quick access, left to right, to Exit, Settings/Preferences,
+Unregister, Register, Disable, Enable, Dry-run, Execute (Process), Logfile,
+About and Help. The Help icon is a blue circle with a white question mark.
+
+| Action | Keyboard shortcut |
+|---|---|
+| Exit | Alt+X |
+| Settings / Configuration Management | Alt+S |
+| Select All | Alt+A |
+| Unregister | Alt+U |
+| Register | Alt+R |
+| Disable | Alt+D |
+| Enable | Alt+E |
+| Dry-run | Alt+Y |
+| Execute (Process) | Alt+P |
+| Help | F1 |
+
+Menu, toolbar and keyboard actions invoke the same controller handler. The
+shortcuts are displayed in the menus and toolbar tooltips. Selection checks,
+confirmations and temporary disablement during active tasks still apply.
+These accelerators apply to the main window; modal dialogs keep their own controls.
+Alt+A or Edit > Select All checks all displayed plugins, including disabled
+plugins; repeated presses leave all rows selected. Clear the selection using the
+header checkbox. Select All is unavailable when the table is disabled or empty.
 
 ![OpenData main window — screenshot placeholder](../screenshots/gui-main-window.png)
 
@@ -333,7 +355,7 @@ data.
 
 ## 13. Help
 
-Choose **Help > Help** or the Help toolbar button. On Windows, OpenData looks for
+Press **F1** in the main window, choose **Help > Help**, or click the blue question-mark toolbar button. On Windows, OpenData looks for
 `OpenData-User-Guide.chm` in the supported help locations and opens it
 with Windows HTML Help when available. If compiled Help cannot be found or
 started, OpenData opens its built-in JavaFX help viewer instead.

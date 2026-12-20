@@ -1,8 +1,8 @@
 # Documentation Standard
 
 **Document ID:** STD-DOC-001  
-**Version:** 4.0.0  
-**Status:** Current version 4 documentation
+**Version:** 4.5.1  
+**Status:** Current 4.5.1 architecture
 **Baseline date:** 15 August 2026  
 
 ---
@@ -53,6 +53,18 @@ Manifest sections are ordered deliberately. Use explicit paths for front matter
 and high-level chapters, then narrow glob patterns. Avoid broad patterns that
 silently include implementation notes, duplicate indexes or historical material
 in a public manual.
+
+## Java source documentation
+
+Document all explicit named types, constructors and methods, including private,
+protected, package-private and test methods, and every production `package-info.java`.
+Describe purpose, parameters (including type parameters), returns, exceptions,
+resource ownership and failure behaviour as applicable. Use `{@inheritDoc}` only
+for an actual inherited contract and add any implementation-specific details.
+Preserve `@since` and set `@version` to the applicable changed-source version.
+Run `java scripts/JavaDocumentationAudit.java` and strict aggregate Javadoc as
+specified in the [build guide](../development/local-build-test-run.md). Generated
+accessors and implicit constructors need no fabricated source declarations.
 
 ## Validation before merge
 

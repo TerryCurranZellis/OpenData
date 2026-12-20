@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
  * Tests reusable validation rules.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
 class DataValuesValidationTest {
 
@@ -72,6 +72,7 @@ class DataValuesValidationTest {
                 () -> DataValues.requireUnique(seen, "key", java.io.IOException::new));
     }
 
+    /** Verifies that Unicode blankness, legacy trim and null errors remain distinct. */
     @Test
     void preservesDistinctTextValidationContracts() {
         assertEquals("value", DataValues.requireTrimmedNonBlank(" value ", "invalid"));
@@ -88,6 +89,7 @@ class DataValuesValidationTest {
                 () -> DataValues.requireTrimmedNonEmpty("\u0000", "field", "invalid"));
     }
 
+    /** Verifies hexadecimal digest normalisation and the supplied validation diagnostic. */
     @Test
     void normalisesSha256AndRetainsCallerDiagnostics() {
         assertEquals("ab".repeat(32), DataValues.requireSha256("AB".repeat(32), "invalid"));
@@ -107,5 +109,18 @@ class DataValuesValidationTest {
         assertEquals(false, SqlNames.isSafeIdentifier("A".repeat(129), true));
         assertEquals(false, SqlNames.isSafeIdentifier("a;b", true));
         assertEquals(false, SqlNames.isSafeIdentifier("", false));
+    }
+    /** Verifies non-blank validation does not alter password whitespace or default handling. */
+    @Test
+    void preservesUnnormalisedText() {
+        assertEquals(" secret ", DataValues.requireNonBlank(" secret ", "required"));
+        assertEquals("required", assertThrows(IllegalArgumentException.class,
+                () -> DataValues.requireNonBlank(null, "required")).getMessage());
+        assertThrows(IllegalArgumentException.class,
+                () -> DataValues.requireNonBlank("\u2003", "required"));
+        assertEquals(java.util.Optional.of(" value "), DataValues.nonBlankText(" value "));
+        assertEquals(java.util.Optional.empty(), DataValues.nonBlankText("\u2003"));
+        assertEquals(java.util.Optional.empty(), DataValues.nonBlankText(null));
+        assertEquals(java.util.Optional.of("\u0000"), DataValues.nonBlankText("\u0000"));
     }
 }

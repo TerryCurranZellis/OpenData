@@ -4,16 +4,15 @@
  */
 package com.towermarsh.opendata.config;
 
+import com.towermarsh.opendata.foundation.FileOperations;
 import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.foundation.ApplicationIdentity;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -28,7 +27,7 @@ import java.util.Properties;
  * successful wizard run is the only operation that changes it to false.</p>
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
 public final class ApplicationBootstrapPropertiesLoader {
 
@@ -155,12 +154,7 @@ public final class ApplicationBootstrapPropertiesLoader {
             try (var writer = Files.newBufferedWriter(temporary, StandardCharsets.UTF_8)) {
                 output.store(writer, ApplicationIdentity.current().productName() + " bootstrap configuration");
             }
-            try {
-                Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE,
-                        StandardCopyOption.REPLACE_EXISTING);
-            } catch (AtomicMoveNotSupportedException exception) {
-                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
-            }
+            FileOperations.moveCompleted(temporary, target, true);
         } catch (IOException exception) {
             throw new ConfigurationException("Unable to write application bootstrap properties.", exception);
         } finally {

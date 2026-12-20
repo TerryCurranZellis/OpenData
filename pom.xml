@@ -34,6 +34,8 @@
         <maven.checkstyle.plugin.version>3.6.0</maven.checkstyle.plugin.version>
         <spotbugs.plugin.version>4.10.5.0</spotbugs.plugin.version>
         <javadoc.plugin.version>3.12.0</javadoc.plugin.version>
+        <opendata.javadoc.doclint>none</opendata.javadoc.doclint>
+        <opendata.javadoc.failOnWarnings>false</opendata.javadoc.failOnWarnings>
         <maven.enforcer.plugin.version>3.7.0</maven.enforcer.plugin.version>
         <jacoco.plugin.version>0.8.16</jacoco.plugin.version>
         <dependency.plugin.version>3.11.0</dependency.plugin.version>
@@ -43,7 +45,6 @@
     <modules>
         <module>opendata-api</module>
         <module>opendata-core</module>
-        <module>opendata-common</module>
         <module>opendata-plugins</module>
         <module>opendata-launcher</module>
     </modules>
@@ -78,11 +79,6 @@
             <dependency>
                 <groupId>com.towermarsh</groupId>
                 <artifactId>opendata-api</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.towermarsh</groupId>
-                <artifactId>opendata-common</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -319,8 +315,8 @@
                     <artifactId>maven-javadoc-plugin</artifactId>
                     <version>${javadoc.plugin.version}</version>
                     <configuration>
-                        <doclint>none</doclint>
-                        <failOnWarnings>false</failOnWarnings>
+                        <doclint>${opendata.javadoc.doclint}</doclint>
+                        <failOnWarnings>${opendata.javadoc.failOnWarnings}</failOnWarnings>
                         <encoding>UTF-8</encoding>
                         <show>private</show>
                     </configuration>
@@ -365,8 +361,8 @@
                 <artifactId>maven-javadoc-plugin</artifactId>
                 <version>${javadoc.plugin.version}</version>
                 <configuration>
-                    <doclint>none</doclint>
-                    <failOnWarnings>false</failOnWarnings>
+                    <doclint>${opendata.javadoc.doclint}</doclint>
+                    <failOnWarnings>${opendata.javadoc.failOnWarnings}</failOnWarnings>
                     <encoding>UTF-8</encoding>
                     <show>private</show>
                 </configuration>

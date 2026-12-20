@@ -5,7 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.octopusadjustment.extract;
 
-import com.towermarsh.opendata.common.database.jdbc.JdbcCompletedFileKeys;
+import com.towermarsh.opendata.database.JdbcCompletedFileKeys;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
 import java.util.Objects;
 import java.util.Set;
@@ -14,7 +14,7 @@ import java.util.Set;
  * Reads completed Octopus adjustment source identities.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  * @since 3.1.0
  */
 public final class OctopusAdjustmentProcessedFileRepository {

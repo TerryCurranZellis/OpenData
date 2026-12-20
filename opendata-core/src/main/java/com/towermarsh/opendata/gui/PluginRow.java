@@ -5,11 +5,10 @@
  */
 package com.towermarsh.opendata.gui;
 
+import com.towermarsh.opendata.foundation.DateTimeParsers;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
-import java.util.Locale;
 import java.util.Objects;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -26,12 +25,9 @@ import javafx.beans.property.StringProperty;
  *
  * @author Terry Curran
  * @since 3.3.0
- * @version 4.4.0
+ * @version 4.5.1
  */
 public final class PluginRow {
-
-    private static final DateTimeFormatter LAST_RUN_FORMATTER
-            = DateTimeFormatter.ofPattern("dd MMM yyyy HH:mm", Locale.UK);
 
     private final BooleanProperty selected;
     private final StringProperty pluginId;
@@ -82,10 +78,9 @@ public final class PluginRow {
                 .map(value -> titleCase(value.displayName()))
                 .orElse("");
         var date = entry.lastRunStartedAtUtc()
-                .map(value -> value
+                .map(value -> DateTimeParsers.formatLastRun(value
                         .atOffset(ZoneOffset.UTC)
-                        .atZoneSameInstant(ZoneId.systemDefault())
-                        .format(LAST_RUN_FORMATTER))
+                        .atZoneSameInstant(ZoneId.systemDefault())))
                 .orElse("");
         return new PluginRow(
                 false,

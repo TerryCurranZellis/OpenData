@@ -7,21 +7,22 @@ package com.towermarsh.opendata.plugin.electricdemand.transform;
 
 import com.towermarsh.opendata.plugin.electric.NesoCsv;
 import com.towermarsh.opendata.plugin.electric.NesoResourceReader;
-import com.towermarsh.opendata.util.DateTimeParsers;
+import com.towermarsh.opendata.foundation.DateTimeParsers;
 import com.towermarsh.opendata.plugin.electric.NesoExtraction;
 import com.towermarsh.opendata.plugin.electric.NesoSettings;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.logging.Logger;
-import org.apache.commons.csv.CSVRecord;
+import com.towermarsh.opendata.parsing.CsvParserService;
+import com.towermarsh.opendata.parsing.DataRow;
 
 /**
  * Transform step: parses downloaded demand CSV files into {@link DemandRecord}s
  * inside the configured date range.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.1
  */
 public class ElectricDemandTransform {
 
@@ -30,14 +31,15 @@ public class ElectricDemandTransform {
     /**
      * Parses all downloaded files.
      *
+     * @param parser framework CSV service
      * @param extraction downloaded files
      * @param settings NESO settings (date range)
      * @return parsed records
      * @throws IOException when a file cannot be read
      */
-    public List<DemandRecord> transform( NesoExtraction extraction, NesoSettings settings)
+    public List<DemandRecord> transform(CsvParserService parser, NesoExtraction extraction, NesoSettings settings)
             throws IOException {
-        var records = NesoResourceReader.read(extraction, settings,
+        var records = NesoResourceReader.read(parser, extraction, settings,
                 ElectricDemandTransform::parse, DemandRecord::settlementDate);
         LOG.info(() -> "electric-demand transform: files=%d, records=%d"
                 .formatted(extraction.resources().size(), records.size()));
@@ -50,9 +52,9 @@ public class ElectricDemandTransform {
      * @param row input row
      * @return result of parse
      */
-    static DemandRecord parse( CSVRecord row) {
-        var date = DateTimeParsers.parseDate(NesoCsv.field(row, "SETTLEMENT_DATE", "Settlement Date"));
-        var period = Integer.parseInt(NesoCsv.field(row, "SETTLEMENT_PERIOD", "Settlement Period"));
+    static DemandRecord parse( DataRow row) {
+        var date = DateTimeParsers.parseDate(row.field("SETTLEMENT_DATE", "Settlement Date"));
+        var period = Integer.parseInt(row.field("SETTLEMENT_PERIOD", "Settlement Period"));
         var values = Arrays.asList(
                 NesoCsv.number(row, "ND", "National Demand"),
                 NesoCsv.number(row, "TSD", "Transmission System Demand"),

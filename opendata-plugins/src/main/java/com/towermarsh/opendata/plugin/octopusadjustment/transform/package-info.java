@@ -5,6 +5,7 @@
  */
 /**
  * Transformation of adjustment PDFs into ordinary Octopus billing model records.
+ * Text is read once through the injected API PDF text service before provider-specific interpretation.
  *
  * <h2>Classes</h2>
  * <ul>
@@ -19,7 +20,7 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.1
  * @since 3.1.0
  */
 package com.towermarsh.opendata.plugin.octopusadjustment.transform;

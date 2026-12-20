@@ -1,8 +1,8 @@
 # Plugin API Reference
 
 **Document ID:** REF-PLUGIN-API-001  
-**Version:** 4.0.0  
-**Status:** Current version 4 documentation
+**Version:** 4.5.1  
+**Status:** Current 4.5.1 architecture
 **Baseline date:** 18 September 2026  
 **Minimum Java version:** 24
 
@@ -10,7 +10,9 @@
 
 The plugin API is compiled from the `opendata-api` module. Runtime registries,
 selection, factories, and execution orchestration are compiled from
-`opendata-core`. Provider implementations share `opendata-plugins`; the POM-only launcher supplies the provider JAR at runtime. Core depends only on API.
+`opendata-core`. Provider implementations share `opendata-plugins`; the executable launcher
+assembles Core and Plugins with API transitively. Core and Plugins depend on
+API, not one another.
 
 ## `PluginRegistrar`
 
@@ -18,8 +20,10 @@ selection, factories, and execution orchestration are compiled from
 provides as a class named `RegisterPlugin` in the same package as its
 `OpenDataPlugin`. `register(DatabaseResourceManager)` must be idempotent and
 creates the plugin's schema and tables. `SqlResourcePluginRegistrar`
-(`opendata-common`) runs a classpath SQL script whose batches are separated by
-`GO` lines; plugins normally only extend it with their script name.
+(in the API `database` package since 4.5.1) runs a classpath SQL script whose batches are separated by
+`GO` lines. Plugins implement the interface and supply `pluginId()` and `scriptResource()`;
+its default `register` method delegates to the shared `SqlScriptExecutor`. The conventional
+public no-argument `RegisterPlugin` constructor is unchanged.
 
 ## `OpenDataPlugin`
 
@@ -42,6 +46,17 @@ shared mutable run state.
 | `database` | `DatabaseResourceManager` for write mode, unavailable manager in dry run |
 | `clock` | Time source for deterministic date/time logic |
 | `dryRun` | Whether persistent side effects must be skipped |
+| `csvParser` | Typed CSV row mapping and filtering |
+| `excelParser` | Typed Excel rows and scoped worksheet access |
+| `jsonParser` | Typed JSON documents/lists and detached dynamic tree |
+| `httpTransport` | Shared GET transport, retries and staged downloads |
+| `htmlDiscovery` | Configured static HTML link resolution and download |
+| `pdfTextExtractor` | Generic PDF-to-text service; no provider interpretation |
+
+Core creates and injects the implementations. Tests may supply fakes. Older
+context constructors preserve compatibility for consumers not using newer
+services, but those services fail explicitly when called. Never instantiate
+Core implementations in Plugins.
 
 A plugin must not assume that `database` is usable during dry run.
 
@@ -75,9 +90,9 @@ definition.findProperty("name");
 definition.requireProperty("name");
 ```
 
-`requireProperty` returns the textual value. The provider's typed configuration
-class is responsible for parsing and validating integers, booleans, durations,
-paths, URIs and domain-specific values.
+`requireProperty` returns the textual value. The provider's typed configuration class uses API `PluginPropertyValues` and
+`DataValues` for generic conversion and validation. Provider-specific ranges,
+units, required fields, SQL keys and cross-record invariants remain local.
 
 ## Registry and selection
 

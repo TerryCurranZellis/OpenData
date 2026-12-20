@@ -1,0 +1,145 @@
+# ADR-0071: Module Simplification and Generic Framework Services
+
+| Attribute | Value |
+|---|---|
+| Status | Accepted; implementation batches complete; documentation and acceptance open |
+| Date | 2026-12-19 |
+| Project | OpenData |
+| Baseline | 4.5.0 |
+| Scope | API, Core, Common, Plugins and Launcher |
+| Decision type | Architecture and phased refactoring |
+
+## 1. Context
+
+The consolidated development baseline is commit `04fefbedac18900c0f2622d639dfba8e648b2349` on main.
+ADR-0065 and ADR-0069 reduced duplicate utilities, but the existing prohibition
+on Core depending on Common leaves shared parsing, JDBC and download
+implementations split across modules. Common also contains functionality whose
+logical owner is API or Core.
+
+The project owner agreed in principle to retire Common and expose generic
+framework services, returning typed records rather than restricting parsed
+results to maps of strings.
+
+## 2. Decision
+
+Retain four Maven modules after migration:
+
+| Module | Responsibility |
+|---|---|
+| opendata-api | Contracts, shared immutable records and dependency-free foundational operations, including validation and JDK-only JDBC helpers where appropriate |
+| opendata-core | Service implementations, HTTP downloading, file parsing, connection pooling, configuration, orchestration, CLI and GUI |
+| opendata-plugins | Provider-specific extraction, transformation, validation and persistence policy |
+| opendata-launcher | Runtime assembly and startup |
+
+Core and Plugins depend on API, not on each other. Launcher assembles their
+implementations. During migration Common remains temporarily available;
+remove it only when every required consumer and test has migrated. No reverse
+dependencies, split packages, duplicated implementations or provider imports
+from framework modules are permitted.
+
+Retain approved specialist libraries (Commons CSV, Apache POI, Jackson,
+PDFBox, Jsoup, DBCP and others where required). Retirement of the OpenData
+Common module is not removal of Apache Commons libraries.
+
+## 3. Generic parsing
+
+Move or redesign the existing `DataParser<T>` contract in API. The primary
+file parsing operation returns `List<T>` for the requested record type.
+Core owns resource lifetimes, character encoding, CSV dialects, Excel sheet
+selection and JSON decoding. Provide a format-neutral row abstraction and
+caller-supplied typed mapper for tabular data; keep source-specific alias,
+missing-value, date and semantic conversion rules in plugins.
+
+JSON supports direct typed array deserialisation and explicit extraction and
+mapping for nested structures and parallel arrays (including OpenMeteo).
+Do not force arbitrary JSON, complex Ofgem workbooks or PDF documents into a
+flat row model. Support specialised extraction where required without
+duplicating generic resource handling. Do not expose third-party parser
+objects in API contracts. Preserve source lineage, ordering, failure
+diagnostics and dry-run semantics. Consider bounded or streaming processing
+for large sources as a separate requirement; do not require it for the initial
+List<T> contract.
+
+The precise service signatures, options, context construction and migration
+compatibility are to be established and tested in Phase 7.0/7.3 rather than
+treated as final from illustrative examples.
+
+## 4. Other shared services
+
+- Provide Core-owned HTTP download and discovery services through API
+  contracts; reuse the existing retry policy, timeouts, user agent and
+  cleanup behaviour.
+- Extend the existing PluginExecutionContext with explicit service access
+  as appropriate. Preserve constructor injection and testability; no DI
+  framework or direct Core dependency in providers.
+- Consolidate compatible JDBC query, update, batch, upsert, script and
+  transaction mechanics. Retain provider SQL, natural keys, database
+  locks and transactional policy. Preserve resource ownership, rollback,
+  exception and affected-row contracts.
+- Move dependency-free validation, temporal conversion and filesystem
+  operations to their appropriate API packages. Put framework-dependent
+  implementations in Core and expose API contracts when plugins need them.
+
+## 5. Phased implementation
+
+| Phase | Scope |
+|---|---|
+| 7.0 | Complete source and dependency inventory, target class/package mapping and migration acceptance plan |
+| 7.1 | Relocate dependency-free Common functionality and tests to API |
+| 7.2 | Consolidate HTTP downloading and discovery |
+| 7.3 | Define generic parser contracts, options, row mapping and service access |
+| 7.4 | Consolidate CSV parsing and migrate CSV consumers |
+| 7.5 | Consolidate Excel parsing, preserving complex workbook behaviour |
+| 7.6 | Consolidate JSON parsing, preserving structured responses |
+| 7.7 | Consolidate JDBC execution and transaction mechanics |
+| 7.8 | Migrate remaining plugin consumers and verify behavioural parity |
+| 7.9 | Remove redundant classes, packages and dependencies |
+| 7.10 | Remove opendata-common from reactor, launcher and packaging (P7-C09B implemented; owner continued to C10) |
+| 7.11 | Full regression, acceptance, Javadoc, diagrams and documentation reconciliation |
+
+Each implementation batch must be independently buildable and reviewable.
+Use the existing Maven/JDK baseline and quality gates; retain module-owned
+tests and update architecture checks as responsibilities change. No schema
+or release version change is authorised by this ADR alone.
+
+## Implementation progress (20 December 2026)
+
+The owner confirmed P7-C10 following its constructor-safety correction and
+authorised P7-C11. The thirteen implementation batches C01–C11 including C09A
+and C09B have been implemented. Common is retired; API owns foundational
+utilities and generic JDBC, and Core owns CSV, Excel, JSON, PDF, HTTP and HTML
+discovery engines. Provider interpretation and persistence policy remain local.
+P7-C11 consolidates remaining identified text and uniqueness checks while
+preserving distinct configuration and secret policies.
+
+Phase 7.11 remains open. All 55 production package descriptors were inspected;
+selected incomplete Javadoc and obsolete guidance were corrected. Complete
+repository-wide member Javadoc coverage, tag/link correctness, regenerated
+Javadoc, diagrams and manuals, local strict Maven build and the owner's
+post-merge end-to-end SQL Server test are not yet verified. Do not mark the
+ADR complete or merge solely on the basis of this source review. See
+[closure evidence and outstanding gates](../development/phase-7-p7-c11-validation-and-closure.md).
+ADR-0072 is a separate future proposal brought into this branch without
+implementing any new formats.
+
+## 6. Acceptance criteria
+
+- Four-module reactor with no dependency or reference to the retired Common
+  artifact in active build, runtime assembly or packaging.
+- A single authoritative implementation of each equivalent generic operation.
+- Typed parser results and reusable format-specific engines; no mandatory
+  conversion to Map<String,String> for typed consumers.
+- Existing six plugins preserve data interpretation, provenance, metrics,
+  database isolation, error reporting and dry-run behaviour.
+- Maven clean verify, Checkstyle, SpotBugs, module boundary tests,
+  documentation validation and relevant live SQL Server acceptance pass.
+- Updated package documentation, ADR register, developer guides and diagrams.
+
+## 7. Related decisions
+
+Builds on ADR-0065 (generic utilities), ADR-0068 (provider package layout),
+ADR-0069 (shared metadata and values), ADR-0067 (launcher), ADR-0049 (shared
+validation and JDBC) and ADR-0023 (format parser adapters).
+Amends the Common-module allocation in earlier module decisions when the
+migration is complete, not before. Preserve the historical ADRs.

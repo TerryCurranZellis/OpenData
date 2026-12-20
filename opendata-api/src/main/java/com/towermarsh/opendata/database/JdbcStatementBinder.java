@@ -1,0 +1,31 @@
+/*
+ * Copyright © 2026 Terry Curran
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+package com.towermarsh.opendata.database;
+
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+
+/**
+ * Binds one typed record to a prepared JDBC statement.
+ *
+ * @param <T> record type
+ *
+ * @author Terry Curran
+ * @since 2.0.0
+ * @version 4.5.1
+ */
+@FunctionalInterface
+public interface JdbcStatementBinder<T> {
+
+    /**
+     * Binds one record.
+     *
+     * @param statement prepared statement
+     * @param record record to bind
+     * @throws SQLException when binding fails
+     */
+    void bind(PreparedStatement statement, T record) throws SQLException;
+}
