@@ -8,7 +8,7 @@
 
 ---
 
-## Mandatory module boundaries
+## Mandatory production module boundaries
 
 | Consumer | Permitted dependencies | Forbidden dependencies |
 |---|---|---|
@@ -19,7 +19,11 @@
 
 Runtime-scoped dependencies are **still dependencies**: they are not permitted
 in Core merely because they are declared with `<scope>runtime</scope>`.
-Only the launcher may assemble the provider implementation JAR.
+Only the launcher may assemble the provider implementation JAR for production.
+
+For testing only, Plugins may declare Core with `<scope>test</scope>` to exercise
+real shared services with providers. No other reverse dependency is permitted.
+API and Core never depend on Plugins; Launcher owns no test sources.
 
 The provider-neutral plugin factory loads the implementation class named in
 metadata, but it does not import provider implementation types. Provider
@@ -41,7 +45,7 @@ resources using interfaces defined in API.
 
 ## Verification
 
-`opendata-launcher` contains `ModuleBoundariesTest`, which checks POM
+`opendata-core` contains `ModuleBoundariesTest`, which checks POM
 declarations, Java imports, the API and Core module descriptors, and the exact four-module reactor. Run the full
 reactor with strict Checkstyle, SpotBugs and tests:
 

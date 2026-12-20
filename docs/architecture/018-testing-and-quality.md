@@ -10,14 +10,15 @@
 
 ## Automated Maven verification
 
-The Maven reactor compiles with `release=24` and verifies API, Common,
-the consolidated Plugins module, Core and the POM-only launcher.
+The Maven reactor compiles with `release=24` and verifies API, Core, Plugins
+and the executable Launcher. Launcher is startup-only and contains no tests.
 
 Unit and local integration tests reside with their owner module. Tests requiring
-the **combined packaged provider classpath** live in `opendata-launcher`,
-not Core. `ModuleBoundariesTest` protects the Maven, Java import and JPMS
-boundaries. `JavadocInventoryTest` checks author/version Javadocs and the
-presence of package inventories across compiled, test and example source.
+the **combined packaged provider classpath** live in `opendata-plugins`, with
+Core available only in test scope. API tests have no sibling dependency. Core
+owns `ModuleBoundariesTest` (Maven scopes, imports, JPMS, reactor and launcher
+test ownership) and `JavadocInventoryTest` (author/version and package inventory
+across compiled, test and example source).
 
 ## Quality gates
 

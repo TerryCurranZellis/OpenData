@@ -16,7 +16,7 @@ providers, the JavaFX first-run wizard and consolidated plugin packaging.
 | `opendata-api` | Plugin contracts, immutable configuration records, database interfaces, shared exception hierarchy and JDK-only formatting, validation, filesystem and JDBC utilities; parsing and transport service contracts | No other OpenData module |
 | `opendata-core` | OpenData entry point, CLI, JavaFX GUI, initialisation wizard, configuration, SQL Server access, plugin registry/execution, downloads, parsers and audits | API only |
 | `opendata-plugins` | One JAR for six providers and their shared family-specific packages | API only; never Core |
-| `opendata-launcher` | Executable launcher JAR and classpath provider discovery and integration tests | Core and provider JARs (API transitively); no reverse dependencies |
+| `opendata-launcher` | Executable launcher JAR and runtime classpath assembly only | Core and provider JARs (API transitively); no reverse dependencies |
 
 **Six independent providers:** Ofgem, OpenMeteo, Octopus, Octopus Adjustment,
 Electric Demand and Electric Supply. Provider-specific NESO electricity and

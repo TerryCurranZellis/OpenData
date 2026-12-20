@@ -26,7 +26,7 @@
 | `opendata-plugins` | `plugin.<provider>.extract`, `.transform`, `.load` | Source acquisition, data manipulation and persistence |
 | `opendata-plugins` | `plugin.electric` | Shared NESO CKAN/CSV helpers |
 | `opendata-plugins` | `plugin.octopus.common` | Shared statement extraction, models and parsing |
-| `opendata-launcher` | `launcher.OpenDataLauncher`, runtime dependencies and integration tests | Executable entry point and provider classpath assembly; no core implementation code duplication |
+| `opendata-launcher` | `launcher.OpenDataLauncher` and runtime dependencies only | Executable entry point and provider classpath assembly; no core implementation code duplication |
 
 ## Runtime assembly
 

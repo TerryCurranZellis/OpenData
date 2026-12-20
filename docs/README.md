@@ -9,7 +9,7 @@ The 4.5.1 architecture uses four reactor modules: `opendata-api`, `opendata-core
 in ADR-0071 P7-C09B. The Maven artifact version remains 4.5.0 pending release reconciliation.
 The consolidated plugin JAR contains six independent providers, with shared
 Octopus and electricity support packages. The executable `opendata-launcher` JAR
-assembles the runtime and runs integration tests.
+assembles the runtime only. Plugins runs packaged-provider integration tests using Core in test scope; Core owns framework and architecture checks.
 
 ## Structure
 

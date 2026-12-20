@@ -16,7 +16,7 @@
 | `opendata-api` | Plugin contracts, common exceptions, validation/formatting primitives, immutable configuration records and database resource interfaces |
 | `opendata-core` | GUI/CLI, first-run setup, orchestration and SQL Server infrastructure; depends on API, not providers |
 | `opendata-plugins` | One JAR for six providers and shared NESO/Octopus packages; each plugin retains code, tests, definition and SQL scripts |
-| `opendata-launcher` | Executable launcher JAR, runtime classpath assembly and provider-resource integration tests |
+| `opendata-launcher` | Executable launcher JAR and runtime classpath assembly only |
 | `sql` | Ordered SQL Server installation, schemas, permissions and verification |
 | `docs` | Authoritative Markdown, PlantUML, manifests, examples and templates |
 | `config` | Documentation and code-quality configuration |
@@ -35,7 +35,7 @@ src/test/java
 ```
 
 JUnit-only API tests live in API; Core also owns Mockito-based regression tests for API JDBC helpers to avoid adding Mockito to API. `opendata-core` owns application and plugin-registry unit tests;
-`opendata-launcher` owns tests requiring the packaged plugin catalogue; Plugins owns all six provider implementation tests.
+Plugins owns all provider implementation and packaged-catalogue integration tests (Core is test-scoped only). Core owns repository architecture/Javadoc tests; Launcher owns no tests.
 
 ## Java ownership
 

@@ -135,3 +135,16 @@ with implementation batches complete and documentation/acceptance open.
 After all documentation gates pass, merge the approved branch into main,
 run the owner's end-to-end acceptance, then record evidence and close ADR-0071.
 ADR-0072 remains Proposed and is not commenced until that acceptance.
+
+## Post-merge test ownership correction (4.5.1)
+
+The maintainer requested that Launcher remain an executable startup project.
+All sixteen former Launcher test classes were relocated: repository-wide
+architecture/Javadoc and generic HTML/HTTP coverage to Core; packaged catalogue,
+registration and provider integration coverage to Plugins. Mixed HTTP and JSON
+classes were split by responsibility, retaining their test methods. Plugins has
+an explicit test-scoped Core dependency and test-scoped POI fixture dependencies;
+production dependencies and module descriptors remain unchanged. API retains
+its existing unit tests without sibling dependencies. No tests were removed
+without replacement. See ADR-0071 and the current dependency rules. Local Maven
+verification and end-to-end acceptance remain outstanding.

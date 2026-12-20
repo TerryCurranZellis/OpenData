@@ -18,7 +18,7 @@ one consolidated provider JAR and explicit compile-time dependency boundaries.
 | `opendata-api` | Plugin, configuration and database interfaces; shared exception contracts and dependency-free helpers | None |
 | `opendata-core` | JavaFX/CLI, first-run setup, plugin registry, execution coordination, SQL Server resources and logging | API only |
 | `opendata-plugins` | One JAR for six providers and electricity/Octopus support packages | API only |
-| `opendata-launcher` | Executable launcher JAR and application classpath and integration tests requiring packaged plugins | Core, provider implementations (API transitively) |
+| `opendata-launcher` | Executable launcher JAR and application classpath only | Core, provider implementations (API transitively) |
 
 No Core compilation or Maven runtime dependency points to any provider plugin. The launcher owns assembly, so Core remains provider-neutral.
 
@@ -41,7 +41,7 @@ No Core compilation or Maven runtime dependency points to any provider plugin. T
 
 A single launcher classpath carries provider implementations and resources
 while application Core depends only on API. Packaged-plugin integration tests
-live in the launcher module. Normal `mvn clean verify` requires JDK 26 or
+live in Plugins, using a test-scoped Core dependency; Launcher contains no tests. Normal `mvn clean verify` requires JDK 26 or
 later (bytecode target Java 24), and Checkstyle and SpotBugs are strict verification gates.
 
 ![Component architecture](../diagrams/generated/component-architecture.svg)

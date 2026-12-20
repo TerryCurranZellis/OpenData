@@ -43,7 +43,7 @@ This decision supersedes only the POM-only launcher provision of [ADR-0064](ADR-
 - NetBeans recognises the launcher as a Java application project, enabling normal execution and supporting standard debugging workflows.
 - Core remains independent of provider implementations.
 - CLI and GUI use a common entry point without duplicating application logic.
-- Launcher-owned cross-module integration tests remain separate from Core unit tests.
+- **Superseded by the 4.5.1 test-ownership amendment to ADR-0071:** Launcher owns no tests; provider integration tests are owned by Plugins, and architecture checks by Core.
 
 ### Negative or limiting
 
@@ -86,7 +86,7 @@ mvn -pl opendata-launcher exec:java "-Dexec.args=--plugin openmeteo --execute --
 ### Acceptance and validation
 
 - [x] Maintainer reports that the executable launcher project works in NetBeans.
-- [ ] Confirm a clean reactor build and launcher integration tests, including provider class resolution and construction.
+- [ ] Confirm a clean reactor build and provider integration tests in Plugins, including provider class resolution and construction.
 - [ ] Verify CLI and GUI execution, argument forwarding and root-relative configuration paths.
 - [ ] Verify OpenMeteo dry-run and execution of all six registered plugins, individually and concurrently.
 - [ ] Verify debugging across Core, Common and Plugins.

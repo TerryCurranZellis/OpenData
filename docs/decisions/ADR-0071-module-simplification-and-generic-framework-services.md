@@ -42,6 +42,28 @@ Retain approved specialist libraries (Commons CSV, Apache POI, Jackson,
 PDFBox, Jsoup, DBCP and others where required). Retirement of the OpenData
 Common module is not removal of Apache Commons libraries.
 
+### 4.5.1 test ownership amendment (20 December 2026)
+
+Launcher is exclusively the executable NetBeans/CLI/GUI startup and runtime
+assembly module; it owns no tests or JUnit dependency. API unit tests remain
+independent of sibling modules. Core owns framework unit tests and repository-wide
+architecture/Javadoc guards. Plugins owns provider tests, including integration
+tests requiring the real packaged catalogue, configuration hooks, registration
+SQL and Core service implementations.
+
+Plugins may depend on Core **only in Maven test scope**. This is an explicit
+test-only exception to the production boundary; neither production imports nor
+compile/runtime dependencies on Core are permitted in Plugins. Core and API
+must not depend on Plugins, including in test scope. No cyclic reactor
+dependencies, production JPMS changes or provider dependency leakage into the
+published runtime are introduced. Cross-module configuration/registry tests
+retain their test package names for package-private Core access under
+classpath-based Surefire; production APIs are not widened for testing.
+Provider-specific CSV, Excel, JSON and HTTP integration tests live in the
+appropriate provider or shared Electric packages. Generic HTML/HTTP integration
+belongs in Core. ModuleBoundariesTest enforces the test-scope exception and
+startup-only Launcher. The full reactor test run remains required.
+
 ## 3. Generic parsing
 
 Move or redesign the existing `DataParser<T>` contract in API. The primary

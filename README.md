@@ -13,7 +13,7 @@ command-line entry point.
 | `opendata-api` | Shared plugin contracts, immutable configuration records, database interfaces, exception hierarchy and JDK-only validation, formatting, filesystem and JDBC helpers, parsing and transport contracts |
 | `opendata-core` | JavaFX/CLI, first-run setup, execution orchestration, SQL Server infrastructure; depends on API only |
 | `opendata-plugins` | Single JAR containing all six independently executable plugins and provider-family support |
-| `opendata-launcher` | Executable launcher JAR and runtime assembly; owns packaged-plugin integration tests |
+| `opendata-launcher` | Executable launcher JAR and runtime assembly only |
 
 All six providers (Ofgem, OpenMeteo, Octopus, Octopus Adjustment, Electric Demand
 and Electric Supply) share the `opendata-plugins` Maven project and a single
@@ -21,7 +21,7 @@ classpath catalogue, but remain independently selectable. Octopus and electricit
 share family-specific packages. The four reactor modules are API, Core, Plugins and Launcher. The former Common module
 was retired in ADR-0071 P7-C09B; reusable JDK-only helpers belong to API and shared
 third-party service implementations belong to Core. Core and Plugins depend on API,
-not on each other. Launcher assembles the runtime and integration tests.
+not on each other. Launcher assembles the runtime only. Plugins owns packaged-provider integration tests, with Core available in test scope only; Core owns framework and repository architecture tests.
 
 ## New in version 4: first-run configuration
 
