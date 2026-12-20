@@ -45,6 +45,41 @@ GUI-specific logging throughout plugin code.
   being mixed into the completed JavaFX interface.
 - GUI screenshots become maintained documentation assets.
 
+## 4.5.1 amendment — main-window toolbar and keyboard access (20 December 2026)
+
+The owner requested paired operations in the following left-to-right toolbar
+order: Unregister, Register; Disable, Enable; Dry-run, Execute (Process).
+Retain the existing separators, Exit, Settings, Logs, About and Help. Move
+each whole FXML button, including its icon, handler, accessible text and
+tooltip, rather than reassigning images to the wrong actions. The related
+menu commands follow the same paired order; Register from File remains available.
+
+| Action | Main-window accelerator |
+|---|---|
+| Unregister | Alt+U |
+| Register | Alt+R |
+| Disable | Alt+D |
+| Enable | Alt+E |
+| Dry-run | Alt+Y |
+| Execute (Process) | Alt+P |
+| Help | F1 |
+
+Use JavaFX MenuItem accelerators bound to existing FXML actions, not a second
+execution path. Menu items and toolbar buttons retain the current task-state
+disablement, selected-plugin checks and confirmations. Alt+Y avoids the
+Disable/Dry-run collision; keep the established Execute command name.
+
+Replace the Help PNG with an original blue filled circle and white question
+mark, displayed at the existing 24-pixel size. No new library or external
+icon licence is required. F1 opens the same Windows CHM or JavaFX fallback as
+the Help menu and toolbar button. Shortcuts apply to the main window, not to
+modal configuration or execution dialogs.
+
+Implementation and source-level resource regression tests are committed on the
+ADR-0071 branch. Verify keyboard focus, disabled actions, confirmations and
+both Help paths on the actual Windows JavaFX runtime before merge. Refresh
+the main-window screenshots and generated manuals after local verification.
+
 ## Related documents
 
 - [ADR register](ADR-REGISTER.md)

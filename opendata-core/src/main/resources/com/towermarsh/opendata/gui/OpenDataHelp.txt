@@ -4,16 +4,18 @@ OpenData downloads or reads configured source data, transforms it through regist
 
 Using the graphical interface
 
-• Register adds valid new plugin properties files discovered in the OpenData configuration folder.
+• Register (Alt+R) adds valid new plugin properties files discovered in the OpenData configuration folder.
 • Register from File lets you select a plugin properties file from another location.
-• Enable, Disable and Unregister operate on the plugins checked in the Selected column.
+• Enable (Alt+E), Disable (Alt+D) and Unregister (Alt+U) operate on the plugins checked in the Selected column.
 • Plugin Detail shows the stored configuration for one checked plugin. Sensitive values are hidden.
 • Logs opens the current OpenData application log in a scrollable window.
 • Settings shows the effective application configuration without exposing passwords.
-• Execute runs the checked enabled plugins in the background and displays the live OpenData log while they run.
-• Dry-run executes the checked enabled plugins without provider database writes or generic run-audit rows and displays the same live log window.
+• Execute (Alt+P) runs the checked enabled plugins in the background and displays the live OpenData log while they run.
+• Dry-run (Alt+Y) executes the checked enabled plugins without provider database writes or generic run-audit rows and displays the same live log window.
 • The execution window cannot be closed until processing has completed, after which the Close button becomes available.
 
 Select plugins by checking the Selected box in the main table. The lower-right status reports how many plugins are checked.
 
-Windows compiled Help is being integrated separately. This built-in page remains available as the JavaFX fallback help view.
+The toolbar pairs are Unregister/Register, Disable/Enable and Dry-run/Execute, from left to right.
+Press F1 in the main window or click the blue question-mark icon to open Help.
+Windows compiled Help is preferred when installed; this built-in page is the JavaFX fallback.

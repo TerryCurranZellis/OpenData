@@ -41,8 +41,7 @@ exercise significant password whitespace and identifier rules.
 ## 2. Documentation reconciliation performed
 
 - Source tree inventory: 360 production Java compilation units (including
-  package/module descriptors), 133 test compilation units after the new
-  validation test. All 55 production packages have package-info.java.
+  package/module descriptors), 134 test compilation units after the new validation and GUI resource tests. All 55 production packages have package-info.java.
   Each descriptor's summary and links were inspected; selected descriptions
   were corrected or expanded for the shared parsing/transport and Octopus
   service boundary. This is a source review, not generated-Javadoc link validation.
@@ -62,6 +61,17 @@ exercise significant password whitespace and identifier rules.
 - Integrated main's documentation-only ADR-0072 commit into the development
   branch and retained both register and Developer Guide manifest entries.
   No implementation of XML or HTML tables is authorised by this merge.
+
+## 2a. Owner-requested GUI amendment (ADR-0051)
+
+The main toolbar and related menus now place Unregister before Register,
+Disable before Enable, and Dry-run before Execute. Main-window accelerators
+are Alt+U/R/D/E/Y/P and F1. They invoke existing menu actions, preserving
+confirmation and disablement behaviour. An original blue/white Help icon
+replaces the existing PNG. The user guide, GUI architecture, ADR-0051,
+built-in help and screenshot plan have been updated. The headless resource
+test checks button bindings, tooltips and the PNG; Windows JavaFX keyboard
+dispatch and screenshot refresh remain local acceptance gates.
 
 ## 3. Pre-merge completion gates
 
@@ -115,7 +125,7 @@ configuration, AES key and database before any destructive setup.
 | Octopus / Adjustment | Actual PDF record counts/values; separate ledgers and tables; only committed sources archived; repeat load and corrupt-file failure |
 | Transactions | Rollback, generated keys, counts, staging cleanup; check actual SQL Server driver/DBCP eviction for unsafe connections |
 | Parallel and failure isolation | Multi-plugin run, cancellation, one failed task does not cancel unrelated tasks |
-| GUI and packaging | Splash, settings, logs, About, live execution, Help, Windows distribution; no Common JAR |
+| GUI and packaging | Splash, revised toolbar order and all shortcuts, settings, logs, About, live execution, F1/Help CHM and fallback, Windows distribution; no Common JAR |
 | Documentation | Rebuilt manuals/Javadoc and diagrams match the merged architecture and generated outputs are visually accepted |
 
 No release version or tag is changed by this batch. ADR-0071 remains Accepted
