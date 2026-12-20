@@ -56,6 +56,9 @@ menu commands follow the same paired order; Register from File remains available
 
 | Action | Main-window accelerator |
 |---|---|
+| Exit | Alt+X |
+| Settings / Configuration Management | Alt+S |
+| Select All | Alt+A |
 | Unregister | Alt+U |
 | Register | Alt+R |
 | Disable | Alt+D |
@@ -74,6 +77,14 @@ mark, displayed at the existing 24-pixel size. No new library or external
 icon licence is required. F1 opens the same Windows CHM or JavaFX fallback as
 the Help menu and toolbar button. Shortcuts apply to the main window, not to
 modal configuration or execution dialogs.
+
+Alt+X and Alt+S reuse the Exit and Settings actions. Edit > Select All (Alt+A)
+selects every displayed plugin through the same bulk-selection helper as the
+header checkbox, including disabled plugins. Repeating Alt+A leaves all rows
+selected; the header checkbox can clear them. The Select All menu item follows
+the header checkbox's disabled state, including during loading and on an empty
+table. Exit, Settings and the header checkbox expose the new shortcuts in their
+tooltips.
 
 Implementation and source-level resource regression tests are committed on the
 ADR-0071 branch. Verify keyboard focus, disabled actions, confirmations and
