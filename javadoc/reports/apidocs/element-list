@@ -1,9 +1,6 @@
 com.towermarsh.opendata
 com.towermarsh.opendata.app
 com.towermarsh.opendata.cli
-com.towermarsh.opendata.common.csv
-com.towermarsh.opendata.common.database
-com.towermarsh.opendata.common.database.jdbc
 com.towermarsh.opendata.config
 com.towermarsh.opendata.config.model
 com.towermarsh.opendata.core.database
@@ -15,7 +12,6 @@ com.towermarsh.opendata.discovery
 com.towermarsh.opendata.domain.energy
 com.towermarsh.opendata.domain.weather
 com.towermarsh.opendata.download
-com.towermarsh.opendata.download.strategy
 com.towermarsh.opendata.etl
 com.towermarsh.opendata.exception
 com.towermarsh.opendata.foundation
@@ -23,6 +19,7 @@ com.towermarsh.opendata.gui
 com.towermarsh.opendata.launcher
 com.towermarsh.opendata.model
 com.towermarsh.opendata.parser
+com.towermarsh.opendata.parsing
 com.towermarsh.opendata.plugin
 com.towermarsh.opendata.plugin.electric
 com.towermarsh.opendata.plugin.electricdemand
@@ -54,5 +51,5 @@ com.towermarsh.opendata.plugin.openmeteo.extract
 com.towermarsh.opendata.plugin.openmeteo.load
 com.towermarsh.opendata.plugin.openmeteo.transform
 com.towermarsh.opendata.setup
-com.towermarsh.opendata.util
+com.towermarsh.opendata.transport
 com.towermarsh.opendata.validation
