@@ -18,10 +18,23 @@ if (-not $maven) { $maven = Get-Command mvn -ErrorAction Stop }
 
 function Invoke-AuditMaven {
     param([string[]] $Arguments, [string] $Log)
-    & $maven.Source --batch-mode --no-transfer-progress @Arguments 2>&1 |
-        Tee-Object -FilePath $Log
-    if ($LASTEXITCODE -ne 0) {
-        throw "Maven failed ($LASTEXITCODE); see $Log"
+    # Windows PowerShell represents redirected native stderr as ErrorRecords.
+    # Java/Maven warnings are not failures; use the native exit code instead.
+    $previousErrorAction = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        # PowerShell 7 can optionally convert non-zero native exit codes into
+        # PowerShell errors. Keep exit-code handling consistent across versions.
+        $PSNativeCommandUseErrorActionPreference = $false
+        & $maven.Source --batch-mode --no-transfer-progress @Arguments 2>&1 |
+            ForEach-Object { $_.ToString() } |
+            Tee-Object -FilePath $Log -ErrorAction Stop
+        $exitCode = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $previousErrorAction
+    }
+    if ($exitCode -ne 0) {
+        throw "Maven failed ($exitCode); see $Log"
     }
 }
 
