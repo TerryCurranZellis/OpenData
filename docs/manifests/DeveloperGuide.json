@@ -63,6 +63,7 @@
     "development/adr-0074-phase-3-dependency-management.md",
     "development/adr-0074-phase-4-build-plugin-management.md",
     "development/adr-0074-phase-5-module-pom-simplification.md",
+    "development/adr-0074-phase-6-dependency-enforcement.md",
     "development/shared-values-inventory-4.5.0.md",
     "development/test-ownership-4.5.0.md",
     "release/Release-4.5.0.md",

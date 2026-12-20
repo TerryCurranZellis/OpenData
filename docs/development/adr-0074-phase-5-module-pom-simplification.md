@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Date | 2026-12-20 |
-| Status | Implemented; local build and effective POM validation pending |
+| Status | Validated; Phase 6 approved |
 | Starting commit | `2d6c45ff182dceed7c78551a75ee7f57a046a364` |
 | Baseline | Phase 4 validated, 502 passing tests, 52 unique selected coordinates, zero dependency conflicts |
 | Maven coordinates | 4.5.0 |
@@ -102,14 +102,33 @@ Ensure that Resources, Compiler and Surefire still execute with
 their managed versions and that API metadata filtering, Mockito
 startup agents and existing verification gates remain active.
 
-## 6. Acceptance
+## 6. Local validation — 20 December 2026
+
+Owner-supplied dependency-audit(4).zip identifies commit
+`0d2a760f48ad82ed279082f5ba0100de9a504bf1`, a clean working tree, Windows 11 AMD64,
+NetBeans Maven 3.9.16, Oracle JDK 27.0.1.0.3 and SkipInstall=False.
+The strict clean install reported BUILD SUCCESS in 2 minutes 2 seconds.
+All 20 audit reports also succeeded.
+
+API 83, Core 318 and Plugins 101 tests passed (502 total), with zero
+failures, errors or skipped tests. All four modules reported zero
+Checkstyle violations and SpotBugs findings. All three dependency
+analysis checks found no problems. Direct archive comparison shows
+all five dependency trees and runtime lists are byte-identical to
+Phase 4, including zero omitted-for-conflict lines and the same 52
+selected coordinates. Parsed XML comparison, keyed by plugin group
+and artifact, confirms identical active build, reporting and
+pluginManagement entries, including all configuration and executions.
+The standard lifecycle is preserved. Owner authorised Phase 6.
+
+## 7. Acceptance
 
 - [x] Phase 4 audit validated.
 - [x] No child dependency or build plugin version overrides.
 - [x] All four child POMs reviewed and safely simplified at declaration level.
 - [x] Module boundaries and local configuration preserved.
-- [ ] New strict build and effective POM comparison.
-- [ ] Owner approval to commence Phase 6.
+- [x] Strict build and effective POM comparison passed.
+- [x] Owner approved proceeding with Phase 6 after successful validation.
 
 Phase 6 will add Enforcer dependencyConvergence and
 requireUpperBoundDeps rules and structural POM regression tests.

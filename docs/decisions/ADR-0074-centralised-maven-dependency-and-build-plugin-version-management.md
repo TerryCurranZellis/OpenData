@@ -2,7 +2,7 @@
 
 | Attribute | Value |
 |---|---|
-| Status | Accepted; Phase 5 implemented, local validation pending |
+| Status | Accepted; Phase 6 implemented, local validation pending |
 | Date | 2026-12-20 |
 | Project | OpenData |
 | Baseline | Maven coordinates 4.5.0; maintenance 4.5.1 |
@@ -122,5 +122,6 @@ maintenance but requires resolved evidence and runtime testing.
 - [Phase 3 dependency management](../development/adr-0074-phase-3-dependency-management.md)
 - [Phase 4 build plugin management](../development/adr-0074-phase-4-build-plugin-management.md)
 - [Phase 5 module POM simplification](../development/adr-0074-phase-5-module-pom-simplification.md)
+- [Phase 6 dependency enforcement](../development/adr-0074-phase-6-dependency-enforcement.md)
 - [Dependency management](../development/dependency-management.md)
 - [Dependency and attribution management](../governance/dependency-and-attribution-management.md)

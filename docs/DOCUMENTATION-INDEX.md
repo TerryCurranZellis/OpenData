@@ -86,6 +86,7 @@ and [screenshot placeholders](screenshots/README.md).
 - [ADR-0074 Phase 3 dependency management](development/adr-0074-phase-3-dependency-management.md)
 - [ADR-0074 Phase 4 build plugin management](development/adr-0074-phase-4-build-plugin-management.md)
 - [ADR-0074 Phase 5 module POM simplification](development/adr-0074-phase-5-module-pom-simplification.md)
+- [ADR-0074 Phase 6 dependency enforcement](development/adr-0074-phase-6-dependency-enforcement.md)
 - [ADR-0073: UK data centre electricity data acquisition and deferred demand analysis](decisions/ADR-0073-uk-data-centre-electricity-data-and-deferred-analysis.md)
 - [Batch implementation notes](reviews/)
 - [Historical Version 1.0.0 record](release/Release-1.0.0.md)

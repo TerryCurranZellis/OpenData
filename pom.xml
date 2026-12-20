@@ -255,6 +255,17 @@
                                         <version>[27,)</version>
                                         <message>Full OpenData builds require JDK 27 or later (see Maven Enforcer requireJavaVersion); compiler release remains 24.</message>
                                     </requireJavaVersion>
+                                    <!-- ADR-0074: include test and provided scopes as well as production. -->
+                                    <dependencyConvergence>
+                                        <excludedScopes>
+                                            <scope>system</scope>
+                                        </excludedScopes>
+                                    </dependencyConvergence>
+                                    <requireUpperBoundDeps>
+                                        <excludedScopes>
+                                            <excludedScope>system</excludedScope>
+                                        </excludedScopes>
+                                    </requireUpperBoundDeps>
                                 </rules>
                             </configuration>
                         </execution>

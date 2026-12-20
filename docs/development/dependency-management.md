@@ -95,6 +95,16 @@ JavaFX and Exec where already present. Preserve local JAR manifest
 configuration, resource filtering, test agents and dependency scopes.
 See the [Phase 5 record](adr-0074-phase-5-module-pom-simplification.md).
 
+Phase 6 extends the existing Enforcer execution with dependencyConvergence
+and requireUpperBoundDeps. Both rules check compile, runtime, test and
+provided dependencies; only system scope is excluded (none in the audited
+graph). No artifact exclusions or warning-only rules are configured.
+The Core MavenVersionManagementTest checks source POM ownership, parent
+management coverage and enforcement activation; ModuleBoundariesTest
+continues to protect module and package boundaries. Build-plugin realms
+remain separate from application dependency resolution. See the
+[Phase 6 record](adr-0074-phase-6-dependency-enforcement.md).
+
 ## Update procedure
 
 1. read the library release notes and Java-version requirements;
