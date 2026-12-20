@@ -4,7 +4,7 @@
 |---|---|
 | Date | 2026-12-20 |
 | Baseline commit | `463f0cc9337828c89346d95a960c69d0ccb47ec6` |
-| Status | Static inventory complete; Maven resolution pending |
+| Status | Static and resolved baseline reviewed; Phase 2 approval pending |
 | Maven coordinates | 4.5.0 |
 | Java compiler release | 24 |
 | Complete build | JDK 27 |
@@ -178,13 +178,104 @@ before sharing. Do not commit raw environment-specific evidence or secrets.
 Repeat after migration on the same platform and compare coordinates,
 scopes/classifiers and tool versions. Repeat on CI for platform differences.
 
-## 8. Phase 1 acceptance
+## 8. Resolved audit results — 20 December 2026
+
+Owner-supplied dependency-audit.zip collected using corrected script at commit
+`eb59f5ab7a6313dc580160acf02941bfa84ab65e`. The environment file reports Maven 3.9.16 bundled
+with NetBeans, Oracle JDK 27.0.1.0.3, Windows 11 AMD64, SkipInstall=False,
+and no entries in the git status output. The POM declarations are unchanged
+from the static baseline. All 20 report invocations (four per project) and
+the strict clean install report BUILD SUCCESS.
+
+| Project | Tests passed | Failures/errors/skipped | Selected tree coordinates | Runtime list |
+|---|---:|---:|---:|---:|
+| Parent | 0 | 0 | 0 | 0 |
+| API | 83 | 0 | 7 | 0 |
+| Core | 318 | 0 | 50 | 37 |
+| Plugins | 101 | 0 | 48 | 2 |
+| Launcher | 0 | 0 | 39 | 39 |
+| Total tests | 502 | 0 | — | — |
+
+All four module Checkstyle and SpotBugs checks passed with zero findings.
+The three executed dependency analysis checks reported no dependency
+problems. The known filename-based automatic-module warning for
+commons-math3 3.6.1 remains; no dependency upgrade is proposed to address it.
+
+### 8.1 Selected graph
+
+[Normalised resolved baseline CSV](adr-0074-phase-1-resolved-baseline.csv) records 52 unique selected
+group/artifact/type/classifier coordinates across the four modules,
+including three internal artifacts. Empty scope means absent from that
+module tree. Counts exclude root artifacts and omitted duplicate/conflict
+nodes. No selected coordinate has different versions across modules.
+JavaFX base, controls, graphics and FXML, including win classifier JARs,
+all resolve to 27.0.1.1. API has no runtime dependencies; Plugins has
+only API and Jackson annotations at runtime. Core is present in Plugins
+only for tests; Launcher assembles the runtime without test libraries.
+
+### 8.2 Conflict and mediation review
+
+| Artifact | Requested lower version | Selected version | Action |
+|---|---|---|---|
+| commons-pool2 | 2.13.0 (DBCP2) | 2.13.1 | Manage existing selected version in parent |
+| commons-logging | 1.3.5 (DBCP2) | 1.4.0 (PDFBox) | Add parent dependencyManagement pin at 1.4.0; no direct dependency |
+| commons-io | 2.20.0 | 2.22.0 | Retain existing parent management |
+| commons-codec | 1.19.0 | 1.23.0 | Retain existing parent management |
+| junit-jupiter-api | 5.13.4 (Mockito JUnit adapter) | 6.1.3 | Retain existing parent management and tests |
+
+The first two are actual omitted-for-conflict paths in Core, Plugins
+(test scope) and Launcher. The others are already managed version
+changes. None indicates a selected lower version in the application
+trees. A successful dependency:analyze check is not a convergence check.
+Validate proposed pins with the Enforcer rules in Phase 6.
+Keep Jackson annotations 2.23 separate from core/databind 2.23.0.
+Do not add a BOM unless its effective graph is demonstrated equivalent.
+
+### 8.3 Build tooling
+
+Effective POMs confirm the ten already managed plugin versions and
+the local JavaFX 0.0.8 and Exec 3.8.0 versions. Additional lifecycle
+or invoked tool versions observed:
+
+| Maven plugin | Version | Evidence |
+|---|---|---|
+| Clean | 3.2.0 | Effective POM and build |
+| Install | 3.1.4 | Effective POM and build |
+| Deploy | 3.1.4 | Effective POM |
+| Site | 3.12.1 | Effective POM |
+| Help | 3.6.0 | Audit effective-pom log |
+| Release | 3.0.1 | resolve-plugins listing |
+| Assembly | 3.7.1 | resolve-plugins listing |
+| Antrun | 3.1.0 | resolve-plugins listing |
+
+Pin lifecycle and actually invoked tool versions without activating
+additional executions. The last three are reported by resolve-plugins
+but are not evidence of active lifecycle executions. Review actual use
+before pinning them. Plugin dependency graphs are isolated; multiple
+versions of e.g. Maven internals or logging within distinct plugin
+realms are not application dependency conflicts. Do not force common
+versions across independent plugin realms. The logs are a resolution
+inventory, not full verbose conflict trees for every plugin realm.
+
+### 8.4 Remaining gates
+
+The supplied archive contains graphs and logs, not dependency JARs or
+a Java 25 runtime test. Java 25 remains the provisional minimum complete
+runtime based on JavaFX; verify all production libraries' requirements
+and CLI/GUI startup on that JDK in Phase 7. Keep compiler release 24
+and build JDK 27. The SQL Server JDBC preview waiver/replacement decision
+remains a release governance item. Cross-platform/CI verification and
+actual Enforcer checks are future gates. No library version or POM
+change is made in this audit review. Raw logs and local paths are not
+committed.
+
+## 9. Phase 1 acceptance
 
 - [x] All five tracked POMs audited.
 - [x] Explicit direct, managed and build plugin versions inventoried.
 - [x] Candidate property mappings and duplicate properties recorded.
 - [x] Java compiler, build and runtime requirements separated.
-- [x] Evidence-collection script added (not executed here).
-- [ ] Clean JDK 27 baseline build and resolved evidence collected.
-- [ ] Review all resolved conflicts, runtime requirements and lifecycle tools.
+- [x] Evidence-collection script added and successfully executed by owner.
+- [x] Clean JDK 27 baseline build and resolved evidence collected.
+- [x] Review supplied application conflict paths and observed lifecycle tools; minimum-runtime validation and isolated plugin checks remain later gates.
 - [ ] Approve Phase 2 mappings; no unintended dependency upgrades.
