@@ -5,14 +5,14 @@
 package com.towermarsh.opendata.setup;
 
 import com.towermarsh.opendata.exception.ConfigurationException;
-import com.towermarsh.opendata.database.SqlBatchParser;
+import com.towermarsh.opendata.database.SqlScriptExecutor;
 import com.towermarsh.opendata.database.JdbcQueries;
 import com.towermarsh.opendata.config.PluginRegistration;
 import com.towermarsh.opendata.core.plugin.PluginRegistrarLocator;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.foundation.SqlNames;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
+import java.io.FileNotFoundException;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -239,25 +239,15 @@ public final class SqlServerInitialiser {
     private static void runResource(
             Connection connection, String resource, String dbName) throws SQLException {
         String script;
-        try (var source = SqlServerInitialiser.class.getClassLoader().getResourceAsStream(resource)) {
-            if (source == null) {
-                throw new ConfigurationException("Missing core SQL setup resource: " + resource);
-            }
-            script = new String(source.readAllBytes(), StandardCharsets.UTF_8)
+        try {
+            script = SqlScriptExecutor.readResource(SqlServerInitialiser.class.getClassLoader(), resource)
                     .replace("USE [OpenData];", "USE " + SqlNames.quote(dbName, "database") + ";");
+        } catch (FileNotFoundException exception) {
+            throw new ConfigurationException("Missing core SQL setup resource: " + resource, exception);
         } catch (IOException exception) {
             throw new ConfigurationException("Unable to read core SQL setup resource " + resource, exception);
         }
-        var batchNumber = 0;
-        for (var batch : SqlBatchParser.batches(script)) {
-            batchNumber++;
-            try (var statement = connection.createStatement()) {
-                statement.execute(batch);
-            } catch (SQLException exception) {
-                throw new SQLException("Core SQL " + resource + " batch " + batchNumber
-                        + " failed: " + exception.getMessage(), exception);
-            }
-        }
+        SqlScriptExecutor.execute(connection, script, "Core SQL " + resource);
     }
 
 }

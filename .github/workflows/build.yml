@@ -33,7 +33,8 @@ jobs:
           pages=(
             index.html
             com/towermarsh/opendata/config/model/AuthenticationType.html
-            com/towermarsh/opendata/common/database/SqlScriptExecutor.html
+            com/towermarsh/opendata/database/SqlScriptExecutor.html
+            com/towermarsh/opendata/database/SqlResourcePluginRegistrar.html
             com/towermarsh/opendata/OpenData.html
             com/towermarsh/opendata/config/ConfigurationRegistrationService.html
             com/towermarsh/opendata/config/ConfigurationRecoveryService.html

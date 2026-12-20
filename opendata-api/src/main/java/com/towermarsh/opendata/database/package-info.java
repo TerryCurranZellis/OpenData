@@ -16,6 +16,7 @@
  * <li>{@link JdbcCompletedFileKeys} &mdash; Completed source identity lookup.</li>
  * <li>{@link JdbcQueries} &mdash; Shared prepared-query, update and generated-key execution with caller-owned connections.</li>
  * <li>{@link SqlBatchParser} &mdash; Splits SQL Server GO-delimited scripts.</li>
+ * <li>{@link SqlScriptExecutor} &mdash; Loads and executes SQL Server scripts.</li>
  * </ul>
  *
  * <h2>Records</h2>
@@ -27,6 +28,7 @@
  * <ul>
  * <li>{@link JdbcUpsertAdapter} &mdash; Typed upsert operation contract.</li>
  * <li>{@link JdbcStatementBinder} &mdash; Typed prepared-statement parameter binding.</li>
+ * <li>{@link SqlResourcePluginRegistrar} &mdash; Default resource-based plugin schema registration.</li>
  * <li>{@link DatabaseResourceManager} &mdash; Contract for borrowing, closing, and monitoring pooled JDBC resources.</li>
  * </ul>
  *
