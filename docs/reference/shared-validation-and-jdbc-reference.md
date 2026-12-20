@@ -115,6 +115,9 @@ return transactions.execute(
         connection -> {
             execute(connection, "DROP TABLE IF EXISTS #ExampleStage");
             execute(connection, "SET XACT_ABORT OFF");
+            if (!connection.getAutoCommit()) {
+                connection.commit(); // finish the cleanup transaction only
+            }
         });
 ```
 
@@ -125,9 +128,17 @@ The template:
 3. runs the callback;
 4. commits on success;
 5. rolls back on failure;
-6. runs optional cleanup after commit or rollback;
-7. restores the original auto-commit value;
-8. returns the connection through try-with-resources.
+6. runs optional cleanup only after a successful commit or rollback;
+7. restores the original auto-commit value only after successful cleanup;
+8. closes the borrowed handle through try-with-resources.
+
+If rollback fails, or cleanup or auto-commit restoration fails, the shared lifecycle
+requests JDBC connection termination with `abort` and retains secondary errors as
+suppressed exceptions. It never resets auto-commit after a failed rollback or cleanup.
+A post-commit cleanup failure does not undo the committed data. Actual connection
+termination and pool eviction depend on the JDBC driver and pool implementation.
+Cleanup callbacks must complete any SQL transaction they start. Transaction isolation
+is not modified; nested transactions and savepoint-based nesting are not supported.
 
 Do not commit or roll back inside the normal transaction callback. The callback
 may execute savepoints only when the plugin has a documented need.
@@ -214,9 +225,9 @@ update-then-insert semantics, one transaction and dry-run isolation;
 `bindNullableDecimals` binds numeric measures without converting missing values
 to zero. Provider-specific SQL and date/business-key mappings remain local.
 
-### Shared transaction lifecycle (4.5.0)
+### Shared transaction lifecycle (4.5.1)
 
-`JdbcTransactionTemplate` and `JdbcUpsertExecutor.executePrepared` delegate to the package-private `JdbcTransactions` utility. It owns commit, rollback, connection cleanup and restoration of auto-commit on the borrowed connection. The public entry points retain connection ownership and their existing exception contracts. Prepared statements close before commit; dry runs do not borrow a connection. `AbstractJdbcUpsertAdapter<T,C>` is available to other providers with compatible existence/insert/update SQL and typed parameter bindings.
+`JdbcTransactionTemplate` and `JdbcUpsertExecutor.executePrepared` delegate to the public API `JdbcTransactions` utility, which also serves Core configuration and registry transactions. It owns commit, rollback, connection cleanup and safe restoration of auto-commit on the borrowed connection. `executeFresh` retains the snapshot store's strict initially auto-commit policy; `execute` retains the existing caller-owned mode. The public entry points retain connection ownership and their existing exception contracts. Prepared statements close before commit; dry runs do not borrow a connection. `AbstractJdbcUpsertAdapter<T,C>` is available to other providers with compatible existence/insert/update SQL and typed parameter bindings.
 
 
 ## Phase 6.1h consolidation (4.5.0)
@@ -224,7 +235,7 @@ Common FileOperations replaces FileArchives and PathDigestSupport; API HttpReque
 
 
 ## Batch 6.2 update (4.5.0)
-Common JDBC `PersistenceResult` replaces four provider persistence records and provides `toMetrics(read)`. The two-count `JdbcUpsertResult` and API `PluginMetrics` retain distinct contracts. Processed-file adapters and source metadata records remain distinct. No new module dependencies. Generated Javadoc and full verification pending.
+Originally Common JDBC, now API-owned `PersistenceResult` replaces four provider persistence records and provides `toMetrics(read)`. The two-count `JdbcUpsertResult` and API `PluginMetrics` retain distinct contracts. Processed-file adapters and source metadata records remain distinct. No new module dependencies. Generated Javadoc and full verification pending.
 
 
 ## Batch 6.3 (4.5.0)

@@ -41,6 +41,8 @@ public final class JdbcTransactions {
     /**
      * Executes work and cleans up a resolved transaction before restoring auto-commit.
      * The caller must own the transaction; this method does not support nesting.
+     * Transaction isolation is not changed. A manual-commit connection must not
+     * contain unrelated pending work.
      * @param <T> result type
      * @param connection caller-owned connection
      * @param transaction transactional work
@@ -81,7 +83,13 @@ public final class JdbcTransactions {
         Objects.requireNonNull(connection, "connection");
         Objects.requireNonNull(transaction, "transaction");
         Objects.requireNonNull(cleanup, "cleanup");
-        var originalAutoCommit = connection.getAutoCommit();
+        boolean originalAutoCommit;
+        try {
+            originalAutoCommit = connection.getAutoCommit();
+        } catch (SQLException | RuntimeException | Error failure) {
+            abort(connection, failure);
+            throw failure;
+        }
         if (requireAutoCommit && !originalAutoCommit) {
             throw new SQLException("Configuration transaction requires an auto-commit connection.");
         }

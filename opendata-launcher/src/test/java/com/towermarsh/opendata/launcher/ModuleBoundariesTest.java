@@ -197,6 +197,34 @@ class ModuleBoundariesTest {
         assertFalse(Files.exists(common.resolve("package-info.java")));
     }
 
+    /** Verifies transaction and persistence infrastructure has a single API owner. */
+    @Test
+    void jdbcTransactionsBelongToApi() throws IOException {
+        var root = repositoryRoot();
+        var api = root.resolve("opendata-api/src/main/java/com/towermarsh/opendata/database");
+        var common = root.resolve("opendata-common/src/main/java/com/towermarsh/opendata/common/database/jdbc");
+        for (var name : List.of("JdbcConnectionCleanup", "JdbcTransaction", "JdbcTransactionTemplate",
+                "JdbcTransactions", "JdbcUpsertExecutor", "JdbcUpsertResult", "PersistenceResult")) {
+            assertTrue(Files.isRegularFile(api.resolve(name + ".java")));
+            assertFalse(Files.exists(common.resolve(name + ".java")));
+        }
+        assertFalse(Files.exists(common.resolve("package-info.java")));
+        for (var module : List.of("opendata-api", "opendata-core", "opendata-common", "opendata-plugins")) {
+            var sourceRoot = root.resolve(module + "/src/main/java");
+            checkImports(sourceRoot, "import com.towermarsh.opendata.common.database.jdbc.");
+            try (var sources = Files.walk(sourceRoot)) {
+                for (var source : sources.filter(path -> path.toString().endsWith(".java")).toList()) {
+                    if (source.equals(api.resolve("JdbcTransactions.java"))) {
+                        continue;
+                    }
+                    var content = Files.readString(source);
+                    assertFalse(content.contains(".setAutoCommit("), () -> "Duplicate transaction lifecycle: " + source);
+                    assertFalse(content.contains(".rollback("), () -> "Duplicate transaction rollback: " + source);
+                }
+            }
+        }
+    }
+
     /** Verifies HTML parsing belongs to Core alone. */
     @Test
     void htmlDiscoveryBelongsToCore() throws IOException {
