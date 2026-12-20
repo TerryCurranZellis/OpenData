@@ -247,6 +247,23 @@ class ModuleBoundariesTest {
         }
     }
 
+    /** Verifies PDFBox and generic PDF text extraction belong to Core alone. */
+    @Test
+    void pdfTextExtractionBelongsToCore() throws IOException {
+        var root = repositoryRoot();
+        assertTrue(Files.isRegularFile(root.resolve(
+                "opendata-api/src/main/java/com/towermarsh/opendata/parsing/PdfTextExtractorService.java")));
+        assertTrue(Files.isRegularFile(root.resolve(
+                "opendata-core/src/main/java/com/towermarsh/opendata/parser/PdfBoxTextExtractor.java")));
+        assertFalse(Files.exists(root.resolve(
+                "opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/octopus/common/extract/PdfTextExtractor.java")));
+        for (var module : List.of("opendata-api", "opendata-plugins")) {
+            checkImports(root.resolve(module + "/src/main/java"), "import org.apache.pdfbox.",
+                    "import com.towermarsh.opendata.parser.PdfBoxTextExtractor;");
+            assertFalse(Files.readString(root.resolve(module + "/pom.xml")).contains("<artifactId>pdfbox</artifactId>"));
+        }
+    }
+
     /** Verifies HTML parsing belongs to Core alone. */
     @Test
     void htmlDiscoveryBelongsToCore() throws IOException {

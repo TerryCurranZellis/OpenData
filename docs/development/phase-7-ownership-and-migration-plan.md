@@ -38,7 +38,7 @@ PluginPropertyValues was already moved to API during the prior consolidation. Do
 
 ## Source-confirmed implementation candidates
 
-Implementation status: P7-C01 through P7-C09A accepted for continuation; P7-C09B implemented for 4.5.1, acceptance pending. [Foundational utilities](phase-7-p7-c09a-foundational-utilities.md) completes Phase 7.1; [Common retirement](phase-7-p7-c09b-common-retirement.md) implements Phase 7.10 ahead of P7-C10/P7-C11. Full regression and generated-document reconciliation remain open.
+Implementation status: P7-C01 through P7-C09B accepted for continuation; P7-C10 implemented for 4.5.1, acceptance pending. See [PDF text extraction](phase-7-p7-c10-pdf-text-extraction.md). P7-C11 and full regression/documentation reconciliation remain open.
 
 | ID | Current implementations and consumers | Decision |
 |---|---|---|
@@ -53,7 +53,7 @@ Implementation status: P7-C01 through P7-C09A accepted for continuation; P7-C09B
 | P7-C09 | Common transaction primitives and OpenMeteoRepository explicit commit; Core configuration and provider transactions require further detailed inspection | Verify nesting, isolation, auto-commit, rollback, cleanup and connection ownership before consolidation |
 | P7-C09A | Relocate DateTimeParsers and FileOperations to API foundation; migrate shared conversion and filesystem callers | Preserve formats, source policies, file ownership and tests |
 | P7-C09B | Retire empty Common reactor module and runtime/packaging references | After C09A validation |
-| P7-C10 | Octopus family PdfTextExtractor already shares PDFBox text extraction | No proven duplicate PDF engine; consider Core service only when justified, preserve bill-specific parsing |
+| P7-C10 | Core PDF text service; provider-specific interpretation remains in Octopus family | Implemented; acceptance pending; PDFBox owned only by Core |
 | P7-C11 | API DataValues, API PluginPropertyValues and Core configuration validation facades | Reuse primitive validation; retain distinct missing-value, property default and diagnostic semantics |
 
 ## Legitimate repetition — retain

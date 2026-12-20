@@ -37,7 +37,7 @@ Keep shared contracts and JDK-only utilities in `opendata-api`, provider code in
 | Apache POI OOXML | `opendata-core` | XLS and XLSX workbook parsing |
 | Apache Commons DBCP | `opendata-core` | JDBC connection pooling |
 | Microsoft JDBC Driver | `opendata-core` | SQL Server access |
-| Apache PDFBox | `opendata-plugins` | Octopus Energy PDF text extraction |
+| Apache PDFBox | `opendata-core` | Generic PDF text extraction via the API service |
 | Log4j-to-JUL bridge | `opendata-core` | Route dependency Log4j API calls into JUL |
 
 JUnit Jupiter and Mockito are test-scoped module dependencies where needed.
