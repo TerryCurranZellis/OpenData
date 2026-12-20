@@ -86,6 +86,15 @@ version declarations. Root Javadoc reporting continues to reference the
 same central version. Management does not introduce new executions.
 See the [Phase 4 record](adr-0074-phase-4-build-plugin-management.md).
 
+Phase 5 removes redundant, unconfigured child declarations of the
+standard JAR lifecycle Resources, Compiler and Surefire plugins.
+Maven's JAR lifecycle activates them automatically and their versions
+and settings remain in parent pluginManagement. Keep explicit activation
+for Enforcer, Checkstyle, SpotBugs, JaCoCo, dependency analysis, Javadoc,
+JavaFX and Exec where already present. Preserve local JAR manifest
+configuration, resource filtering, test agents and dependency scopes.
+See the [Phase 5 record](adr-0074-phase-5-module-pom-simplification.md).
+
 ## Update procedure
 
 1. read the library release notes and Java-version requirements;

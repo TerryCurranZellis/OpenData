@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Date | 2026-12-20 |
-| Status | Implemented; local build and effective POM comparison pending |
+| Status | Validated; Phase 5 approved |
 | Starting commit | `f19fa7ba5298f94f04ecd42e08891570c7c7fe1e` |
 | Baseline | Phase 3 validated; 502 tests passed, 52 unique selected coordinates, zero omitted-for-conflict paths |
 | Maven coordinates | 4.5.0 |
@@ -91,16 +91,51 @@ plugin versions and configurations separately from management entries.
 Check Help invocation uses 3.6.0. Run Javadoc/site and launcher/GUI
 smoke checks as part of the later full acceptance gate.
 
-## 6. Acceptance
+## 6. Local validation — 20 December 2026
+
+The owner supplied dependency-audit(3).zip, collected at commit
+`2d6c45ff182dceed7c78551a75ee7f57a046a364` on Windows 11 AMD64 with
+NetBeans Maven 3.9.16 and Oracle JDK 27.0.1.0.3. The environment records
+SkipInstall=False and a clean Git working tree. Strict clean install
+reported BUILD SUCCESS in 2 minutes 14 seconds; all 20 audit reports
+also reported BUILD SUCCESS.
+
+| Module | Tests passed | Effective active build plugins |
+|---|---:|---:|
+| Parent | 0 | 5 |
+| API | 83 | 14 |
+| Core | 318 | 15 |
+| Plugins | 101 | 14 |
+| Launcher | 0 | 12 |
+| Total | 502 | — |
+
+There were zero failures, errors or skipped tests, zero Checkstyle
+violations in all four modules, zero SpotBugs BugInstances and no
+dependency-analysis problems in the three checked modules.
+All five verbose dependency trees and runtime lists are identical
+to the Phase 3 audit, including zero omitted-for-conflict lines.
+The selected 52 coordinates and their versions, scopes and classifiers
+are therefore unchanged.
+
+Comparison of parsed effective POMs confirms identical active build
+plugin and reporting plugin coordinates, versions, configuration and
+executions in all five projects. Effective pluginManagement increased
+from 13 to 20 entries in each project (seven additional coordinates;
+the other three were already inherited from the Maven super POM).
+All previously managed versions are unchanged. Help invocations
+use 3.6.0. No additional active build or reporting plugins appeared.
+The owner authorised proceeding to Phase 5 following this audit.
+
+## 7. Acceptance
 
 - [x] Phase 3 resolved baseline validated.
 - [x] All observed build and reporting plugin versions centrally controlled.
 - [x] Child plugin version references removed.
 - [x] Static version/activation/configuration comparison passed.
-- [ ] Strict Maven build and resolved/effective POM comparison.
-- [ ] Owner approval to proceed with Phase 5.
+- [x] Strict Maven build and resolved/effective POM comparison passed.
+- [x] Owner approved proceeding with Phase 5.
 
-No Maven execution has been performed by the reviewer for this new
-commit. Enforcer convergence and upper-bound rules remain Phase 6;
+The validation above is based on the owner's supplied audit, not a
+separate Maven execution by the reviewer. Enforcer convergence and upper-bound rules remain Phase 6;
 Java 25 runtime acceptance, JDBC preview governance and the Commons
 Math automatic-module warning remain outstanding.
