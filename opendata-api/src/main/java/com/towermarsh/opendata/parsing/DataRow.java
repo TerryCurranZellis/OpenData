@@ -23,7 +23,12 @@ import java.util.function.Predicate;
  */
 public record DataRow(long rowNumber, List<String> headers, Map<String, String> values) {
 
-    /** Copies the source metadata and values so the row outlives its parser. */
+    /**
+     * Copies the source metadata and values so the row outlives its parser.
+     * @param rowNumber one-based source row number
+     * @param headers ordered source headings
+     * @param values supplied values by heading
+     */
     public DataRow {
         headers = List.copyOf(headers);
         values = Map.copyOf(values);

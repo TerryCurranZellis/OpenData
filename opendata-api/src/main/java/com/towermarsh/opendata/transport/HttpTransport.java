@@ -63,17 +63,20 @@ public interface HttpTransport {
      */
     static HttpTransport unavailable() {
         return new HttpTransport() {
+            /** {@inheritDoc} */
             @Override
             public HttpResponse<String> getText(HttpRequest request, HttpTransportOptions options,
                     HttpResponse.BodyHandler<String> handler) throws IOException {
                 throw new IOException("HTTP transport service is not configured");
             }
 
+            /** {@inheritDoc} */
             @Override
             public HttpResponse<byte[]> getBytes(HttpRequest request, HttpTransportOptions options) throws IOException {
                 throw new IOException("HTTP transport service is not configured");
             }
 
+            /** {@inheritDoc} */
             @Override
             public ResolvedDownload download(HttpRequest request, HttpTransportOptions options,
                     Path destination, boolean overwrite, long maximumBytes) throws IOException {

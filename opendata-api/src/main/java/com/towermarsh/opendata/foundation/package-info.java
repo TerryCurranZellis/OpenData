@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 /**
- * Stable, dependency-free validation and formatting helpers shared across the
- * OpenData application and provider implementations.
+ * JDK-only validation, conversion, temporal formatting, HTTP and filesystem helpers shared across API,
+ * Core and provider implementations. Preserve the caller's chosen blank, null, trim and error policies.
  *
  * <h2>Records</h2>
  * <ul>

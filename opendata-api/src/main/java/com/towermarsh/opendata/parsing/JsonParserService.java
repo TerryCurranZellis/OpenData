@@ -73,31 +73,40 @@ public interface JsonParserService {
      */
     static JsonParserService unavailable() {
         return new JsonParserService() {
+            /** {@inheritDoc} */
             @Override
             public <T> T readDocument(Path file, Class<T> type) throws IOException {
                 throw unavailableError();
             }
 
+            /** {@inheritDoc} */
             @Override
             public <T> T readDocument(String json, Class<T> type) throws IOException {
                 throw unavailableError();
             }
 
+            /** {@inheritDoc} */
             @Override
             public <T> List<T> readList(Path file, Class<T> type) throws IOException {
                 throw unavailableError();
             }
 
+            /** {@inheritDoc} */
             @Override
             public <T> List<T> readList(String json, Class<T> type) throws IOException {
                 throw unavailableError();
             }
 
+            /** {@inheritDoc} */
             @Override
             public JsonValue readTree(String json) throws IOException {
                 throw unavailableError();
             }
 
+            /**
+             * Creates the checked diagnostic for an unconfigured JSON service.
+             * @return service-unavailable exception
+             */
             private IOException unavailableError() {
                 return new IOException("JSON parser service is not configured");
             }

@@ -69,6 +69,7 @@ public interface ExcelParserService {
      */
     static ExcelParserService unavailable() {
         return new ExcelParserService() {
+            /** {@inheritDoc} */
             @Override
             public <T> List<T> read(Path file, ExcelParserOptions options,
                     Function<? super DataRow, ? extends T> mapper,
@@ -76,6 +77,7 @@ public interface ExcelParserService {
                 throw new ImportException("Excel parser service is not configured");
             }
 
+            /** {@inheritDoc} */
             @Override
             public <T> T readSheet(Path file, String sheetName, int sheetIndex,
                     boolean evaluateFormulas, SheetReader<T> reader) throws ImportException {

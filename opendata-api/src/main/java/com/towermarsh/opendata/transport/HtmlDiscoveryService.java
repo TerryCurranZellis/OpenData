@@ -53,11 +53,13 @@ public interface HtmlDiscoveryService {
      */
     static HtmlDiscoveryService unavailable() {
         return new HtmlDiscoveryService() {
+            /** {@inheritDoc} */
             @Override
             public URI resolve(URI pageUri, String html, LinkDiscoveryDefinition definition) throws DownloadException {
                 throw new DownloadException("HTML discovery service is not configured");
             }
 
+            /** {@inheritDoc} */
             @Override
             public ResolvedDownload download(URI pageUri, Path destination, Map<String, String> headers,
                     Duration requestTimeout, HttpTransportOptions options, LinkDiscoveryDefinition definition)

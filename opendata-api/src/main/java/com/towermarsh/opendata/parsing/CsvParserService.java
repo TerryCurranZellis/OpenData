@@ -54,6 +54,7 @@ public interface CsvParserService {
      */
     static CsvParserService unavailable() {
         return new CsvParserService() {
+            /** {@inheritDoc} */
             @Override
             public <T> List<T> read(Path file, CsvParserOptions options,
                     Function<? super DataRow, ? extends T> mapper,

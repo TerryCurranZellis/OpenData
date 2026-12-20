@@ -16,10 +16,16 @@ package com.towermarsh.opendata.parsing;
  */
 public interface ExcelSheet {
 
-    /** @return worksheet name */
+    /**
+     * Returns the name of the current worksheet.
+     * @return worksheet name
+     */
     String name();
 
-    /** @return last row index (inclusive) */
+    /**
+     * Returns the inclusive index of the last worksheet row.
+     * @return last row index
+     */
     int lastRowIndex();
 
     /**
