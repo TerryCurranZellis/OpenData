@@ -37,10 +37,12 @@ class OpenDataMainViewTest {
                 "dryRunButton:#onDryRun", "executeButton:#onExecute",
                 "logButton:#onLogs", "aboutButton:#onAbout", "helpButton:#onHelp"),
                 matches.stream().map(match -> match.group(1) + ":" + match.group(2)).toList());
-        var icons = Map.of("unregisterButton", "unregister", "registerButton", "register",
+        var icons = Map.of("exitButton", "exit", "preferencesButton", "preferences",
+                "unregisterButton", "unregister", "registerButton", "register",
                 "disableButton", "disable", "enableButton", "enable",
                 "dryRunButton", "dryrun", "executeButton", "execute", "helpButton", "help");
-        var keys = Map.of("unregisterButton", "Alt+U", "registerButton", "Alt+R",
+        var keys = Map.of("exitButton", "Alt+X", "preferencesButton", "Alt+S",
+                "unregisterButton", "Alt+U", "registerButton", "Alt+R",
                 "disableButton", "Alt+D", "enableButton", "Alt+E",
                 "dryRunButton", "Alt+Y", "executeButton", "Alt+P", "helpButton", "F1");
         for (var match : matches) {
@@ -50,6 +52,19 @@ class OpenDataMainViewTest {
                 assertTrue(match.group(3).contains("(" + keys.get(id) + ")"), id);
             }
         }
+    }
+
+    /**
+     * Verifies that the additional shortcuts have their expected FXML menu actions.
+     *
+     * @throws IOException if the main-view resource cannot be read
+     */
+    @Test
+    void retainsExitSettingsAndSelectAllMenuBindings() throws IOException {
+        var fxml = readView();
+        assertTrue(fxml.contains("fx:id=\"exitMenuItem\" mnemonicParsing=\"false\" onAction=\"#onExit\""));
+        assertTrue(fxml.contains("fx:id=\"settingsMenuItem\" mnemonicParsing=\"false\" onAction=\"#onSettings\""));
+        assertTrue(fxml.contains("fx:id=\"selectAllMenuItem\" mnemonicParsing=\"false\" onAction=\"#onSelectAll\""));
     }
 
     /** Verifies that the replacement Help PNG is transparent with a blue disc and white question mark. */
