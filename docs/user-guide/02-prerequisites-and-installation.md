@@ -1,12 +1,12 @@
 # 2. Prerequisites and Installation
 
 **Document ID:** USER-002  
-**Documentation version:** 4.0.0  
+**Documentation version:** 4.5.1  
 **First-run GUI feature baseline:** OpenData 4.0.0
 
 ## Required software
 
-- **JDK 26 or later for the current complete Maven build.** The compiler release target is 24, but this is not a runtime-compatibility promise for the checked-in JavaFX 27 dependencies.
+- **JDK 27 or later for the current complete Maven build.** The compiler release target is 24, but this is not a runtime-compatibility promise for the checked-in JavaFX 27 dependencies.
 - Maven 3.9 or later, a working JavaFX desktop on Windows, and Microsoft SQL Server.
 - Network access to the selected providers' APIs or input data, subject to their terms.
 - Windows PowerShell 5.1 for the repository automation scripts.
@@ -22,7 +22,9 @@ mvn clean install
 mvn -pl opendata-launcher exec:java
 ```
 
-`opendata-launcher` is the runnable composition module. Core has no provider implementation dependencies. In NetBeans, run the launcher with the repository root as its working directory and the launcher runtime dependencies on its classpath.
+`opendata-launcher` is the runnable composition module. The four modules are API, Core, Plugins and Launcher. Core and Plugins depend
+on API, not one another. Common is retired; the launcher resolves its current
+runtime dependencies. In NetBeans, run the launcher with the repository root as its working directory and the launcher runtime dependencies on its classpath.
 
 ## Initial installation
 

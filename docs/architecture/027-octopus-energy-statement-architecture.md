@@ -1,7 +1,7 @@
 # Octopus Energy Statement Architecture
 
 **Document ID:** ARCH-027
-**Version:** 4.0.0  
+**Version:** 4.5.1  
 **Status:** Runtime, generic upsert integration and dry-run implemented; live acceptance pending
 **Baseline date:** 15 August 2026  
 
@@ -26,10 +26,17 @@ public API, no deprecated wrapper is retained.
 1. validate the input directory and select supported filenames;
 2. calculate size and SHA-256;
 3. read completed `(filename, hash)` keys;
-4. extract text for new or changed candidates;
+4. extract raw PDF text for new or changed candidates through the injected API service;
 5. parse electricity and gas records;
 6. persist business rows and completion ledger in one transaction; and
 7. archive successfully committed PDFs.
+
+## PDF service boundary
+
+Core owns `PdfBoxTextExtractor`, injected through `PdfTextExtractorService`.
+`OctopusStatementParser` remains entirely provider-specific: it joins the
+interleaved columns and interprets billing dates, tariffs, meter readings and
+charges. Transform consumes the already extracted text without reopening PDFs.
 
 ## Shared transaction processing
 
@@ -47,7 +54,7 @@ runs once through `JdbcUpsertExecutor`.
 | Component | Responsibility |
 |---|---|
 | `JdbcUpsertExecutor` | common exists/insert/update iteration and counts |
-| `AbstractOctopusUpsertAdapter<T>` | common prepared-statement mechanics |
+| API `AbstractJdbcUpsertAdapter<T,C>` | shared prepared-statement mechanics |
 | `ElectricityRecordUpsertAdapter` | electricity natural key, SQL and bindings |
 | `GasRecordUpsertAdapter` | gas natural key, SQL and bindings |
 | `OctopusPersistenceRepository` | transaction, combined counts and statement ledger |

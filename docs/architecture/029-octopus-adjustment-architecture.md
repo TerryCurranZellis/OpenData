@@ -1,8 +1,8 @@
 # Octopus Adjustment Architecture
 
 **Document ID:** ARCH-029  
-**Version:** 4.0.0  
-**Status:** Current version 4 documentation
+**Version:** 4.5.1  
+**Status:** Current 4.5.1 architecture
 **Baseline date:** 15 August 2026  
 
 ---
@@ -26,7 +26,7 @@ plugin id: octopus-adjustment
 dataset id: octopus-energy-adjustments
 ```
 
-Proposed Java root package:
+Java root package:
 
 ```text
 com.towermarsh.opendata.plugin.octopusadjustment
@@ -80,8 +80,11 @@ practical for:
 - directory scanning;
 - file-size capture;
 - SHA-256 calculation;
-- PDF text extraction; and
 - extracted-source metadata.
+
+Generic filesystem operations reside in API. The Extract stage discovers and
+fingerprints sources; PDF-to-text extraction occurs once per source during
+Transform via the injected Core implementation.
 
 A copied class should only be retained where plugin-specific filename or ledger
 behaviour prevents clean reuse. Shared behaviour should preferably delegate to
@@ -89,7 +92,7 @@ the established implementation rather than diverge.
 
 ## Transform
 
-The transform stage should reuse the ordinary Octopus electricity/gas parsing
+The transform stage reuses the ordinary Octopus electricity/gas parsing
 logic because adjustment billing records have the same target record structure.
 
 The output remains logically equivalent to:
@@ -127,7 +130,7 @@ but the physical separation preserves billing provenance.
 
 ### Transaction boundary
 
-One `JdbcTransactionTemplate` transaction should contain:
+One API `JdbcTransactionTemplate` transaction contains:
 
 1. adjustment electricity upserts;
 2. adjustment gas upserts; and

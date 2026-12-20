@@ -60,6 +60,8 @@ In 4.5.1, `JdbcQueries.update(connection, sql, binder)` returns the JDBC affecte
 
 | Method | Rule |
 |---|---|
+| `requireNonBlank(value, message)` | reject null/Unicode-blank; preserve all characters |
+| `nonBlankText(value)` | optional original non-blank text |
 | `requireText(value, name)` | non-null, non-blank, trimmed text |
 | `requireText(value, name, maximumLength)` | text with maximum length |
 | `requirePositive(duration, name)` | duration greater than zero |
@@ -68,6 +70,12 @@ In 4.5.1, `JdbcQueries.update(connection, sql, binder)` returns the JDBC affecte
 | `requireRange(double, min, max, name)` | finite inclusive decimal range |
 | `requireDateOrder(start, end, name)` | start must not follow end |
 
+Keep the missing-value contracts distinct. Application optional properties test
+Unicode blankness before legacy trim; plugin optional properties use
+`trimmedNonEmpty` (trim then test emptiness). Setup labels use strip, while
+passwords must retain significant whitespace. Configuration backup booleans
+remain canonical; do not replace strict authenticated values with permissive
+boolean aliases. Endpoint uniqueness uses `requireUnique` with Locale.ROOT.
 Use these methods after conversion to express domain constraints. Do not add a
 plugin-local copy of a rule already represented here.
 

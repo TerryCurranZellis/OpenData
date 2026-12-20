@@ -1,14 +1,16 @@
 # CSV Parsing Reference
 
 **Document ID:** REF-CSV-001  
-**Version:** 4.0.0  
+**Version:** 4.5.1  
 **Status:** Implemented  
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24
 
 ---
 
-`CsvDataParser` uses Apache Commons CSV and implements `DataParser`.
+`CsvDataParser` owns Apache Commons CSV in Core and implements API
+`CsvParserService` alongside the legacy Core `DataParser` facade. Providers use
+`context.csvParser().read(file, options, mapper[, filter])`.
 
 ## Defaults
 
@@ -19,13 +21,17 @@
 | Header | first record |
 | Trim | enabled |
 | Ignore empty lines | enabled |
+| Ignore surrounding spaces | disabled |
 
-The result is an immutable `List<Map<String,String>>` preserving parser header
-order. Missing mapped values are returned as an empty string.
+The typed result is an unmodifiable `List<T>` in source order. `DataRow`
+provides a one-based logical record number, ordered headers and available values.
+`contains` checks header presence; `getString` rejects absent values; `field`
+selects the first mapped alias and trims it. Provider mapping defines null and
+blank semantics. The optional filter is applied after mapping.
 
 Quoted delimiters, escaped quotes and multiline fields are handled by Commons
-CSV. The parser does not infer types, validate a provider schema, preserve a
-source row number, archive the file or write to a database.
+CSV. The parser does not infer types, validate a provider schema, archive the file or write to a database.
 
 `CsvParserOptions` rejects newline, carriage-return and NUL delimiters.
-Parsing I/O and format failures are wrapped in `ImportException`.
+Typed reads report checked `IOException` with source/record context; the
+legacy Core map facade translates failures to `ImportException`.

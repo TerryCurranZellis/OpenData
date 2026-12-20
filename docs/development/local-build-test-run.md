@@ -50,7 +50,7 @@ mvn -pl opendata-plugins -am verify
 Run the executable `opendata-launcher` classpath with:
 
 ```text
-Main class: com.towermarsh.opendata.launcher.OpenDataLauncher
+Main class: com.towermarsh.opendata.OpenData
 Project: opendata-launcher
 Working directory: repository root
 Classpath: launcher runtime dependencies (Core, API and providers)
