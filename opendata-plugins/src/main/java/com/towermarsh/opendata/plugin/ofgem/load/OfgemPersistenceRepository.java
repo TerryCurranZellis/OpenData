@@ -9,7 +9,7 @@ import com.towermarsh.opendata.common.database.jdbc.PersistenceResult;
 
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
-import com.towermarsh.opendata.common.database.jdbc.JdbcBatchExecutor;
+import com.towermarsh.opendata.database.JdbcBatchExecutor;
 import com.towermarsh.opendata.common.database.jdbc.JdbcTransactionTemplate;
 import com.towermarsh.opendata.transport.ResolvedDownload;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapLevel;

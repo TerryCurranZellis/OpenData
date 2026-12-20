@@ -8,7 +8,7 @@ package com.towermarsh.opendata.plugin.openmeteo.load;
 import com.towermarsh.opendata.common.database.jdbc.PersistenceResult;
 
 import com.towermarsh.opendata.database.DatabaseResourceManager;
-import com.towermarsh.opendata.common.database.jdbc.JdbcBatchExecutor;
+import com.towermarsh.opendata.database.JdbcBatchExecutor;
 import com.towermarsh.opendata.common.database.jdbc.JdbcTransactionTemplate;
 import com.towermarsh.opendata.plugin.openmeteo.OpenMeteoConfiguration;
 import com.towermarsh.opendata.plugin.openmeteo.transform.DailyWeatherRecord;
@@ -25,7 +25,7 @@ import java.util.UUID;
  * Transactional and idempotent SQL Server writer for Open-Meteo daily data.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  * @since 2.0.0
  */
 public final class OpenMeteoRepository {

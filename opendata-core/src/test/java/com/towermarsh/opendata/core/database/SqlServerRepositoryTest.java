@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -27,7 +28,7 @@ import static org.mockito.Mockito.when;
  *
  * @author Terry Curran
  * @since 4.3.0
- * @version 4.4.0
+ * @version 4.5.1
  */
 class SqlServerRepositoryTest {
 
@@ -59,6 +60,9 @@ class SqlServerRepositoryTest {
                 "INSERT INTO [dbo].[readings] ([id],[name]) VALUES (?,?)");
         verify(statement).setString(1, "2");
         verify(statement).setString(2, "Beta");
+        verify(statement).executeBatch();
+        verify(statement).close();
+        verify(connection).close();
     }
 
     /**
@@ -69,14 +73,10 @@ class SqlServerRepositoryTest {
     @Test
     void rejectsRecordsWithInconsistentColumns() throws Exception {
         var database = mock(DatabaseResourceManager.class);
-        var connection = mock(Connection.class);
-        var statement = mock(PreparedStatement.class);
-        when(database.getConnection()).thenReturn(connection);
-        when(connection.prepareStatement(anyString())).thenReturn(statement);
-
         var repository = new SqlServerRepository(new DatabaseConnectionManager(database));
         assertThrows(ImportException.class, () -> repository.insert("dbo.readings",
                 List.of(Map.of("id", "1"), Map.of("name", "Beta"))));
+        verify(database, never()).getConnection();
     }
 
     /**
@@ -130,5 +130,21 @@ class SqlServerRepositoryTest {
         var repository = new SqlServerRepository(new DatabaseConnectionManager(database));
         assertThrows(ImportException.class, () -> repository.insert(
                 "readings", List.of(Map.of("id", "1"))));
+    }
+    /** Verifies a large affected-row count is not narrowed to int. */
+    @Test
+    void preservesLongAffectedCount() throws Exception {
+        var database = mock(DatabaseResourceManager.class);
+        var connection = mock(Connection.class);
+        var statement = mock(PreparedStatement.class);
+        when(database.getConnection()).thenReturn(connection);
+        when(connection.prepareStatement(anyString())).thenReturn(statement);
+        when(statement.executeBatch()).thenReturn(new int[]{Integer.MAX_VALUE, 1});
+        var repository = new SqlServerRepository(new DatabaseConnectionManager(database));
+        assertEquals((long) Integer.MAX_VALUE + 1,
+                repository.insert("readings", List.of(Map.of("id", "1"), Map.of("id", "2"))));
+        verify(statement).executeBatch();
+        verify(connection, never()).commit();
+        verify(connection, never()).rollback();
     }
 }

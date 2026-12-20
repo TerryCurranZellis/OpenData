@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.common.database.jdbc;
 
+import com.towermarsh.opendata.database.JdbcStatementBinder;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
 import java.sql.Connection;
@@ -20,7 +21,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.5.0
+ * @version 4.5.1
  */
 public final class JdbcUpsertExecutor {
 

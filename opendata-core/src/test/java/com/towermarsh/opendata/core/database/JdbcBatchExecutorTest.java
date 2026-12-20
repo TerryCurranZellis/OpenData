@@ -3,15 +3,21 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.common.database.jdbc;
+package com.towermarsh.opendata.core.database;
+
+import com.towermarsh.opendata.database.JdbcBatchExecutor;
+import com.towermarsh.opendata.database.JdbcStatementBinder;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.sql.BatchUpdateException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
@@ -24,7 +30,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.4.0
+ * @version 4.5.1
  */
 class JdbcBatchExecutorTest {
 
@@ -171,4 +177,76 @@ class JdbcBatchExecutorTest {
                 (current, value) -> current.setString(1, value)));
     }
 
+    /** Verifies long totals preserve counts beyond the int range. */
+    @Test
+    void supportsLongCounts() throws SQLException {
+        var connection = mock(Connection.class);
+        var statement = mock(PreparedStatement.class);
+        when(connection.prepareStatement("INSERT INTO test(value) VALUES (?)")).thenReturn(statement);
+        when(statement.executeBatch()).thenReturn(new int[]{Integer.MAX_VALUE, 1});
+        var result = JdbcBatchExecutor.executeLong(connection, "INSERT INTO test(value) VALUES (?)",
+                List.of("one", "two"), 2, (current, value) -> current.setString(1, value));
+        assertEquals((long) Integer.MAX_VALUE + 1, result);
+        verify(statement).close();
+        verify(connection, never()).close();
+        verify(connection, never()).commit();
+        verify(connection, never()).rollback();
+        verify(connection, never()).setAutoCommit(org.mockito.ArgumentMatchers.anyBoolean());
+    }
+
+    /** Verifies zero and unknown counts without treating -1 as a successful count. */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void validatesSentinelsAndZero() throws SQLException {
+        var connection = mock(Connection.class);
+        var statement = mock(PreparedStatement.class);
+        var sql = "INSERT INTO test(value) VALUES (?)";
+        when(connection.prepareStatement(sql)).thenReturn(statement);
+        when(statement.executeBatch()).thenReturn(new int[]{0, Statement.SUCCESS_NO_INFO}).thenReturn(new int[]{-1});
+        assertEquals(1L, JdbcBatchExecutor.executeLong(connection, sql,
+                List.of("one", "two"), 2, (current, value) -> current.setString(1, value)));
+        assertThrows(SQLException.class, () -> JdbcBatchExecutor.executeLong(connection, sql,
+                List.of("three"), 1, (current, value) -> current.setString(1, value)));
+    }
+
+    /** Verifies incomplete results and original driver failure propagation. */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void rejectsIncompleteCountsAndPreservesDriverFailure() throws SQLException {
+        var connection = mock(Connection.class);
+        var statement = mock(PreparedStatement.class);
+        var sql = "INSERT INTO test(value) VALUES (?)";
+        var failure = new BatchUpdateException("driver failure", new int[]{1});
+        when(connection.prepareStatement(sql)).thenReturn(statement);
+        when(statement.executeBatch()).thenReturn(new int[]{1}).thenThrow(failure);
+        assertThrows(SQLException.class, () -> JdbcBatchExecutor.executeLong(connection, sql,
+                List.of("one", "two"), 2, (current, value) -> current.setString(1, value)));
+        var error = assertThrows(BatchUpdateException.class, () -> JdbcBatchExecutor.executeLong(connection, sql,
+                List.of("one", "two"), 2, (current, value) -> current.setString(1, value)));
+        assertSame(failure, error);
+        verify(statement, times(2)).close();
+        verify(connection, never()).rollback();
+        verify(connection, never()).close();
+    }
+
+    /** Verifies empty input does not execute a batch and binding failure closes the statement. */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void handlesEmptyInputAndBindingFailure() throws SQLException {
+        var connection = mock(Connection.class);
+        var statement = mock(PreparedStatement.class);
+        var sql = "INSERT INTO test(value) VALUES (?)";
+        when(connection.prepareStatement(sql)).thenReturn(statement);
+        assertEquals(0, JdbcBatchExecutor.execute(connection, sql, List.<String>of(), 2,
+                (current, value) -> current.setString(1, value)));
+        var failure = new SQLException("binding failure");
+        var error = assertThrows(SQLException.class, () -> JdbcBatchExecutor.execute(connection, sql,
+                List.of("one"), 2, (current, value) -> {
+                    throw failure;
+                }));
+        assertSame(failure, error);
+        verify(statement, never()).executeBatch();
+        verify(statement, times(2)).close();
+        verify(connection, never()).close();
+    }
 }

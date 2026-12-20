@@ -6,9 +6,9 @@
 package com.towermarsh.opendata.core.database;
 
 import com.towermarsh.opendata.database.JdbcQueries;
+import com.towermarsh.opendata.database.JdbcBatchExecutor;
 import com.towermarsh.opendata.exception.ImportException;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Set;
 import java.util.Objects;
@@ -20,7 +20,7 @@ import java.util.Map;
  * SQL Server implementation of the database repository.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.1
  */
 public class SqlServerRepository
         implements DatabaseRepository<Map<String, String>> {
@@ -59,27 +59,21 @@ public class SqlServerRepository
         }
         var expectedColumns = Set.copyOf(columns);
         var sql = buildInsertStatement(tableName, columns);
-        try (var connection = connectionManager.getConnection(); var statement = connection.prepareStatement(sql)) {
-            for (var record : records) {
-                Objects.requireNonNull(record, "record");
-                if (!record.keySet().equals(expectedColumns)) {
-                    throw new ImportException("Records do not have the same set of columns");
-                }
+        // Validate the complete input before a batch can write any records.
+        for (var record : records) {
+            Objects.requireNonNull(record, "record");
+            if (!record.keySet().equals(expectedColumns)) {
+                throw new ImportException("Records do not have the same set of columns");
+            }
+        }
+        try (var connection = connectionManager.getConnection()) {
+            return JdbcBatchExecutor.executeLong(connection, sql, records, records.size(), (statement, record) -> {
                 var index = 1;
                 for (var column : columns) {
                     statement.setString(index++, record.get(column));
                 }
-                statement.addBatch();
-            }
-            long inserted = 0;
-            for (var result : statement.executeBatch()) {
-                if (result == Statement.EXECUTE_FAILED || result < Statement.SUCCESS_NO_INFO) {
-                    throw new SQLException("A JDBC batch entry failed: " + result);
-                }
-                inserted = Math.addExact(inserted, result == Statement.SUCCESS_NO_INFO ? 1L : result);
-            }
-            return inserted;
-        } catch (SQLException | ArithmeticException exception) {
+            });
+        } catch (SQLException exception) {
             throw new ImportException("Database insert failed", exception);
         }
     }
