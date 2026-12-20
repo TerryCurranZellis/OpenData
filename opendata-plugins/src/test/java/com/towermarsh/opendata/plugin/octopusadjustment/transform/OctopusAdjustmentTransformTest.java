@@ -7,11 +7,12 @@ package com.towermarsh.opendata.plugin.octopusadjustment.transform;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
+import com.towermarsh.opendata.parsing.PdfTextExtractorService;
 import org.junit.jupiter.api.Test;
 
 /** Tests adjustment transform batch behaviour that does not require a PDF fixture.
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.1
  */
 class OctopusAdjustmentTransformTest {
 
@@ -22,7 +23,7 @@ class OctopusAdjustmentTransformTest {
      */
     @Test
     void emptySourceBatchProducesEmptyResult() throws Exception {
-        var result = new OctopusAdjustmentTransform().transform(List.of());
+        var result = new OctopusAdjustmentTransform().transform(List.of(), PdfTextExtractorService.unavailable());
 
         assertEquals(0, result.totalRecords());
         assertEquals(0, result.sources().size());

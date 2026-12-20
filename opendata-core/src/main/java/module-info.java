@@ -26,6 +26,7 @@ module com.towermarsh.opendata.core {
     requires org.apache.commons.dbcp2;
     requires org.apache.commons.pool2;
     requires org.jsoup;
+    requires org.apache.pdfbox;
     requires com.microsoft.sqlserver.jdbc;
     requires static com.github.spotbugs.annotations;
 

@@ -9,6 +9,8 @@ import com.towermarsh.opendata.plugin.PluginLogContext;
 import com.towermarsh.opendata.parsing.CsvParserService;
 import com.towermarsh.opendata.parsing.ExcelParserService;
 import com.towermarsh.opendata.parsing.JsonParserService;
+import com.towermarsh.opendata.parsing.PdfTextExtractorService;
+import com.towermarsh.opendata.parser.PdfBoxTextExtractor;
 import com.towermarsh.opendata.transport.HttpTransport;
 import com.towermarsh.opendata.transport.HtmlDiscoveryService;
 import com.towermarsh.opendata.discovery.JsoupHtmlLinkDiscoverer;
@@ -56,6 +58,7 @@ public final class PluginExecutionCoordinator {
     private final JsonParserService jsonParser = new JsonDataParser();
     private final HttpTransport httpTransport = new JdkHttpTransport();
     private final HtmlDiscoveryService htmlDiscovery = new JsoupHtmlLinkDiscoverer(httpTransport);
+    private final PdfTextExtractorService pdfTextExtractor = new PdfBoxTextExtractor();
 
     /**
      * Creates a coordinator with its execution services.
@@ -185,7 +188,8 @@ public final class PluginExecutionCoordinator {
                     excelParser,
                     jsonParser,
                     httpTransport,
-                    htmlDiscovery));
+                    htmlDiscovery,
+                    pdfTextExtractor));
             status = dryRun ? PluginRunStatus.DRY_RUN : PluginRunStatus.SUCCESS;
             LOGGER.log(Level.INFO,
                     "Plugin {0} completed; read={1}, inserted={2}, updated={3}, skipped={4}",

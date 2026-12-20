@@ -8,7 +8,6 @@ import com.towermarsh.opendata.foundation.DateTimeParsers;
 import com.towermarsh.opendata.database.JdbcCompletedFileKeys;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.octopus.common.extract.ExtractedOctopusStatement;
-import com.towermarsh.opendata.plugin.octopus.common.extract.PdfTextExtractor;
 import com.towermarsh.opendata.plugin.octopus.OctopusConfiguration;
 import com.towermarsh.opendata.foundation.FileOperations;
 import java.io.IOException;
@@ -83,7 +82,7 @@ public class OctopusExtract {
                     statementDate(path),
                     hash,
                     Files.size(path),
-                    PdfTextExtractor.extract(path)));
+                    context.pdfTextExtractor().extract(path)));
         }
         if (candidates.isEmpty()) {
             LOGGER.warning(() -> "Octopus extract: no file in %s matches %s; %d other file(s) were ignored"

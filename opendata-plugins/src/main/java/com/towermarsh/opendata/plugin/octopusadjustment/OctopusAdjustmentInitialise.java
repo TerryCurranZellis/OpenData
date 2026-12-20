@@ -20,7 +20,7 @@ import java.util.logging.Logger;
  * Coordinates the five-stage Octopus adjustment ETL pipeline.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  * @since 3.1.0
  */
 public final class OctopusAdjustmentInitialise {
@@ -89,7 +89,7 @@ public final class OctopusAdjustmentInitialise {
         var completed = false;
         try {
             sources = extractor.extract(configuration, context);
-            parseResult = transformer.transform(sources);
+            parseResult = transformer.transform(sources, context.pdfTextExtractor());
             metrics = loader.load(parseResult, configuration, context);
             completed = true;
             return metrics;

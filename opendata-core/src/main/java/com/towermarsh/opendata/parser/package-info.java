@@ -12,6 +12,7 @@
  * <li>{@link DataParserFactory} &mdash; Creates the framework parser appropriate to a downloaded file.</li>
  * <li>{@link ExcelDataParser} &mdash; Parser for Excel `.xls` and `.xlsx` workbooks.</li>
  * <li>{@link JsonDataParser} &mdash; Parser for JSON datasets.</li>
+ * <li>{@link PdfBoxTextExtractor} &mdash; Generic PDF text extraction.</li>
  * </ul>
  *
  * <h2>Records</h2>

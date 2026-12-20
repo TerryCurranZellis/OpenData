@@ -8,7 +8,7 @@ package com.towermarsh.opendata.plugin.octopus.common.transform;
 import com.towermarsh.opendata.foundation.FileOperations;
 import java.io.IOException;
 import java.math.BigDecimal;
-import com.towermarsh.opendata.plugin.octopus.common.extract.PdfTextExtractor;
+import com.towermarsh.opendata.parsing.PdfTextExtractorService;
 import com.towermarsh.opendata.plugin.octopus.common.transform.model.ElectricityRecord;
 import com.towermarsh.opendata.plugin.octopus.common.transform.model.GasRecord;
 import java.nio.file.Files;
@@ -153,6 +153,7 @@ public class OctopusStatementParser {
     // ── Instance state ───────────────────────────────────────────────────────
     private static final Logger logger = Logger.getLogger(OctopusStatementParser.class.getName());
     private final Path inputDirectory;
+    private final PdfTextExtractorService pdfTextExtractor;
 
     /**
      * Construct a parser that will search {@code inputDirectory} for Octopus
@@ -160,9 +161,11 @@ public class OctopusStatementParser {
      *
      * @param inputDirectory directory containing
      * {@code octopus-energy-statement-YYYY-MM-DD.pdf} files; must exist
+     * @param pdfTextExtractor injected PDF text service
      */
-    public OctopusStatementParser( Path inputDirectory) {
+    public OctopusStatementParser(Path inputDirectory, PdfTextExtractorService pdfTextExtractor) {
         this.inputDirectory = inputDirectory;
+        this.pdfTextExtractor = Objects.requireNonNull(pdfTextExtractor, "pdfTextExtractor");
     }
 
     // ── Public API ───────────────────────────────────────────────────────────
@@ -177,12 +180,13 @@ public class OctopusStatementParser {
      * found in the PDF text.
      *
      * @param pdfPath path to the PDF file to parse
+     * @param pdfTextExtractor injected PDF text service
      * @return list of extracted electricity records; never {@code null}
      * @throws IOException if the PDF cannot be read
      */
-    public static List<ElectricityRecord> parseElectricityFromFile( Path pdfPath)
+    public static List<ElectricityRecord> parseElectricityFromFile(Path pdfPath, PdfTextExtractorService pdfTextExtractor)
             throws IOException {
-        var rawText = PdfTextExtractor.extract(pdfPath);
+        var rawText = pdfTextExtractor.extract(pdfPath);
         if (rawText.isBlank()) {
             logger.log(Level.INFO, "  Skipping empty file: {0}", pdfPath.getFileName());
             return List.of();
@@ -210,21 +214,22 @@ public class OctopusStatementParser {
      * {@code octopus-energy-statement-YYYY-MM-DD.pdf} naming convention.
      *
      * <p>
-     * This is the gas counterpart to {@link #parseElectricityFromFile(Path)}.
+     * This is the gas counterpart to {@link #parseElectricityFromFile(Path, PdfTextExtractorService)}.
      * It is intended for catch-up or adjustment billing PDFs whose filenames
      * carry account or bill-reference identifiers rather than a statement date.
      * The bill date is derived from the bill-period end date found in the PDF
      * text.
      *
      * @param pdfPath path to the PDF file to parse
+     * @param pdfTextExtractor injected PDF text service
      * @return list of extracted gas records; never {@code null}; will be empty
      * for files that contain no gas section (e.g. electricity-only adjustment
      * bills)
      * @throws IOException if the PDF cannot be read
      */
-    public static List<GasRecord> parseGasFromFile( Path pdfPath)
+    public static List<GasRecord> parseGasFromFile(Path pdfPath, PdfTextExtractorService pdfTextExtractor)
             throws IOException {
-        var rawText = PdfTextExtractor.extract(pdfPath);
+        var rawText = pdfTextExtractor.extract(pdfPath);
         if (rawText.isBlank()) {
             logger.log(Level.INFO, "  Skipping empty file: {0}", pdfPath.getFileName());
             return List.of();
@@ -287,12 +292,13 @@ public class OctopusStatementParser {
      * typed result.
      *
      * @param pdfPath path to the PDF file to parse
+     * @param pdfTextExtractor injected PDF text service
      * @return combined typed parse result
      * @throws IOException if the PDF cannot be read
      */
-    public static OctopusParseResult parseAllFromFile( Path pdfPath) throws IOException {
+    public static OctopusParseResult parseAllFromFile(Path pdfPath, PdfTextExtractorService pdfTextExtractor) throws IOException {
         Objects.requireNonNull(pdfPath, "pdfPath");
-        var rawText = PdfTextExtractor.extract(pdfPath);
+        var rawText = pdfTextExtractor.extract(pdfPath);
         if (rawText.isBlank()) {
             logger.log(Level.INFO, "  Skipping empty file: {0}", pdfPath.getFileName());
             return new OctopusParseResult(List.of(), List.of(), List.of());
@@ -337,7 +343,7 @@ public class OctopusStatementParser {
         List<ElectricityRecord> records = new ArrayList<>();
         for (var entry : findPdfFiles()) {
             var billDate = entry.billDate();
-            var fullText = toJoinedText(PdfTextExtractor.extract(entry.path()));
+            var fullText = toJoinedText(pdfTextExtractor.extract(entry.path()));
             if (fullText.isBlank()) {
                 logger.log(Level.INFO, "  Skipping empty file: {0}", entry.path().getFileName());
                 continue;
@@ -364,7 +370,7 @@ public class OctopusStatementParser {
         List<GasRecord> records = new ArrayList<>();
         for (var entry : findPdfFiles()) {
             var billDate = entry.billDate();
-            var fullText = toJoinedText(PdfTextExtractor.extract(entry.path()));
+            var fullText = toJoinedText(pdfTextExtractor.extract(entry.path()));
             if (fullText.isBlank()) {
                 continue;
             }
@@ -388,7 +394,7 @@ public class OctopusStatementParser {
 
         for (var entry : findPdfFiles()) {
             var billDate = entry.billDate();
-            var fullText = toJoinedText(PdfTextExtractor.extract(entry.path()));
+            var fullText = toJoinedText(pdfTextExtractor.extract(entry.path()));
             if (fullText.isBlank()) {
                 logger.log(Level.INFO, "  Skipping empty file: {0}", entry.path().getFileName());
                 continue;
@@ -418,15 +424,17 @@ public class OctopusStatementParser {
      * Parses exactly the PDF files supplied by the Extract phase.
      *
      * @param pdfFiles list of pdf files
+     * @param pdfTextExtractor injected PDF text service
      * @return decoded file
      * @throws java.io.IOException error in file
      */
-    public static OctopusParseResult parseAll( List<Path> pdfFiles) throws IOException {
+    public static OctopusParseResult parseAll(List<Path> pdfFiles, PdfTextExtractorService pdfTextExtractor)
+            throws IOException {
         Objects.requireNonNull(pdfFiles, "pdfFiles");
         List<ElectricityRecord> electricity = new ArrayList<>();
         List<GasRecord> gas = new ArrayList<>();
         for (Path pdfFile : pdfFiles) {
-            OctopusParseResult result = parseAllFromFile(pdfFile);
+            OctopusParseResult result = parseAllFromFile(pdfFile, pdfTextExtractor);
             electricity.addAll(result.electricityRecords());
             gas.addAll(result.gasRecords());
         }
@@ -479,7 +487,7 @@ public class OctopusStatementParser {
      * because the two-column PDF layout causes text from both columns to appear
      * on the same extracted line.
      *
-     * @param rawText text as returned by {@link PdfTextExtractor#extract}
+     * @param rawText text as returned by {@link PdfTextExtractorService#extract(Path)}
      * @return normalised single-line string
      */
     private static String toJoinedText( String rawText) {

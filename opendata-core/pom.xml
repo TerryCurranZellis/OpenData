@@ -38,6 +38,10 @@
         <project.build.outputTimestamp>2026-08-06T00:00:00Z</project.build.outputTimestamp>
     </properties>
     <dependencies>
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+        </dependency>
         <!-- Apache Commons Pool -->
         <dependency>
             <groupId>org.apache.commons</groupId>

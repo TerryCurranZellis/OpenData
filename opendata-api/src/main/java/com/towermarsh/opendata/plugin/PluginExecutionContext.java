@@ -10,6 +10,7 @@ import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.parsing.CsvParserService;
 import com.towermarsh.opendata.parsing.ExcelParserService;
 import com.towermarsh.opendata.parsing.JsonParserService;
+import com.towermarsh.opendata.parsing.PdfTextExtractorService;
 import com.towermarsh.opendata.transport.HttpTransport;
 import com.towermarsh.opendata.transport.HtmlDiscoveryService;
 import java.time.Clock;
@@ -30,6 +31,7 @@ import java.util.UUID;
  * @param jsonParser framework JSON parsing service
  * @param httpTransport framework HTTP transport service
  * @param htmlDiscovery framework HTML discovery service
+ * @param pdfTextExtractor framework PDF text extraction service
  *
  * @author Terry Curran
  * @since 1.0.0
@@ -46,7 +48,8 @@ public record PluginExecutionContext(
         ExcelParserService excelParser,
         JsonParserService jsonParser,
         HttpTransport httpTransport,
-        HtmlDiscoveryService htmlDiscovery) {
+        HtmlDiscoveryService htmlDiscovery,
+        PdfTextExtractorService pdfTextExtractor) {
 
     /**
      * Validates that all required per-run dependencies are present.
@@ -62,6 +65,7 @@ public record PluginExecutionContext(
      * @param jsonParser framework JSON parsing service
      * @param httpTransport framework HTTP transport service
      * @param htmlDiscovery framework HTML discovery service
+     * @param pdfTextExtractor framework PDF text extraction service
      */
     public PluginExecutionContext {
         Objects.requireNonNull(runId, "runId");
@@ -74,6 +78,7 @@ public record PluginExecutionContext(
         Objects.requireNonNull(jsonParser, "jsonParser");
         Objects.requireNonNull(httpTransport, "httpTransport");
         Objects.requireNonNull(htmlDiscovery, "htmlDiscovery");
+        Objects.requireNonNull(pdfTextExtractor, "pdfTextExtractor");
     }
     /**
      * Creates a context for consumers that do not require file parsing.
@@ -156,5 +161,26 @@ public record PluginExecutionContext(
             JsonParserService jsonParser, HttpTransport httpTransport) {
         this(runId, descriptor, definition, database, clock, dryRun, csvParser, excelParser,
                 jsonParser, httpTransport, HtmlDiscoveryService.unavailable());
+    }
+    /**
+     * Creates a context with the existing services but without PDF extraction.
+     * @param runId run identifier
+     * @param descriptor plugin descriptor
+     * @param definition resolved configuration
+     * @param database database access
+     * @param clock execution clock
+     * @param dryRun whether writes are suppressed
+     * @param csvParser framework CSV service
+     * @param excelParser framework Excel service
+     * @param jsonParser framework JSON service
+     * @param httpTransport shared HTTP transport
+     * @param htmlDiscovery shared HTML discovery
+     */
+    public PluginExecutionContext(UUID runId, PluginDescriptor descriptor,
+            PluginDefinition definition, DatabaseResourceManager database, Clock clock,
+            boolean dryRun, CsvParserService csvParser, ExcelParserService excelParser,
+            JsonParserService jsonParser, HttpTransport httpTransport, HtmlDiscoveryService htmlDiscovery) {
+        this(runId, descriptor, definition, database, clock, dryRun, csvParser, excelParser,
+                jsonParser, httpTransport, htmlDiscovery, PdfTextExtractorService.unavailable());
     }
 }

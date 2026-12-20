@@ -13,7 +13,7 @@
  * <ul>
  * <li>{@link OctopusExtract} &mdash; Discovers, filters and reads local Octopus Energy statement PDFs.</li>
  * <li>{@link OctopusProcessedFileRepository} &mdash; Reads the names and hashes of successfully processed Octopus statements.</li>
- * <li>{@link com.towermarsh.opendata.plugin.octopus.common.extract.PdfTextExtractor} &mdash; Extracts plain text from a PDF file using Apache PDFBox 3.x.</li>
+ * <li>{@link com.towermarsh.opendata.parsing.PdfTextExtractorService} &mdash; Shared PDF text extraction contract.</li>
  * </ul>
  *
  * <h2>Records</h2>
@@ -22,6 +22,6 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.5.1
  */
 package com.towermarsh.opendata.plugin.octopus.extract;
