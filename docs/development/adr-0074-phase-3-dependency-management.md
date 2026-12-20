@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Date | 2026-12-20 |
-| Status | Implemented; local build and resolved graph comparison pending |
+| Status | Validated; Phase 4 approved |
 | Starting commit | `d9f10a533ee7ed012980f6af4f8dc3d509d313f1` |
 | Baseline | Phase 1 / Phase 2, 502 passing tests and 52 unique selected coordinates |
 | Maven coordinates | 4.5.0 |
@@ -125,12 +125,47 @@ formal Enforcer and POM structural checks; Phase 7 validates minimum
 runtime and cross-platform behaviour. The SQL Server JDBC preview
 governance review and Commons Math automatic-module warning remain open.
 
-## 7. Acceptance
+## 7. Local validation — 20 December 2026
+
+The owner supplied dependency-audit(2).zip for commit
+`f19fa7ba5298f94f04ecd42e08891570c7c7fe1e`. Environment: clean working tree,
+Windows 11 AMD64, NetBeans Maven 3.9.16, Oracle JDK 27.0.1.0.3,
+SkipInstall=False. Strict clean install reported BUILD SUCCESS in
+2 minutes 43 seconds. All 20 audit report invocations succeeded.
+
+| Module | Tests passed | Selected coordinates |
+|---|---:|---:|
+| Parent | 0 | 0 |
+| API | 83 | 7 |
+| Core | 318 | 50 |
+| Plugins | 101 | 48 |
+| Launcher | 0 | 39 |
+| Total | 502 | 52 unique |
+
+Zero failures, errors or skipped tests; all four Checkstyle and SpotBugs
+checks had zero findings, and the three dependency analysis checks found
+no problems. Comparing the Phase 2 and Phase 3 archives shows identical
+selected dependency coordinate/version/scope/classifier sets for all five
+projects, and identical runtime lists. Effective POM build, reporting
+and pluginManagement plugin version sets are unchanged. The five
+build-plugin resolution logs match after excluding completion timestamps
+and elapsed times.
+
+All six omitted-for-conflict tree lines (two distinct artifacts across
+Core, Plugins tests and Launcher) are eliminated. DBCP2's requests for
+Pool2 2.13.0 and Commons Logging 1.3.5 now show managed versions 2.13.1
+and 1.4.0, respectively, and duplicate rather than conflict annotations.
+No omitted-for-conflict lines remain in any application tree. This is
+resolved audit evidence, not a substitute for Phase 6 Enforcer execution.
+Phase 3 meets its acceptance gate. The owner requested Phase 4 in the
+same message, conditional on successful audit review.
+
+## 8. Acceptance
 
 - [x] Parent manages every directly declared dependency.
 - [x] Known conflict versions pinned to existing selected versions.
 - [x] BOM alternatives assessed; no unverified BOM adopted.
 - [x] Static declaration/version comparison passed.
-- [ ] Strict JDK 27 build and new resolved audit comparison.
-- [ ] Confirm conflict paths are aligned.
-- [ ] Owner approval to proceed with Phase 4.
+- [x] Strict JDK 27 build and resolved audit comparison: 502 tests passed, graph unchanged.
+- [x] Both version conflict paths aligned; no omitted-for-conflict lines remain.
+- [x] Owner approved Phase 4 on successful validation.

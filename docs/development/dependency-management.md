@@ -78,6 +78,14 @@ contains a version; remaining child build-plugin references are handled in
 Phase 4. BOM adoption and blanket transitive pinning are not required for
 this baseline. See the [Phase 3 record](adr-0074-phase-3-dependency-management.md).
 
+Phase 4 centralises JavaFX and Exec build plugin versions and pins the
+observed Maven lifecycle, Help and inherited plugin-management defaults.
+The parent manages 20 build plugins; child POMs retain module-specific
+activation and configuration without any dependency or build-plugin
+version declarations. Root Javadoc reporting continues to reference the
+same central version. Management does not introduce new executions.
+See the [Phase 4 record](adr-0074-phase-4-build-plugin-management.md).
+
 ## Update procedure
 
 1. read the library release notes and Java-version requirements;
