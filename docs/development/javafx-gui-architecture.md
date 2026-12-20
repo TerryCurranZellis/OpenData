@@ -88,10 +88,14 @@ The paired toolbar groups are Unregister/Register, Disable/Enable and
 Dry-run/Execute. FXML keeps each button's own icon, accessible text, tooltip
 and action binding. Related menu entries follow the same order.
 The controller configures JavaFX MenuItem accelerators:
-Alt+U, Alt+R, Alt+D, Alt+E, Alt+Y, Alt+P and F1 (Help).
+Alt+X (Exit), Alt+S (Settings), Alt+A (Select All), Alt+U, Alt+R, Alt+D,
+Alt+E, Alt+Y, Alt+P and F1 (Help).
 They share the existing menu handlers and menu disablement; no independent
 keyboard processing or ETL code is introduced. Configuration-window shortcuts
-are unchanged.
+are unchanged. Edit > Select All and the header checkbox share the controller's
+bulk-selection method; the menu item binds its disabled state to the checkbox.
+Alt+A always selects all rows, including disabled plugins, without toggling them
+on repeated presses. The header checkbox retains select/clear behaviour.
 
 The Help resource is an original transparent 48-pixel PNG displaying a filled
 blue circle and a white question mark at the existing 24-pixel toolbar size.
