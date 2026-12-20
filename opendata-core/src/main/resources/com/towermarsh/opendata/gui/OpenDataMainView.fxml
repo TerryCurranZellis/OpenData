@@ -41,6 +41,12 @@
                             </items>
                         </Menu>
 
+                        <Menu mnemonicParsing="false" text="Edit">
+                            <items>
+                                <MenuItem fx:id="selectAllMenuItem" mnemonicParsing="false" onAction="#onSelectAll" text="Select All" />
+                            </items>
+                        </Menu>
+
                         <Menu mnemonicParsing="false" text="Register">
                             <items>
                                 <MenuItem fx:id="unregisterMenuItem" mnemonicParsing="false" onAction="#onUnregister" text="Unregister" />
@@ -85,11 +91,11 @@
                     <items>
                         <Button fx:id="exitButton" accessibleText="Exit" mnemonicParsing="false" onAction="#onExit" styleClass="toolbar-button">
                             <graphic><ImageView fitHeight="24.0" fitWidth="24.0" preserveRatio="true" smooth="true"><image><Image url="@icons/exit.png" /></image></ImageView></graphic>
-                            <tooltip><Tooltip text="Exit" /></tooltip>
+                            <tooltip><Tooltip text="Exit (Alt+X)" /></tooltip>
                         </Button>
                         <Button fx:id="preferencesButton" accessibleText="Configuration Management" mnemonicParsing="false" onAction="#onSettings" styleClass="toolbar-button">
                             <graphic><ImageView fitHeight="24.0" fitWidth="24.0" preserveRatio="true" smooth="true"><image><Image url="@icons/preferences.png" /></image></ImageView></graphic>
-                            <tooltip><Tooltip text="Configuration Management" /></tooltip>
+                            <tooltip><Tooltip text="Configuration Management (Alt+S)" /></tooltip>
                         </Button>
 
                         <Separator orientation="VERTICAL" />
