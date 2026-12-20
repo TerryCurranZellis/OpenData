@@ -50,6 +50,15 @@ shared plugin versions/configuration through `dependencyManagement` and
 dependency list and the plugin declarations that activate the inherited
 verification baseline for that module.
 
+## ADR-0074 implementation
+
+See [ADR-0074](../decisions/ADR-0074-centralised-maven-dependency-and-build-plugin-version-management.md) and the [Phase 1 inventory](adr-0074-phase-1-dependency-inventory.md).
+The source/bytecode target remains Java 24; complete builds use JDK 27.
+The application runtime minimum follows the most demanding production
+library. JavaFX 27.0.1.1 sets the current minimum to Java 25, pending
+full runtime verification. Version centralisation must preserve the
+resolved graph and module-specific dependency scopes.
+
 ## Update procedure
 
 1. read the library release notes and Java-version requirements;
