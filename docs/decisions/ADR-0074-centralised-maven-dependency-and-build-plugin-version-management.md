@@ -2,7 +2,7 @@
 
 | Attribute | Value |
 |---|---|
-| Status | Accepted; Phase 6 implemented, local validation pending |
+| Status | Accepted; Phase 6 validated, Phase 7 approval pending |
 | Date | 2026-12-20 |
 | Project | OpenData |
 | Baseline | Maven coordinates 4.5.0; maintenance 4.5.1 |
