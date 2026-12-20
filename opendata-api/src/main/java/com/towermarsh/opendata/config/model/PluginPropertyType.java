@@ -77,6 +77,10 @@ public enum PluginPropertyType {
 
     private final Function<String, ?> parser;
 
+    /**
+     * Associates a declared type with its conversion function.
+     * @param parser type-specific conversion
+     */
     PluginPropertyType(Function<String, ?> parser) {
         this.parser = parser;
     }

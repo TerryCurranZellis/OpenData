@@ -19,7 +19,7 @@ import java.util.function.Predicate;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.5.1
  */
 public final class DataValues {
 
@@ -215,6 +215,30 @@ public final class DataValues {
     }
 
     /**
+     * Requires non-blank text without altering any of its characters.
+     * Use for passwords and other values with significant whitespace.
+     * @param value candidate text
+     * @param message validation failure message
+     * @return unchanged text
+     * @throws IllegalArgumentException if the text is null or blank
+     * @since 4.5.1
+     */
+    public static String requireNonBlank(String value, String message) {
+        return require(value, text -> !text.isBlank(), message);
+    }
+
+    /**
+     * Returns text unchanged when present and not Unicode-blank.
+     * Unlike {@link #trimmedNonEmpty(String)}, this tests blankness before normalisation.
+     * @param value nullable candidate text
+     * @return original non-blank text, or empty
+     * @since 4.5.1
+     */
+    public static Optional<String> nonBlankText(String value) {
+        return Optional.ofNullable(value).filter(text -> !text.isBlank());
+    }
+
+    /**
      * Validates non-blank text before applying legacy trim normalisation.
      * @param value candidate text
      * @param message validation failure message
@@ -222,7 +246,7 @@ public final class DataValues {
      * @since 4.5.0
      */
     public static String requireTrimmedNonBlank(String value, String message) {
-        return require(value, text -> !text.isBlank(), message).trim();
+        return requireNonBlank(value, message).trim();
     }
 
     /**
@@ -315,7 +339,7 @@ public final class DataValues {
      * A conversion that may report a checked failure.
      * @param <T> converted type
      * @since 4.5.0
-     * @version 4.5.0
+     * @version 4.5.1
      */
     @FunctionalInterface
     public interface Parser<T> {

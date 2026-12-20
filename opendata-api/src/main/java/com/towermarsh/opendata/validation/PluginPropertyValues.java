@@ -341,10 +341,9 @@ public final class PluginPropertyValues {
     }
 
     /**
-     * Raw.
-     *
-     * @param name requested name
-     * @return result of raw
+     * Resolves a property and applies its legacy trim/non-empty policy.
+     * @param name property name
+     * @return optional normalised property text
      */
     private Optional<String> raw(String name) {
         DataValues.requireText(name, "property name");
@@ -354,13 +353,13 @@ public final class PluginPropertyValues {
     }
 
     /**
-     * Parses or formats value.
-     *
-     * @param name requested name
-     * @param value value of value
-     * @param parser input parser
-     * @param expectedDescription input expected description
-     * @return result of parse value
+     * Converts a property with plugin-specific error context.
+     * @param <T> converted type
+     * @param name property name
+     * @param value property text
+     * @param parser type-specific conversion
+     * @param expectedDescription expected format
+     * @return converted value
      */
     private <T> T parseValue(
             String name,
@@ -374,10 +373,9 @@ public final class PluginPropertyValues {
     }
 
     /**
-     * Missing.
-     *
-     * @param name requested name
-     * @return result of missing
+     * Creates the diagnostic for a missing required property.
+     * @param name property name
+     * @return validation exception
      */
     private IllegalArgumentException missing(String name) {
         return new IllegalArgumentException(
@@ -385,12 +383,11 @@ public final class PluginPropertyValues {
     }
 
     /**
-     * Invalid.
-     *
-     * @param name requested name
-     * @param expectedDescription input expected description
-     * @param cause input cause
-     * @return result of invalid
+     * Creates the diagnostic for an invalid typed property without including its raw value in the message.
+     * @param name property name
+     * @param expectedDescription expected format
+     * @param cause original conversion error
+     * @return validation exception
      */
     private IllegalArgumentException invalid(
             String name,

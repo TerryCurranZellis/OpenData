@@ -18,7 +18,7 @@ import java.util.function.Function;
  *
  * @author Terry Curran
  * @since 2.1.0
- * @version 4.5.0
+ * @version 4.5.1
  */
 public final class ApplicationPropertyValues {
 
@@ -36,7 +36,12 @@ public final class ApplicationPropertyValues {
         this.values = Map.copyOf(normalised);
     }
 
-    /** Returns a required, trimmed text value. */
+    /**
+     * Returns a required, trimmed text value.
+     * @param name property name
+     * @return normalised property value
+     * @throws ConfigurationException if the property is missing or blank
+     */
     public String requiredText(String name) {
         var value = values.get(ConfigurationPropertyReader.normaliseKey(name));
         try {
@@ -48,26 +53,44 @@ public final class ApplicationPropertyValues {
         }
     }
 
-    /** Returns trimmed text or the supplied default when absent or blank. */
+    /**
+     * Returns trimmed text or the supplied default when absent or blank.
+     * @param name property name
+     * @param defaultValue fallback text, which may be empty
+     * @return trimmed supplied value or default
+     */
     public String text(String name, String defaultValue) {
         var value = values.get(ConfigurationPropertyReader.normaliseKey(name));
-        if (value == null || value.isBlank()) {
-            return Objects.requireNonNull(defaultValue, "defaultValue").trim();
-        }
-        return value.trim();
+        return DataValues.nonBlankText(value).map(String::trim)
+                .orElseGet(() -> Objects.requireNonNull(defaultValue, "defaultValue").trim());
     }
 
-    /** Returns an integer or the supplied default when absent or blank. */
+    /**
+     * Returns an integer or the supplied default when absent or blank.
+     * @param name property name
+     * @param defaultValue fallback integer
+     * @return parsed or default integer
+     */
     public int integer(String name, int defaultValue) {
         return parse(name, defaultValue, Integer::parseInt, "an integer");
     }
 
-    /** Returns a Boolean or the supplied default when absent or blank. */
+    /**
+     * Returns a Boolean or the supplied default when absent or blank.
+     * @param name property name
+     * @param defaultValue fallback Boolean
+     * @return parsed or default Boolean
+     */
     public boolean bool(String name, boolean defaultValue) {
         return parse(name, defaultValue, DataValues::parseBoolean, "a boolean");
     }
 
-    /** Returns an ISO-8601 duration or the supplied default when absent. */
+    /**
+     * Returns an ISO-8601 duration or the supplied default when absent or blank.
+     * @param name property name
+     * @param defaultValue fallback duration
+     * @return parsed or default duration
+     */
     public Duration duration(String name, Duration defaultValue) {
         return parse(name, Objects.requireNonNull(defaultValue, "defaultValue"),
                 Duration::parse, "an ISO-8601 duration");
@@ -89,18 +112,23 @@ public final class ApplicationPropertyValues {
         Objects.requireNonNull(parser, "parser");
         DataValues.requireText(expectedDescription, "expectedDescription");
         var value = values.get(ConfigurationPropertyReader.normaliseKey(name));
-        if (value == null || value.isBlank()) {
+        var present = DataValues.nonBlankText(value);
+        if (present.isEmpty()) {
             return defaultValue;
         }
-        return DataValues.parse(value.trim(), parser::apply,
+        return DataValues.parse(present.get().trim(), parser::apply,
                 exception -> new ConfigurationException(
                         "Application property must be " + expectedDescription + ": " + name, exception));
     }
 
-    /** Returns whether a non-blank property is present. */
+    /**
+     * Returns whether a non-blank property is present.
+     * @param name property name
+     * @return true if the property is present and not blank
+     */
     public boolean contains(String name) {
         var value = values.get(ConfigurationPropertyReader.normaliseKey(name));
-        return value != null && !value.isBlank();
+        return DataValues.nonBlankText(value).isPresent();
     }
 
 }
