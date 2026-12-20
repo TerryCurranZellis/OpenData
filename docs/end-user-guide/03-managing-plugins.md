@@ -14,6 +14,7 @@ The main window contains four areas: the menu bar at the top, a toolbar with sho
 | Menu | Available commands |
 |---|---|
 | File | Settings, Exit |
+| Edit | Select All |
 | Register | Unregister, Register, Register from File |
 | Enable | Disable, Enable |
 | Execute | Dry-run, Execute |
@@ -24,6 +25,9 @@ The toolbar runs left to right: Exit, Settings, Unregister, Register, Disable, E
 
 | Action | Keyboard shortcut |
 |---|---|
+| Exit | Alt+X |
+| Settings / Configuration Management | Alt+S |
+| Select All | Alt+A |
 | Unregister | Alt+U |
 | Register | Alt+R |
 | Disable | Alt+D |
@@ -53,7 +57,7 @@ New plugins may have blank last-run columns because they have not yet been execu
 2. Tick the checkbox next to the plugin you want.
 3. Check the selection count before choosing an action.
 
-The checkbox in the column heading selects or clears all rows currently displayed. It can include disabled plugins, so avoid selecting everything until you understand the enabled states and data sources.
+Press **Alt+A** or choose **Edit > Select All** to check every displayed plugin. Repeating Alt+A keeps every row selected. The checkbox in the column heading selects or clears all rows currently displayed. It can include disabled plugins, so avoid selecting everything until you understand the enabled states and data sources.
 
 ## Check that the supplied plugins are registered
 
