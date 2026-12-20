@@ -9,7 +9,7 @@ import com.towermarsh.opendata.plugin.PluginMetrics;
 import com.towermarsh.opendata.plugin.octopusadjustment.extract.ExtractedOctopusAdjustment;
 import com.towermarsh.opendata.plugin.octopusadjustment.transform.OctopusAdjustmentParseResult;
 import java.io.IOException;
-import com.towermarsh.opendata.util.FileOperations;
+import com.towermarsh.opendata.foundation.FileOperations;
 import java.util.List;
 import java.util.Objects;
 import java.util.logging.Level;
@@ -23,7 +23,7 @@ import java.util.logging.Logger;
  * transaction as rolled back.</p>
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  * @since 3.1.0
  */
 public class OctopusAdjustmentFinalise {

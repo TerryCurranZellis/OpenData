@@ -17,8 +17,7 @@ import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapLevel;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapPeriod;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapWorkbookData;
 import java.io.IOException;
-import com.towermarsh.opendata.util.FileOperations;
-import java.nio.file.Path;
+import com.towermarsh.opendata.foundation.FileOperations;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -221,7 +220,7 @@ public final class OfgemPersistenceRepository {
         return JdbcQueries.insertReturningKey(connection, sql, statement -> {
             statement.setLong(1, ingestionRunId);
             statement.setString(2, download.resolvedUri().toString());
-            statement.setString(3, localFileName(download.localFile()));
+            statement.setString(3, FileOperations.fileName(download.localFile()));
             statement.setString(4, download.contentType().orElse(null));
             statement.setLong(5, download.byteCount());
             statement.setString(6, sha256);
@@ -231,19 +230,6 @@ public final class OfgemPersistenceRepository {
         }, "source file");
     }
 
-    /**
-     * Local file name.
-     *
-     * @param localFile target local file
-     * @return result of local file name
-     */
-    private static String localFileName(Path localFile) {
-        var fileName = Objects.requireNonNull(localFile, "localFile").getFileName();
-        if (fileName == null) {
-            throw new IllegalArgumentException("Path must include a file name: " + localFile);
-        }
-        return fileName.toString();
-    }
 
     /**
      * Returns find period id.

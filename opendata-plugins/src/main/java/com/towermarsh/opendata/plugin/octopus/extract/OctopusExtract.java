@@ -4,12 +4,13 @@
  */
 package com.towermarsh.opendata.plugin.octopus.extract;
 
+import com.towermarsh.opendata.foundation.DateTimeParsers;
 import com.towermarsh.opendata.database.JdbcCompletedFileKeys;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.octopus.common.extract.ExtractedOctopusStatement;
 import com.towermarsh.opendata.plugin.octopus.common.extract.PdfTextExtractor;
 import com.towermarsh.opendata.plugin.octopus.OctopusConfiguration;
-import com.towermarsh.opendata.util.FileOperations;
+import com.towermarsh.opendata.foundation.FileOperations;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -108,7 +109,7 @@ public class OctopusExtract {
            throw new IllegalArgumentException("Invalid Octopus statement filename: " + fileName);
        }
        try {
-           return LocalDate.parse(matcher.group(1));
+           return DateTimeParsers.parseIsoDate(matcher.group(1));
        } catch (DateTimeParseException exception) {
            throw new IllegalArgumentException("Invalid statement date in filename: " + fileName, exception);
        }

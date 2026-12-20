@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.electric;
 
+import com.towermarsh.opendata.foundation.DateTimeParsers;
 import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.validation.PluginPropertyValues;
@@ -26,7 +27,7 @@ import java.util.Objects;
  * @param retryPolicy HTTP retry settings
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
 public record NesoSettings(
         LocalDate startDate,
@@ -82,8 +83,8 @@ public record NesoSettings(
         Objects.requireNonNull(definition, "definition");
         var properties = new PluginPropertyValues(definition);
         return new NesoSettings(
-                properties.parse("start-date", "2009-01-01", LocalDate::parse, "an ISO date in yyyy-MM-dd form"),
-                properties.parse("end-date", "2025-12-31", LocalDate::parse, "an ISO date in yyyy-MM-dd form"),
+                properties.parse("start-date", "2009-01-01", DateTimeParsers::parseIsoDate, "an ISO date in yyyy-MM-dd form"),
+                properties.parse("end-date", "2025-12-31", DateTimeParsers::parseIsoDate, "an ISO date in yyyy-MM-dd form"),
                 properties.text("api.base-url",
                         "https://api.neso.energy/api/3/action/datapackage_show"),
                 properties.text("api.dataset-id", defaultDatasetId),

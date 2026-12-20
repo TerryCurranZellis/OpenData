@@ -8,7 +8,7 @@ package com.towermarsh.opendata.plugin.octopusadjustment.extract;
 import com.towermarsh.opendata.database.JdbcCompletedFileKeys;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.octopusadjustment.OctopusAdjustmentConfiguration;
-import com.towermarsh.opendata.util.FileOperations;
+import com.towermarsh.opendata.foundation.FileOperations;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.ArrayList;

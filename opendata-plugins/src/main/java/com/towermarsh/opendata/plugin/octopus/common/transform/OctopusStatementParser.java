@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.octopus.common.transform;
 
+import com.towermarsh.opendata.foundation.FileOperations;
 import java.io.IOException;
 import java.math.BigDecimal;
 import com.towermarsh.opendata.plugin.octopus.common.extract.PdfTextExtractor;
@@ -12,7 +13,7 @@ import com.towermarsh.opendata.plugin.octopus.common.transform.model.Electricity
 import com.towermarsh.opendata.plugin.octopus.common.transform.model.GasRecord;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import com.towermarsh.opendata.util.DateTimeParsers;
+import com.towermarsh.opendata.foundation.DateTimeParsers;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
@@ -56,7 +57,7 @@ import java.util.regex.Pattern;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.5.0
+ * @version 4.5.1
  *
  */
 public class OctopusStatementParser {
@@ -267,7 +268,7 @@ public class OctopusStatementParser {
         }
         String fullText = toJoinedText(rawText);
         String[] period = getBillPeriod(fullText);
-        String billDate = statementDate.toString();
+        String billDate = DateTimeParsers.formatDate(statementDate);
         List<ElectricityRecord> electricity = new ArrayList<>();
         for (String section : getElectricitySections(fullText)) {
             electricity.add(newElectricityRecord(section, billDate, period[0], period[1]));
@@ -443,26 +444,14 @@ public class OctopusStatementParser {
      */
     private List<PdfEntry> findPdfFiles() throws IOException {
         List<PdfEntry> entries = new ArrayList<>();
-        try (var stream = Files.list(inputDirectory)) {
-            stream.filter((var p) -> {
-                var fileName = p.getFileName();
-                if (fileName == null) {
-                    return false;
-                }
-                var m = PDF_DATE_PATTERN.matcher(fileName.toString());
-                return m.matches();
-            }).forEach((var p) -> {
-                var fileName = p.getFileName();
-                if (fileName != null) {
-                    var m = PDF_DATE_PATTERN.matcher(fileName.toString());
-                    if (m.matches()) {
-                        var dateStr = m.group(1);
-                        if (dateStr != null) {
-                            entries.add(new PdfEntry(p, dateStr));
-                        }
-                    }
-                }
-            });
+        for (var path : FileOperations.listEntries(inputDirectory, candidate -> {
+            var fileName = candidate.getFileName();
+            return fileName != null && PDF_DATE_PATTERN.matcher(FileOperations.fileName(candidate)).matches();
+        })) {
+            var matcher = PDF_DATE_PATTERN.matcher(FileOperations.fileName(path));
+            if (matcher.matches() && matcher.group(1) != null) {
+                entries.add(new PdfEntry(path, matcher.group(1)));
+            }
         }
         entries.sort(Comparator.comparing(PdfEntry::billDate));
         return entries;
@@ -660,7 +649,7 @@ public class OctopusStatementParser {
      * @return parsed local date
      */
     private static LocalDate requiredDate( String value, String fieldName) {
-        return LocalDate.parse(requiredText(value, fieldName));
+        return DateTimeParsers.parseIsoDate(requiredText(value, fieldName));
     }
 
     /**

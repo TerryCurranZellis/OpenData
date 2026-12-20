@@ -5,11 +5,9 @@
  */
 package com.towermarsh.opendata.plugin.openmeteo.transform;
 
+import com.towermarsh.opendata.foundation.DateTimeParsers;
 import com.towermarsh.opendata.plugin.openmeteo.OpenMeteoConfiguration;
 import com.towermarsh.opendata.domain.weather.WmoWeatherCode;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Objects;
@@ -18,7 +16,7 @@ import com.towermarsh.opendata.foundation.DataValues;
 
 /** Converts a validated Open-Meteo API response into domain records.  *
 * @author Terry Curran
-* @version 4.5.0
+* @version 4.5.1
 */
 public class OpenMeteoTransformer {
 
@@ -62,9 +60,8 @@ public class OpenMeteoTransformer {
                                 daylightDurations.get(index),
                                 "daily.daylightDurationSeconds[%d]".formatted(index)) / 60.0);
                 return new DailyWeatherRecord(
-                        LocalDate.parse(
-                                DataValues.requireValue(dates.get(index), "daily.time[%d]".formatted(index)),
-                                DateTimeFormatter.ISO_LOCAL_DATE),
+                        DateTimeParsers.parseIsoDate(
+                                DataValues.requireValue(dates.get(index), "daily.time[%d]".formatted(index))),
                         configuration.locationName(),
                         configuration.latitude(),
                         configuration.longitude(),
@@ -77,16 +74,14 @@ public class OpenMeteoTransformer {
                         DataValues.requireValue(
                                 meanTemperatures.get(index),
                                 "daily.meanTemperatures[%d]".formatted(index)),
-                        LocalDateTime.parse(
+                        DateTimeParsers.parseIsoDateTime(
                                 DataValues.requireValue(
                                         sunriseTimes.get(index),
-                                        "daily.sunrise[%d]".formatted(index)),
-                                DateTimeFormatter.ISO_LOCAL_DATE_TIME).toLocalTime(),
-                        LocalDateTime.parse(
+                                        "daily.sunrise[%d]".formatted(index))).toLocalTime(),
+                        DateTimeParsers.parseIsoDateTime(
                                 DataValues.requireValue(
                                         sunsetTimes.get(index),
-                                        "daily.sunset[%d]".formatted(index)),
-                                DateTimeFormatter.ISO_LOCAL_DATE_TIME).toLocalTime(),
+                                        "daily.sunset[%d]".formatted(index))).toLocalTime(),
                         daylightMinutes,
                         weatherCode,
                         WmoWeatherCode.description(weatherCode));

@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.openmeteo.extract;
 
+import com.towermarsh.opendata.foundation.DateTimeParsers;
 import com.towermarsh.opendata.foundation.HttpRequests;
 import com.towermarsh.opendata.transport.HttpTransport;
 import com.towermarsh.opendata.transport.HttpTransportOptions;
@@ -89,7 +90,8 @@ public final class OpenMeteoDownloader {
         var request = buildRequest(startDate, endDate);
 
         LOGGER.info(() -> "Downloading Open-Meteo history for %s from %s to %s"
-                .formatted(configuration.locationName(), startDate, endDate));
+                .formatted(configuration.locationName(), DateTimeParsers.formatDate(startDate),
+                        DateTimeParsers.formatDate(endDate)));
         HttpResponse<String> response;
         try {
             response = transport.getText(request, transportOptions, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
@@ -125,8 +127,8 @@ public final class OpenMeteoDownloader {
         var separator = configuration.endpoint().toString().contains("?") ? "&" : "?";
         var query = "latitude=" + configuration.latitude()
                 + "&longitude=" + configuration.longitude()
-                + "&start_date=" + startDate
-                + "&end_date=" + endDate
+                + "&start_date=" + DateTimeParsers.formatDate(startDate)
+                + "&end_date=" + DateTimeParsers.formatDate(endDate)
                 + "&daily=" + encode(DAILY_VARIABLES)
                 + "&timezone=" + encode(configuration.timezone().getId());
         return URI.create(configuration.endpoint() + separator + query);

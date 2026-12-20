@@ -8,7 +8,7 @@ import com.towermarsh.opendata.plugin.PluginMetrics;
 import com.towermarsh.opendata.plugin.octopus.common.extract.ExtractedOctopusStatement;
 import com.towermarsh.opendata.plugin.octopus.common.transform.OctopusParseResult;
 import java.io.IOException;
-import com.towermarsh.opendata.util.FileOperations;
+import com.towermarsh.opendata.foundation.FileOperations;
 import java.util.List;
 import java.util.Objects;
 import java.util.logging.Level;
@@ -18,7 +18,7 @@ import java.util.logging.Logger;
  * Archives successfully loaded source statements and reports batch statistics. 
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.5.1
  */
 public class OctopusFinalise {
     private static final Logger LOGGER = Logger.getLogger(OctopusFinalise.class.getName());

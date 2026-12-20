@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.ofgem.extract;
 
+import com.towermarsh.opendata.foundation.DateTimeParsers;
 import com.towermarsh.opendata.exception.ImportException;
 import com.towermarsh.opendata.parsing.ExcelParserService;
 import com.towermarsh.opendata.parsing.ExcelSheet;
@@ -16,7 +17,6 @@ import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapWorkbookData;
 import com.towermarsh.opendata.foundation.DataValues;
 import java.math.BigDecimal;
 import java.nio.file.Path;
-import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
@@ -167,8 +167,8 @@ public class OfgemPriceCapWorkbookExtractor {
             throw new ImportException("Unrecognised Ofgem period: " + periodName);
         }
         try {
-            var firstMonth = YearMonth.parse(parts[0].trim(), MONTH_YEAR);
-            var lastMonth = YearMonth.parse(parts[1].trim(), MONTH_YEAR);
+            var firstMonth = DateTimeParsers.parseYearMonth(parts[0].trim(), MONTH_YEAR);
+            var lastMonth = DateTimeParsers.parseYearMonth(parts[1].trim(), MONTH_YEAR);
             var from = firstMonth.atDay(1);
             var to = lastMonth.atEndOfMonth();
             return new OfgemPriceCapPeriod(

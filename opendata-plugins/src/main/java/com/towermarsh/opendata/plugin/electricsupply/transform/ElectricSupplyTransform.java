@@ -7,7 +7,7 @@ package com.towermarsh.opendata.plugin.electricsupply.transform;
 
 import com.towermarsh.opendata.plugin.electric.NesoCsv;
 import com.towermarsh.opendata.plugin.electric.NesoResourceReader;
-import com.towermarsh.opendata.util.DateTimeParsers;
+import com.towermarsh.opendata.foundation.DateTimeParsers;
 import com.towermarsh.opendata.plugin.electric.NesoExtraction;
 import com.towermarsh.opendata.plugin.electric.NesoSettings;
 import java.io.IOException;
