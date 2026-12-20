@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.towermarsh</groupId>
     <artifactId>opendata-parent</artifactId>
-    <version>4.5.0</version>
+    <version>${revision}</version>
     <packaging>pom</packaging>
     <name>OpenData</name>
     <url>${opendata.project.url}</url>
@@ -13,6 +13,8 @@
     <properties>
         <opendata.product.name>OpenData</opendata.product.name>
         <opendata.project.url>https://github.com/TerryCurranZellis/OpenData</opendata.project.url>
+        <!-- revision nunumber to keep version updated -->
+        <revision>4.5.0</revision>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <maven.compiler.release>24</maven.compiler.release>
@@ -61,15 +63,15 @@
         <dependency.plugin.version>3.11.0</dependency.plugin.version>
         <javafx-maven-plugin.version>0.0.8</javafx-maven-plugin.version>
         <exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
-        <maven.clean.plugin.version>3.2.0</maven.clean.plugin.version>
-        <maven.install.plugin.version>3.1.4</maven.install.plugin.version>
-        <maven.deploy.plugin.version>3.1.4</maven.deploy.plugin.version>
-        <maven.site.plugin.version>3.12.1</maven.site.plugin.version>
+        <maven.clean.plugin.version>3.5.0</maven.clean.plugin.version>
+        <maven.install.plugin.version>3.2.0</maven.install.plugin.version>
+        <maven.deploy.plugin.version>3.2.0</maven.deploy.plugin.version>
+        <maven.site.plugin.version>3.22.0</maven.site.plugin.version>
         <maven.help.plugin.version>3.6.0</maven.help.plugin.version>
-        <maven.antrun.plugin.version>3.1.0</maven.antrun.plugin.version>
-        <maven.assembly.plugin.version>3.7.1</maven.assembly.plugin.version>
-        <maven.release.plugin.version>3.0.1</maven.release.plugin.version>
-
+        <maven.antrun.plugin.version>3.2.0</maven.antrun.plugin.version>
+        <maven.assembly.plugin.version>3.8.0</maven.assembly.plugin.version>
+        <maven.release.plugin.version>3.3.1</maven.release.plugin.version>
+        <flatten-maven-plugin.version>1.10.1</flatten-maven-plugin.version>
         <!-- Modules using Mockito opt in to its startup agent; JaCoCo adds its own agent. -->
         <argLine></argLine>
         <mockito.agent.argLine></mockito.agent.argLine>
@@ -488,6 +490,35 @@
                     </sourceFileExcludes>
                 </configuration>
             </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>flatten-maven-plugin</artifactId>
+                <version>${flatten-maven-plugin.version}</version>
+
+                <configuration>
+                    <updatePomFile>true</updatePomFile>
+                    <flattenMode>resolveCiFriendliesOnly</flattenMode>
+                </configuration>
+
+                <executions>
+                    <execution>
+                        <id>flatten</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>flatten</goal>
+                        </goals>
+                    </execution>
+
+                    <execution>
+                        <id>flatten.clean</id>
+                        <phase>clean</phase>
+                        <goals>
+                            <goal>clean</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
         </plugins>
     </build>
     <!--
