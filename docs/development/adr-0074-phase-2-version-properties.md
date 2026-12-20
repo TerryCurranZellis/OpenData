@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Date | 2026-12-20 |
-| Status | Implemented; local build and resolved graph comparison pending |
+| Status | Validated; Phase 3 approval pending |
 | Baseline commit | `2095ae3043dd6103116062198bcbd6b00ca0f986` |
 | Maven coordinates | 4.5.0 |
 | Compiler release | 24 |
@@ -116,12 +116,49 @@ and Commons Logging) are deliberately not fixed until Phase 3.
 Preserve the previous audit outside target before rerunning if needed,
 because clean install deletes target.
 
-## 5. Acceptance
+## 5. Local validation — 20 December 2026
+
+The owner supplied the complete post-Phase-2 dependency audit archive.
+Its environment report identifies commit `735bd232fa63afcabaa3ab5a52f34b32b164e375`, a clean working
+tree, Maven 3.9.16 (NetBeans bundled), Oracle JDK 27.0.1.0.3, Windows 11
+AMD64 and SkipInstall=False. The full strict clean install finished with
+BUILD SUCCESS in 2 minutes 9 seconds. All 20 report invocations succeeded.
+
+| Module | Tests | Failures/errors/skipped | Selected dependency coordinates | Runtime coordinates |
+|---|---:|---:|---:|---:|
+| Parent | 0 | 0 | 0 | 0 |
+| API | 83 | 0 | 7 | 0 |
+| Core | 318 | 0 | 50 | 37 |
+| Plugins | 101 | 0 | 48 | 2 |
+| Launcher | 0 | 0 | 39 | 39 |
+| Total | 502 | 0 | 52 unique across modules | — |
+
+All four Checkstyle checks and SpotBugs checks report zero findings;
+all three dependency analysis checks report no dependency problems.
+Direct comparison of both owner-provided audit archives confirms that
+all five verbose dependency trees and all five runtime dependency lists
+are identical. Effective POM build/pluginManagement/reporting plugin
+coordinates and versions are unchanged in each project. The five
+build-plugin resolution reports differ only in elapsed time and completion
+timestamps. Thus there are no selected dependency additions, removals,
+version, scope or classifier changes. The Phase 1 resolved baseline CSV
+remains applicable.
+
+The existing omitted conflict paths for Commons Pool2 (2.13.0 versus
+2.13.1) and Commons Logging (1.3.5 versus 1.4.0) are unchanged in Core,
+Plugins tests and Launcher. Phase 3 will manage the already-selected
+versions, not upgrade them. The existing Commons Math filename-based
+automatic-module warning and Mockito JVM class-sharing warnings remain.
+These did not fail the build. The SQL Server JDBC preview governance
+review and minimum Java 25 runtime acceptance remain outstanding.
+No raw environment logs or personal filesystem paths are committed.
+
+## 6. Acceptance
 
 - [x] All explicit library/tool version values owned by root properties.
 - [x] Redundant/unused child version properties reviewed and removed.
 - [x] Static version and non-property POM equivalence verified.
-- [ ] Strict JDK 27 Maven build and dependency graph comparison.
+- [x] Strict JDK 27 Maven build and dependency graph comparison passed; 502 tests, zero quality findings, identical resolved dependency and runtime graphs.
 - [ ] Owner approval to proceed with Phase 3.
 
 No production Java change, library upgrade, new dependency, release
