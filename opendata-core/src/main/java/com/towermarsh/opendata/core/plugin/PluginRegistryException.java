@@ -7,7 +7,7 @@ package com.towermarsh.opendata.core.plugin;
 
 /**
  * Indicates invalid or missing plugin registry metadata.
-  *
+ *
  * @author Terry Curran
  * @version 4.4.0
  */

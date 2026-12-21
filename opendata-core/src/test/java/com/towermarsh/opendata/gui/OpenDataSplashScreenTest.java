@@ -17,7 +17,8 @@ import org.junit.jupiter.api.Test;
 class OpenDataSplashScreenTest {
 
     /**
-     * Verifies that the implementation minimum display duration is five seconds.
+     * Verifies that the implementation minimum display duration is five
+     * seconds.
      */
     @Test
     void minimumDisplayDurationIsFiveSeconds() {

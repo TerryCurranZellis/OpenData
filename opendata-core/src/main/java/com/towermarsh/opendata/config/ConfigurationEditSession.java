@@ -46,8 +46,8 @@ public final class ConfigurationEditSession {
     }
 
     /**
-     * Checks that a displayed row is eligible and matches the captured
-     * original value. Masked or changed rows cannot be staged.
+     * Checks that a displayed row is eligible and matches the captured original
+     * value. Masked or changed rows cannot be staged.
      *
      * @param scope selected application or plugin scope
      * @param key flattened property key

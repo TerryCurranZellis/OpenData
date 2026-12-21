@@ -12,11 +12,15 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Regression coverage for JdbcUpsertResult.
+ *
  * @author Terry Curran
  * @version 4.5.1
  */
 class JdbcUpsertResultTest {
-    /** Checks addition and overflow rejection. */
+
+    /**
+     * Checks addition and overflow rejection.
+     */
     @Test
     void checksArithmetic() {
         var result = new JdbcUpsertResult(2, 3);

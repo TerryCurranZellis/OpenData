@@ -22,7 +22,8 @@ import org.junit.jupiter.api.Test;
 class ApplicationRuntimeConfigurationTest {
 
     /**
-     * Verifies that the implementation uses built in defaults when bootstrap file is minimal.
+     * Verifies that the implementation uses built in defaults when bootstrap
+     * file is minimal.
      */
     @Test
     void usesBuiltInDefaultsWhenBootstrapFileIsMinimal() {
@@ -55,7 +56,10 @@ class ApplicationRuntimeConfigurationTest {
         assertEquals(true, runtime.logging().append());
     }
 
-    /** Checks the active pool accepts configured overrides and rejects invalid limits. */
+    /**
+     * Checks the active pool accepts configured overrides and rejects invalid
+     * limits.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void validatesPoolOverrides() {

@@ -95,4 +95,5 @@
 | [ADR-0073](ADR-0073-uk-data-centre-electricity-data-and-deferred-analysis.md) | UK data centre electricity data acquisition, source-specific and integrated ETL, monthly/annual summaries and deferred demand analysis | Proposed | Post-4.5.0; separate OpenDataAnlysis project on hold |
 | [ADR-0074](ADR-0074-centralised-maven-dependency-and-build-plugin-version-management.md) | Centralise Maven dependency and build plugin version management | Completed (20 December 2026) | 506 tests passed; zero conflicts; all versions centrally managed; Phase 7 repository review complete; runtime/package and JDBC release gates remain in final release checklist |
 | [ADR-0075](ADR-0075-shared-constants-formatting-and-foundation-utility-enhancements.md) | Shared constants, formatting and foundation utility enhancements | Proposed | Implementation deferred; scope open for further proposals; target version to be agreed |
+| [ADR-0076](ADR-0076-opendata-executable-distribution.md) | OpenData executable distribution | Proposed | Implementation deferred; scope open for further proposals; target version to be agreed |
 :::

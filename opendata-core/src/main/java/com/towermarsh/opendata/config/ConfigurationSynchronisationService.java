@@ -12,8 +12,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Shared synchronisation workflow for CLI and GUI. Preview is read-only;
- * apply requires the exact previewed state and a verified encrypted backup.
+ * Shared synchronisation workflow for CLI and GUI. Preview is read-only; apply
+ * requires the exact previewed state and a verified encrypted backup.
  *
  * @author Terry Curran
  * @since 4.5.0

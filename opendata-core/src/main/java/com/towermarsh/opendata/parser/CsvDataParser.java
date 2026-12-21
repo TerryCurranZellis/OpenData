@@ -23,8 +23,8 @@ import java.util.function.Predicate;
 import org.apache.commons.csv.CSVFormat;
 
 /**
- * Single CSV parsing implementation for framework and plugin consumers.
- * Apache Commons CSV handles quoting, delimiters and multiline records.
+ * Single CSV parsing implementation for framework and plugin consumers. Apache
+ * Commons CSV handles quoting, delimiters and multiline records.
  *
  * @author Terry Curran
  * @version 4.5.1
@@ -33,13 +33,16 @@ public final class CsvDataParser implements DataParser<Map<String, String>>, Csv
 
     private final CsvParserOptions options;
 
-    /** Creates a parser with default framework options. */
+    /**
+     * Creates a parser with default framework options.
+     */
     public CsvDataParser() {
         this(CsvParserOptions.defaults());
     }
 
     /**
      * Creates a framework parser with the specified options.
+     *
      * @param options source dialect
      */
     public CsvDataParser(CsvParserOptions options) {
@@ -48,6 +51,7 @@ public final class CsvDataParser implements DataParser<Map<String, String>>, Csv
 
     /**
      * Retains the existing map-based framework contract.
+     *
      * @param file source file
      * @return records in source order, with mutable ordered maps
      * @throws ImportException when parsing fails
@@ -67,7 +71,9 @@ public final class CsvDataParser implements DataParser<Map<String, String>>, Csv
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public <T> List<T> read(Path file, CsvParserOptions dialect,
             Function<? super DataRow, ? extends T> mapper,
@@ -86,8 +92,7 @@ public final class CsvDataParser implements DataParser<Map<String, String>>, Csv
                 .get();
 
         long rowNumber = 0;
-        try (var reader = Files.newBufferedReader(file, dialect.charset());
-                var parser = format.parse(reader)) {
+        try (var reader = Files.newBufferedReader(file, dialect.charset()); var parser = format.parse(reader)) {
             var headers = List.copyOf(parser.getHeaderNames());
             var records = new ArrayList<T>();
             for (var csvRecord : parser) {

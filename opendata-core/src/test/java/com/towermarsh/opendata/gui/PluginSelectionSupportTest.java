@@ -47,7 +47,9 @@ class PluginSelectionSupportTest {
         assertFalse(PluginSelectionSupport.anySelected(rows));
     }
 
-    /** Verifies that bulk selection of an empty table does not select any rows. */
+    /**
+     * Verifies that bulk selection of an empty table does not select any rows.
+     */
     @Test
     void handlesEmptySelection() {
         var rows = List.<PluginRow>of();

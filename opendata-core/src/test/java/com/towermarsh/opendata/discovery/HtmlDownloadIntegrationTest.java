@@ -27,6 +27,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Exercises Core HTML link discovery and real HTTP downloads.
+ *
  * @author Terry Curran
  * @since 4.5.1
  * @version 4.5.1
@@ -38,7 +39,9 @@ class HtmlDownloadIntegrationTest {
 
     private HttpServer server;
 
-    /** Starts a loopback HTTP server for an isolated integration test.
+    /**
+     * Starts a loopback HTTP server for an isolated integration test.
+     *
      * @throws IOException if the server cannot be created
      */
     @BeforeEach
@@ -47,7 +50,9 @@ class HtmlDownloadIntegrationTest {
         server.start();
     }
 
-    /** Stops the loopback server after each test. */
+    /**
+     * Stops the loopback server after each test.
+     */
     @AfterEach
     void stop() {
         if (server != null) {
@@ -55,7 +60,10 @@ class HtmlDownloadIntegrationTest {
         }
     }
 
-    /** Verifies HTML-linked workbook downloads preserve final URL and file content. */
+    /**
+     * Verifies HTML-linked workbook downloads preserve final URL and file
+     * content.
+     */
     @Test
     void downloadsLinkedWorkbook() throws Exception {
         server.createContext("/publication", exchange -> {
@@ -77,7 +85,9 @@ class HtmlDownloadIntegrationTest {
         assertEquals(16L, result.byteCount());
     }
 
-    /** Serves a UTF-8 response from the loopback server.
+    /**
+     * Serves a UTF-8 response from the loopback server.
+     *
      * @param path request path
      * @param text response body
      */
@@ -91,7 +101,9 @@ class HtmlDownloadIntegrationTest {
         });
     }
 
-    /** Resolves a test path against the loopback server.
+    /**
+     * Resolves a test path against the loopback server.
+     *
      * @param path request path
      * @return local server URI
      */

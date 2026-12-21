@@ -20,7 +20,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 class ConfigurationPropertyReaderTest {
 
-    /** Checks standard Java properties decoding and deterministic ordering. */
+    /**
+     * Checks standard Java properties decoding and deterministic ordering.
+     */
     @Test
     void readsNormalisedValues() throws Exception {
         var values = ConfigurationPropertyReader.read(new StringReader(
@@ -31,18 +33,22 @@ class ConfigurationPropertyReaderTest {
         assertEquals("first", values.get("alpha"));
     }
 
-    /** Checks aliases with identical values are harmless, conflicting ones fail. */
+    /**
+     * Checks aliases with identical values are harmless, conflicting ones fail.
+     */
     @Test
     void rejectsConflictingKeysWithoutExposingValues() throws Exception {
         var matching = ConfigurationPropertyReader.read(new StringReader("Setting=one\nsetting=one\n"));
         assertEquals(1, matching.size());
-        var error = assertThrows(ConfigurationException.class, () ->
-                ConfigurationPropertyReader.read(new StringReader("Setting=secret-one\nsetting=secret-two\n")));
+        var error = assertThrows(ConfigurationException.class, ()
+                -> ConfigurationPropertyReader.read(new StringReader("Setting=secret-one\nsetting=secret-two\n")));
         assertEquals("Conflicting configuration property: setting", error.getMessage());
         assertFalse(error.getMessage().contains("secret"));
     }
 
-    /** Rejects empty property names. */
+    /**
+     * Rejects empty property names.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsBlankKeys() {

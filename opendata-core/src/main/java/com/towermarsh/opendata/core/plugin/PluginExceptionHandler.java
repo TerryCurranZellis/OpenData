@@ -22,13 +22,17 @@ import java.util.Objects;
  */
 public class PluginExceptionHandler {
 
-    /** Executes a plugin and normalises any stage failure.
+    /**
+     * Executes a plugin and normalises any stage failure.
+     *
      * @param pluginId pluginId
      * @param plugin plugin
      * @param context context
      * @return the execute result
-     * @throws com.towermarsh.opendata.exception.PluginException if the operation fails
-     * @throws java.lang.InterruptedException */
+     * @throws com.towermarsh.opendata.exception.PluginException if the
+     * operation fails
+     * @throws java.lang.InterruptedException
+     */
     public PluginMetrics execute(
             String pluginId,
             OpenDataPlugin plugin,

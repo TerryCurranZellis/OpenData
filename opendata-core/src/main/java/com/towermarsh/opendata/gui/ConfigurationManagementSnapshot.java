@@ -17,9 +17,13 @@ import com.towermarsh.opendata.config.ConfigurationEditSession;
  * @since 4.5.0
  * @version 4.5.0
  */
-record ConfigurationManagementSnapshot(List<Section> sections, ConfigurationEditSession editSession) {
+record ConfigurationManagementSnapshot(
+        List<Section> sections,
+        ConfigurationEditSession editSession) {
 
-    /** Copies sections for immutable display. */
+    /**
+     * Copies sections for immutable display.
+     */
     ConfigurationManagementSnapshot {
         sections = List.copyOf(sections);
     }
@@ -32,15 +36,22 @@ record ConfigurationManagementSnapshot(List<Section> sections, ConfigurationEdit
      * @param source source and version summary
      * @param rows safe display rows
      */
-    record Section(String id, String name, String source, List<Row> rows) {
+    record Section(
+            String id,
+            String name,
+            String source,
+            List<Row> rows) {
 
-        /** Copies the rows for immutable navigation. */
+        /**
+         * Copies the rows for immutable navigation.
+         */
         Section {
             rows = List.copyOf(rows);
         }
 
         /**
          * Returns the section name for navigation tree display.
+         *
          * @return display name
          */
         @Override
@@ -59,7 +70,13 @@ record ConfigurationManagementSnapshot(List<Section> sections, ConfigurationEdit
      * @param status comparison status
      * @param description release property description
      */
-    record Row(String property, String current, String defaultValue,
-            String type, String status, String description) {
+    record Row(
+            String property,
+            String current,
+            String defaultValue,
+            String type,
+            String status,
+            String description) {
+
     }
 }

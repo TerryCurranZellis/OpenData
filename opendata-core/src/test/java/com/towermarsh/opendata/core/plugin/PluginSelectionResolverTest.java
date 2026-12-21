@@ -20,8 +20,10 @@ import org.junit.jupiter.api.Test;
  * @version 4.4.0
  */
 class PluginSelectionResolverTest {
+
     /**
-     * Verifies that the implementation all returns only enabled plugins in registry order.
+     * Verifies that the implementation all returns only enabled plugins in
+     * registry order.
      */
     @Test
     void allReturnsOnlyEnabledPluginsInRegistryOrder() {
@@ -59,7 +61,8 @@ class PluginSelectionResolverTest {
     }
 
     /**
-     * Verifies that the implementation explicit gui selection resolves canonical ids in requested order.
+     * Verifies that the implementation explicit gui selection resolves
+     * canonical ids in requested order.
      */
     @Test
     void explicitGuiSelectionResolvesCanonicalIdsInRequestedOrder() {
@@ -74,7 +77,8 @@ class PluginSelectionResolverTest {
     }
 
     /**
-     * Verifies that the implementation explicit gui selection rejects empty selection.
+     * Verifies that the implementation explicit gui selection rejects empty
+     * selection.
      */
     @Test
     void explicitGuiSelectionRejectsEmptySelection() {
@@ -85,7 +89,9 @@ class PluginSelectionResolverTest {
                 () -> new PluginSelectionResolver().resolve(List.of(), registry));
     }
 
-    /** Invalid identifiers are rejected before querying the registry. */
+    /**
+     * Invalid identifiers are rejected before querying the registry.
+     */
     @Test
     void rejectsBlankAndNullSelectedPluginIds() {
         PluginRegistry registry = registry(descriptor("ofgem", true));
@@ -98,7 +104,8 @@ class PluginSelectionResolverTest {
     }
 
     /**
-     * Verifies that the implementation selected duplicate plugin ids are rejected.
+     * Verifies that the implementation selected duplicate plugin ids are
+     * rejected.
      */
     @Test
     void selectedDuplicatePluginIdsAreRejected() {

@@ -14,7 +14,8 @@ import java.util.logging.Logger;
 
 /**
  * Finds and runs the {@link PluginRegistrar} that each plugin supplies as a
- * {@code RegisterPlugin} class beside its {@code OpenDataPlugin} implementation.
+ * {@code RegisterPlugin} class beside its {@code OpenDataPlugin}
+ * implementation.
  *
  * @author Terry Curran
  * @since 3.1.0
@@ -26,7 +27,9 @@ public final class PluginRegistrarLocator {
 
     private final ClassLoader classLoader;
 
-    /** Creates a locator using the thread context class loader. */
+    /**
+     * Creates a locator using the thread context class loader.
+     */
     public PluginRegistrarLocator() {
         this(Thread.currentThread().getContextClassLoader());
     }
@@ -72,12 +75,13 @@ public final class PluginRegistrarLocator {
     }
 
     /**
-     * Runs the plugin's registration hook, if any, so its database objects exist.
+     * Runs the plugin's registration hook, if any, so its database objects
+     * exist.
      *
      * @param descriptor plugin descriptor
      * @param database database resource manager
      */
-    public void install(PluginDescriptor descriptor,DatabaseResourceManager database) {
+    public void install(PluginDescriptor descriptor, DatabaseResourceManager database) {
         find(descriptor).ifPresentOrElse(
                 registrar -> {
                     LOGGER.info(() -> "Running registration hook for plugin " + descriptor.id());

@@ -15,10 +15,13 @@ import java.util.Objects;
 import org.junit.jupiter.api.Test;
 
 /**
- * Verifies author/version metadata and package documentation in the source tree.
+ * Verifies author/version metadata and package documentation in the source
+ * tree.
  *
- * <p>The scan includes compiled modules, Java tests, and non-compiled plugin
- * examples/templates so new source files cannot silently omit required Javadocs.</p>
+ * <p>
+ * The scan includes compiled modules, Java tests, and non-compiled plugin
+ * examples/templates so new source files cannot silently omit required
+ * Javadocs.</p>
  *
  * @author Terry Curran
  * @since 4.1.0
@@ -50,7 +53,8 @@ class JavadocInventoryTest {
     }
 
     /**
-     * Verifies a package-info file exists for every documented production package.
+     * Verifies a package-info file exists for every documented production
+     * package.
      *
      * @throws IOException when the source tree cannot be traversed
      */
@@ -78,7 +82,7 @@ class JavadocInventoryTest {
      * @param path normalised path
      * @return true for Java source-set paths
      */
-    private static boolean isSourceTree( String path) {
+    private static boolean isSourceTree(String path) {
         return isMainSourceTree(path) || path.contains("/src/test/java/");
     }
 
@@ -88,7 +92,7 @@ class JavadocInventoryTest {
      * @param path normalised path
      * @return true for production sources, including example and template code
      */
-    private static boolean isMainSourceTree( String path) {
+    private static boolean isMainSourceTree(String path) {
         return path.contains("/src/main/java/");
     }
 

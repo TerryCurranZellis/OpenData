@@ -29,18 +29,21 @@ import java.util.Objects;
 public final class JdbcConfigurationPropertiesSource
         implements ConfigurationPropertiesSource {
 
-    private static final String SELECT_APPLICATION_SQL = """
+    private static final String SELECT_APPLICATION_SQL
+            = """
             SELECT [property_key], [property_value], [is_encrypted]
               FROM [core].[application_property]
              ORDER BY [property_key]
             """;
-    private static final String SELECT_PLUGIN_SQL = """
+    private static final String SELECT_PLUGIN_SQL
+            = """
             SELECT [property_key], [property_value]
               FROM [core].[plugin_property]
              WHERE [plugin_id] = ?
              ORDER BY [property_key]
             """;
-    private static final String UPSERT_APPLICATION_SQL = """
+    private static final String UPSERT_APPLICATION_SQL
+            = """
             MERGE [core].[application_property] AS target
             USING (SELECT ? AS [property_key], ? AS [property_value], ? AS [is_encrypted], ? AS [updated_at]) AS source
                ON target.[property_key] = source.[property_key]
@@ -52,7 +55,8 @@ public final class JdbcConfigurationPropertiesSource
                 INSERT ([property_key], [property_value], [is_encrypted], [updated_at])
                 VALUES (source.[property_key], source.[property_value], source.[is_encrypted], source.[updated_at]);
             """;
-    private static final String UPSERT_PLUGIN_SQL = """
+    private static final String UPSERT_PLUGIN_SQL
+            = """
             MERGE [core].[plugin_property] AS target
             USING (SELECT ? AS [plugin_id], ? AS [property_key], ? AS [property_value], ? AS [updated_at]) AS source
                ON target.[plugin_id] = source.[plugin_id]
@@ -64,7 +68,8 @@ public final class JdbcConfigurationPropertiesSource
                 INSERT ([plugin_id], [property_key], [property_value], [updated_at])
                 VALUES (source.[plugin_id], source.[property_key], source.[property_value], source.[updated_at]);
             """;
-    private static final String DELETE_PLUGIN_SQL = """
+    private static final String DELETE_PLUGIN_SQL
+            = """
             DELETE FROM [core].[plugin_property]
              WHERE [plugin_id] = ?
             """;
@@ -121,11 +126,11 @@ public final class JdbcConfigurationPropertiesSource
                 var updatedAt = LocalDateTime.now();
                 JdbcBatchExecutor.executeLong(connection, UPSERT_APPLICATION_SQL, values.entrySet(),
                         Math.max(1, values.size()), (statement, entry) -> {
-                            statement.setString(1, entry.getKey());
-                            statement.setString(2, entry.getValue());
-                            statement.setBoolean(3, encryptedLookup.contains(entry.getKey()));
-                            statement.setObject(4, updatedAt);
-                        });
+                    statement.setString(1, entry.getKey());
+                    statement.setString(2, entry.getValue());
+                    statement.setBoolean(3, encryptedLookup.contains(entry.getKey()));
+                    statement.setObject(4, updatedAt);
+                });
             });
         } catch (SQLException exception) {
             throw new DatabaseAccessException("Unable to store application properties.", exception);
@@ -147,11 +152,11 @@ public final class JdbcConfigurationPropertiesSource
                 var updatedAt = LocalDateTime.now();
                 JdbcBatchExecutor.executeLong(connection, UPSERT_PLUGIN_SQL, values.entrySet(),
                         Math.max(1, values.size()), (statement, entry) -> {
-                            statement.setString(1, pluginId);
-                            statement.setString(2, entry.getKey());
-                            statement.setString(3, entry.getValue());
-                            statement.setObject(4, updatedAt);
-                        });
+                    statement.setString(1, pluginId);
+                    statement.setString(2, entry.getKey());
+                    statement.setString(3, entry.getValue());
+                    statement.setObject(4, updatedAt);
+                });
             });
         } catch (SQLException exception) {
             throw new DatabaseAccessException("Unable to store properties for plugin: " + pluginId, exception);
@@ -199,12 +204,12 @@ public final class JdbcConfigurationPropertiesSource
         try (var connection = database.getConnection()) {
             return JdbcQueries.query(connection, SELECT_PLUGIN_SQL,
                     statement -> statement.setString(1, pluginId), resultSet -> {
-                Map<String, String> values = new LinkedHashMap<>();
-                while (resultSet.next()) {
-                    values.put(resultSet.getString(1), resultSet.getString(2));
-                }
-                return values;
-            });
+                        Map<String, String> values = new LinkedHashMap<>();
+                        while (resultSet.next()) {
+                            values.put(resultSet.getString(1), resultSet.getString(2));
+                        }
+                        return values;
+                    });
         } catch (SQLException exception) {
             throw new DatabaseAccessException("Unable to load plugin properties for: " + pluginId, exception);
         }
@@ -234,6 +239,7 @@ public final class JdbcConfigurationPropertiesSource
 
     @FunctionalInterface
     private interface SqlWork {
+
         /**
          * Run.
          *

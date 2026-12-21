@@ -42,7 +42,8 @@ class JdbcCompletedFileKeysTest {
     }
 
     /**
-     * Verifies that the implementation reads completed keys from qualified table.
+     * Verifies that the implementation reads completed keys from qualified
+     * table.
      *
      * @throws SQLException if reads completed keys from qualified table fails
      */
@@ -79,7 +80,8 @@ class JdbcCompletedFileKeysTest {
     }
 
     /**
-     * Verifies that the implementation wraps jdbc failure with provider message.
+     * Verifies that the implementation wraps jdbc failure with provider
+     * message.
      *
      * @throws SQLException if wraps jdbc failure with provider message fails
      */

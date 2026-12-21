@@ -20,7 +20,8 @@ import javafx.application.Platform;
  * JUL handler that batches formatted log text onto the JavaFX application
  * thread.
  *
- * <p>Plugin execution may log concurrently from several worker threads. Each
+ * <p>
+ * Plugin execution may log concurrently from several worker threads. Each
  * record is therefore formatted on the publishing thread, placed in a
  * thread-safe queue, and drained by at most one pending
  * {@link Platform#runLater(java.lang.Runnable)} callback. This avoids one

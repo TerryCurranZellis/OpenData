@@ -27,7 +27,8 @@ import java.util.OptionalInt;
  * @param guiRequested whether the graphical interface was requested
  * @param command requested operation
  * @param applicationSelected whether application configuration is in scope
- * @param configurationDirectory optional configuration catalogue or backup directory
+ * @param configurationDirectory optional configuration catalogue or backup
+ * directory
  * @param confirmed explicit destructive-operation confirmation
  *
  * @author Terry Curran
@@ -88,6 +89,7 @@ public record CommandLineArguments(
 
     /**
      * Indicates that configuration management, not ETL, was requested.
+     *
      * @return true for a configuration management operation
      */
     public boolean configurationManagementRequested() {

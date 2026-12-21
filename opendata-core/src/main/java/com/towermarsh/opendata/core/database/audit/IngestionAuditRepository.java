@@ -10,7 +10,7 @@ import java.sql.SQLException;
 
 /**
  * Persists the shared ingestion audit trail.
-  *
+ *
  * @author Terry Curran
  * @version 4.4.0
  */

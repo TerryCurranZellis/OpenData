@@ -21,7 +21,8 @@ public final class ConfigurationCatalogue {
     private final PluginRegistrationResolver resolver = new PluginRegistrationResolver();
 
     /**
-     * Returns operational defaults, excluding bootstrap credentials and init flags.
+     * Returns operational defaults, excluding bootstrap credentials and init
+     * flags.
      *
      * @return immutable application default properties
      */

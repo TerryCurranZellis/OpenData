@@ -40,20 +40,25 @@ public final class ExcelDataParser implements DataParser<Map<String, String>>, E
 
     private final ExcelParserOptions options;
 
-    /** Creates a parser with the default options. */
+    /**
+     * Creates a parser with the default options.
+     */
     public ExcelDataParser() {
         this(ExcelParserOptions.defaults());
     }
 
     /**
      * Creates a parser with the supplied tabular options.
+     *
      * @param options parser options
      */
     public ExcelDataParser(ExcelParserOptions options) {
         this.options = Objects.requireNonNull(options, "options");
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public List<Map<String, String>> parse(Path file) throws ImportException {
         return read(file, options, row -> {
@@ -65,7 +70,9 @@ public final class ExcelDataParser implements DataParser<Map<String, String>>, E
         });
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public <T> List<T> read(Path file, ExcelParserOptions dialect,
             Function<? super DataRow, ? extends T> mapper,
@@ -75,32 +82,34 @@ public final class ExcelDataParser implements DataParser<Map<String, String>>, E
         Objects.requireNonNull(filter, "filter");
         return readSheet(file, dialect.sheetName(), dialect.sheetIndex(),
                 dialect.evaluateFormulas(), sheet -> {
-                    if (!sheet.hasRow(dialect.headerRowIndex())) {
-                        throw new ImportException("Header row " + dialect.headerRowIndex()
-                                + " does not exist in sheet " + sheet.name());
+            if (!sheet.hasRow(dialect.headerRowIndex())) {
+                throw new ImportException("Header row " + dialect.headerRowIndex()
+                        + " does not exist in sheet " + sheet.name());
+            }
+            var headers = readHeaders(sheet, dialect.headerRowIndex());
+            var records = new ArrayList<T>();
+            for (var rowIndex = dialect.firstDataRowIndex(); rowIndex <= sheet.lastRowIndex(); rowIndex++) {
+                var values = readRow(sheet, rowIndex, headers);
+                if (dialect.skipCompletelyBlankRows() && values.values().stream().allMatch(String::isBlank)) {
+                    continue;
+                }
+                try {
+                    T mapped = mapper.apply(new DataRow(rowIndex + 1L, headers, values));
+                    if (filter.test(mapped)) {
+                        records.add(mapped);
                     }
-                    var headers = readHeaders(sheet, dialect.headerRowIndex());
-                    var records = new ArrayList<T>();
-                    for (var rowIndex = dialect.firstDataRowIndex(); rowIndex <= sheet.lastRowIndex(); rowIndex++) {
-                        var values = readRow(sheet, rowIndex, headers);
-                        if (dialect.skipCompletelyBlankRows() && values.values().stream().allMatch(String::isBlank)) {
-                            continue;
-                        }
-                        try {
-                            T mapped = mapper.apply(new DataRow(rowIndex + 1L, headers, values));
-                            if (filter.test(mapped)) {
-                                records.add(mapped);
-                            }
-                        } catch (RuntimeException exception) {
-                            throw new ImportException("Unable to map Excel file " + file + ", sheet "
-                                    + sheet.name() + ", row " + (rowIndex + 1), exception);
-                        }
-                    }
-                    return Collections.unmodifiableList(records);
-                });
+                } catch (RuntimeException exception) {
+                    throw new ImportException("Unable to map Excel file " + file + ", sheet "
+                            + sheet.name() + ", row " + (rowIndex + 1), exception);
+                }
+            }
+            return Collections.unmodifiableList(records);
+        });
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public <T> T readSheet(Path file, String sheetName, int sheetIndex,
             boolean evaluateFormulas, SheetReader<T> reader) throws ImportException {
@@ -126,6 +135,7 @@ public final class ExcelDataParser implements DataParser<Map<String, String>>, E
 
     /**
      * Selects a worksheet by name or index.
+     *
      * @param workbook source workbook
      * @param sheetName requested name
      * @param sheetIndex fallback index
@@ -148,7 +158,9 @@ public final class ExcelDataParser implements DataParser<Map<String, String>>, E
     }
 
     /**
-     * Reads normalised headers using the existing blank and duplicate naming rules.
+     * Reads normalised headers using the existing blank and duplicate naming
+     * rules.
+     *
      * @param sheet worksheet
      * @param rowIndex header row index
      * @return ordered column names
@@ -172,6 +184,7 @@ public final class ExcelDataParser implements DataParser<Map<String, String>>, E
 
     /**
      * Reads formatted cell text for a tabular row.
+     *
      * @param sheet worksheet
      * @param rowIndex row index
      * @param headers ordered column names

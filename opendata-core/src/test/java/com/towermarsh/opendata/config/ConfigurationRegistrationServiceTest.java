@@ -29,8 +29,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * Exercises the setup retry backup boundary using actual AES files and
- * mocked read-only SQL snapshots.
+ * Exercises the setup retry backup boundary using actual AES files and mocked
+ * read-only SQL snapshots.
  *
  * @author Terry Curran
  * @since 4.5.0
@@ -42,8 +42,8 @@ class ConfigurationRegistrationServiceTest {
     Path directory;
 
     /**
-     * Verifies a setup retry publishes an authenticated initial snapshot
-     * before the caller can complete the bootstrap.
+     * Verifies a setup retry publishes an authenticated initial snapshot before
+     * the caller can complete the bootstrap.
      *
      * @throws Exception on fixture or backup failure
      */
@@ -55,7 +55,9 @@ class ConfigurationRegistrationServiceTest {
         var snapshot = snapshot(cipher, bootstrap);
         var messages = new ArrayList<String>();
         new ConfigurationRegistrationService(database(snapshot), loader, cipher).initialise(
-                bootstrap, List.of(), pending -> { throw new AssertionError("No DDL on a retry"); }, messages::add);
+                bootstrap, List.of(), pending -> {
+            throw new AssertionError("No DDL on a retry");
+        }, messages::add);
         assertTrue(loader.initialisationRequested());
         Path backup;
         try (var paths = Files.list(directory.resolve("backups"))) {
@@ -85,7 +87,10 @@ class ConfigurationRegistrationServiceTest {
         Files.writeString(directory.resolve("backups"), "not a directory");
         var service = new ConfigurationRegistrationService(database(snapshot), loader, cipher);
         assertThrows(IOException.class, () -> service.initialise(bootstrap, List.of(),
-                pending -> { throw new AssertionError("No DDL on a retry"); }, message -> { }));
+                pending -> {
+                    throw new AssertionError("No DDL on a retry");
+                }, message -> {
+                }));
         assertTrue(loader.initialisationRequested());
     }
 
@@ -129,7 +134,9 @@ class ConfigurationRegistrationServiceTest {
     }
 
     /**
-     * Produces a seeded snapshot using the actual catalogue and explicit AES key.
+     * Produces a seeded snapshot using the actual catalogue and explicit AES
+     * key.
+     *
      * @param cipher installation cipher
      * @param bootstrap installation connection
      * @return seeded installation fixture
@@ -142,6 +149,7 @@ class ConfigurationRegistrationServiceTest {
 
     /**
      * Creates a writable test bootstrap with the first-run marker.
+     *
      * @param cipher installation cipher
      * @return bootstrap loader
      * @throws IOException on fixture creation failure
@@ -153,6 +161,7 @@ class ConfigurationRegistrationServiceTest {
 
     /**
      * Creates an isolated AES key.
+     *
      * @return explicit cipher
      * @throws IOException on key creation failure
      */
@@ -161,7 +170,9 @@ class ConfigurationRegistrationServiceTest {
         return new AesConfigurationPasswordCipher(key);
     }
 
-    /** @return non-production bootstrap settings */
+    /**
+     * @return non-production bootstrap settings
+     */
     private static ApplicationBootstrapProperties bootstrap() {
         return new ApplicationBootstrapProperties("4.5.0", "jdbc:sqlserver://server;databaseName=OpenData",
                 "test-user", "test-password", true);

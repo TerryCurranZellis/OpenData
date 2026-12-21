@@ -19,7 +19,9 @@ import java.util.Objects;
  */
 final class ConfigurationMergePlanner {
 
-    /** Prevents instantiation of the pure merge utility. */
+    /**
+     * Prevents instantiation of the pure merge utility.
+     */
     private ConfigurationMergePlanner() {
     }
 
@@ -37,8 +39,8 @@ final class ConfigurationMergePlanner {
     }
 
     /**
-     * Plans known timeout migrations before adding absent properties. Does
-     * not advance configuration versions: ordered version migrations and
+     * Plans known timeout migrations before adding absent properties. Does not
+     * advance configuration versions: ordered version migrations and
      * persistence are separate operations.
      *
      * @param installed installed plugin properties
@@ -87,6 +89,7 @@ final class ConfigurationMergePlanner {
     /**
      * Rejects conflicting legacy aliases instead of silently choosing and
      * discarding a different customised value during a proposed migration.
+     *
      * @param installed raw installed plugin properties
      */
     private static void validateAliases(Map<String, String> installed) {
@@ -118,6 +121,7 @@ final class ConfigurationMergePlanner {
             }
         }
     }
+
     /**
      * Retains the strongest sensitivity flag across equivalent timeout keys.
      * Canonicalisation must never discard a legacy true declaration.

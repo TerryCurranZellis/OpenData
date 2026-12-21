@@ -29,7 +29,9 @@ class ConfigurationCommandTest {
 
     private final CommandLineArgumentsProcessor processor = new CommandLineArgumentsProcessor();
 
-    /** Checks all six commands remain distinct from plugin execution. */
+    /**
+     * Checks all six commands remain distinct from plugin execution.
+     */
     @Test
     void acceptsConfigurationCommands() {
         for (var command : PluginCommand.values()) {
@@ -37,9 +39,12 @@ class ConfigurationCommandTest {
                 continue;
             }
             var tokens = switch (command) {
-                case IMPORT_CONFIG -> new String[]{"--application", "--import-config", "--config-dir", "backup", "--confirm"};
-                case RESET_CONFIG -> new String[]{"--plugin", "ofgem", "--reset-config", "--confirm"};
-                default -> new String[]{"--application", "--plugin", "all", "--" + command.displayName()};
+                case IMPORT_CONFIG ->
+                    new String[]{"--application", "--import-config", "--config-dir", "backup", "--confirm"};
+                case RESET_CONFIG ->
+                    new String[]{"--plugin", "ofgem", "--reset-config", "--confirm"};
+                default ->
+                    new String[]{"--application", "--plugin", "all", "--" + command.displayName()};
             };
             var arguments = processor.parse(tokens);
             assertEquals(command, arguments.command());
@@ -49,7 +54,9 @@ class ConfigurationCommandTest {
         }
     }
 
-    /** Checks application-only, named and combined scopes. */
+    /**
+     * Checks application-only, named and combined scopes.
+     */
     @Test
     void resolvesExplicitConfigurationScope() {
         var application = processor.parse(new String[]{"--application", "--check-config"});
@@ -66,7 +73,9 @@ class ConfigurationCommandTest {
         assertTrue(combined.allPluginsRequested());
     }
 
-    /** Checks previews never turn into dry-run ETL requests. */
+    /**
+     * Checks previews never turn into dry-run ETL requests.
+     */
     @Test
     void acceptsPreviewsWithoutWriteConfirmation() {
         for (var command : List.of("sync-config", "reset-config", "import-config")) {
@@ -80,7 +89,9 @@ class ConfigurationCommandTest {
         }
     }
 
-    /** Checks explicit backup directory and quoted paths. */
+    /**
+     * Checks explicit backup directory and quoted paths.
+     */
     @Test
     void preservesConfigurationDirectory() {
         var arguments = processor.parse(new String[]{
@@ -91,7 +102,10 @@ class ConfigurationCommandTest {
         assertTrue(arguments.pluginFile().isEmpty());
     }
 
-    /** Checks conflicting operations and unsafe or incomplete requests fail parsing. */
+    /**
+     * Checks conflicting operations and unsafe or incomplete requests fail
+     * parsing.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsInvalidConfigurationCommands() {
@@ -121,7 +135,10 @@ class ConfigurationCommandTest {
         }
     }
 
-    /** Checks help documents every management command and its confirmation contract independently of line wrapping. */
+    /**
+     * Checks help documents every management command and its confirmation
+     * contract independently of line wrapping.
+     */
     @Test
     void documentsCurrentAvailability() {
         var output = new StringWriter();
@@ -141,21 +158,25 @@ class ConfigurationCommandTest {
 
     /**
      * Refuses an absent backup before any SQL connection is opened.
+     *
      * @param directory temporary test directory
      */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsMissingRestoreBackup(@TempDir Path directory) {
         var arguments = processor.parse(new String[]{"--application", "--import-config",
-                "--config-dir", directory.resolve("missing").toString(), "--dry-run"});
+            "--config-dir", directory.resolve("missing").toString(), "--dry-run"});
         assertThrows(java.io.IOException.class, () -> new OpenDataApplication().start(arguments, processor));
     }
-    /** Executes the application-only default export without SQL Server. */
+
+    /**
+     * Executes the application-only default export without SQL Server.
+     */
     @Test
     void exportsApplicationDefaults(@TempDir Path directory) throws Exception {
         var target = directory.resolve("defaults");
         var arguments = processor.parse(new String[]{"--application", "--export-defaults",
-                "--config-dir", target.toString()});
+            "--config-dir", target.toString()});
         assertEquals(ExecutionStatus.SUCCESS, new OpenDataApplication().start(arguments, processor));
         assertTrue(Files.isRegularFile(target.resolve("application.properties")));
         assertTrue(Files.isRegularFile(target.resolve("manifest.properties")));

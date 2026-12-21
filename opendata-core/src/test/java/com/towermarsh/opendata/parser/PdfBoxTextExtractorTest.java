@@ -24,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Verifies real PDF extraction independently of any provider statement format.
+ *
  * @author Terry Curran
  * @since 4.5.1
  * @version 4.5.1
@@ -32,7 +33,9 @@ class PdfBoxTextExtractorTest {
 
     private final PdfTextExtractorService extractor = new PdfBoxTextExtractor();
 
-    /** Verifies multiple pages, extraction order and document closure. */
+    /**
+     * Verifies multiple pages, extraction order and document closure.
+     */
     @Test
     void readsIndependentPages(@TempDir Path directory) throws IOException {
         var file = directory.resolve("generic.pdf");
@@ -46,7 +49,9 @@ class PdfBoxTextExtractorTest {
         Files.delete(file);
     }
 
-    /** Verifies a PDF with no text is not interpreted as a business record. */
+    /**
+     * Verifies a PDF with no text is not interpreted as a business record.
+     */
     @Test
     void returnsBlankTextForBlankPage(@TempDir Path directory) throws IOException {
         var file = directory.resolve("blank.pdf");
@@ -58,7 +63,9 @@ class PdfBoxTextExtractorTest {
         Files.delete(file);
     }
 
-    /** Verifies corrupt and missing inputs fail with checked I/O errors. */
+    /**
+     * Verifies corrupt and missing inputs fail with checked I/O errors.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsInvalidAndMissingFiles(@TempDir Path directory) throws IOException {
@@ -68,7 +75,9 @@ class PdfBoxTextExtractorTest {
         assertThrows(IOException.class, () -> extractor.extract(file));
     }
 
-    /** Verifies documents requiring a password are not silently accepted. */
+    /**
+     * Verifies documents requiring a password are not silently accepted.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsPasswordProtectedFile(@TempDir Path directory) throws IOException {
@@ -86,6 +95,7 @@ class PdfBoxTextExtractorTest {
 
     /**
      * Adds a synthetic text page without using provider or customer data.
+     *
      * @param document owning PDF document
      * @param text page text
      * @throws IOException if content cannot be written

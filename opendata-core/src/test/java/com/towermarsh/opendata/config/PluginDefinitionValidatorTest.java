@@ -27,13 +27,17 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Tests structural validation independently of provider configuration.
+ *
  * @author Terry Curran
  * @since 4.5.1
  * @version 4.5.1
  */
 class PluginDefinitionValidatorTest {
 
-    /** Checks case-independent endpoint uniqueness even in a Turkish default locale. */
+    /**
+     * Checks case-independent endpoint uniqueness even in a Turkish default
+     * locale.
+     */
     @Test
     @ResourceLock("java.util.Locale.default")
     void rejectsDuplicateEndpointsRegardlessOfLocale() {
@@ -49,7 +53,10 @@ class PluginDefinitionValidatorTest {
         }
     }
 
-    /** Checks credential lookup uses the same canonical case as configuration loading. */
+    /**
+     * Checks credential lookup uses the same canonical case as configuration
+     * loading.
+     */
     @Test
     @ResourceLock("java.util.Locale.default")
     void resolvesCredentialRegardlessOfLocale() {
@@ -66,7 +73,9 @@ class PluginDefinitionValidatorTest {
         }
     }
 
-    /** Ensures HTML discovery still requires its selection rules. */
+    /**
+     * Ensures HTML discovery still requires its selection rules.
+     */
     @Test
     void rejectsMissingDiscoveryRules() {
         var definition = definition(List.of(endpoint("source", Optional.empty(),
@@ -77,6 +86,7 @@ class PluginDefinitionValidatorTest {
 
     /**
      * Builds a minimal source endpoint without link-discovery rules.
+     *
      * @param name endpoint name
      * @param credential optional credential reference
      * @param strategy download strategy
@@ -88,7 +98,9 @@ class PluginDefinitionValidatorTest {
     }
 
     /**
-     * Builds a definition containing the supplied endpoint and credential fixtures.
+     * Builds a definition containing the supplied endpoint and credential
+     * fixtures.
+     *
      * @param endpoints endpoints to validate
      * @param credentials canonical credential lookup
      * @return definition fixture

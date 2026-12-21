@@ -36,32 +36,49 @@ public enum PluginCommand {
      * Display the stored configuration for one selected registered plugin.
      */
     DETAIL("detail"),
-    /** Export release configuration defaults. */
+    /**
+     * Export release configuration defaults.
+     */
     EXPORT_DEFAULTS("export-defaults"),
-    /** Export the selected installed configuration as a backup. */
+    /**
+     * Export the selected installed configuration as a backup.
+     */
     EXPORT_CONFIG("export-config"),
-    /** Restore selected configuration from a backup. */
+    /**
+     * Restore selected configuration from a backup.
+     */
     IMPORT_CONFIG("import-config"),
-    /** Compare installed configuration against the release catalogue. */
+    /**
+     * Compare installed configuration against the release catalogue.
+     */
     CHECK_CONFIG("check-config"),
-    /** Migrate and add missing configuration while retaining local values. */
+    /**
+     * Migrate and add missing configuration while retaining local values.
+     */
     SYNC_CONFIG("sync-config"),
-    /** Explicitly replace selected settings with release defaults. */
+    /**
+     * Explicitly replace selected settings with release defaults.
+     */
     RESET_CONFIG("reset-config");
 
     /**
-     * Identifies configuration management commands, separate from ETL and registration.
+     * Identifies configuration management commands, separate from ETL and
+     * registration.
+     *
      * @return true for an ADR-0070 command
      */
     public boolean configurationManagement() {
         return switch (this) {
-            case EXPORT_DEFAULTS, EXPORT_CONFIG, IMPORT_CONFIG, CHECK_CONFIG, SYNC_CONFIG, RESET_CONFIG -> true;
-            default -> false;
+            case EXPORT_DEFAULTS, EXPORT_CONFIG, IMPORT_CONFIG, CHECK_CONFIG, SYNC_CONFIG, RESET_CONFIG ->
+                true;
+            default ->
+                false;
         };
     }
 
     /**
      * Indicates whether the operation supports a no-write preview.
+     *
      * @return true for configuration mutation operations
      */
     public boolean configurationPreviewSupported() {

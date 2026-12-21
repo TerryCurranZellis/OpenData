@@ -34,7 +34,9 @@ class HttpRequestsTest {
     private static final HttpRetryPolicy POLICY = new HttpRetryPolicy(3, Duration.ZERO);
     private HttpServer server;
 
-    /** Stops the local server after each test. */
+    /**
+     * Stops the local server after each test.
+     */
     @AfterEach
     void stopServer() {
         if (server != null) {
@@ -42,7 +44,9 @@ class HttpRequestsTest {
         }
     }
 
-    /** Checks retries on temporary HTTP errors and successful recovery. */
+    /**
+     * Checks retries on temporary HTTP errors and successful recovery.
+     */
     @Test
     void recoversFromTemporaryStatus() throws Exception {
         var calls = new AtomicInteger();
@@ -68,7 +72,9 @@ class HttpRequestsTest {
         }
     }
 
-    /** Checks that permanent HTTP errors are not retried. */
+    /**
+     * Checks that permanent HTTP errors are not retried.
+     */
     @Test
     void doesNotRetryNotFound() throws Exception {
         var calls = new AtomicInteger();
@@ -86,7 +92,9 @@ class HttpRequestsTest {
         }
     }
 
-    /** Checks retry exhaustion and refusal to retry sooner than Retry-After. */
+    /**
+     * Checks retry exhaustion and refusal to retry sooner than Retry-After.
+     */
     @Test
     void honoursAttemptAndServerDelayBounds() throws Exception {
         var calls = new AtomicInteger();
@@ -111,7 +119,9 @@ class HttpRequestsTest {
         }
     }
 
-    /** Checks configurable ten-retry ceiling and explicit no-retry policy. */
+    /**
+     * Checks configurable ten-retry ceiling and explicit no-retry policy.
+     */
     @Test
     void respectsConfiguredRetryCount() throws Exception {
         var calls = new AtomicInteger();
@@ -135,7 +145,10 @@ class HttpRequestsTest {
         }
     }
 
-    /** Checks interruption prevents a request and preserves the cancellation signal. */
+    /**
+     * Checks interruption prevents a request and preserves the cancellation
+     * signal.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void preservesInterruptFlag() throws Exception {

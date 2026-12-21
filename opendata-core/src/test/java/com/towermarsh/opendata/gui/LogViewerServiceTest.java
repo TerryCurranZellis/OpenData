@@ -34,9 +34,11 @@ class LogViewerServiceTest {
     }
 
     /**
-     * Verifies that the implementation reads current open data log after flushing handlers.
+     * Verifies that the implementation reads current open data log after
+     * flushing handlers.
      *
-     * @throws Exception if reads current open data log after flushing handlers fails
+     * @throws Exception if reads current open data log after flushing handlers
+     * fails
      */
     @Test
     void readsCurrentOpenDataLogAfterFlushingHandlers() throws Exception {

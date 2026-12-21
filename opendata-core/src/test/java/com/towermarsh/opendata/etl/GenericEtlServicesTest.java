@@ -17,7 +17,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Exercises typed extraction and loading without a database. 
+/**
+ * Exercises typed extraction and loading without a database.
  *
  * @author Terry Curran
  * @since 4.3.0
@@ -32,8 +33,8 @@ class GenericEtlServicesTest {
      */
     @Test
     void extractsDifferentRecordType() throws Exception {
-        DataDownloader downloader = (source, destination) ->
-                new DataFile(destination, 1, LocalDateTime.now());
+        DataDownloader downloader = (source, destination)
+                -> new DataFile(destination, 1, LocalDateTime.now());
         DataParser<Integer> parser = file -> List.of(12, 34);
         var service = new ExtractService<>(downloader, parser);
 

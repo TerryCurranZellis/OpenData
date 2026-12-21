@@ -20,8 +20,8 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Core JSON dataset parser supporting typed documents, lists and dynamic values.
- * The configured mapper is shared safely across concurrent plugin runs.
+ * Core JSON dataset parser supporting typed documents, lists and dynamic
+ * values. The configured mapper is shared safely across concurrent plugin runs.
  *
  * @author Terry Curran
  * @version 4.5.1
@@ -30,34 +30,45 @@ public final class JsonDataParser implements DataParser<Map<String, String>>, Js
 
     private final ObjectMapper mapper = new ObjectMapper();
 
-    /** Creates a JSON parser using default mapping rules. */
+    /**
+     * Creates a JSON parser using default mapping rules.
+     */
     public JsonDataParser() {
         // Configure the mapper before any reads.
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public List<Map<String, String>> parse(Path file) throws ImportException {
         try {
-            return mapper.readValue(file.toFile(), new TypeReference<List<Map<String, String>>>() { });
+            return mapper.readValue(file.toFile(), new TypeReference<List<Map<String, String>>>() {
+            });
         } catch (IOException exception) {
             throw new ImportException("Unable to parse JSON file", exception);
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public <T> T readDocument(Path file, Class<T> type) throws IOException {
         return mapper.readValue(Objects.requireNonNull(file, "file").toFile(), type);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public <T> T readDocument(String json, Class<T> type) throws IOException {
         return mapper.readValue(json, type);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public <T> List<T> readList(Path file, Class<T> type) throws IOException {
         List<T> records = mapper.readValue(Objects.requireNonNull(file, "file").toFile(),
@@ -65,14 +76,18 @@ public final class JsonDataParser implements DataParser<Map<String, String>>, Js
         return immutableRecords(records);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public <T> List<T> readList(String json, Class<T> type) throws IOException {
         List<T> records = mapper.readValue(json, mapper.getTypeFactory().constructCollectionType(List.class, type));
         return immutableRecords(records);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public JsonValue readTree(String json) throws IOException {
         var node = mapper.readTree(json);
@@ -84,6 +99,7 @@ public final class JsonDataParser implements DataParser<Map<String, String>>, Js
 
     /**
      * Preserves array ordering and explicit null elements.
+     *
      * @param <T> element type
      * @param records parsed array
      * @return unmodifiable list
@@ -96,7 +112,9 @@ public final class JsonDataParser implements DataParser<Map<String, String>>, Js
         return Collections.unmodifiableList(records);
     }
 
-    /** Internal adapter; no mutable Jackson node is exposed. */
+    /**
+     * Internal adapter; no mutable Jackson node is exposed.
+     */
     private static final class JacksonValue implements JsonValue {
 
         private final JsonNode node;

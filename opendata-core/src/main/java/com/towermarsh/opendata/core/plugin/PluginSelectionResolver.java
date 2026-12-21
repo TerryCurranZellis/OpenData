@@ -12,7 +12,8 @@ import java.util.Locale;
 import java.util.Objects;
 
 /**
- * Resolves named plugins or every enabled plugin from the authoritative registry.
+ * Resolves named plugins or every enabled plugin from the authoritative
+ * registry.
  *
  * @author Terry Curran
  * @since 3.0.0

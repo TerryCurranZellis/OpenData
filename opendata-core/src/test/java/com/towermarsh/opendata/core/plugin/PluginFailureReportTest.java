@@ -15,7 +15,8 @@ import org.junit.jupiter.api.Test;
 class PluginFailureReportTest {
 
     /**
-     * Verifies that the implementation includes type cause chain and sql details.
+     * Verifies that the implementation includes type cause chain and sql
+     * details.
      */
     @Test
     void includesTypeCauseChainAndSqlDetails() {
@@ -41,7 +42,7 @@ class PluginFailureReportTest {
     void identifiesPipelineStep() {
         var failure = new RuntimeException("boom");
         failure.setStackTrace(new StackTraceElement[]{new StackTraceElement(
-                "com.towermarsh.opendata.plugin.octopus.load.OctopusLoad", "load", "OctopusLoad.java", 10)});
+            "com.towermarsh.opendata.plugin.octopus.load.OctopusLoad", "load", "OctopusLoad.java", 10)});
         assertTrue(PluginFailureReport.describe(failure).startsWith("Step: load"));
     }
 }

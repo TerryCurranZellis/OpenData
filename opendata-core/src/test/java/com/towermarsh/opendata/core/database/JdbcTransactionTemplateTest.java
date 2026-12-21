@@ -39,9 +39,11 @@ import org.mockito.InOrder;
 class JdbcTransactionTemplateTest {
 
     /**
-     * Verifies that the implementation commits successful work and restores auto commit.
+     * Verifies that the implementation commits successful work and restores
+     * auto commit.
      *
-     * @throws SQLException if commits successful work and restores auto commit fails
+     * @throws SQLException if commits successful work and restores auto commit
+     * fails
      */
     @Test
     void commitsSuccessfulWorkAndRestoresAutoCommit() throws SQLException {
@@ -88,8 +90,8 @@ class JdbcTransactionTemplateTest {
     }
 
     /**
-     * A failed cleanup aborts the unsafe session after a successful commit.
-     * It must not cause a second commit or a rollback of committed work.
+     * A failed cleanup aborts the unsafe session after a successful commit. It
+     * must not cause a second commit or a rollback of committed work.
      *
      * @throws SQLException if mock setup fails
      */
@@ -151,8 +153,8 @@ class JdbcTransactionTemplateTest {
     }
 
     /**
-     * Fatal errors still trigger rollback and are never replaced by a
-     * secondary failure during connection cleanup.
+     * Fatal errors still trigger rollback and are never replaced by a secondary
+     * failure during connection cleanup.
      *
      * @throws SQLException if mock setup fails
      */
@@ -180,9 +182,9 @@ class JdbcTransactionTemplateTest {
         verify(connection, never()).setAutoCommit(true);
     }
 
-
-
-    /** Ensures rollback errors do not replace the original failure. */
+    /**
+     * Ensures rollback errors do not replace the original failure.
+     */
     @Test
     void preservesPrimaryWhenRollbackThrowsUncheckedException() throws SQLException {
         var database = mock(DatabaseResourceManager.class);
@@ -205,7 +207,11 @@ class JdbcTransactionTemplateTest {
         verify(connection, never()).setAutoCommit(true);
         verify(connection).close();
     }
-    /** A caller-owned transaction retains manual-commit mode and does not close its handle. */
+
+    /**
+     * A caller-owned transaction retains manual-commit mode and does not close
+     * its handle.
+     */
     @Test
     void preservesManualCommitMode() throws Exception {
         var connection = mock(Connection.class);
@@ -218,7 +224,10 @@ class JdbcTransactionTemplateTest {
         verify(connection, never()).setTransactionIsolation(org.mockito.ArgumentMatchers.anyInt());
     }
 
-    /** The snapshot policy rejects a connection that already has auto-commit disabled. */
+    /**
+     * The snapshot policy rejects a connection that already has auto-commit
+     * disabled.
+     */
     @Test
     void freshTransactionRejectsManualCommitConnection() throws SQLException {
         var connection = mock(Connection.class);
@@ -235,7 +244,9 @@ class JdbcTransactionTemplateTest {
         verify(connection, never()).rollback();
     }
 
-    /** A backup I/O failure remains the original checked exception. */
+    /**
+     * A backup I/O failure remains the original checked exception.
+     */
     @Test
     void preservesCheckedBackupFailure() throws SQLException {
         var connection = mock(Connection.class);
@@ -250,7 +261,9 @@ class JdbcTransactionTemplateTest {
         verify(connection, never()).close();
     }
 
-    /** A commit failure is rolled back before restoration. */
+    /**
+     * A commit failure is rolled back before restoration.
+     */
     @Test
     void rollsBackCommitFailure() throws SQLException {
         var connection = mock(Connection.class);
@@ -266,7 +279,9 @@ class JdbcTransactionTemplateTest {
         verify(connection, never()).abort(org.mockito.ArgumentMatchers.any());
     }
 
-    /** A failed begin prevents work and requests connection termination. */
+    /**
+     * A failed begin prevents work and requests connection termination.
+     */
     @Test
     void abortsWhenBeginFails() throws SQLException {
         var connection = mock(Connection.class);
@@ -285,7 +300,9 @@ class JdbcTransactionTemplateTest {
         verify(connection, never()).setAutoCommit(true);
     }
 
-    /** A restoration failure after commit must not roll back committed work. */
+    /**
+     * A restoration failure after commit must not roll back committed work.
+     */
     @Test
     void abortsWhenRestorationFailsAfterCommit() throws SQLException {
         var connection = mock(Connection.class);
@@ -299,7 +316,10 @@ class JdbcTransactionTemplateTest {
         verify(connection, never()).rollback();
     }
 
-    /** Failed rollback and failed termination are both retained without resetting auto-commit. */
+    /**
+     * Failed rollback and failed termination are both retained without
+     * resetting auto-commit.
+     */
     @Test
     void preservesAbortFailureAsSuppressed() throws SQLException {
         var connection = mock(Connection.class);

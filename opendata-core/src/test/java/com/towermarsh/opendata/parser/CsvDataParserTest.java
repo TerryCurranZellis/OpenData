@@ -31,7 +31,8 @@ class CsvDataParserTest {
     @Test
     void parsesQuotedCommaAndMultilineField() throws Exception {
         Path file = tempDirectory.resolve("sample.csv");
-        Files.writeString(file, """
+        Files.writeString(file,
+                """
                 Name,Description,Value
                 Alpha,"Contains, a comma",10
                 Beta,"Line one

@@ -23,7 +23,8 @@ public final class ConfigurationSynchronisationPlan {
     private final List<String> report;
 
     /**
-     * Creates an internally validated plan bound to the captured database state.
+     * Creates an internally validated plan bound to the captured database
+     * state.
      *
      * @param expected original snapshot
      * @param applicationAdditions absent application defaults
@@ -41,6 +42,7 @@ public final class ConfigurationSynchronisationPlan {
 
     /**
      * Returns the safe key-only preview.
+     *
      * @return report lines
      */
     public List<String> report() {
@@ -49,6 +51,7 @@ public final class ConfigurationSynchronisationPlan {
 
     /**
      * Determines whether any selected configuration requires persistence.
+     *
      * @return true when changes are proposed
      */
     public boolean hasChanges() {
@@ -57,6 +60,7 @@ public final class ConfigurationSynchronisationPlan {
 
     /**
      * Supplies the original snapshot for locked conflict checking.
+     *
      * @return captured state
      */
     ConfigurationDatabaseSnapshot expected() {
@@ -65,6 +69,7 @@ public final class ConfigurationSynchronisationPlan {
 
     /**
      * Supplies validated missing application defaults.
+     *
      * @return additions
      */
     Map<String, String> applicationAdditions() {
@@ -73,6 +78,7 @@ public final class ConfigurationSynchronisationPlan {
 
     /**
      * Supplies validated changed plugin states.
+     *
      * @return changed states by id
      */
     Map<String, ConfigurationDatabaseSnapshot.PluginState> plugins() {

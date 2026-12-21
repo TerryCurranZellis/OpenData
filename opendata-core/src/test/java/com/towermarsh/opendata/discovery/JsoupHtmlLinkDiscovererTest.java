@@ -19,14 +19,17 @@ import org.junit.jupiter.api.Test;
 class JsoupHtmlLinkDiscovererTest {
 
     /**
-     * Verifies that the implementation discovers relative links and applies terms and extensions.
+     * Verifies that the implementation discovers relative links and applies
+     * terms and extensions.
      *
-     * @throws Exception if discovers relative links and applies terms and extensions fails
+     * @throws Exception if discovers relative links and applies terms and
+     * extensions fails
      */
     @Test
     void discoversRelativeLinksAndAppliesTermsAndExtensions() throws Exception {
         URI page = URI.create("https://example.test/data/index.html");
-        String html = """
+        String html
+                = """
                 <html><body>
                   <a href="files/price-cap-current.xlsx" title="Current cap">Price cap data</a>
                   <a href="files/price-cap-notes.pdf">Notes</a>
@@ -58,7 +61,8 @@ class JsoupHtmlLinkDiscovererTest {
     @Test
     void removesDuplicateTargets() throws Exception {
         URI page = URI.create("https://example.test/");
-        String html = """
+        String html
+                = """
                 <a href="/file.csv">First</a>
                 <a href="/file.csv">Second</a>
                 """;

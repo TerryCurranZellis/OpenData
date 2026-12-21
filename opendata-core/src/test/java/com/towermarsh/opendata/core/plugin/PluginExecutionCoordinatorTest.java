@@ -167,7 +167,7 @@ class PluginExecutionCoordinatorTest {
         var caller = new Thread(() -> {
             try {
                 coordinator.execute(List.of(plugin("slow")), 1, true);
-            } catch (Throwable exception) {
+            } catch (InterruptedException exception) {
                 failure.set(exception);
                 interruptedFlag.set(Thread.currentThread().isInterrupted());
             }

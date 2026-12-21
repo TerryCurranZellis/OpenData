@@ -29,7 +29,8 @@ class ExcelDataParserTest {
     Path tempDirectory;
 
     /**
-     * Verifies that the implementation parses named sheet and evaluates formula.
+     * Verifies that the implementation parses named sheet and evaluates
+     * formula.
      *
      * @throws Exception if parses named sheet and evaluates formula fails
      */
@@ -59,7 +60,8 @@ class ExcelDataParserTest {
     }
 
     /**
-     * Verifies that the implementation makes blank and duplicate headers usable.
+     * Verifies that the implementation makes blank and duplicate headers
+     * usable.
      *
      * @throws Exception if makes blank and duplicate headers usable fails
      */

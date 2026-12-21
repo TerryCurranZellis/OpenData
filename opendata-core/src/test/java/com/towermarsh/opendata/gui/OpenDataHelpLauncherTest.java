@@ -16,7 +16,9 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Tests compiled Windows Help resolution without starting a JavaFX toolkit.
+/**
+ * Tests compiled Windows Help resolution without starting a JavaFX toolkit.
+ *
  * @author Terry Curran
  * @version 4.4.0
  */
@@ -26,7 +28,8 @@ class OpenDataHelpLauncherTest {
     Path temporaryDirectory;
 
     /**
-     * Verifies that the implementation recognises windows names case insensitively.
+     * Verifies that the implementation recognises windows names case
+     * insensitively.
      */
     @Test
     void recognisesWindowsNamesCaseInsensitively() {
@@ -36,9 +39,11 @@ class OpenDataHelpLauncherTest {
     }
 
     /**
-     * Verifies that the implementation resolves packaged help directory before generated documentation.
+     * Verifies that the implementation resolves packaged help directory before
+     * generated documentation.
      *
-     * @throws IOException if resolves packaged help directory before generated documentation fails
+     * @throws IOException if resolves packaged help directory before generated
+     * documentation fails
      */
     @Test
     void resolvesPackagedHelpDirectoryBeforeGeneratedDocumentation() throws IOException {
@@ -61,9 +66,11 @@ class OpenDataHelpLauncherTest {
     }
 
     /**
-     * Verifies that the implementation resolves generated help for source tree execution.
+     * Verifies that the implementation resolves generated help for source tree
+     * execution.
      *
-     * @throws IOException if resolves generated help for source tree execution fails
+     * @throws IOException if resolves generated help for source tree execution
+     * fails
      */
     @Test
     void resolvesGeneratedHelpForSourceTreeExecution() throws IOException {
@@ -80,7 +87,9 @@ class OpenDataHelpLauncherTest {
                 OpenDataHelpLauncher.locateHelpFile(List.of(temporaryDirectory)).orElseThrow());
     }
 
-    /** Verifies the published CHM is found from a nested launcher module.
+    /**
+     * Verifies the published CHM is found from a nested launcher module.
+     *
      * @throws IOException if the test fixture cannot be created
      */
     @Test
@@ -99,7 +108,9 @@ class OpenDataHelpLauncherTest {
                 OpenDataHelpLauncher.locateHelpFile(List.of(launcher)).orElseThrow());
     }
 
-    /** Verifies installed Help takes precedence across candidate roots.
+    /**
+     * Verifies installed Help takes precedence across candidate roots.
+     *
      * @throws IOException if the test fixture cannot be created
      */
     @Test
@@ -118,7 +129,8 @@ class OpenDataHelpLauncherTest {
     }
 
     /**
-     * Verifies that the implementation returns empty when compiled help is absent.
+     * Verifies that the implementation returns empty when compiled help is
+     * absent.
      */
     @Test
     void returnsEmptyWhenCompiledHelpIsAbsent() {

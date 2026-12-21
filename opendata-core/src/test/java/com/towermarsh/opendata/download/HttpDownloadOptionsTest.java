@@ -12,11 +12,15 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Regression coverage for HttpDownloadOptions.
+ *
  * @author Terry Curran
  * @version 4.5.0
  */
 class HttpDownloadOptionsTest {
-    /** Checks stable default settings and rejection of invalid options. */
+
+    /**
+     * Checks stable default settings and rejection of invalid options.
+     */
     @Test
     void validatesOptions() {
         var options = HttpDownloadOptions.defaults();

@@ -17,7 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
  */
 class ConfigurationMergePlannerTest {
 
-    /** Existing values, including empty values, always win over defaults. */
+    /**
+     * Existing values, including empty values, always win over defaults.
+     */
     @Test
     void preservesInstalledApplicationValues() {
         var installed = Map.of("logging.file-count", "20", "logging.directory", "",

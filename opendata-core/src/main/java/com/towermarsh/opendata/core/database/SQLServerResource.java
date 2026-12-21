@@ -43,7 +43,7 @@ import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
 public final class SQLServerResource implements DatabaseResourceManager {
 
     private static final Logger LOGGER = Logger.getLogger(SQLServerResource.class.getName());
-    
+
     /**
      * pool settings
      */

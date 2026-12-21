@@ -23,12 +23,16 @@ import static org.mockito.Mockito.when;
 
 /**
  * Tests shared JDBC query scope with Core's existing Mockito dependency.
+ *
  * @author Terry Curran
  * @version 4.5.1
  */
 class JdbcQueriesTest {
 
-    /** Checks parameter binding, detached results and caller connection ownership. */
+    /**
+     * Checks parameter binding, detached results and caller connection
+     * ownership.
+     */
     @Test
     void bindsAndClosesQueryResources() throws SQLException {
         var connection = mock(Connection.class);
@@ -50,7 +54,9 @@ class JdbcQueriesTest {
         verify(connection, never()).close();
     }
 
-    /** Checks closure and preservation of the original read failure. */
+    /**
+     * Checks closure and preservation of the original read failure.
+     */
     @Test
     void closesResourcesWhenReadingFails() throws SQLException {
         var connection = mock(Connection.class);
@@ -60,15 +66,21 @@ class JdbcQueriesTest {
         when(statement.executeQuery()).thenReturn(results);
         var cause = new SQLException("read failure");
 
-        var failure = assertThrows(SQLException.class, () ->
-                JdbcQueries.query(connection, "SELECT 1", rows -> { throw cause; }));
+        var failure = assertThrows(SQLException.class, ()
+                -> JdbcQueries.query(connection, "SELECT 1", rows -> {
+                    throw cause;
+                }));
 
         assertSame(cause, failure);
         verify(results).close();
         verify(statement).close();
         verify(connection, never()).close();
     }
-    /** Verifies single updates return the driver count without owning the transaction. */
+
+    /**
+     * Verifies single updates return the driver count without owning the
+     * transaction.
+     */
     @Test
     void returnsUpdateCountAndClosesStatement() throws SQLException {
         var connection = mock(Connection.class);
@@ -84,7 +96,9 @@ class JdbcQueriesTest {
         verify(connection, never()).rollback();
     }
 
-    /** Verifies binder errors propagate without executing the update. */
+    /**
+     * Verifies binder errors propagate without executing the update.
+     */
     @Test
     void closesStatementWhenUpdateBindingFails() throws SQLException {
         var connection = mock(Connection.class);
@@ -101,7 +115,9 @@ class JdbcQueriesTest {
         verify(connection, never()).close();
     }
 
-    /** Verifies generated keys and caller-specific update validation. */
+    /**
+     * Verifies generated keys and caller-specific update validation.
+     */
     @Test
     void readsGeneratedKeyAfterCountValidation() throws SQLException {
         var connection = mock(Connection.class);
@@ -121,7 +137,9 @@ class JdbcQueriesTest {
         verify(connection, never()).commit();
     }
 
-    /** Verifies an unacceptable count prevents retrieval of generated keys. */
+    /**
+     * Verifies an unacceptable count prevents retrieval of generated keys.
+     */
     @Test
     void rejectsCountBeforeReadingKey() throws SQLException {
         var connection = mock(Connection.class);
@@ -132,13 +150,18 @@ class JdbcQueriesTest {
         var cause = new IllegalStateException("no row inserted");
         var failure = assertThrows(IllegalStateException.class,
                 () -> JdbcQueries.insertReturningKey(connection, sql,
-                        current -> current.setString(1, "value"), "test", count -> { throw cause; }));
+                        current -> current.setString(1, "value"), "test", count -> {
+                            throw cause;
+                        }));
         assertSame(cause, failure);
         verify(statement, never()).getGeneratedKeys();
         verify(statement).close();
     }
 
-    /** Verifies missing and SQL-null generated keys fail and release both resources. */
+    /**
+     * Verifies missing and SQL-null generated keys fail and release both
+     * resources.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsMissingAndNullKeys() throws SQLException {
@@ -151,9 +174,11 @@ class JdbcQueriesTest {
         when(keys.next()).thenReturn(false, true);
         when(keys.wasNull()).thenReturn(true);
         assertThrows(SQLException.class,
-                () -> JdbcQueries.insertReturningKey(connection, sql, current -> { }, "test"));
+                () -> JdbcQueries.insertReturningKey(connection, sql, current -> {
+                }, "test"));
         assertThrows(SQLException.class,
-                () -> JdbcQueries.insertReturningKey(connection, sql, current -> { }, "test"));
+                () -> JdbcQueries.insertReturningKey(connection, sql, current -> {
+                }, "test"));
         verify(keys, org.mockito.Mockito.times(2)).close();
         verify(statement, org.mockito.Mockito.times(2)).close();
         verify(connection, never()).close();

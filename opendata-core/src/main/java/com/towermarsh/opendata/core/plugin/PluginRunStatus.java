@@ -5,37 +5,36 @@
  */
 package com.towermarsh.opendata.core.plugin;
 
-/** Database and process status for one plugin task.  *
-* @author Terry Curran
-* @version 4.4.0
-*/
+/**
+ * Database and process status for one plugin task.
+ *
+ *
+ * @author Terry Curran
+ * @version 4.4.0
+ */
 public enum PluginRunStatus {
 
     /**
      * plugin is running
      */
     RUNNING("running"),
-
     /**
      * plugin has succeeded
      */
     SUCCESS("success"),
-
     /**
      * plugin is doing a dry run
      */
     DRY_RUN("dry run"),
-
     /**
      * plugin has failed
      */
     FAILED("failed"),
-
     /**
      * plugin was cancelled
      */
     CANCELLED("cancelled");
-    
+
     /**
      * friendly status name
      */
@@ -49,7 +48,8 @@ public enum PluginRunStatus {
     PluginRunStatus(String displayName) {
         this.displayName = displayName;
     }
-     /**
+
+    /**
      * Returns the human-readable status description.
      *
      * @return display name

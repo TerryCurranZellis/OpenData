@@ -22,7 +22,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 class ConfigurationEditServiceTest {
 
-    /** Only existing allowlisted values matching the displayed baseline are eligible. */
+    /**
+     * Only existing allowlisted values matching the displayed baseline are
+     * eligible.
+     */
     @Test
     void limitsEditableProperties() {
         var session = session();
@@ -35,7 +38,10 @@ class ConfigurationEditServiceTest {
         assertEquals("INTEGER", session.type("application", "logging.file-count"));
     }
 
-    /** Checks that only changed values are returned, without modifying the baseline. */
+    /**
+     * Checks that only changed values are returned, without modifying the
+     * baseline.
+     */
     @Test
     void validatesChangedValues() {
         var session = session();
@@ -46,7 +52,10 @@ class ConfigurationEditServiceTest {
                 Map.of("logging.file-count", "10")).isEmpty());
     }
 
-    /** Invalid formats, coupled pool sizes, missing keys and credential markers are rejected. */
+    /**
+     * Invalid formats, coupled pool sizes, missing keys and credential markers
+     * are rejected.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsInvalidOrProtectedChanges() {

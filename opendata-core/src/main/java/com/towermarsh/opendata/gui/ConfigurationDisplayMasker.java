@@ -13,8 +13,9 @@ import java.util.Objects;
 /**
  * Converts configuration maps into safe read-only GUI values.
  *
- * <p>Plugin property definitions can explicitly mark a value as sensitive with
- * a companion {@code .sensitive=true} property. Conventional secret-bearing
+ * <p>
+ * Plugin property definitions can explicitly mark a value as sensitive with a
+ * companion {@code .sensitive=true} property. Conventional secret-bearing
  * property names are also masked defensively.</p>
  *
  * @author Terry Curran
@@ -42,8 +43,8 @@ final class ConfigurationDisplayMasker {
         return source.entrySet().stream()
                 .sorted(Map.Entry.comparingByKey(String.CASE_INSENSITIVE_ORDER))
                 .map(entry -> new ConfigurationDisplayEntry(
-                entry.getKey(),
-                shouldMask(entry.getKey(), source)
+                        entry.getKey(),
+                        shouldMask(entry.getKey(), source)
                         ? MASKED_VALUE
                         : Objects.toString(entry.getValue(), "")))
                 .toList();

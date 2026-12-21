@@ -14,7 +14,9 @@ import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** Tests OpenData command-line parsing and validation.
+/**
+ * Tests OpenData command-line parsing and validation.
+ *
  * @author Terry Curran
  * @version 4.4.0
  */
@@ -23,7 +25,8 @@ class CommandLineArgumentsProcessorTest {
     private final CommandLineArgumentsProcessor processor = new CommandLineArgumentsProcessor();
 
     /**
-     * Verifies that the implementation accepts repeated and comma separated plugins in order.
+     * Verifies that the implementation accepts repeated and comma separated
+     * plugins in order.
      */
     @Test
     void acceptsRepeatedAndCommaSeparatedPluginsInOrder() {
@@ -60,7 +63,8 @@ class CommandLineArgumentsProcessorTest {
     }
 
     /**
-     * Verifies that the implementation accepts detail for exactly one named plugin.
+     * Verifies that the implementation accepts detail for exactly one named
+     * plugin.
      */
     @Test
     void acceptsDetailForExactlyOneNamedPlugin() {
@@ -72,7 +76,8 @@ class CommandLineArgumentsProcessorTest {
     }
 
     /**
-     * Verifies that the implementation rejects detail for all or multiple plugins.
+     * Verifies that the implementation rejects detail for all or multiple
+     * plugins.
      */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
@@ -81,12 +86,13 @@ class CommandLineArgumentsProcessorTest {
                 () -> processor.parse(new String[]{"--plugin", "all", "--detail"}));
         assertThrows(CommandLineProcessingException.class,
                 () -> processor.parse(new String[]{
-                    "--plugin", "ofgem", "--plugin", "octopus", "--detail"
-                }));
+            "--plugin", "ofgem", "--plugin", "octopus", "--detail"
+        }));
     }
 
     /**
-     * Verifies that the implementation rejects execute and run options with detail.
+     * Verifies that the implementation rejects execute and run options with
+     * detail.
      */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
@@ -126,7 +132,8 @@ class CommandLineArgumentsProcessorTest {
     }
 
     /**
-     * Verifies that the implementation rejects execute with administration operations.
+     * Verifies that the implementation rejects execute with administration
+     * operations.
      */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
@@ -138,7 +145,8 @@ class CommandLineArgumentsProcessorTest {
     }
 
     /**
-     * Verifies that the implementation accepts every administration operation with plugin selection.
+     * Verifies that the implementation accepts every administration operation
+     * with plugin selection.
      */
     @Test
     void acceptsEveryAdministrationOperationWithPluginSelection() {
@@ -174,7 +182,8 @@ class CommandLineArgumentsProcessorTest {
     }
 
     /**
-     * Verifies that the implementation accepts plugin definition file for one registration.
+     * Verifies that the implementation accepts plugin definition file for one
+     * registration.
      */
     @Test
     void acceptsPluginDefinitionFileForOneRegistration() {
@@ -213,7 +222,8 @@ class CommandLineArgumentsProcessorTest {
     }
 
     /**
-     * Verifies that the implementation accepts informational options without plugin selection.
+     * Verifies that the implementation accepts informational options without
+     * plugin selection.
      */
     @Test
     void acceptsInformationalOptionsWithoutPluginSelection() {
@@ -223,7 +233,8 @@ class CommandLineArgumentsProcessorTest {
     }
 
     /**
-     * Verifies that the implementation accepts gui options without plugin selection.
+     * Verifies that the implementation accepts gui options without plugin
+     * selection.
      */
     @Test
     void acceptsGuiOptionsWithoutPluginSelection() {
@@ -242,7 +253,8 @@ class CommandLineArgumentsProcessorTest {
     }
 
     /**
-     * Verifies that the implementation preserves quoted file path when launcher passes one argument.
+     * Verifies that the implementation preserves quoted file path when launcher
+     * passes one argument.
      */
     @Test
     void preservesQuotedFilePathWhenLauncherPassesOneArgument() {
@@ -254,18 +266,20 @@ class CommandLineArgumentsProcessorTest {
     }
 
     /**
-     * Verifies that the implementation rejects unterminated quoted launcher argument.
+     * Verifies that the implementation rejects unterminated quoted launcher
+     * argument.
      */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsUnterminatedQuotedLauncherArgument() {
         assertThrows(CommandLineProcessingException.class,
                 () -> processor.parse(new String[]{
-                    "--plugin example --register --file \"C:\\OpenData Files"}));
+            "--plugin example --register --file \"C:\\OpenData Files"}));
     }
 
     /**
-     * Verifies that the implementation rejects missing plugin for operational commands.
+     * Verifies that the implementation rejects missing plugin for operational
+     * commands.
      */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
@@ -287,20 +301,21 @@ class CommandLineArgumentsProcessorTest {
     }
 
     /**
-     * Verifies that the implementation rejects mutually exclusive administration operations.
+     * Verifies that the implementation rejects mutually exclusive
+     * administration operations.
      */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsMutuallyExclusiveAdministrationOperations() {
         assertThrows(CommandLineProcessingException.class,
                 () -> processor.parse(new String[]{
-                    "--plugin", "ofgem", "--register", "--unregister"}));
+            "--plugin", "ofgem", "--register", "--unregister"}));
         assertThrows(CommandLineProcessingException.class,
                 () -> processor.parse(new String[]{
-                    "--plugin", "ofgem", "--enable", "--disable"}));
+            "--plugin", "ofgem", "--enable", "--disable"}));
         assertThrows(CommandLineProcessingException.class,
                 () -> processor.parse(new String[]{
-                    "--plugin", "ofgem", "--detail", "--disable"}));
+            "--plugin", "ofgem", "--detail", "--disable"}));
     }
 
     /**
@@ -311,7 +326,7 @@ class CommandLineArgumentsProcessorTest {
     void rejectsDryRunWithAdministration() {
         assertThrows(CommandLineProcessingException.class,
                 () -> processor.parse(new String[]{
-                    "--plugin", "ofgem", "--register", "--dry-run"}));
+            "--plugin", "ofgem", "--register", "--dry-run"}));
     }
 
     /**
@@ -322,28 +337,29 @@ class CommandLineArgumentsProcessorTest {
     void rejectsInvalidFileCombinations() {
         assertThrows(CommandLineProcessingException.class,
                 () -> processor.parse(new String[]{
-                    "--plugin", "ofgem", "--execute", "--file", "ofgem.properties"}));
+            "--plugin", "ofgem", "--execute", "--file", "ofgem.properties"}));
         assertThrows(CommandLineProcessingException.class,
                 () -> processor.parse(new String[]{
-                    "--plugin", "all", "--register", "--file", "plugins.properties"}));
+            "--plugin", "all", "--register", "--file", "plugins.properties"}));
         assertThrows(CommandLineProcessingException.class,
                 () -> processor.parse(new String[]{
-                    "--plugin", "ofgem", "--plugin", "octopus", "--register",
-                    "--file", "plugins.properties"}));
+            "--plugin", "ofgem", "--plugin", "octopus", "--register",
+            "--file", "plugins.properties"}));
         assertThrows(CommandLineProcessingException.class,
                 () -> processor.parse(new String[]{
-                    "--plugin", "ofgem", "--detail", "--file", "ofgem.properties"}));
+            "--plugin", "ofgem", "--detail", "--file", "ofgem.properties"}));
     }
 
     /**
-     * Verifies that the implementation rejects duplicate and all combined plugin selections.
+     * Verifies that the implementation rejects duplicate and all combined
+     * plugin selections.
      */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsDuplicateAndAllCombinedPluginSelections() {
         assertThrows(CommandLineProcessingException.class,
                 () -> processor.parse(new String[]{
-                    "--plugin", "openmeteo", "--plugin", "openmeteo", "--execute"}));
+            "--plugin", "openmeteo", "--plugin", "openmeteo", "--execute"}));
         assertThrows(CommandLineProcessingException.class,
                 () -> processor.parse(new String[]{"--plugin", "all,openmeteo", "--execute"}));
     }
@@ -360,17 +376,18 @@ class CommandLineArgumentsProcessorTest {
             "--plugin", "ofgem", "--execute", "--parallelism", "64"}).parallelism().orElseThrow());
         assertThrows(CommandLineProcessingException.class,
                 () -> processor.parse(new String[]{
-                    "--plugin", "ofgem", "--execute", "--parallelism", "0"}));
+            "--plugin", "ofgem", "--execute", "--parallelism", "0"}));
         assertThrows(CommandLineProcessingException.class,
                 () -> processor.parse(new String[]{
-                    "--plugin", "ofgem", "--execute", "--parallelism", "65"}));
+            "--plugin", "ofgem", "--execute", "--parallelism", "65"}));
         assertThrows(CommandLineProcessingException.class,
                 () -> processor.parse(new String[]{
-                    "--plugin", "ofgem", "--execute", "--parallelism", "many"}));
+            "--plugin", "ofgem", "--execute", "--parallelism", "many"}));
     }
 
     /**
-     * Verifies that the implementation rejects informational and operational mixtures.
+     * Verifies that the implementation rejects informational and operational
+     * mixtures.
      */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")

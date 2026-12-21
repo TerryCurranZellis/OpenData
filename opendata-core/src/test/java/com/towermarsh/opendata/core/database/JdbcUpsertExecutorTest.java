@@ -28,9 +28,11 @@ import org.junit.jupiter.api.Test;
 class JdbcUpsertExecutorTest {
 
     /**
-     * Verifies that the implementation delegates record specific insert and update operations.
+     * Verifies that the implementation delegates record specific insert and
+     * update operations.
      *
-     * @throws SQLException if delegates record specific insert and update operations fails
+     * @throws SQLException if delegates record specific insert and update
+     * operations fails
      */
     @Test
     void delegatesRecordSpecificInsertAndUpdateOperations() throws SQLException {
@@ -75,8 +77,10 @@ class JdbcUpsertExecutorTest {
                 List.of("insert:new-electricity:run-1", "update:existing-gas:run-1"),
                 operations);
     }
+
     /**
-     * Confirms an adapter declared for a base record type handles subtype inputs.
+     * Confirms an adapter declared for a base record type handles subtype
+     * inputs.
      *
      * @throws SQLException when a mocked SQL operation fails
      */
@@ -86,17 +90,17 @@ class JdbcUpsertExecutorTest {
         var seen = new ArrayList<Integer>();
         JdbcUpsertAdapter<Number, String> adapter = new JdbcUpsertAdapter<>() {
             @Override
-            public boolean exists( Connection current, Number record, String context) {
+            public boolean exists(Connection current, Number record, String context) {
                 return record.intValue() == 2;
             }
 
             @Override
-            public void insert( Connection current, Number record, String context) {
+            public void insert(Connection current, Number record, String context) {
                 seen.add(record.intValue());
             }
 
             @Override
-            public void update( Connection current, Number record, String context) {
+            public void update(Connection current, Number record, String context) {
                 seen.add(record.intValue());
             }
         };

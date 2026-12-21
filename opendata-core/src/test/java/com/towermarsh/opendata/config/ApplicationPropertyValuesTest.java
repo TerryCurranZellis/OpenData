@@ -14,7 +14,9 @@ import java.time.Duration;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** Tests typed application-property access. @version 4.5.1
+/**
+ * Tests typed application-property access. @version 4.5.1
+ *
  * @author Terry Curran
  */
 class ApplicationPropertyValuesTest {
@@ -35,7 +37,8 @@ class ApplicationPropertyValuesTest {
     }
 
     /**
-     * Verifies that the implementation parses custom typed value with generic mapper.
+     * Verifies that the implementation parses custom typed value with generic
+     * mapper.
      */
     @Test
     void parsesCustomTypedValueWithGenericMapper() {
@@ -45,7 +48,8 @@ class ApplicationPropertyValuesTest {
     }
 
     /**
-     * Verifies that the implementation excludes raw property values from error messages.
+     * Verifies that the implementation excludes raw property values from error
+     * messages.
      */
     @Test
     void excludesRawPropertyValuesFromErrorMessages() {
@@ -66,7 +70,8 @@ class ApplicationPropertyValuesTest {
     }
 
     /**
-     * Verifies that the implementation allows blank optional defaults but requires named values.
+     * Verifies that the implementation allows blank optional defaults but
+     * requires named values.
      */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
@@ -75,7 +80,10 @@ class ApplicationPropertyValuesTest {
         assertEquals("", values.text("database.password", ""));
         assertThrows(ConfigurationException.class, () -> values.requiredText("database.url"));
     }
-    /** Preserves the application-specific Unicode blank and trim policies. */
+
+    /**
+     * Preserves the application-specific Unicode blank and trim policies.
+     */
     @Test
     void preservesBlankAndDefaultSemantics() {
         var values = new ApplicationPropertyValues(Map.of("blank", "\u2003", "nul", "\u0000"));

@@ -11,8 +11,8 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * Exports a consistent, encrypted backup of selected installed SQL scopes.
- * Does not modify the database, bootstrap file or key file.
+ * Exports a consistent, encrypted backup of selected installed SQL scopes. Does
+ * not modify the database, bootstrap file or key file.
  *
  * @author Terry Curran
  * @since 4.5.0

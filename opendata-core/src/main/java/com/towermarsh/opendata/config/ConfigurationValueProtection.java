@@ -18,7 +18,9 @@ import java.util.Objects;
  */
 public final class ConfigurationValueProtection {
 
-    /** Prevents instantiation of the static protection utility. */
+    /**
+     * Prevents instantiation of the static protection utility.
+     */
     private ConfigurationValueProtection() {
     }
 
@@ -27,7 +29,8 @@ public final class ConfigurationValueProtection {
      *
      * @param key flattened property key
      * @param values source property map
-     * @return true if the name, sensitivity declaration or contents require masking
+     * @return true if the name, sensitivity declaration or contents require
+     * masking
      */
     public static boolean shouldMask(String key, Map<String, String> values) {
         var name = Objects.requireNonNull(key, "key").trim().toLowerCase(Locale.ROOT);
@@ -56,7 +59,8 @@ public final class ConfigurationValueProtection {
     }
 
     /**
-     * Recognises supported encryption markers and common embedded credential patterns.
+     * Recognises supported encryption markers and common embedded credential
+     * patterns.
      *
      * @param value candidate configuration value, or null
      * @return true if a recognised credential marker is present

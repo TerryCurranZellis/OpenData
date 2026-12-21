@@ -22,9 +22,11 @@ import com.towermarsh.opendata.exception.DownloadException;
 class ConfiguredHtmlDiscoveryTest {
 
     /**
-     * Verifies that the implementation resolves relative workbook link using text and href patterns.
+     * Verifies that the implementation resolves relative workbook link using
+     * text and href patterns.
      *
-     * @throws DownloadException if resolves relative workbook link using text and href patterns fails
+     * @throws DownloadException if resolves relative workbook link using text
+     * and href patterns fails
      */
     @Test
     void resolvesRelativeWorkbookLinkUsingTextAndHrefPatterns() throws DownloadException {
@@ -72,7 +74,10 @@ class ConfiguredHtmlDiscoveryTest {
                         "<a href='file.csv'>CSV</a>",
                         definition));
     }
-    /** Verifies raw href matching, CSS filtering and first/last selection. */
+
+    /**
+     * Verifies raw href matching, CSS filtering and first/last selection.
+     */
     @Test
     void preservesConfiguredSelectionPolicy() throws DownloadException {
         var page = URI.create("https://example.org/publications/index.html");

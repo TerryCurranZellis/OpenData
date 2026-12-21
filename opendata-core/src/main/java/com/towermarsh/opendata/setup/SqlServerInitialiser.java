@@ -95,7 +95,7 @@ public final class SqlServerInitialiser {
      */
     public void installPluginSchemas(
             InitialisationRequest request,
-            List<PluginRegistration> plugins, 
+            List<PluginRegistration> plugins,
             Consumer<String> progress) {
         Objects.requireNonNull(request, "request");
         Objects.requireNonNull(plugins, "plugins");

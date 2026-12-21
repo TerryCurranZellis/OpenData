@@ -13,17 +13,20 @@ import javafx.stage.Stage;
 /**
  * Minimal JavaFX application used by the command-line {@code --about} route.
  *
- * <p>This removes the active dependency on the deprecated Swing About dialog
- * while keeping {@code --about} as a standalone command.</p>
+ * <p>
+ * This removes the active dependency on the deprecated Swing About dialog while
+ * keeping {@code --about} as a standalone command.</p>
  *
  * @author Terry Curran
  * @version 4.4.0
  */
 public final class OpenDataAboutApplication extends Application {
 
-    /** 
+    /**
      * Displays the JavaFX About dialog and terminates its JavaFX session.
-     * @param primaryStage */
+     *
+     * @param primaryStage
+     */
     @Override
     public void start(Stage primaryStage) {
         OpenDataInformationDialogs.showAbout(null, ApplicationInfo.current());

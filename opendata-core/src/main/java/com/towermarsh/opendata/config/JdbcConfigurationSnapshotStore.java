@@ -22,7 +22,8 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Transaction-scoped reads and guarded registration, synchronisation, editing and recovery persistence.
+ * Transaction-scoped reads and guarded registration, synchronisation, editing
+ * and recovery persistence.
  *
  * @author Terry Curran
  * @since 4.5.0
@@ -57,8 +58,8 @@ final class JdbcConfigurationSnapshotStore {
 
     /**
      * Inserts missing installation properties and new registry definitions
-     * under the same locks as synchronisation. Rejects intervening changes
-     * and any proposal that would modify an existing value or registration.
+     * under the same locks as synchronisation. Rejects intervening changes and
+     * any proposal that would modify an existing value or registration.
      *
      * @param expected original complete installation snapshot
      * @param proposed additive registration proposal
@@ -123,7 +124,8 @@ final class JdbcConfigurationSnapshotStore {
     /**
      * Applies the exact previewed synchronisation plan in one transaction.
      * Replans the locked state and verifies the pre-change backup before
-     * changing any rows. Unchanged properties and registry metadata remain intact.
+     * changing any rows. Unchanged properties and registry metadata remain
+     * intact.
      *
      * @param plan confirmed plan
      * @param backup verified pre-change backup directory
@@ -175,9 +177,12 @@ final class JdbcConfigurationSnapshotStore {
             }
             codec.verify(backup, current);
             var validated = switch (plan.operation()) {
-                case "restore" -> ConfigurationRecoveryPlanner.restore(current, plan.after(), cipher);
-                case "reset" -> ConfigurationRecoveryPlanner.reset(current);
-                default -> throw new ConfigurationException("Unsupported recovery operation.");
+                case "restore" ->
+                    ConfigurationRecoveryPlanner.restore(current, plan.after(), cipher);
+                case "reset" ->
+                    ConfigurationRecoveryPlanner.reset(current);
+                default ->
+                    throw new ConfigurationException("Unsupported recovery operation.");
             };
             if (!validated.after().equals(plan.after())) {
                 throw new ConfigurationException("Recovery plan changed since preview.");
@@ -216,12 +221,10 @@ final class JdbcConfigurationSnapshotStore {
         }
         try (var remove = connection.prepareStatement("""
                 DELETE FROM core.application_property WHERE property_key = ?
-                """);
-                var insert = connection.prepareStatement("""
+                """); var insert = connection.prepareStatement("""
                 INSERT INTO core.application_property (property_key, property_value, is_encrypted, updated_at)
                 VALUES (?, ?, ?, SYSUTCDATETIME())
-                """);
-                var update = connection.prepareStatement("""
+                """); var update = connection.prepareStatement("""
                 UPDATE core.application_property SET property_value = ?, is_encrypted = ?, updated_at = SYSUTCDATETIME()
                 WHERE property_key = ?
                 """)) {
@@ -249,8 +252,8 @@ final class JdbcConfigurationSnapshotStore {
     }
 
     /**
-     * Restores saved registry presentation metadata and enabled state after
-     * the property/version update. Implementation identity remains unchanged.
+     * Restores saved registry presentation metadata and enabled state after the
+     * property/version update. Implementation identity remains unchanged.
      *
      * @param connection locked transaction connection
      * @param descriptor validated saved registry metadata
@@ -273,6 +276,7 @@ final class JdbcConfigurationSnapshotStore {
 
     /**
      * Rejects unexpected affected row counts.
+     *
      * @param count affected rows
      * @throws SQLException unless exactly one row was affected
      */
@@ -346,7 +350,8 @@ final class JdbcConfigurationSnapshotStore {
 
     /**
      * Applies only the validated key-level differences and version change.
-     * Registry enabled status, display metadata and implementation are not updated.
+     * Registry enabled status, display metadata and implementation are not
+     * updated.
      *
      * @param connection locked transaction connection
      * @param before captured plugin state
@@ -358,8 +363,7 @@ final class JdbcConfigurationSnapshotStore {
         var id = before.descriptor().id();
         try (var remove = connection.prepareStatement("""
                 DELETE FROM core.plugin_property WHERE plugin_id = ? AND property_key = ?
-                """);
-                var update = connection.prepareStatement("""
+                """); var update = connection.prepareStatement("""
                 UPDATE core.plugin_property SET property_value = ?, updated_at = SYSUTCDATETIME()
                 WHERE plugin_id = ? AND property_key = ?
                 """)) {
@@ -478,7 +482,8 @@ final class JdbcConfigurationSnapshotStore {
     }
 
     /**
-     * Inserts absent application keys without changing existing encryption flags.
+     * Inserts absent application keys without changing existing encryption
+     * flags.
      *
      * @param connection transaction connection
      * @param additions validated release defaults
@@ -547,7 +552,9 @@ final class JdbcConfigurationSnapshotStore {
         }
     }
 
-    /** Transaction callback allowing checked database and backup I/O failures. */
+    /**
+     * Transaction callback allowing checked database and backup I/O failures.
+     */
     @FunctionalInterface
     private interface TransactionWork<T> {
 
@@ -561,17 +568,25 @@ final class JdbcConfigurationSnapshotStore {
          */
         T run(Connection connection) throws SQLException, IOException;
     }
+
     /**
      * One validated plugin-property addition for the shared batch binder.
+     *
      * @param pluginId registered plugin identifier
      * @param key property key
      * @param value property value
      */
-    private record PluginPropertyInsert(String pluginId, String key, String value) { }
+    private record PluginPropertyInsert(String pluginId, String key, String value) {
+
+    }
+
     /**
      * Detached database identity read before the locked property snapshot.
+     *
      * @param server server name
      * @param name database name
      */
-    private record DatabaseIdentity(String server, String name) { }
+    private record DatabaseIdentity(String server, String name) {
+
+    }
 }

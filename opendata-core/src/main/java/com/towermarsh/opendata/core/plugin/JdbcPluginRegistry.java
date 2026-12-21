@@ -22,9 +22,11 @@ import java.util.Optional;
 
 /**
  * Persistent SQL Server plugin registry and lifecycle administration service.
- * New registrations are persisted through the guarded configuration registration service.
+ * New registrations are persisted through the guarded configuration
+ * registration service.
  *
- * <p>Plugin metadata is stored in {@code core.plugin_registry}; complete
+ * <p>
+ * Plugin metadata is stored in {@code core.plugin_registry}; complete
  * definition properties are stored in {@code core.plugin_property}.</p>
  *
  * @author Terry Curran
@@ -175,7 +177,7 @@ public final class JdbcPluginRegistry implements PluginRegistry {
      * @param pluginId registered plugin id
      * @param enabled new enabled status
      */
-    public void setEnabled(String pluginId,boolean enabled) {
+    public void setEnabled(String pluginId, boolean enabled) {
         var id = normaliseId(pluginId);
         try (var connection = database.getConnection()) {
             inTransaction(connection, () -> {
@@ -275,6 +277,7 @@ public final class JdbcPluginRegistry implements PluginRegistry {
 
     @FunctionalInterface
     private interface SqlWork {
+
         /**
          * Executes the registry transaction work.
          *

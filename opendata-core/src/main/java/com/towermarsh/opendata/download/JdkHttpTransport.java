@@ -23,9 +23,9 @@ import java.time.Instant;
 import java.util.Objects;
 
 /**
- * Single JDK HTTP dataset transport implementation.
- * Retries are confined to HttpRequests.send; a started file transfer is not retried.
- * Each operation owns and closes its client and uses an isolated staging file.
+ * Single JDK HTTP dataset transport implementation. Retries are confined to
+ * HttpRequests.send; a started file transfer is not retried. Each operation
+ * owns and closes its client and uses an isolated staging file.
  *
  * @author Terry Curran
  * @since 4.5.1
@@ -33,14 +33,18 @@ import java.util.Objects;
  */
 public final class JdkHttpTransport implements HttpTransport {
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public HttpResponse<String> getText(HttpRequest request, HttpTransportOptions options,
             HttpResponse.BodyHandler<String> handler) throws IOException, InterruptedException {
         return getResponse(request, options, handler);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public HttpResponse<byte[]> getBytes(HttpRequest request, HttpTransportOptions options)
             throws IOException, InterruptedException {
@@ -58,7 +62,9 @@ public final class JdkHttpTransport implements HttpTransport {
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public ResolvedDownload download(HttpRequest request, HttpTransportOptions options,
             Path destination, boolean overwrite, long maximumBytes) throws IOException, InterruptedException {

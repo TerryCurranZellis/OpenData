@@ -20,7 +20,9 @@ import java.util.UUID;
  */
 final class ConfigurationMaintenance {
 
-    /** Prevents instantiation of the static utility. */
+    /**
+     * Prevents instantiation of the static utility.
+     */
     private ConfigurationMaintenance() {
     }
 
@@ -44,7 +46,8 @@ final class ConfigurationMaintenance {
     }
 
     /**
-     * Returns a unique automatic backup destination beside the deployment bootstrap.
+     * Returns a unique automatic backup destination beside the deployment
+     * bootstrap.
      *
      * @param bootstrapFile deployment bootstrap path
      * @param purpose internal operation label

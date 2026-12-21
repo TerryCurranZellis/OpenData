@@ -35,9 +35,11 @@ import org.junit.jupiter.api.Test;
 class JdbcBatchExecutorTest {
 
     /**
-     * Verifies that the implementation executes configured batch sizes and counts results.
+     * Verifies that the implementation executes configured batch sizes and
+     * counts results.
      *
-     * @throws Exception if executes configured batch sizes and counts results fails
+     * @throws Exception if executes configured batch sizes and counts results
+     * fails
      */
     @Test
     void executesConfiguredBatchSizesAndCountsResults() throws Exception {
@@ -60,6 +62,7 @@ class JdbcBatchExecutorTest {
         verify(statement, times(3)).addBatch();
         verify(statement, times(2)).executeBatch();
     }
+
     /**
      * A binder accepting a base type can process records of a subtype.
      *
@@ -72,8 +75,8 @@ class JdbcBatchExecutorTest {
         when(connection.prepareStatement("INSERT INTO numbers(value) VALUES (?)"))
                 .thenReturn(statement);
         when(statement.executeBatch()).thenReturn(new int[]{1, 1});
-        JdbcStatementBinder<Number> binder =
-                (current, number) -> current.setInt(1, number.intValue());
+        JdbcStatementBinder<Number> binder
+                = (current, number) -> current.setInt(1, number.intValue());
 
         var affected = JdbcBatchExecutor.execute(
                 connection, "INSERT INTO numbers(value) VALUES (?)",
@@ -177,7 +180,9 @@ class JdbcBatchExecutorTest {
                 (current, value) -> current.setString(1, value)));
     }
 
-    /** Verifies long totals preserve counts beyond the int range. */
+    /**
+     * Verifies long totals preserve counts beyond the int range.
+     */
     @Test
     void supportsLongCounts() throws SQLException {
         var connection = mock(Connection.class);
@@ -194,7 +199,10 @@ class JdbcBatchExecutorTest {
         verify(connection, never()).setAutoCommit(org.mockito.ArgumentMatchers.anyBoolean());
     }
 
-    /** Verifies zero and unknown counts without treating -1 as a successful count. */
+    /**
+     * Verifies zero and unknown counts without treating -1 as a successful
+     * count.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void validatesSentinelsAndZero() throws SQLException {
@@ -209,7 +217,9 @@ class JdbcBatchExecutorTest {
                 List.of("three"), 1, (current, value) -> current.setString(1, value)));
     }
 
-    /** Verifies incomplete results and original driver failure propagation. */
+    /**
+     * Verifies incomplete results and original driver failure propagation.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsIncompleteCountsAndPreservesDriverFailure() throws SQLException {
@@ -229,7 +239,10 @@ class JdbcBatchExecutorTest {
         verify(connection, never()).close();
     }
 
-    /** Verifies empty input does not execute a batch and binding failure closes the statement. */
+    /**
+     * Verifies empty input does not execute a batch and binding failure closes
+     * the statement.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void handlesEmptyInputAndBindingFailure() throws SQLException {
@@ -242,8 +255,8 @@ class JdbcBatchExecutorTest {
         var failure = new SQLException("binding failure");
         var error = assertThrows(SQLException.class, () -> JdbcBatchExecutor.execute(connection, sql,
                 List.of("one"), 2, (current, value) -> {
-                    throw failure;
-                }));
+            throw failure;
+        }));
         assertSame(failure, error);
         verify(statement, never()).executeBatch();
         verify(statement, times(2)).close();

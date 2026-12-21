@@ -103,7 +103,8 @@ final class OpenDataDialogs {
      * Opens a file chooser for one complete plugin definition.
      *
      * @param owner owning GUI window
-     * @param preferredDirectories directories used to choose a useful initial location
+     * @param preferredDirectories directories used to choose a useful initial
+     * location
      * @return selected file, or empty when cancelled
      */
     static Optional<Path> choosePluginDefinitionFile(
@@ -159,7 +160,7 @@ final class OpenDataDialogs {
      * @param dialog input dialog
      * @param owner input owner
      */
-    private static void initOwner(Dialog<?> dialog,Window owner) {
+    private static void initOwner(Dialog<?> dialog, Window owner) {
         if (owner != null) {
             dialog.initOwner(owner);
         }

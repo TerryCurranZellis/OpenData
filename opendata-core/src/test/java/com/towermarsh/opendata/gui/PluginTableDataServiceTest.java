@@ -34,9 +34,11 @@ import org.junit.jupiter.api.Test;
 class PluginTableDataServiceTest {
 
     /**
-     * Verifies that the implementation combines registry rows with latest run and leaves never run plugin blank.
+     * Verifies that the implementation combines registry rows with latest run
+     * and leaves never run plugin blank.
      *
-     * @throws Exception if combines registry rows with latest run and leaves never run plugin blank fails
+     * @throws Exception if combines registry rows with latest run and leaves
+     * never run plugin blank fails
      */
     @Test
     void combinesRegistryRowsWithLatestRunAndLeavesNeverRunPluginBlank() throws Exception {

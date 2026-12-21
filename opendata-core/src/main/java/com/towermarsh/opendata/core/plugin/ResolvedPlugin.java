@@ -14,12 +14,17 @@ import java.util.Objects;
  *
  * @param descriptor installed plugin descriptor
  * @param definition resolved plugin definition for the current execution
-  *
+ *
  * @author Terry Curran
  * @version 4.4.0
  */
-public record ResolvedPlugin(PluginDescriptor descriptor, PluginDefinition definition) {
-    /** Validates and normalises record components. */
+public record ResolvedPlugin(
+        PluginDescriptor descriptor,
+        PluginDefinition definition) {
+
+    /**
+     * Validates and normalises record components.
+     */
     public ResolvedPlugin {
         Objects.requireNonNull(descriptor, "descriptor");
         Objects.requireNonNull(definition, "definition");

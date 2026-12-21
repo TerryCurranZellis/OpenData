@@ -29,6 +29,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Verifies character encoding, relative URI resolution and response validation.
+ *
  * @author Terry Curran
  * @since 4.5.1
  * @version 4.5.1
@@ -54,7 +55,9 @@ class HtmlDiscoveryNetworkTest {
         }
     }
 
-    /** Verifies the final response URI and HTML-declared encoding are honoured. */
+    /**
+     * Verifies the final response URI and HTML-declared encoding are honoured.
+     */
     @Test
     void discoversRedirectedPageWithMetaCharset() throws Exception {
         server.createContext("/start", exchange -> {
@@ -74,7 +77,9 @@ class HtmlDiscoveryNetworkTest {
         assertEquals(page, links.get(0).pageUri());
     }
 
-    /** Verifies explicit HTTP charset is used for link text. */
+    /**
+     * Verifies explicit HTTP charset is used for link text.
+     */
     @Test
     void discoversHttpCharset() throws Exception {
         serve("/charset", "text/html; charset=ISO-8859-1", "<a href='/data.csv'>Café</a>");
@@ -82,7 +87,9 @@ class HtmlDiscoveryNetworkTest {
         assertEquals("Café", links.get(0).linkText());
     }
 
-    /** Verifies non-HTML responses fail without creating a dataset. */
+    /**
+     * Verifies non-HTML responses fail without creating a dataset.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsBinaryPublication() {

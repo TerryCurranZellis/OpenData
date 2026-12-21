@@ -16,7 +16,9 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Tests external plugin definition registration sources.
+/**
+ * Tests external plugin definition registration sources.
+ *
  * @author Terry Curran
  * @version 4.5.0
  */
@@ -26,9 +28,11 @@ class PropertiesFileConfigurationPropertiesSourceTest {
     Path temporaryDirectory;
 
     /**
-     * Verifies that the implementation external plugin file uses packaged plugin definition format.
+     * Verifies that the implementation external plugin file uses packaged
+     * plugin definition format.
      *
-     * @throws Exception if external plugin file uses packaged plugin definition format fails
+     * @throws Exception if external plugin file uses packaged plugin definition
+     * format fails
      */
     @Test
     void externalPluginFileUsesPackagedPluginDefinitionFormat() throws Exception {
@@ -58,9 +62,11 @@ class PropertiesFileConfigurationPropertiesSourceTest {
     }
 
     /**
-     * Verifies that the implementation external plugin file must match requested plugin id.
+     * Verifies that the implementation external plugin file must match
+     * requested plugin id.
      *
-     * @throws Exception if external plugin file must match requested plugin id fails
+     * @throws Exception if external plugin file must match requested plugin id
+     * fails
      */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
@@ -80,7 +86,8 @@ class PropertiesFileConfigurationPropertiesSourceTest {
     }
 
     /**
-     * Verifies that the implementation missing external plugin file is rejected.
+     * Verifies that the implementation missing external plugin file is
+     * rejected.
      */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")

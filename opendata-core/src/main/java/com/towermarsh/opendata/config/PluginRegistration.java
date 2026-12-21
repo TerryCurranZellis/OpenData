@@ -22,11 +22,14 @@ public record PluginRegistration(
         PluginDescriptor descriptor,
         Map<String, String> properties) {
 
-    /** Validates and copies components. */
+    /**
+     * Validates and copies components.
+     */
     public PluginRegistration {
         descriptor = Objects.requireNonNull(descriptor, "descriptor");
         properties = Map.copyOf(Objects.requireNonNull(properties, "properties"));
     }
+
     /**
      * Prevents accidental diagnostic logging of raw configuration values.
      *

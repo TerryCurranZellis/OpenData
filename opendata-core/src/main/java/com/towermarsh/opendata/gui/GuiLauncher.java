@@ -10,7 +10,8 @@ import java.util.Objects;
 /**
  * Launches the OpenData JavaFX desktop application.
  *
- * <p>The launcher provides a small boundary between the application entry point
+ * <p>
+ * The launcher provides a small boundary between the application entry point
  * and JavaFX. {@link javafx.application.Application#launch(Class, String...)}
  * does not return until the JavaFX application has stopped, so resources owned
  * by {@code OpenData.main} remain available for the complete lifetime of the

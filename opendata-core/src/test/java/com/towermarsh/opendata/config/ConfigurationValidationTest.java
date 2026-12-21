@@ -22,7 +22,9 @@ import org.junit.jupiter.api.Test;
  */
 class ConfigurationValidationTest {
 
-    /** Verifies shared text validation retains exception messages and causes. */
+    /**
+     * Verifies shared text validation retains exception messages and causes.
+     */
     @Test
     void preservesConfigurationErrors() {
         var bootstrap = assertThrows(ConfigurationException.class,
@@ -36,7 +38,9 @@ class ConfigurationValidationTest {
         assertInstanceOf(IllegalArgumentException.class, pool.getCause());
     }
 
-    /** Verifies application blank properties default while malformed ones fail. */
+    /**
+     * Verifies application blank properties default while malformed ones fail.
+     */
     @Test
     void preservesApplicationPropertyDefaults() {
         var values = new ApplicationPropertyValues(Map.of("blank", " ", "invalid", "unknown"));

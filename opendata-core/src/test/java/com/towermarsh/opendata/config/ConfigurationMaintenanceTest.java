@@ -33,7 +33,10 @@ class ConfigurationMaintenanceTest {
     @TempDir
     Path directory;
 
-    /** Automatic destinations are unique, adjacent to the bootstrap and not created eagerly. */
+    /**
+     * Automatic destinations are unique, adjacent to the bootstrap and not
+     * created eagerly.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void allocatesUniqueBackupDestinations() {
@@ -51,6 +54,7 @@ class ConfigurationMaintenanceTest {
     /**
      * External-only installations may list an empty catalogue, while explicit
      * named lookup and a strict registry still reject missing definitions.
+     *
      * @throws Exception on class loader close failure
      */
     @Test
@@ -65,7 +69,10 @@ class ConfigurationMaintenanceTest {
         }
     }
 
-    /** Diagnostic representations must never disclose passwords or connection details. */
+    /**
+     * Diagnostic representations must never disclose passwords or connection
+     * details.
+     */
     @Test
     void redactsCredentialBearingRecords() {
         var bootstrap = new ApplicationBootstrapProperties("4.5.0",
@@ -77,7 +84,10 @@ class ConfigurationMaintenanceTest {
         assertFalse(request.toString().contains("private-"));
     }
 
-    /** Shared masking handles declared sensitivity and common credential markers. */
+    /**
+     * Shared masking handles declared sensitivity and common credential
+     * markers.
+     */
     @Test
     void protectsDiagnosticValues() {
         var properties = Map.of("property.custom.value", "private-value",

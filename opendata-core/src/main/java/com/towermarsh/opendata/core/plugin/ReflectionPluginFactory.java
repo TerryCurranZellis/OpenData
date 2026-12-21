@@ -45,8 +45,8 @@ public class ReflectionPluginFactory implements PluginFactory {
     }
 
     /**
-     * Creates the plugin using its configuration-aware constructor when available,
-     * otherwise falling back to the public no-argument constructor.
+     * Creates the plugin using its configuration-aware constructor when
+     * available, otherwise falling back to the public no-argument constructor.
      *
      * @param implementation plugin implementation class
      * @param definition resolved plugin configuration

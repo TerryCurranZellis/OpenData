@@ -22,7 +22,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 class ConfigurationRecoveryPlannerTest {
 
-    /** Restores exact saved values, flags, and absent/present distinctions. */
+    /**
+     * Restores exact saved values, flags, and absent/present distinctions.
+     */
     @Test
     void restoresSavedApplication() {
         var current = snapshot("20");
@@ -39,7 +41,10 @@ class ConfigurationRecoveryPlannerTest {
         assertFalse(ConfigurationRecoveryPlanner.restore(saved, saved, new AesConfigurationPasswordCipher()).hasChanges());
     }
 
-    /** Rejects unrelated databases, missing scopes, and database routing changes. */
+    /**
+     * Rejects unrelated databases, missing scopes, and database routing
+     * changes.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void refusesIncompatibleBackup() {
@@ -56,7 +61,10 @@ class ConfigurationRecoveryPlannerTest {
         assertThrows(ConfigurationException.class, () -> ConfigurationRecoveryPlanner.restore(current, redirected, cipher));
     }
 
-    /** Resets supported installed operational values, not unknown keys or credentials. */
+    /**
+     * Resets supported installed operational values, not unknown keys or
+     * credentials.
+     */
     @Test
     void resetsOperationalValuesOnly() {
         var current = snapshot("20");
@@ -73,6 +81,7 @@ class ConfigurationRecoveryPlannerTest {
 
     /**
      * Creates a representative installed application snapshot.
+     *
      * @param count log file count
      * @return snapshot
      */
@@ -90,6 +99,7 @@ class ConfigurationRecoveryPlannerTest {
 
     /**
      * Creates a non-encrypted test property.
+     *
      * @param value raw value
      * @return stored property
      */

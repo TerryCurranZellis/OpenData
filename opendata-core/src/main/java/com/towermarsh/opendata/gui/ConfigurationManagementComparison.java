@@ -12,8 +12,8 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * Builds safe display rows for the installed/release catalogue comparison.
- * Raw key differences are intentionally not interpreted as migration actions.
+ * Builds safe display rows for the installed/release catalogue comparison. Raw
+ * key differences are intentionally not interpreted as migration actions.
  *
  * @author Terry Curran
  * @since 4.5.0
@@ -29,7 +29,9 @@ final class ConfigurationManagementComparison {
             "execution.max-parallel-plugins", "execution.shutdown-timeout-seconds",
             "logging.directory", "logging.file-limit-bytes", "logging.file-count", "logging.append");
 
-    /** Prevents instantiation of the static comparison utility. */
+    /**
+     * Prevents instantiation of the static comparison utility.
+     */
     private ConfigurationManagementComparison() {
     }
 
@@ -68,6 +70,7 @@ final class ConfigurationManagementComparison {
 
     /**
      * Identifies property metadata shown in the associated value row.
+     *
      * @param key flattened key
      * @return true for type, description or sensitivity metadata
      */
@@ -78,6 +81,7 @@ final class ConfigurationManagementComparison {
 
     /**
      * Builds a masked comparison row for a single key.
+     *
      * @param key property key
      * @param current installed properties
      * @param defaults release properties
@@ -92,7 +96,7 @@ final class ConfigurationManagementComparison {
         var protectedValue = encrypted || protectedValue(key, current, defaults, application);
         var status = !present ? "Catalogue only" : !available ? "Installed only"
                 : protectedValue ? "Protected" : Objects.equals(current.get(key), defaults.get(key))
-                ? "Default" : "Customised";
+                        ? "Default" : "Customised";
         var prefix = key.endsWith(".value") ? key.substring(0, key.length() - 6) : "";
         var type = prefix.isEmpty() ? "" : defaults.getOrDefault(prefix + ".type",
                 current.getOrDefault(prefix + ".type", ""));
@@ -108,6 +112,7 @@ final class ConfigurationManagementComparison {
 
     /**
      * Formats a present or absent property without disclosing protected data.
+     *
      * @param values source map
      * @param key property key
      * @param protectedValue whether the value must be masked
@@ -123,6 +128,7 @@ final class ConfigurationManagementComparison {
 
     /**
      * Determines whether either source requires masking.
+     *
      * @param key property key
      * @param current installed properties
      * @param defaults release properties
@@ -143,7 +149,7 @@ final class ConfigurationManagementComparison {
         // Unknown externally supplied values are not exposed by default.
         return !defaults.containsKey(key) && !(name.startsWith("property.")
                 && name.endsWith(".value") && "false".equalsIgnoreCase(
-                        current.get(name.substring(0, name.length() - 6) + ".sensitive")));
+                current.get(name.substring(0, name.length() - 6) + ".sensitive")));
     }
 
 }

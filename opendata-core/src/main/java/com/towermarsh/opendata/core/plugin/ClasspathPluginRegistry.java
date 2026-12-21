@@ -25,9 +25,10 @@ import java.util.Properties;
  * Packaged plugin catalogue backed by an explicit classpath index.
  *
  * <p>
- * The consolidated provider module contributes one {@code config/plugins/index.properties}
- * resource containing six plugin IDs. Additional catalogue resources may still
- * be loaded from the classpath; no packaged directory scanning is required.</p>
+ * The consolidated provider module contributes one
+ * {@code config/plugins/index.properties} resource containing six plugin IDs.
+ * Additional catalogue resources may still be loaded from the classpath; no
+ * packaged directory scanning is required.</p>
  *
  * @author Terry Curran
  * @since 2.0.0
@@ -103,7 +104,7 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
     public PluginDescriptor requireEnabled(String pluginId) {
         var descriptor = find(pluginId)
                 .orElseThrow(() -> new PluginRegistryException(
-                "Packaged plugin definition was not found: " + pluginId));
+                        "Packaged plugin definition was not found: " + pluginId));
 
         if (!descriptor.enabled()) {
             throw new PluginRegistryException(
@@ -291,7 +292,7 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
 
         return DataValues.trimmedNonEmpty(properties.getProperty(key))
                 .orElseThrow(() -> new PluginRegistryException(
-                "Required registry property is missing: " + key));
+                        "Required registry property is missing: " + key));
     }
 
     /**

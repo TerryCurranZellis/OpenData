@@ -26,9 +26,11 @@ class PluginConfigurationDirectoryScannerTest {
     Path temporaryDirectory;
 
     /**
-     * Verifies that the implementation finds properties and ignores index and other files.
+     * Verifies that the implementation finds properties and ignores index and
+     * other files.
      *
-     * @throws IOException if finds properties and ignores index and other files fails
+     * @throws IOException if finds properties and ignores index and other files
+     * fails
      */
     @Test
     void findsPropertiesAndIgnoresIndexAndOtherFiles() throws IOException {
@@ -49,7 +51,8 @@ class PluginConfigurationDirectoryScannerTest {
     }
 
     /**
-     * Verifies that the implementation missing directories produce empty result.
+     * Verifies that the implementation missing directories produce empty
+     * result.
      */
     @Test
     void missingDirectoriesProduceEmptyResult() {

@@ -23,7 +23,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-/** Tests persistent plugin registry reads and status changes.
+/**
+ * Tests persistent plugin registry reads and status changes.
+ *
  * @author Terry Curran
  * @version 4.5.0
  */
@@ -82,7 +84,8 @@ class JdbcPluginRegistryTest {
     }
 
     /**
-     * Verifies that the implementation unregister removes properties and registry row.
+     * Verifies that the implementation unregister removes properties and
+     * registry row.
      *
      * @throws Exception if unregister removes properties and registry row fails
      */
@@ -124,7 +127,8 @@ class JdbcPluginRegistryTest {
     }
 
     /**
-     * Verifies that the implementation rejects status change for unknown plugin.
+     * Verifies that the implementation rejects status change for unknown
+     * plugin.
      *
      * @throws Exception if rejects status change for unknown plugin fails
      */

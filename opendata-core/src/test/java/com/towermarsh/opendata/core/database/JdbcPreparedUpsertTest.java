@@ -33,7 +33,8 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * Verifies prepared update-then-insert, transaction cleanup and dry-run isolation.
+ * Verifies prepared update-then-insert, transaction cleanup and dry-run
+ * isolation.
  *
  * @author Terry Curran
  * @since 4.4.0
@@ -145,14 +146,15 @@ class JdbcPreparedUpsertTest {
     }
 
     /**
-     * Runs two test records using a real run context and caller-provided binders.
+     * Runs two test records using a real run context and caller-provided
+     * binders.
      *
      * @param database mock database resource manager
      * @param dryRun dry-run flag
      * @return observed load metrics
      * @throws SQLException when JDBC work fails
      */
-    private static PluginMetrics run( DatabaseResourceManager database, boolean dryRun) throws SQLException {
+    private static PluginMetrics run(DatabaseResourceManager database, boolean dryRun) throws SQLException {
         var descriptor = new PluginDescriptor("test", "Test", "", "example.Test", true, 1);
         var definition = new PluginDefinition("test", "Test", "", "example.Test", true, 1,
                 "test", List.of(), Map.of(), Map.of());

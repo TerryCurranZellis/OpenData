@@ -22,7 +22,8 @@ import org.junit.jupiter.api.Test;
 class ConfigurationDisplayMaskerTest {
 
     /**
-     * Verifies that the implementation masks value when plugin definition marks property sensitive.
+     * Verifies that the implementation masks value when plugin definition marks
+     * property sensitive.
      */
     @Test
     void masksValueWhenPluginDefinitionMarksPropertySensitive() {
@@ -39,7 +40,8 @@ class ConfigurationDisplayMaskerTest {
     }
 
     /**
-     * Verifies that the implementation masks conventional secret property names but not ordinary key names.
+     * Verifies that the implementation masks conventional secret property names
+     * but not ordinary key names.
      */
     @Test
     void masksConventionalSecretPropertyNamesButNotOrdinaryKeyNames() {
@@ -54,7 +56,10 @@ class ConfigurationDisplayMaskerTest {
                 "property.location-key.value", values));
     }
 
-    /** Masks embedded credentials, ciphertext and account-specific values in details. */
+    /**
+     * Masks embedded credentials, ciphertext and account-specific values in
+     * details.
+     */
     @Test
     void masksRecognisedSecretsInDetails() {
         var rows = ConfigurationDisplayMasker.entries(Map.of(

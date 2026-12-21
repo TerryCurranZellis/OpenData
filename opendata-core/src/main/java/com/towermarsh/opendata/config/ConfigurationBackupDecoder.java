@@ -10,8 +10,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Decodes the authenticated format-one snapshot. Rejects missing, ambiguous
- * or unrecognised fields rather than silently restoring incomplete data.
+ * Decodes the authenticated format-one snapshot. Rejects missing, ambiguous or
+ * unrecognised fields rather than silently restoring incomplete data.
  *
  * @author Terry Curran
  * @since 4.5.0
@@ -19,14 +19,17 @@ import java.util.Map;
  */
 final class ConfigurationBackupDecoder {
 
-    /** Prevents instantiation. */
+    /**
+     * Prevents instantiation.
+     */
     private ConfigurationBackupDecoder() {
     }
 
     /**
      * Reconstructs a lossless snapshot and checks its canonical representation.
      *
-     * @param payload authenticated snapshot properties without envelope metadata
+     * @param payload authenticated snapshot properties without envelope
+     * metadata
      * @return decoded snapshot
      */
     static ConfigurationDatabaseSnapshot decode(Map<String, String> payload) {
@@ -92,6 +95,7 @@ final class ConfigurationBackupDecoder {
 
     /**
      * Obtains a mandatory field, allowing an explicit empty value.
+     *
      * @param payload authenticated properties
      * @param key required field
      * @return stored value
@@ -106,19 +110,25 @@ final class ConfigurationBackupDecoder {
 
     /**
      * Decodes a canonical Boolean without treating malformed values as false.
+     *
      * @param payload authenticated properties
      * @param key required Boolean field
      * @return decoded Boolean
      */
     private static boolean bool(Map<String, String> payload, String key) {
         return switch (required(payload, key)) {
-            case "true" -> true;
-            case "false" -> false;
-            default -> throw invalid();
+            case "true" ->
+                true;
+            case "false" ->
+                false;
+            default ->
+                throw invalid();
         };
     }
 
-    /** @return safe format exception without payload contents */
+    /**
+     * @return safe format exception without payload contents
+     */
     private static ConfigurationException invalid() {
         return new ConfigurationException("Invalid or incomplete authenticated configuration backup.");
     }

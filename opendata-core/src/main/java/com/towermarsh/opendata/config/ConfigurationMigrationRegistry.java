@@ -18,12 +18,15 @@ import java.util.Map;
  */
 final class ConfigurationMigrationRegistry {
 
-    /** Prevents instantiation of this static registry. */
+    /**
+     * Prevents instantiation of this static registry.
+     */
     private ConfigurationMigrationRegistry() {
     }
 
     /**
-     * Checks the complete ordered migration path from installed to release version.
+     * Checks the complete ordered migration path from installed to release
+     * version.
      *
      * @param id plugin identifier
      * @param installed installed version
@@ -34,9 +37,12 @@ final class ConfigurationMigrationRegistry {
             throw new ConfigurationException("Unsupported configuration version for " + id);
         }
         var transitions = switch (id) {
-            case "electric-demand", "electric-supply", "openmeteo" -> Map.of(2, 3);
-            case "ofgem" -> Map.of(1, 2);
-            default -> Map.<Integer, Integer>of();
+            case "electric-demand", "electric-supply", "openmeteo" ->
+                Map.of(2, 3);
+            case "ofgem" ->
+                Map.of(1, 2);
+            default ->
+                Map.<Integer, Integer>of();
         };
         var version = installed;
         while (version < release) {

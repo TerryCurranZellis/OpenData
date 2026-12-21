@@ -29,6 +29,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Local HTTP fixtures for the shared transport.
+ *
  * @author Terry Curran
  * @version 4.5.1
  */
@@ -54,7 +55,9 @@ class JdkHttpTransportTest {
         }
     }
 
-    /** Verifies status retries, request headers and decoded response. */
+    /**
+     * Verifies status retries, request headers and decoded response.
+     */
     @Test
     void retriesTextRequest() throws Exception {
         var attempts = new AtomicInteger();
@@ -71,7 +74,9 @@ class JdkHttpTransportTest {
         assertEquals(2, attempts.get());
     }
 
-    /** Verifies successful redirected download, provenance and replacement. */
+    /**
+     * Verifies successful redirected download, provenance and replacement.
+     */
     @Test
     void followsRedirectAndPublishesFile() throws Exception {
         serve("/data", 200, "payload");
@@ -91,7 +96,9 @@ class JdkHttpTransportTest {
         assertNoParts(file.getParent());
     }
 
-    /** Verifies streamed size limit and existing-file protection. */
+    /**
+     * Verifies streamed size limit and existing-file protection.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void protectsDestinationOnFailure() throws Exception {
@@ -110,7 +117,9 @@ class JdkHttpTransportTest {
         assertNoParts(directory);
     }
 
-    /** Verifies strict status and scheme policies and disabled redirects. */
+    /**
+     * Verifies strict status and scheme policies and disabled redirects.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void appliesResponsePolicies() throws Exception {

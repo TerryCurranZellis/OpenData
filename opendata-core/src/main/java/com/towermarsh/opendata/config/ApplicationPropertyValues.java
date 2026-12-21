@@ -38,6 +38,7 @@ public final class ApplicationPropertyValues {
 
     /**
      * Returns a required, trimmed text value.
+     *
      * @param name property name
      * @return normalised property value
      * @throws ConfigurationException if the property is missing or blank
@@ -55,6 +56,7 @@ public final class ApplicationPropertyValues {
 
     /**
      * Returns trimmed text or the supplied default when absent or blank.
+     *
      * @param name property name
      * @param defaultValue fallback text, which may be empty
      * @return trimmed supplied value or default
@@ -67,6 +69,7 @@ public final class ApplicationPropertyValues {
 
     /**
      * Returns an integer or the supplied default when absent or blank.
+     *
      * @param name property name
      * @param defaultValue fallback integer
      * @return parsed or default integer
@@ -77,6 +80,7 @@ public final class ApplicationPropertyValues {
 
     /**
      * Returns a Boolean or the supplied default when absent or blank.
+     *
      * @param name property name
      * @param defaultValue fallback Boolean
      * @return parsed or default Boolean
@@ -86,7 +90,9 @@ public final class ApplicationPropertyValues {
     }
 
     /**
-     * Returns an ISO-8601 duration or the supplied default when absent or blank.
+     * Returns an ISO-8601 duration or the supplied default when absent or
+     * blank.
+     *
      * @param name property name
      * @param defaultValue fallback duration
      * @return parsed or default duration
@@ -97,8 +103,8 @@ public final class ApplicationPropertyValues {
     }
 
     /**
-     * Parses an application property with a typed mapper and default.
-     * Invalid values are deliberately excluded from exception messages.
+     * Parses an application property with a typed mapper and default. Invalid
+     * values are deliberately excluded from exception messages.
      *
      * @param <T> result type
      * @param name property name
@@ -123,6 +129,7 @@ public final class ApplicationPropertyValues {
 
     /**
      * Returns whether a non-blank property is present.
+     *
      * @param name property name
      * @return true if the property is present and not blank
      */

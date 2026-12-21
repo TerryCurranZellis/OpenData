@@ -29,7 +29,9 @@ class FirstRunPropertiesTest {
     @TempDir
     Path directory;
 
-    /** Ensures no database secret is needed to detect the initialisation switch. */
+    /**
+     * Ensures no database secret is needed to detect the initialisation switch.
+     */
     @Test
     void initialisationGateDoesNotRequireDatabasePassword() throws Exception {
         var file = directory.resolve("config/application.properties");
@@ -41,7 +43,10 @@ class FirstRunPropertiesTest {
         assertThrows(ConfigurationException.class, () -> loader.load(Map.of()));
     }
 
-    /** A failed setup must never change init to false or create a main-GUI-ready file. */
+    /**
+     * A failed setup must never change init to false or create a main-GUI-ready
+     * file.
+     */
     @Test
     void failedDatabaseInitialisationKeepsInitTrue() throws Exception {
         var file = directory.resolve("retry/application.properties");
@@ -56,19 +61,23 @@ class FirstRunPropertiesTest {
         var sql = org.mockito.Mockito.mock(SqlServerInitialiser.class);
         org.mockito.Mockito.doThrow(new IllegalStateException("Simulated SQL connection failure"))
                 .when(sql).initialise(org.mockito.ArgumentMatchers.any(),
-                        org.mockito.ArgumentMatchers.any());
+                org.mockito.ArgumentMatchers.any());
         var service = new InitialisationService(loader, resolver,
                 new com.towermarsh.opendata.config.PluginConfigurationDirectoryScanner(
                         java.util.List.of(directory.resolve("nonexistent"))), sql);
         var request = new InitialisationRequest("localhost", 1433, "OpenData",
                 "admin", "not-persisted", "OpenData", "application-password", key, false);
         assertThrows(IllegalStateException.class,
-                () -> service.initialise(request, ignored -> { }));
+                () -> service.initialise(request, ignored -> {
+                }));
         assertTrue(loader.initialisationRequested());
         assertFalse(Files.readString(file).contains("database.password"));
     }
 
-    /** Ensures only the last successful call clears init and writes AES ciphertext. */
+    /**
+     * Ensures only the last successful call clears init and writes AES
+     * ciphertext.
+     */
     @Test
     void completingSetupPreservesOtherSettings() throws Exception {
         var file = directory.resolve("config/application.properties");

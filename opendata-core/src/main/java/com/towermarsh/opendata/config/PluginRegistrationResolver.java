@@ -21,7 +21,8 @@ import java.util.Objects;
 /**
  * Resolves validated plugin registrations from packaged or external properties.
  *
- * <p>This shared resolver contains the definition-loading behaviour used by both
+ * <p>
+ * This shared resolver contains the definition-loading behaviour used by both
  * the command-line administration path and the JavaFX administration path. It
  * deliberately performs no database writes.</p>
  *
@@ -50,7 +51,8 @@ public final class PluginRegistrationResolver {
     }
 
     /**
-     * Lists the packaged plugin catalogue in identifier order; an external-only installation has an empty catalogue.
+     * Lists the packaged plugin catalogue in identifier order; an external-only
+     * installation has an empty catalogue.
      *
      * @return immutable packaged plugin descriptors
      */
@@ -86,7 +88,7 @@ public final class PluginRegistrationResolver {
         for (var pluginId : pluginIds) {
             var descriptor = catalog.find(pluginId)
                     .orElseThrow(() -> new PluginRegistryException(
-                    "Packaged plugin definition was not found: " + pluginId));
+                            "Packaged plugin definition was not found: " + pluginId));
             var properties = source.loadPluginProperties(descriptor.id());
             var definition = loader.load(descriptor.id(), Map.of());
             validateImplementation(definition.implementationClass());

@@ -8,10 +8,13 @@ package com.towermarsh.opendata.core.plugin;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Audit implementation for dry runs and tests.  *
-* @author Terry Curran
-* @version 4.4.0
-*/
+/**
+ * Audit implementation for dry runs and tests.
+ *
+ *
+ * @author Terry Curran
+ * @version 4.4.0
+ */
 public class NoOpPluginRunAudit implements PluginRunAudit {
 
     /**
@@ -22,7 +25,7 @@ public class NoOpPluginRunAudit implements PluginRunAudit {
      * @param startedAt startedAt
      */
     @Override
-    public void started(UUID runId,String pluginId,String threadName,Instant startedAt) {
+    public void started(UUID runId, String pluginId, String threadName, Instant startedAt) {
     }
 
     /**

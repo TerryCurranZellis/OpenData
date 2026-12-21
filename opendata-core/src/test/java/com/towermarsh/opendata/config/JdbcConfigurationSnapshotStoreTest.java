@@ -28,7 +28,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Verifies guarded configuration persistence and recovery without a live database.
+ * Verifies guarded configuration persistence and recovery without a live
+ * database.
  *
  * @author Terry Curran
  * @version 4.5.1
@@ -38,20 +39,30 @@ class JdbcConfigurationSnapshotStoreTest {
 
     @TempDir
     Path directory;
-    @Mock private DatabaseResourceManager database;
-    @Mock private Connection connection;
-    @Mock private PreparedStatement identity;
-    @Mock private PreparedStatement read;
-    @Mock private PreparedStatement insert;
-    @Mock private PreparedStatement recoveryDelete;
-    @Mock private PreparedStatement recoveryInsert;
-    @Mock private PreparedStatement recoveryUpdate;
-    @Mock private ResultSet identityRows;
-    @Mock private ResultSet propertyRows;
+    @Mock
+    private DatabaseResourceManager database;
+    @Mock
+    private Connection connection;
+    @Mock
+    private PreparedStatement identity;
+    @Mock
+    private PreparedStatement read;
+    @Mock
+    private PreparedStatement insert;
+    @Mock
+    private PreparedStatement recoveryDelete;
+    @Mock
+    private PreparedStatement recoveryInsert;
+    @Mock
+    private PreparedStatement recoveryUpdate;
+    @Mock
+    private ResultSet identityRows;
+    @Mock
+    private ResultSet propertyRows;
 
     /**
-     * Verifies the live synchronisation transaction rejects a stale captured state
-     * before attempting backup verification or any write.
+     * Verifies the live synchronisation transaction rejects a stale captured
+     * state before attempting backup verification or any write.
      *
      * @throws Exception on fixture failure
      */
@@ -69,7 +80,8 @@ class JdbcConfigurationSnapshotStoreTest {
     }
 
     /**
-     * Verifies a matching synchronisation snapshot still requires a verified backup.
+     * Verifies a matching synchronisation snapshot still requires a verified
+     * backup.
      *
      * @throws Exception on fixture failure
      */
@@ -88,6 +100,7 @@ class JdbcConfigurationSnapshotStoreTest {
 
     /**
      * Verifies a modified preview cannot replace existing application values.
+     *
      * @throws Exception on fixture failure
      */
     @Test
@@ -205,6 +218,7 @@ class JdbcConfigurationSnapshotStoreTest {
 
     /**
      * Verifies reset commits an existing operational replacement under locks.
+     *
      * @throws Exception on fixture or transaction failure
      */
     @Test
@@ -228,6 +242,7 @@ class JdbcConfigurationSnapshotStoreTest {
 
     /**
      * Checks recovery rollback after an existing-row update fails.
+     *
      * @throws Exception on fixture failure
      */
     @Test
@@ -249,6 +264,7 @@ class JdbcConfigurationSnapshotStoreTest {
 
     /**
      * Checks recovery refuses a stale destination before any SQL updates.
+     *
      * @throws Exception on fixture failure
      */
     @Test
@@ -282,7 +298,9 @@ class JdbcConfigurationSnapshotStoreTest {
     }
 
     /**
-     * Checks insert-only registration refuses a proposal that replaces a stored value.
+     * Checks insert-only registration refuses a proposal that replaces a stored
+     * value.
+     *
      * @throws Exception on fixture failure
      */
     @Test
@@ -304,6 +322,7 @@ class JdbcConfigurationSnapshotStoreTest {
     /**
      * Checks registration cannot insert into an existing installation without
      * its matching encrypted pre-change backup.
+     *
      * @throws Exception on fixture failure
      */
     @Test
@@ -324,6 +343,7 @@ class JdbcConfigurationSnapshotStoreTest {
 
     /**
      * Checks a backed-up additive registration commits only the missing row.
+     *
      * @throws Exception on fixture or transaction failure
      */
     @Test
@@ -351,6 +371,7 @@ class JdbcConfigurationSnapshotStoreTest {
 
     /**
      * Mocks the locked registry lookup with no installed plugins.
+     *
      * @throws SQLException on mock setup failure
      */
     private void mockEmptyRegistry() throws SQLException {

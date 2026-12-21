@@ -140,12 +140,14 @@ public class OpenDataApplication {
     }
 
     /**
-     * Dispatches release export, encrypted backup, inspection and synchronisation.
-     * Restore and reset require a validated preview and explicit confirmation.
+     * Dispatches release export, encrypted backup, inspection and
+     * synchronisation. Restore and reset require a validated preview and
+     * explicit confirmation.
      *
      * @param arguments parsed command
      * @return command status
-     * @throws IOException if catalogue, backup, synchronisation or recovery I/O fails
+     * @throws IOException if catalogue, backup, synchronisation or recovery I/O
+     * fails
      */
     private static ExecutionStatus configurationManagement(CommandLineArguments arguments) throws IOException {
         switch (arguments.command()) {
@@ -157,8 +159,8 @@ public class OpenDataApplication {
                 return ExecutionStatus.SUCCESS;
             }
             case EXPORT_CONFIG -> {
-                var target = arguments.configurationDirectory().orElseGet(() ->
-                        Path.of("config", "backups", "opendata-backup-" + Instant.now().toEpochMilli()));
+                var target = arguments.configurationDirectory().orElseGet(()
+                        -> Path.of("config", "backups", "opendata-backup-" + Instant.now().toEpochMilli()));
                 var directory = new ConfigurationBackupService().export(target,
                         arguments.applicationSelected(), arguments.pluginIds(), arguments.allPluginsRequested());
                 System.out.println("Verified encrypted configuration backup exported to " + directory);
@@ -199,7 +201,8 @@ public class OpenDataApplication {
                         .orElse("No configuration changes required."));
                 return ExecutionStatus.SUCCESS;
             }
-            default -> { }
+            default -> {
+            }
         }
         LOGGER.warning("Configuration management --" + arguments.command().displayName()
                 + " is not yet executable in this phase-3 batch; no configuration changes were made.");

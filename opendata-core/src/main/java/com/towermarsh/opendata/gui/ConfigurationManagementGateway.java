@@ -32,8 +32,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Loads safe installed and release configuration views and exports protected backups.
- * Delegates synchronisation, editing and recovery to shared Core services.
+ * Loads safe installed and release configuration views and exports protected
+ * backups. Delegates synchronisation, editing and recovery to shared Core
+ * services.
  *
  * @author Terry Curran
  * @since 4.5.0
@@ -42,7 +43,8 @@ import java.util.Map;
 public final class ConfigurationManagementGateway {
 
     /**
-     * Loads application configuration and all registered plugins off the FX thread.
+     * Loads application configuration and all registered plugins off the FX
+     * thread.
      *
      * @return display snapshot and opaque editing baseline
      * @throws IOException on snapshot transaction failure
@@ -138,7 +140,8 @@ public final class ConfigurationManagementGateway {
     }
 
     /**
-     * Validates and persists pending ordinary edits against the captured baseline.
+     * Validates and persists pending ordinary edits against the captured
+     * baseline.
      *
      * @param session captured editing session
      * @param scope selected configuration scope
@@ -190,7 +193,8 @@ public final class ConfigurationManagementGateway {
     }
 
     /**
-     * Builds the effective runtime display without exposing database credentials.
+     * Builds the effective runtime display without exposing database
+     * credentials.
      *
      * @param databaseBacked whether settings are SQL-backed
      * @param runtime resolved runtime configuration

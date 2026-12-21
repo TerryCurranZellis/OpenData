@@ -16,7 +16,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.time.Instant;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Properties;
 
@@ -44,8 +43,8 @@ final class ConfigurationBackupFile {
     }
 
     /**
-     * Writes and verifies a backup in a new directory. No plaintext payload
-     * is written, even to the staging directory.
+     * Writes and verifies a backup in a new directory. No plaintext payload is
+     * written, even to the staging directory.
      *
      * @param destination new backup directory
      * @param snapshot consistent raw database snapshot
@@ -147,13 +146,19 @@ final class ConfigurationBackupFile {
 
     /**
      * Authenticated backup content for internal recovery only.
+     *
      * @param version source application version
      * @param createdAt authenticated creation timestamp
      * @param snapshot decoded configuration
      */
-    record DecodedBackup(String version, Instant createdAt, ConfigurationDatabaseSnapshot snapshot) {
+    record DecodedBackup(
+            String version,
+            Instant createdAt,
+            ConfigurationDatabaseSnapshot snapshot) {
 
-        /** @return redacted diagnostic representation */
+        /**
+         * @return redacted diagnostic representation
+         */
         @Override
         public String toString() {
             return "DecodedBackup[protected]";

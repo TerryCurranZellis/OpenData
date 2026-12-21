@@ -12,10 +12,11 @@ import java.util.Optional;
 /**
  * Provides metadata for OpenData plugins available to a particular operation.
  *
- * <p>{@link JdbcPluginRegistry} is authoritative for administration and
- * execution. {@link ClasspathPluginRegistry} is the packaged registration
- * catalogue used by {@code --register} when no external file is supplied.</p>
-  *
+ * <p>
+ * {@link JdbcPluginRegistry} is authoritative for administration and execution.
+ * {@link ClasspathPluginRegistry} is the packaged registration catalogue used
+ * by {@code --register} when no external file is supplied.</p>
+ *
  * @author Terry Curran
  * @version 4.4.0
  */

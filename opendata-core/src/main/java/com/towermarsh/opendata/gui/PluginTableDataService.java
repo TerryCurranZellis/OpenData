@@ -21,10 +21,11 @@ import java.util.Optional;
 /**
  * Loads the read-only plugin information required by the JavaFX main table.
  *
- * <p>Registry metadata continues to come from the existing
- * {@link PluginRegistry}. The only GUI-specific database query reads the latest
- * run audit for each plugin. This keeps SQL and database ownership out of the
- * JavaFX controller while preserving the existing CLI registry contract.</p>
+ * <p>
+ * Registry metadata continues to come from the existing {@link PluginRegistry}.
+ * The only GUI-specific database query reads the latest run audit for each
+ * plugin. This keeps SQL and database ownership out of the JavaFX controller
+ * while preserving the existing CLI registry contract.</p>
  *
  * @author Terry Curran
  * @since 3.0.0
@@ -94,9 +95,9 @@ public final class PluginTableDataService {
      */
     private Map<String, LatestRun> loadLatestRuns() {
         Map<String, LatestRun> result = new HashMap<>();
-        try (var connection = database.getConnection();
-                var statement = connection.prepareStatement(LATEST_RUNS_SQL);
-                var resultSet = statement.executeQuery()) {
+        try (var connection
+                = database.getConnection(); var statement
+                = connection.prepareStatement(LATEST_RUNS_SQL); var resultSet = statement.executeQuery()) {
             while (resultSet.next()) {
                 var pluginId = resultSet.getString("PluginId");
                 var status = PluginRunStatus.valueOf(resultSet.getString("Status"));

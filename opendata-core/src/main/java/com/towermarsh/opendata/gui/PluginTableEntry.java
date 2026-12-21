@@ -13,8 +13,9 @@ import java.util.Optional;
 /**
  * Read-only data required to populate one row in the JavaFX plugin table.
  *
- * <p>The record deliberately contains no JavaFX properties. It is produced by
- * the GUI read service on a worker thread and converted to {@link PluginRow}
+ * <p>
+ * The record deliberately contains no JavaFX properties. It is produced by the
+ * GUI read service on a worker thread and converted to {@link PluginRow}
  * instances only when the result reaches the JavaFX application thread.</p>
  *
  * @param pluginId registered plugin identifier
@@ -34,7 +35,9 @@ public record PluginTableEntry(
         Optional<PluginRunStatus> lastRunStatus,
         Optional<LocalDateTime> lastRunStartedAtUtc) {
 
-    /** Validates record components. */
+    /**
+     * Validates record components.
+     */
     public PluginTableEntry {
         pluginId = Objects.requireNonNull(pluginId, "pluginId").trim();
         description = description == null ? "" : description.trim();

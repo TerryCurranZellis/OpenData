@@ -24,7 +24,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Verifies safe SQL construction and stable column binding without a live database.
+ * Verifies safe SQL construction and stable column binding without a live
+ * database.
  *
  * @author Terry Curran
  * @since 4.3.0
@@ -33,9 +34,11 @@ import static org.mockito.Mockito.when;
 class SqlServerRepositoryTest {
 
     /**
-     * Verifies that the implementation quotes identifiers and binds fields in first record order.
+     * Verifies that the implementation quotes identifiers and binds fields in
+     * first record order.
      *
-     * @throws Exception if quotes identifiers and binds fields in first record order fails
+     * @throws Exception if quotes identifiers and binds fields in first record
+     * order fails
      */
     @Test
     void quotesIdentifiersAndBindsFieldsInFirstRecordOrder() throws Exception {
@@ -66,7 +69,8 @@ class SqlServerRepositoryTest {
     }
 
     /**
-     * Verifies that the implementation rejects records with inconsistent columns.
+     * Verifies that the implementation rejects records with inconsistent
+     * columns.
      *
      * @throws Exception if rejects records with inconsistent columns fails
      */
@@ -91,9 +95,11 @@ class SqlServerRepositoryTest {
     }
 
     /**
-     * Verifies that the implementation supports schema qualified table existence checks.
+     * Verifies that the implementation supports schema qualified table
+     * existence checks.
      *
-     * @throws Exception if supports schema qualified table existence checks fails
+     * @throws Exception if supports schema qualified table existence checks
+     * fails
      */
     @Test
     void supportsSchemaQualifiedTableExistenceChecks() throws Exception {
@@ -131,7 +137,10 @@ class SqlServerRepositoryTest {
         assertThrows(ImportException.class, () -> repository.insert(
                 "readings", List.of(Map.of("id", "1"))));
     }
-    /** Verifies a large affected-row count is not narrowed to int. */
+
+    /**
+     * Verifies a large affected-row count is not narrowed to int.
+     */
     @Test
     void preservesLongAffectedCount() throws Exception {
         var database = mock(DatabaseResourceManager.class);

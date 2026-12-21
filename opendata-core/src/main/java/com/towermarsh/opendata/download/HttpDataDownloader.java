@@ -35,13 +35,16 @@ public final class HttpDataDownloader implements DataDownloader {
     private final HttpDownloadOptions options;
     private final HttpTransportOptions transportOptions;
 
-    /** Creates a downloader using default HTTP download options. */
+    /**
+     * Creates a downloader using default HTTP download options.
+     */
     public HttpDataDownloader() {
         this(HttpDownloadOptions.defaults());
     }
 
     /**
      * Creates a downloader using the supplied HTTP options.
+     *
      * @param options HTTP download options
      */
     public HttpDataDownloader(HttpDownloadOptions options) {
@@ -50,6 +53,7 @@ public final class HttpDataDownloader implements DataDownloader {
 
     /**
      * Creates a downloader with explicit retry settings.
+     *
      * @param options download options
      * @param retryPolicy bounded retry policy
      */
@@ -59,6 +63,7 @@ public final class HttpDataDownloader implements DataDownloader {
 
     /**
      * Creates a downloader with an injected shared transport.
+     *
      * @param options download options
      * @param retryPolicy bounded retry policy
      * @param transport HTTP transport
@@ -69,7 +74,9 @@ public final class HttpDataDownloader implements DataDownloader {
         this.transportOptions = HttpTransportOptions.standard(options.connectTimeout(), retryPolicy);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public DataFile download(URI sourceUri, Path destination) throws DownloadException {
         Objects.requireNonNull(sourceUri, "sourceUri");

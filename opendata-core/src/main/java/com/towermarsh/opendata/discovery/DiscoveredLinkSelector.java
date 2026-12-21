@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * Selects one download link from a set of discovered candidates.
-  *
+ *
  * @author Terry Curran
  * @version 4.4.0
  */

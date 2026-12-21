@@ -16,9 +16,13 @@ import java.util.Objects;
  * @author Terry Curran
  * @version 4.4.0
  */
-public record ConfigurationDisplayEntry(String property, String value) {
+public record ConfigurationDisplayEntry(
+        String property,
+        String value) {
 
-    /** Validates and normalises the display values. */
+    /**
+     * Validates and normalises the display values.
+     */
     public ConfigurationDisplayEntry {
         property = Objects.requireNonNull(property, "property").trim();
         if (property.isEmpty()) {

@@ -33,15 +33,17 @@ class ConfigurationRegistrationPlannerTest {
     Path directory;
 
     /**
-     * Verifies fresh setup uses release defaults and an explicitly selected AES key.
+     * Verifies fresh setup uses release defaults and an explicitly selected AES
+     * key.
+     *
      * @throws IOException if the fixture key cannot be created
      */
     @Test
     void seedsFromCatalogueWithoutBootstrapOnlyKeys() throws IOException {
         var cipher = cipher();
         var result = ConfigurationRegistrationPlanner.plan(empty(), bootstrap(), List.of(), cipher, true);
-        new ConfigurationCatalogue().applicationDefaults().forEach((key, value) ->
-                assertEquals(new ConfigurationDatabaseSnapshot.StoredProperty(value, false),
+        new ConfigurationCatalogue().applicationDefaults().forEach((key, value)
+                -> assertEquals(new ConfigurationDatabaseSnapshot.StoredProperty(value, false),
                         result.application().get(key)));
         var password = result.application().get("database.password");
         assertTrue(password.encrypted());
@@ -53,8 +55,10 @@ class ConfigurationRegistrationPlannerTest {
     }
 
     /**
-     * Verifies an interrupted setup retry preserves customised settings, unknown keys
-     * and the original stored ciphertext while inserting only missing defaults.
+     * Verifies an interrupted setup retry preserves customised settings,
+     * unknown keys and the original stored ciphertext while inserting only
+     * missing defaults.
+     *
      * @throws IOException if the fixture key cannot be created
      */
     @Test
@@ -73,8 +77,9 @@ class ConfigurationRegistrationPlannerTest {
     }
 
     /**
-     * Verifies repeated registration cannot modify existing registry metadata or
-     * plugin values even if the supplied definition has a different version.
+     * Verifies repeated registration cannot modify existing registry metadata
+     * or plugin values even if the supplied definition has a different version.
+     *
      * @throws IOException if the fixture key cannot be created
      */
     @Test
@@ -97,6 +102,7 @@ class ConfigurationRegistrationPlannerTest {
 
     /**
      * Rejects mismatched installation credentials instead of replacing them.
+     *
      * @throws IOException if the fixture key cannot be created
      */
     @Test
@@ -112,12 +118,16 @@ class ConfigurationRegistrationPlannerTest {
                 different, List.of(), cipher, true));
     }
 
-    /** @return empty SQL configuration fixture */
+    /**
+     * @return empty SQL configuration fixture
+     */
     private static ConfigurationDatabaseSnapshot empty() {
         return new ConfigurationDatabaseSnapshot("server", "OpenData", true, true, Map.of(), Map.of());
     }
 
-    /** @return representative non-production bootstrap settings */
+    /**
+     * @return representative non-production bootstrap settings
+     */
     private static ApplicationBootstrapProperties bootstrap() {
         return new ApplicationBootstrapProperties("4.5.0", "jdbc:sqlserver://server;databaseName=OpenData",
                 "test-user", "test-password", true);
@@ -125,6 +135,7 @@ class ConfigurationRegistrationPlannerTest {
 
     /**
      * Creates a temporary installation key for deterministic fixture setup.
+     *
      * @return AES cipher using the explicit key
      * @throws IOException if the key cannot be written
      */

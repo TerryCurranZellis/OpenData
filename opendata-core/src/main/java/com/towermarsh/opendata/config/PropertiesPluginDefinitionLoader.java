@@ -321,7 +321,7 @@ public final class PropertiesPluginDefinitionLoader
 
         return optional(values, key)
                 .orElseThrow(() -> new ConfigurationException(
-                "Required plugin property is missing: " + key));
+                        "Required plugin property is missing: " + key));
     }
 
     /**
@@ -467,6 +467,7 @@ public final class PropertiesPluginDefinitionLoader
 
     /**
      * normalize string
+     *
      * @param value value
      * @return the normalise result
      */

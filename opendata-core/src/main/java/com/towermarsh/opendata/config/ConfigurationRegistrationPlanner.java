@@ -12,8 +12,8 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Plans insert-only application seeding and new plugin registration.
- * Existing configuration, including intentionally empty values, is authoritative.
+ * Plans insert-only application seeding and new plugin registration. Existing
+ * configuration, including intentionally empty values, is authoritative.
  *
  * @author Terry Curran
  * @since 4.5.0
@@ -21,7 +21,9 @@ import java.util.Objects;
  */
 final class ConfigurationRegistrationPlanner {
 
-    /** Prevents instantiation of the pure planning utility. */
+    /**
+     * Prevents instantiation of the pure planning utility.
+     */
     private ConfigurationRegistrationPlanner() {
     }
 
@@ -120,8 +122,8 @@ final class ConfigurationRegistrationPlanner {
             }
             application.put("database.password", new ConfigurationDatabaseSnapshot.StoredProperty(encrypted, true));
         }
-        new ConfigurationCatalogue().applicationDefaults().forEach((key, value) ->
-                application.putIfAbsent(key, new ConfigurationDatabaseSnapshot.StoredProperty(value, false)));
+        new ConfigurationCatalogue().applicationDefaults().forEach((key, value)
+                -> application.putIfAbsent(key, new ConfigurationDatabaseSnapshot.StoredProperty(value, false)));
         bootstrap.withUseDatabaseProperties(true).toFileValues(application.get("database.password").value())
                 .forEach((key, value) -> application.putIfAbsent(key,
                         new ConfigurationDatabaseSnapshot.StoredProperty(value, false)));

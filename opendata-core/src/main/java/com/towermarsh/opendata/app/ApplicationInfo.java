@@ -54,5 +54,4 @@ public record ApplicationInfo(
                 "Copyright © 2026 Terry Curran");
     }
 
-
 }

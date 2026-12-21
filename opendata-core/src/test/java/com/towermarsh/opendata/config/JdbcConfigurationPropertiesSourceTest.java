@@ -56,9 +56,11 @@ class JdbcConfigurationPropertiesSourceTest {
     private PreparedStatement upsertStatement;
 
     /**
-     * Verifies that the implementation load application properties preserves aes prefix from database.
+     * Verifies that the implementation load application properties preserves
+     * aes prefix from database.
      *
-     * @throws Exception if load application properties preserves aes prefix from database fails
+     * @throws Exception if load application properties preserves aes prefix
+     * from database fails
      */
     @Test
     void loadApplicationPropertiesPreservesAesPrefixFromDatabase() throws Exception {
@@ -77,7 +79,9 @@ class JdbcConfigurationPropertiesSourceTest {
         assertEquals("OpenData", properties.get("database.user"));
     }
 
-    /** All application-property updates are part of one committed transaction. */
+    /**
+     * All application-property updates are part of one committed transaction.
+     */
     @Test
     void saveApplicationPropertiesCommitsAndRestoresAutoCommit() throws Exception {
         when(database.getConnection()).thenReturn(connection);
@@ -96,7 +100,9 @@ class JdbcConfigurationPropertiesSourceTest {
         verify(connection).setAutoCommit(true);
     }
 
-    /** A plugin-property replacement is atomic across DELETE and MERGE. */
+    /**
+     * A plugin-property replacement is atomic across DELETE and MERGE.
+     */
     @Test
     void savePluginPropertiesCommitsAndRestoresAutoCommit() throws Exception {
         when(database.getConnection()).thenReturn(connection);
@@ -117,7 +123,9 @@ class JdbcConfigurationPropertiesSourceTest {
         verify(connection).setAutoCommit(true);
     }
 
-    /** A failed replacement must roll back the preceding DELETE statement. */
+    /**
+     * A failed replacement must roll back the preceding DELETE statement.
+     */
     @Test
     void failedPluginPropertyWriteRollsBackDeletion() throws Exception {
         when(database.getConnection()).thenReturn(connection);
@@ -128,8 +136,8 @@ class JdbcConfigurationPropertiesSourceTest {
                 .thenReturn(upsertStatement);
         when(upsertStatement.executeBatch()).thenThrow(new SQLException("simulated failure"));
 
-        assertThrows(DatabaseAccessException.class, () ->
-                new JdbcConfigurationPropertiesSource(database)
+        assertThrows(DatabaseAccessException.class, ()
+                -> new JdbcConfigurationPropertiesSource(database)
                         .savePluginProperties("ofgem", Map.of("dataset.id", "test")));
 
         verify(connection).rollback();
@@ -137,7 +145,9 @@ class JdbcConfigurationPropertiesSourceTest {
         verify(connection).setAutoCommit(true);
     }
 
-    /** A failed application-property batch also rolls back its transaction. */
+    /**
+     * A failed application-property batch also rolls back its transaction.
+     */
     @Test
     void failedApplicationPropertyWriteRollsBack() throws Exception {
         when(database.getConnection()).thenReturn(connection);
@@ -146,8 +156,8 @@ class JdbcConfigurationPropertiesSourceTest {
                 .thenReturn(statement);
         when(statement.executeBatch()).thenThrow(new SQLException("simulated failure"));
 
-        assertThrows(DatabaseAccessException.class, () ->
-                new JdbcConfigurationPropertiesSource(database)
+        assertThrows(DatabaseAccessException.class, ()
+                -> new JdbcConfigurationPropertiesSource(database)
                         .saveApplicationProperties(Map.of("init", "false"), List.of()));
 
         verify(connection).rollback();
@@ -155,7 +165,10 @@ class JdbcConfigurationPropertiesSourceTest {
         verify(connection).setAutoCommit(true);
     }
 
-    /** Verifies an explicit driver failure result rolls back a preceding property deletion. */
+    /**
+     * Verifies an explicit driver failure result rolls back a preceding
+     * property deletion.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void failedBatchResultRollsBackPluginReplacement() throws Exception {

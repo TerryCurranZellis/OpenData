@@ -27,9 +27,12 @@ public class PluginDefinitionValidator {
     private static final Pattern PLUGIN_ID = Pattern.compile("[a-z][a-z0-9-]{1,99}");
 
     /**
-     * Validates plugin identity, configuration version, endpoint uniqueness and credential references.
+     * Validates plugin identity, configuration version, endpoint uniqueness and
+     * credential references.
+     *
      * @param definition the plugin definition
-     * @throws ConfigurationException if a structural or cross-reference rule fails
+     * @throws ConfigurationException if a structural or cross-reference rule
+     * fails
      */
     public void validate(PluginDefinition definition) {
         if (!PLUGIN_ID.matcher(definition.id()).matches()) {

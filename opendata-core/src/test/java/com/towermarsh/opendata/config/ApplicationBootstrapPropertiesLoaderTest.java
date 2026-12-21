@@ -27,9 +27,11 @@ class ApplicationBootstrapPropertiesLoaderTest {
     Path temporaryDirectory;
 
     /**
-     * Verifies that the implementation stores encrypted password and loads plain text value.
+     * Verifies that the implementation stores encrypted password and loads
+     * plain text value.
      *
-     * @throws Exception if stores encrypted password and loads plain text value fails
+     * @throws Exception if stores encrypted password and loads plain text value
+     * fails
      */
     @Test
     void storesEncryptedPasswordAndLoadsPlainTextValue() throws Exception {

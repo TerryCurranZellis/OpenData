@@ -19,7 +19,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 class HttpTimeoutPropertiesTest {
 
-    /** Checks stored legacy values, types and unrelated metadata. */
+    /**
+     * Checks stored legacy values, types and unrelated metadata.
+     */
     @Test
     void convertsStoredSecondsAndDurationGroups() {
         var source = Map.of(
@@ -42,7 +44,9 @@ class HttpTimeoutPropertiesTest {
         assertEquals(result, HttpTimeoutProperties.canonicalise(result));
     }
 
-    /** Checks a legacy override beats a canonical stored value and vice versa. */
+    /**
+     * Checks a legacy override beats a canonical stored value and vice versa.
+     */
     @Test
     void preservesOverridePrecedenceAcrossAliases() {
         var stored = Map.of("property.http.request-timeout.value", "PT3M",
@@ -58,7 +62,9 @@ class HttpTimeoutPropertiesTest {
         assertEquals("PT4M", result.get("property.http.request-timeout.value"));
     }
 
-    /** Checks canonical precedence, blank values and validation. */
+    /**
+     * Checks canonical precedence, blank values and validation.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void validatesSelectedValuesOnly() {

@@ -33,7 +33,8 @@ class ModuleBoundariesTest {
     private static final Pattern TEST_SCOPE = Pattern.compile("<scope>\\s*test\\s*</scope>");
 
     /**
-     * Verifies that every module's declared Maven dependencies follow the rules.
+     * Verifies that every module's declared Maven dependencies follow the
+     * rules.
      *
      * @throws IOException when a project file cannot be read
      */
@@ -48,7 +49,9 @@ class ModuleBoundariesTest {
     }
 
     /**
-     * Verifies that the startup-only launcher contains no Java tests or JUnit dependency.
+     * Verifies that the startup-only launcher contains no Java tests or JUnit
+     * dependency.
+     *
      * @throws IOException if the launcher cannot be inspected
      */
     @Test
@@ -64,7 +67,9 @@ class ModuleBoundariesTest {
     }
 
     /**
-     * Verifies the reactor has exactly the four supported modules and no Common dependency.
+     * Verifies the reactor has exactly the four supported modules and no Common
+     * dependency.
+     *
      * @throws IOException when a POM cannot be read
      */
     @Test
@@ -84,7 +89,9 @@ class ModuleBoundariesTest {
     }
 
     /**
-     * Verifies Java module descriptors follow the internal dependency direction.
+     * Verifies Java module descriptors follow the internal dependency
+     * direction.
+     *
      * @throws IOException when a descriptor cannot be read
      */
     @Test
@@ -104,7 +111,8 @@ class ModuleBoundariesTest {
     }
 
     /**
-     * Catches forbidden source imports even when Maven dependencies are missing.
+     * Catches forbidden source imports even when Maven dependencies are
+     * missing.
      *
      * @throws IOException when a source file cannot be read
      */
@@ -121,7 +129,9 @@ class ModuleBoundariesTest {
         }
     }
 
-    /** Verifies that shared property validation has a single API owner. */
+    /**
+     * Verifies that shared property validation has a single API owner.
+     */
     @Test
     void pluginPropertyValidationBelongsToApi() {
         var root = repositoryRoot();
@@ -155,7 +165,10 @@ class ModuleBoundariesTest {
                 "import com.fasterxml.jackson.core.");
     }
 
-    /** Prevents the reintroduction of provider-owned JDK HTTP clients or Core transport imports. */
+    /**
+     * Prevents the reintroduction of provider-owned JDK HTTP clients or Core
+     * transport imports.
+     */
     @Test
     void httpTransportBelongsToCore() throws IOException {
         var root = repositoryRoot();
@@ -172,7 +185,10 @@ class ModuleBoundariesTest {
         }
     }
 
-    /** Verifies prepared JDBC batch execution and typed binders have one API owner. */
+    /**
+     * Verifies prepared JDBC batch execution and typed binders have one API
+     * owner.
+     */
     @Test
     void jdbcBatchExecutionBelongsToApi() throws IOException {
         var root = repositoryRoot();
@@ -197,7 +213,9 @@ class ModuleBoundariesTest {
         }
     }
 
-    /** Verifies the relocated query and upsert contracts have one API owner. */
+    /**
+     * Verifies the relocated query and upsert contracts have one API owner.
+     */
     @Test
     void jdbcQueryHelpersBelongToApi() throws IOException {
         var root = repositoryRoot();
@@ -211,7 +229,10 @@ class ModuleBoundariesTest {
         }
     }
 
-    /** Verifies SQL script loading, execution and registration have one API owner. */
+    /**
+     * Verifies SQL script loading, execution and registration have one API
+     * owner.
+     */
     @Test
     void sqlScriptExecutionBelongsToApi() throws IOException {
         var root = repositoryRoot();
@@ -225,7 +246,10 @@ class ModuleBoundariesTest {
         }
     }
 
-    /** Verifies transaction and persistence infrastructure has a single API owner. */
+    /**
+     * Verifies transaction and persistence infrastructure has a single API
+     * owner.
+     */
     @Test
     void jdbcTransactionsBelongToApi() throws IOException {
         var root = repositoryRoot();
@@ -250,7 +274,9 @@ class ModuleBoundariesTest {
         }
     }
 
-    /** Verifies foundational utilities have a single API owner. */
+    /**
+     * Verifies foundational utilities have a single API owner.
+     */
     @Test
     void foundationalUtilitiesBelongToApi() throws IOException {
         var root = repositoryRoot();
@@ -264,7 +290,9 @@ class ModuleBoundariesTest {
         }
     }
 
-    /** Verifies PDFBox and generic PDF text extraction belong to Core alone. */
+    /**
+     * Verifies PDFBox and generic PDF text extraction belong to Core alone.
+     */
     @Test
     void pdfTextExtractionBelongsToCore() throws IOException {
         var root = repositoryRoot();
@@ -281,7 +309,9 @@ class ModuleBoundariesTest {
         }
     }
 
-    /** Verifies HTML parsing belongs to Core alone. */
+    /**
+     * Verifies HTML parsing belongs to Core alone.
+     */
     @Test
     void htmlDiscoveryBelongsToCore() throws IOException {
         var root = repositoryRoot();
@@ -291,7 +321,9 @@ class ModuleBoundariesTest {
         }
     }
 
-    /** Verifies CSV infrastructure has one implementation owner. */
+    /**
+     * Verifies CSV infrastructure has one implementation owner.
+     */
     @Test
     void csvParsingBelongsToCore() throws IOException {
         var root = repositoryRoot();
@@ -302,6 +334,7 @@ class ModuleBoundariesTest {
     /**
      * Enforces the four-package provider structure while preserving shared
      * Electric and Octopus family implementation packages.
+     *
      * @throws IOException when source directories cannot be read
      */
     @Test
@@ -345,7 +378,7 @@ class ModuleBoundariesTest {
      * @param forbiddenPattern forbidden Java import
      * @throws IOException when a source cannot be read
      */
-    private static void checkMatchingImports( Path sourceRoot, Pattern forbiddenPattern) throws IOException {
+    private static void checkMatchingImports(Path sourceRoot, Pattern forbiddenPattern) throws IOException {
         try (var sources = Files.walk(sourceRoot)) {
             for (var source : sources.filter(file -> file.toString().endsWith(".java")).toList()) {
                 for (var line : Files.readAllLines(source)) {
@@ -381,7 +414,7 @@ class ModuleBoundariesTest {
      * @param forbiddenPrefixes forbidden import prefixes
      * @throws IOException when source files cannot be read
      */
-    private static void checkImports( Path sourceRoot, String... forbiddenPrefixes) throws IOException {
+    private static void checkImports(Path sourceRoot, String... forbiddenPrefixes) throws IOException {
         try (var files = Files.walk(sourceRoot)) {
             for (var path : files.filter(file -> file.toString().endsWith(".java")).toList()) {
                 for (var line : Files.readAllLines(path)) {

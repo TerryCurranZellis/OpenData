@@ -36,8 +36,9 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 
 /**
- * Shared HTML parser and link discovery implementation for framework and providers.
- * Configured first/last selection and generic candidate filtering remain distinct policies.
+ * Shared HTML parser and link discovery implementation for framework and
+ * providers. Configured first/last selection and generic candidate filtering
+ * remain distinct policies.
  *
  * @author Terry Curran
  * @version 4.5.1
@@ -51,13 +52,16 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer, HtmlDi
     private final String userAgent;
     private final HttpTransport transport;
 
-    /** Creates a discoverer with a 30-second timeout and default identity. */
+    /**
+     * Creates a discoverer with a 30-second timeout and default identity.
+     */
     public JsoupHtmlLinkDiscoverer() {
         this(new JdkHttpTransport());
     }
 
     /**
      * Creates a discoverer using an injected transport.
+     *
      * @param transport shared HTTP service
      */
     public JsoupHtmlLinkDiscoverer(HttpTransport transport) {
@@ -66,6 +70,7 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer, HtmlDi
 
     /**
      * Creates a configured discoverer.
+     *
      * @param timeout request timeout
      * @param userAgent HTTP user agent
      */
@@ -75,6 +80,7 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer, HtmlDi
 
     /**
      * Creates a configured discoverer using an injected transport.
+     *
      * @param timeout request timeout
      * @param userAgent HTTP user agent
      * @param transport shared HTTP service
@@ -88,7 +94,9 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer, HtmlDi
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public List<DiscoveredLink> discover(LinkDiscoveryRequest request) throws DiscoveryException {
         Objects.requireNonNull(request, "request");
@@ -108,7 +116,9 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer, HtmlDi
     }
 
     /**
-     * Parses supplied HTML and returns matching candidates without network access.
+     * Parses supplied HTML and returns matching candidates without network
+     * access.
+     *
      * @param pageUri base URI used for resolving relative links
      * @param html HTML content
      * @param request discovery criteria
@@ -127,7 +137,9 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer, HtmlDi
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public URI resolve(URI pageUri, String html, LinkDiscoveryDefinition definition) throws DownloadException {
         Objects.requireNonNull(pageUri, "pageUri");
@@ -140,7 +152,9 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer, HtmlDi
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public ResolvedDownload download(URI pageUri, Path destination, Map<String, String> headers,
             Duration requestTimeout, HttpTransportOptions options, LinkDiscoveryDefinition definition)
@@ -177,8 +191,9 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer, HtmlDi
     }
 
     /**
-     * Fetches bytes through Core transport so Jsoup can detect BOM and HTML charset declarations.
-     * The final response URI is the base for relative links after redirects.
+     * Fetches bytes through Core transport so Jsoup can detect BOM and HTML
+     * charset declarations. The final response URI is the base for relative
+     * links after redirects.
      */
     private Document fetchDocument(HttpRequest request, HttpTransportOptions options)
             throws IOException, InterruptedException {
@@ -205,7 +220,10 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer, HtmlDi
         }
     }
 
-    /** Shared extraction of candidate metadata; matching policies do not reparse HTML. */
+    /**
+     * Shared extraction of candidate metadata; matching policies do not reparse
+     * HTML.
+     */
     private static List<LinkCandidate> candidates(Document document, String selector) {
         var links = new ArrayList<LinkCandidate>();
         for (var element : document.select(selector)) {
@@ -215,7 +233,10 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer, HtmlDi
         return links;
     }
 
-    /** Applies the original framework absolute-URI filtering and deduplication policy. */
+    /**
+     * Applies the original framework absolute-URI filtering and deduplication
+     * policy.
+     */
     private static List<DiscoveredLink> discoverDocument(Document document, LinkDiscoveryRequest request) {
         Map<URI, DiscoveredLink> uniqueLinks = new LinkedHashMap<>();
         for (var candidate : candidates(document, "a[href]")) {
@@ -241,7 +262,10 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer, HtmlDi
         return results;
     }
 
-    /** Applies the original configured raw-href, visible-text and first/last-match policy. */
+    /**
+     * Applies the original configured raw-href, visible-text and
+     * first/last-match policy.
+     */
     private static URI resolveDocument(Document document, LinkDiscoveryDefinition definition) throws DownloadException {
         var hrefPattern = Pattern.compile(definition.hrefPattern());
         var textPattern = definition.textPattern().isBlank() ? null : Pattern.compile(definition.textPattern());
@@ -274,6 +298,10 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer, HtmlDi
         return dot < 0 || dot == fileName.length() - 1 ? "" : fileName.substring(dot + 1).toLowerCase(Locale.ROOT);
     }
 
-    /** Detached candidate metadata shared by both matching policies. */
-    private record LinkCandidate(String rawHref, String absoluteHref, String text, String title) { }
+    /**
+     * Detached candidate metadata shared by both matching policies.
+     */
+    private record LinkCandidate(String rawHref, String absoluteHref, String text, String title) {
+
+    }
 }

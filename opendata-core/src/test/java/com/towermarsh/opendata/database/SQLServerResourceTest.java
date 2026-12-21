@@ -26,7 +26,8 @@ import org.junit.jupiter.api.Test;
 class SQLServerResourceTest {
 
     /**
-     * Verifies that the implementation exposes configured pool limit without opening a connection.
+     * Verifies that the implementation exposes configured pool limit without
+     * opening a connection.
      */
     @Test
     void exposesConfiguredPoolLimitWithoutOpeningAConnection() {
@@ -55,6 +56,7 @@ class SQLServerResourceTest {
      * a distinct, live resource. Closing the stale reference has no effect.
      */
     @Test
+    @SuppressWarnings("ConvertToTryWithResources")
     void canReinitialiseAfterShutdownWithoutClosingNewPool() {
         var configuration = new DatabasePoolConfiguration(
                 "com.microsoft.sqlserver.jdbc.SQLServerDriver",

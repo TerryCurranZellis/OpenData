@@ -20,13 +20,16 @@ import java.util.Base64;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Tests for short, authenticated AES-256-GCM password values.
+/**
+ * Tests for short, authenticated AES-256-GCM password values.
+ *
  * @author Terry Curran
  * @version 4.4.0
  */
 class AesConfigurationPasswordCipherTest {
 
-    @TempDir Path temporaryDirectory;
+    @TempDir
+    Path temporaryDirectory;
 
     /**
      * New cipher.
@@ -70,7 +73,8 @@ class AesConfigurationPasswordCipherTest {
     }
 
     /**
-     * Verifies that the implementation rejects wrong key and modified ciphertext.
+     * Verifies that the implementation rejects wrong key and modified
+     * ciphertext.
      *
      * @throws Exception if rejects wrong key and modified ciphertext fails
      */
@@ -92,9 +96,11 @@ class AesConfigurationPasswordCipherTest {
     }
 
     /**
-     * Verifies that the implementation supports plaintext during migration but refuses legacy rsa.
+     * Verifies that the implementation supports plaintext during migration but
+     * refuses legacy rsa.
      *
-     * @throws Exception if supports plaintext during migration but refuses legacy rsa fails
+     * @throws Exception if supports plaintext during migration but refuses
+     * legacy rsa fails
      */
     @Test
     void supportsPlaintextDuringMigrationButRefusesLegacyRsa() throws Exception {

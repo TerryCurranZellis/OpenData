@@ -12,7 +12,9 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Completed result for one selected plugin.
+/**
+ * Completed result for one selected plugin.
+ *
  * @param pluginId plugin identifier
  * @param runId plugin run identifier
  * @param status final plugin run status
@@ -20,7 +22,7 @@ import java.util.UUID;
  * @param completedAt time when plugin execution completed
  * @param metrics row-level metrics returned by the plugin
  * @param errorMessage optional error message recorded for the run
-  *
+ *
  * @author Terry Curran
  * @version 4.4.0
  */
@@ -33,7 +35,9 @@ public record PluginRunResult(
         PluginMetrics metrics,
         Optional<String> errorMessage) {
 
-    /** Validates and normalises record components. */
+    /**
+     * Validates and normalises record components.
+     */
     public PluginRunResult {
         Objects.requireNonNull(pluginId, "pluginId");
         Objects.requireNonNull(runId, "runId");

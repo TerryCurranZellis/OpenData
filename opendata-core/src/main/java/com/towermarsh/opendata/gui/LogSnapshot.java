@@ -17,9 +17,13 @@ import java.util.Objects;
  * @author Terry Curran
  * @version 4.4.0
  */
-public record LogSnapshot(Path file, String content) {
+public record LogSnapshot(
+        Path file,
+        String content) {
 
-    /** Validates components. */
+    /**
+     * Validates components.
+     */
     public LogSnapshot {
         file = Objects.requireNonNull(file, "file").toAbsolutePath().normalize();
         content = Objects.requireNonNullElse(content, "");

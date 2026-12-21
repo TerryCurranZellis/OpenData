@@ -13,7 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Verifies immutable value objects and legacy JavaBeans accessors. 
+/**
+ * Verifies immutable value objects and legacy JavaBeans accessors.
  *
  * @author Terry Curran
  * @since 4.3.0
@@ -22,7 +23,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ValueRecordsTest {
 
     /**
-     * Verifies that the implementation exposes record components and legacy accessors.
+     * Verifies that the implementation exposes record components and legacy
+     * accessors.
      */
     @Test
     void exposesRecordComponentsAndLegacyAccessors() {
@@ -44,7 +46,8 @@ class ValueRecordsTest {
     }
 
     /**
-     * Verifies that the implementation defines source and dataset as immutable records.
+     * Verifies that the implementation defines source and dataset as immutable
+     * records.
      */
     @Test
     void definesSourceAndDatasetAsImmutableRecords() {

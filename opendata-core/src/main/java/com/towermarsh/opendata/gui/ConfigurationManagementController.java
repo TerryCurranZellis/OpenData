@@ -45,11 +45,13 @@ import javafx.stage.Stage;
 import javafx.stage.Window;
 
 /**
- * Configuration Management window. Loads read-only snapshots and exports
- * release defaults or encrypted installed backups on background tasks.
- * Synchronisation previews and confirmed transactions use shared Core services.
- * Ordinary non-sensitive edits are staged and committed with verified backup;
- * authenticated restore and operational reset use confirmed recovery plans.
+ * Configuration Management window.
+ * <p>
+ * Loads read-only snapshots and exports release defaults or encrypted installed
+ * backups on background tasks. Synchronisation previews and confirmed
+ * transactions use shared Core services. Ordinary non-sensitive edits are
+ * staged and committed with verified backup; authenticated restore and
+ * operational reset use confirmed recovery plans.
  *
  * @author Terry Curran
  * @since 4.5.0
@@ -746,8 +748,8 @@ public final class ConfigurationManagementController {
         dialog.showAndWait().ifPresent(value -> {
             var proposed = value.trim();
             if (!editSession.acceptsOrdinaryValue(proposed)) {
-                OpenDataDialogs.error(stage, 
-                        "Unsupported property value", 
+                OpenDataDialogs.error(stage,
+                        "Unsupported property value",
                         "Use ordinary non-sensitive values only. Credentials must use their dedicated configuration workflow.");
                 return;
             }

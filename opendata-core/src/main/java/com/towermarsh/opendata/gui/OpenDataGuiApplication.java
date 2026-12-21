@@ -19,8 +19,9 @@ import javafx.stage.Stage;
 /**
  * JavaFX application for the OpenData graphical interface.
  *
- * <p>This class owns JavaFX startup, the JavaFX splash stage and FXML loading.
- * It deliberately contains no OpenData command-line or processing-framework
+ * <p>
+ * This class owns JavaFX startup, the JavaFX splash stage and FXML loading. It
+ * deliberately contains no OpenData command-line or processing-framework
  * startup logic.</p>
  *
  * @author Terry Curran
@@ -39,9 +40,10 @@ public final class OpenDataGuiApplication extends Application {
     /**
      * Starts the JavaFX application with the required startup splash.
      *
-     * <p>The splash appears first. The main window is prepared while the splash
-     * is visible and is shown only after the splash has been visible for at
-     * least five seconds.</p>
+     * <p>
+     * The splash appears first. The main window is prepared while the splash is
+     * visible and is shown only after the splash has been visible for at least
+     * five seconds.</p>
      *
      * @param stage primary application stage
      * @throws IOException if the FXML cannot be loaded

@@ -28,7 +28,8 @@ final class ConfigurationEditPolicy {
             "logging.file-limit-bytes", "logging.file-count", "logging.append");
 
     private static final Set<String> PLUGIN = Set.of(
-            "start-date", "end-date", HttpTimeoutProperty.CONNECT_TIMEOUT.key(), HttpTimeoutProperty.REQUEST_TIMEOUT.key(),
+            "start-date", "end-date", HttpTimeoutProperty.CONNECT_TIMEOUT.key(),
+            HttpTimeoutProperty.REQUEST_TIMEOUT.key(),
             HttpRetryPolicy.MAX_ATTEMPTS_KEY, HttpRetryPolicy.INITIAL_DELAY_KEY, "location-key",
             "location-name", "latitude", "longitude", "timezone", "default-start-days-ago",
             "include-current-date", "database.batch-size", "database.lock-timeout-seconds",
@@ -60,11 +61,13 @@ final class ConfigurationEditPolicy {
     }
 
     /**
-     * Determines whether an installed property is supported for ordinary editing.
+     * Determines whether an installed property is supported for ordinary
+     * editing.
      *
      * @param scope selected configuration scope
      * @param key flattened property key
-     * @return true for eligible, non-sensitive, current-version installed values
+     * @return true for eligible, non-sensitive, current-version installed
+     * values
      */
     boolean canEdit(String scope, String key) {
         if ("application".equals(scope)) {
@@ -111,9 +114,12 @@ final class ConfigurationEditPolicy {
         }
         if ("application".equals(scope)) {
             return switch (key) {
-                case "logging.directory" -> "PATH";
-                case "logging.append" -> "BOOLEAN";
-                default -> "INTEGER";
+                case "logging.directory" ->
+                    "PATH";
+                case "logging.append" ->
+                    "BOOLEAN";
+                default ->
+                    "INTEGER";
             };
         }
         return releases.get(scope.substring(7)).properties()

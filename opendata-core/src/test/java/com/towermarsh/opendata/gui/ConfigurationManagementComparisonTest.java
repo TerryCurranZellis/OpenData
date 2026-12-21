@@ -19,7 +19,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ConfigurationManagementComparisonTest {
 
-    /** Existing blank values remain distinct from absent properties. */
+    /**
+     * Existing blank values remain distinct from absent properties.
+     */
     @Test
     void preservesBlankAndCustomisedValues() {
         var rows = ConfigurationManagementComparison.compare(
@@ -40,7 +42,9 @@ class ConfigurationManagementComparisonTest {
         assertFalse(rows.stream().anyMatch(item -> item.property().endsWith(".description")));
     }
 
-    /** A sensitivity declaration in either source protects both values. */
+    /**
+     * A sensitivity declaration in either source protects both values.
+     */
     @Test
     void protectsBothSidesOfSensitiveComparison() {
         var rows = ConfigurationManagementComparison.compare(Map.of(
@@ -57,7 +61,9 @@ class ConfigurationManagementComparisonTest {
         assertFalse(rows.toString().contains("private-"));
     }
 
-    /** Database credentials, connection URLs and unknown values are hidden. */
+    /**
+     * Database credentials, connection URLs and unknown values are hidden.
+     */
     @Test
     void protectsApplicationSettings() {
         var rows = ConfigurationManagementComparison.compare(Map.of(
@@ -73,7 +79,10 @@ class ConfigurationManagementComparisonTest {
         assertTrue(rows.stream().anyMatch(item -> item.current().equals("********")));
     }
 
-    /** Cipher markers and SQL encryption flags mask both sides, regardless of key name. */
+    /**
+     * Cipher markers and SQL encryption flags mask both sides, regardless of
+     * key name.
+     */
     @Test
     void masksCiphertextAndEncryptedFlags() {
         var rows = ConfigurationManagementComparison.compare(
@@ -88,6 +97,7 @@ class ConfigurationManagementComparisonTest {
 
     /**
      * Finds one comparison row by its property key.
+     *
      * @param rows comparison rows
      * @param key property key
      * @return matching row

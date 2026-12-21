@@ -41,7 +41,8 @@ class PluginRowTest {
     }
 
     /**
-     * Verifies that the implementation keeps run columns blank for plugin that has never run.
+     * Verifies that the implementation keeps run columns blank for plugin that
+     * has never run.
      */
     @Test
     void keepsRunColumnsBlankForPluginThatHasNeverRun() {

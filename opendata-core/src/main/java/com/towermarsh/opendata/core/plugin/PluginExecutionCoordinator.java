@@ -19,7 +19,6 @@ import com.towermarsh.opendata.parser.CsvDataParser;
 import com.towermarsh.opendata.parser.ExcelDataParser;
 import com.towermarsh.opendata.parser.JsonDataParser;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
-import com.towermarsh.opendata.plugin.OpenDataPlugin;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
 import java.time.Clock;

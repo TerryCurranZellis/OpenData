@@ -132,7 +132,8 @@ public record ApplicationBootstrapProperties(
     }
 
     /**
-     * Provides a diagnostic representation without connection details or credentials.
+     * Provides a diagnostic representation without connection details or
+     * credentials.
      *
      * @return redacted bootstrap summary
      */

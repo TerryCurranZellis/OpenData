@@ -16,15 +16,20 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Checks main-window FXML and icon resources without starting the JavaFX toolkit.
- * Keyboard dispatch and disabled-state behaviour require desktop acceptance.
+ * Checks main-window FXML and icon resources without starting the JavaFX
+ * toolkit. Keyboard dispatch and disabled-state behaviour require desktop
+ * acceptance.
+ *
  * @author Terry Curran
  * @since 4.5.1
  * @version 4.5.1
  */
 class OpenDataMainViewTest {
 
-    /** Verifies that moving each complete button preserves the intended action and icon. */
+    /**
+     * Verifies that moving each complete button preserves the intended action
+     * and icon.
+     */
     @Test
     void retainsActionBindingsInReorderedToolbar() throws IOException {
         var fxml = readView();
@@ -55,7 +60,8 @@ class OpenDataMainViewTest {
     }
 
     /**
-     * Verifies that the additional shortcuts have their expected FXML menu actions.
+     * Verifies that the additional shortcuts have their expected FXML menu
+     * actions.
      *
      * @throws IOException if the main-view resource cannot be read
      */
@@ -67,7 +73,10 @@ class OpenDataMainViewTest {
         assertTrue(fxml.contains("fx:id=\"selectAllMenuItem\" mnemonicParsing=\"false\" onAction=\"#onSelectAll\""));
     }
 
-    /** Verifies that the replacement Help PNG is transparent with a blue disc and white question mark. */
+    /**
+     * Verifies that the replacement Help PNG is transparent with a blue disc
+     * and white question mark.
+     */
     @Test
     void loadsNewHelpIcon() throws IOException {
         try (var stream = OpenDataMainViewTest.class.getResourceAsStream("icons/help.png")) {
@@ -84,6 +93,7 @@ class OpenDataMainViewTest {
 
     /**
      * Reads the packaged main view.
+     *
      * @return FXML source
      * @throws IOException if the source cannot be read
      */

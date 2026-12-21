@@ -17,7 +17,8 @@ import java.util.logging.Logger;
 
 /**
  * Shared insert-only registration workflow for CLI, GUI and first-run setup.
- * Existing operational values, registry versions and enabled state are retained.
+ * Existing operational values, registry versions and enabled state are
+ * retained.
  *
  * @author Terry Curran
  * @since 2.0.0
@@ -45,9 +46,9 @@ public final class ConfigurationRegistrationService {
     }
 
     /**
-     * Registers new definitions using the application account for DDL.
-     * Existing identifiers with matching implementations are a no-op.
-     * Synchronise, edit or restore must be used for existing configuration.
+     * Registers new definitions using the application account for DDL. Existing
+     * identifiers with matching implementations are a no-op. Synchronise, edit
+     * or restore must be used for existing configuration.
      *
      * @param bootstrap resolved bootstrap connection
      * @param plugins validated definitions
@@ -87,8 +88,9 @@ public final class ConfigurationRegistrationService {
 
     /**
      * Plans and installs only missing definitions, then commits all new
-     * configuration rows together. DDL is deliberately outside that transaction.
-     * A retry after backup or bootstrap failure never replaces committed rows.
+     * configuration rows together. DDL is deliberately outside that
+     * transaction. A retry after backup or bootstrap failure never replaces
+     * committed rows.
      *
      * @param bootstrap resolved connection
      * @param plugins requested definitions

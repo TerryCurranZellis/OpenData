@@ -7,7 +7,7 @@ package com.towermarsh.opendata.core.database.audit;
 
 /**
  * Persisted lifecycle status for one dataset ingestion run.
-  *
+ *
  * @author Terry Curran
  * @version 4.4.0
  */
@@ -17,22 +17,18 @@ public enum IngestionStatus {
      * Started access
      */
     STARTED,
-
     /**
      * Completed access
      */
     SUCCEEDED,
-
     /**
      * completed but not everything is accepted
      */
     SUCCEEDED_WITH_REJECTIONS,
-
     /**
      * failed completely
      */
     FAILED,
-
     /**
      * cancelled
      */

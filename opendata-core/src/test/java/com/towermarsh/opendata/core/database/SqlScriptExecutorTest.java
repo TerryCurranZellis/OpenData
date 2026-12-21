@@ -33,12 +33,15 @@ import static org.mockito.Mockito.when;
 
 /**
  * Verifies shared SQL script loading and JDBC execution.
+ *
  * @author Terry Curran
  * @version 4.5.1
  */
 class SqlScriptExecutorTest {
 
-    /** Retains the earlier Common parser regression test. */
+    /**
+     * Retains the earlier Common parser regression test.
+     */
     @Test
     void splitsOnGoAndDropsCommentOnlyBatches() {
         var batches = SqlBatchParser.batches("/* header */\nGO\nCREATE TABLE a (x int);\nGO\n-- note\nGO\nSELECT 1\nGO\n");
@@ -46,7 +49,10 @@ class SqlScriptExecutorTest {
         assertEquals("CREATE TABLE a (x int);", batches.get(0));
     }
 
-    /** Verifies execution order, statement closure and caller-owned connection lifetime. */
+    /**
+     * Verifies execution order, statement closure and caller-owned connection
+     * lifetime.
+     */
     @Test
     void executesBatchesInOrderWithoutOwningTransaction() throws SQLException {
         var connection = mock(Connection.class);
@@ -69,7 +75,9 @@ class SqlScriptExecutorTest {
         verify(connection, never()).setAutoCommit(org.mockito.ArgumentMatchers.anyBoolean());
     }
 
-    /** Verifies that an empty or comment-only script creates no statements. */
+    /**
+     * Verifies that an empty or comment-only script creates no statements.
+     */
     @Test
     void skipsEmptyScript() throws SQLException {
         var connection = mock(Connection.class);
@@ -77,7 +85,9 @@ class SqlScriptExecutorTest {
         verify(connection, never()).createStatement();
     }
 
-    /** Verifies fail-fast execution and original JDBC failure details. */
+    /**
+     * Verifies fail-fast execution and original JDBC failure details.
+     */
     @Test
     void stopsAtFailedBatchAndPreservesDiagnostics() throws SQLException {
         var connection = mock(Connection.class);
@@ -101,7 +111,10 @@ class SqlScriptExecutorTest {
         verify(connection, never()).rollback();
     }
 
-    /** Verifies UTF-8 decoding and resource closure before a connection is borrowed. */
+    /**
+     * Verifies UTF-8 decoding and resource closure before a connection is
+     * borrowed.
+     */
     @Test
     void readsResourceBeforeBorrowingConnection() throws SQLException {
         var closed = new AtomicBoolean();
@@ -128,7 +141,9 @@ class SqlScriptExecutorTest {
         verify(connection, never()).commit();
     }
 
-    /** Verifies missing resources fail before obtaining a database connection. */
+    /**
+     * Verifies missing resources fail before obtaining a database connection.
+     */
     @Test
     void rejectsMissingResourceBeforeBorrowingConnection() throws SQLException {
         var database = mock(DatabaseResourceManager.class);
@@ -139,7 +154,9 @@ class SqlScriptExecutorTest {
         verify(database, never()).getConnection();
     }
 
-    /** Verifies read errors close the input and do not borrow a connection. */
+    /**
+     * Verifies read errors close the input and do not borrow a connection.
+     */
     @Test
     void closesResourceOnReadFailure() throws SQLException {
         var database = mock(DatabaseResourceManager.class);
@@ -165,7 +182,9 @@ class SqlScriptExecutorTest {
         verify(database, never()).getConnection();
     }
 
-    /** Verifies borrowed connections close even when a script batch fails. */
+    /**
+     * Verifies borrowed connections close even when a script batch fails.
+     */
     @Test
     void closesBorrowedConnectionOnExecutionFailure() throws SQLException {
         var database = mock(DatabaseResourceManager.class);
@@ -188,6 +207,7 @@ class SqlScriptExecutorTest {
 
     /**
      * Supplies an isolated classpath resource fixture.
+     *
      * @param source stream returned for the resource
      * @return fixture class loader
      */

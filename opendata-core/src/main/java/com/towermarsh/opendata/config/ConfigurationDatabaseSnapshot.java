@@ -10,8 +10,8 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Internal consistent snapshot of selected SQL configuration scopes.
- * Raw values must never cross a presentation boundary.
+ * Internal consistent snapshot of selected SQL configuration scopes. Raw values
+ * must never cross a presentation boundary.
  *
  * @param server SQL Server identity
  * @param database database name
@@ -27,7 +27,9 @@ record ConfigurationDatabaseSnapshot(String server, String database,
         boolean applicationIncluded, boolean allPlugins,
         Map<String, StoredProperty> application, Map<String, PluginState> plugins) {
 
-    /** Copies the selected scopes without altering stored values. */
+    /**
+     * Copies the selected scopes without altering stored values.
+     */
     ConfigurationDatabaseSnapshot {
         Objects.requireNonNull(server, "server");
         Objects.requireNonNull(database, "database");
@@ -36,7 +38,8 @@ record ConfigurationDatabaseSnapshot(String server, String database,
     }
 
     /**
-     * Encodes a lossless property representation for the encrypted backup payload.
+     * Encodes a lossless property representation for the encrypted backup
+     * payload.
      *
      * @return snapshot metadata, values and encryption flags
      */
@@ -83,7 +86,9 @@ record ConfigurationDatabaseSnapshot(String server, String database,
      */
     record StoredProperty(String value, boolean encrypted) {
 
-        /** Returns a redacted diagnostic representation. */
+        /**
+         * Returns a redacted diagnostic representation.
+         */
         @Override
         public String toString() {
             return "StoredProperty[protected]";
@@ -98,13 +103,17 @@ record ConfigurationDatabaseSnapshot(String server, String database,
      */
     record PluginState(PluginDescriptor descriptor, Map<String, String> properties) {
 
-        /** Copies the definition for stable comparison. */
+        /**
+         * Copies the definition for stable comparison.
+         */
         PluginState {
             Objects.requireNonNull(descriptor, "descriptor");
             properties = Map.copyOf(properties);
         }
 
-        /** Returns a diagnostic summary without values. */
+        /**
+         * Returns a diagnostic summary without values.
+         */
         @Override
         public String toString() {
             return "PluginState[properties=" + properties.size() + "]";

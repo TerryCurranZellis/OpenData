@@ -16,6 +16,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * @version 4.4.0
  */
 public class PluginThreadFactory implements ThreadFactory {
+
     private final AtomicInteger sequence = new AtomicInteger();
 
     /**
@@ -28,8 +29,8 @@ public class PluginThreadFactory implements ThreadFactory {
     public Thread newThread(Runnable task) {
         var thread = new Thread(task, "opendata-plugin-" + sequence.incrementAndGet());
         thread.setDaemon(false);
-        thread.setUncaughtExceptionHandler((worker, error) ->
-                java.util.logging.Logger.getLogger(PluginThreadFactory.class.getName())
+        thread.setUncaughtExceptionHandler((worker, error)
+                -> java.util.logging.Logger.getLogger(PluginThreadFactory.class.getName())
                         .log(java.util.logging.Level.SEVERE,
                                 "Uncaught exception in " + worker.getName(), error));
         return thread;

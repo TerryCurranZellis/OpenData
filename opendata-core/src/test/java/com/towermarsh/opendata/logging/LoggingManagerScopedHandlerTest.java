@@ -47,9 +47,11 @@ class LoggingManagerScopedHandlerTest {
     }
 
     /**
-     * Verifies that the implementation runtime configure preserves and uses application scoped handler.
+     * Verifies that the implementation runtime configure preserves and uses
+     * application scoped handler.
      *
-     * @throws Exception if runtime configure preserves and uses application scoped handler fails
+     * @throws Exception if runtime configure preserves and uses application
+     * scoped handler fails
      */
     @Test
     void runtimeConfigurePreservesAndUsesApplicationScopedHandler() throws Exception {
@@ -89,7 +91,8 @@ class LoggingManagerScopedHandlerTest {
     }
 
     /**
-     * Verifies that the implementation configure creates timestamped startup log file.
+     * Verifies that the implementation configure creates timestamped startup
+     * log file.
      *
      * @throws Exception if configure creates timestamped startup log file fails
      */

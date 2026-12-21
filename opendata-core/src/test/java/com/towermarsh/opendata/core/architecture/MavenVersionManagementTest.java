@@ -25,8 +25,8 @@ import org.xml.sax.SAXException;
 
 /**
  * Protects the parent-owned Maven version catalogue established by ADR-0074.
- * Reads source POMs, not effective POMs, so local overrides cannot be hidden
- * by inheritance or interpolation.
+ * Reads source POMs, not effective POMs, so local overrides cannot be hidden by
+ * inheritance or interpolation.
  *
  * @author Terry Curran
  * @since 4.5.1
@@ -127,8 +127,8 @@ class MavenVersionManagementTest {
     }
 
     /**
-     * Requires each direct child dependency and explicitly declared plugin
-     * to have a matching parent management entry.
+     * Requires each direct child dependency and explicitly declared plugin to
+     * have a matching parent management entry.
      *
      * @throws Exception if a POM cannot be parsed
      */
@@ -199,6 +199,7 @@ class MavenVersionManagementTest {
 
     /**
      * Checks a centrally managed version expression.
+     *
      * @param declaration dependency or plugin
      * @param properties parent properties
      * @param internalAllowed whether an internal reactor version is permitted
@@ -220,6 +221,7 @@ class MavenVersionManagementTest {
 
     /**
      * Recognises catalogue property names.
+     *
      * @param name property name
      * @return whether the property represents a version
      */
@@ -229,6 +231,7 @@ class MavenVersionManagementTest {
 
     /**
      * Returns a managed dependency key including type and classifier.
+     *
      * @param dependency dependency declaration
      * @return Maven management key
      */
@@ -244,6 +247,7 @@ class MavenVersionManagementTest {
 
     /**
      * Returns a Maven plugin management key.
+     *
      * @param plugin plugin declaration
      * @return group and artifact key
      */
@@ -254,6 +258,7 @@ class MavenVersionManagementTest {
 
     /**
      * Returns root dependency management entries.
+     *
      * @param parent parent POM
      * @return managed dependencies
      */
@@ -263,6 +268,7 @@ class MavenVersionManagementTest {
 
     /**
      * Returns root build plugin management entries.
+     *
      * @param parent parent POM
      * @return managed plugins
      */
@@ -272,6 +278,7 @@ class MavenVersionManagementTest {
 
     /**
      * Returns explicit build and reporting plugin declarations.
+     *
      * @param context project or profile
      * @return declared plugins
      */
@@ -288,6 +295,7 @@ class MavenVersionManagementTest {
 
     /**
      * Returns a project and all its profile contexts.
+     *
      * @param pom source POM
      * @return project and profile elements
      */
@@ -300,6 +308,7 @@ class MavenVersionManagementTest {
 
     /**
      * Returns module paths declared in the parent.
+     *
      * @param parent parent POM
      * @return reactor module paths
      */
@@ -310,6 +319,7 @@ class MavenVersionManagementTest {
 
     /**
      * Returns direct children inside a named container.
+     *
      * @param parent containing element
      * @param container container name
      * @param name child name
@@ -322,6 +332,7 @@ class MavenVersionManagementTest {
 
     /**
      * Returns direct element children, ignoring comments and whitespace.
+     *
      * @param parent containing element
      * @param name child name, or null for all element children
      * @return matching elements
@@ -339,6 +350,7 @@ class MavenVersionManagementTest {
 
     /**
      * Returns an optional direct child.
+     *
      * @param parent containing element
      * @param name child name
      * @return matching child or null
@@ -349,6 +361,7 @@ class MavenVersionManagementTest {
 
     /**
      * Returns a required direct child.
+     *
      * @param parent containing element
      * @param name child name
      * @return required child
@@ -360,6 +373,7 @@ class MavenVersionManagementTest {
 
     /**
      * Returns the text of an optional direct child.
+     *
      * @param parent containing element
      * @param name child name
      * @return trimmed text, or an empty string
@@ -371,11 +385,13 @@ class MavenVersionManagementTest {
 
     /**
      * Parses local POM XML without external entity or schema access.
+     *
      * @param path POM file
      * @return project element
      * @throws IOException when the POM cannot be read
      * @throws SAXException when the POM is invalid XML
-     * @throws ParserConfigurationException when secure parsing cannot be configured
+     * @throws ParserConfigurationException when secure parsing cannot be
+     * configured
      */
     private static Element readPom(Path path) throws IOException, SAXException, ParserConfigurationException {
         var factory = DocumentBuilderFactory.newDefaultInstance();
@@ -389,6 +405,7 @@ class MavenVersionManagementTest {
 
     /**
      * Locates the reactor root from the Maven or NetBeans working directory.
+     *
      * @return repository root
      */
     private static Path repositoryRoot() {

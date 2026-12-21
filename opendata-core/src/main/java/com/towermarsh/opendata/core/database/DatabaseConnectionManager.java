@@ -15,7 +15,7 @@ import java.util.Objects;
 
 /**
  * Compatibility facade used by repositories to borrow pooled connections.
-  *
+ *
  * @author Terry Curran
  * @since 1.0.0
  * @version 4.4.0

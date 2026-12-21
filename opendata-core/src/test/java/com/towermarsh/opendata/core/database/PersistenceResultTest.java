@@ -14,12 +14,15 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Verifies common provider persistence counts and execution metrics.
+ *
  * @author Terry Curran
  * @version 4.5.1
  */
 class PersistenceResultTest {
 
-    /** Retains the actual read count rather than deriving it from writes. */
+    /**
+     * Retains the actual read count rather than deriving it from writes.
+     */
     @Test
     void convertsCountsToMetrics() {
         var result = new PersistenceResult(2, 3, 4);
@@ -27,7 +30,9 @@ class PersistenceResultTest {
         assertEquals(PluginMetrics.ZERO, new PersistenceResult(0, 0, 0).toMetrics(0));
     }
 
-    /** Rejects negative persistence and read counts. */
+    /**
+     * Rejects negative persistence and read counts.
+     */
     @Test
     void rejectsNegativeCounts() {
         assertThrows(IllegalArgumentException.class, () -> new PersistenceResult(-1, 0, 0));
@@ -36,7 +41,9 @@ class PersistenceResultTest {
         assertThrows(IllegalArgumentException.class, () -> new PersistenceResult(0, 0, 0).toMetrics(-1));
     }
 
-    /** Keeps counts as independent long values without summation or narrowing. */
+    /**
+     * Keeps counts as independent long values without summation or narrowing.
+     */
     @Test
     void preservesLargeCounts() {
         var result = new PersistenceResult(Long.MAX_VALUE, Long.MAX_VALUE, Long.MAX_VALUE);

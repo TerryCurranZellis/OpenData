@@ -20,8 +20,8 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
- * Exports only release defaults into a new catalogue directory. This is not
- * an installation backup or a bootstrap file.
+ * Exports only release defaults into a new catalogue directory. This is not an
+ * installation backup or a bootstrap file.
  *
  * @author Terry Curran
  * @since 4.5.0
@@ -92,7 +92,9 @@ public final class ConfigurationDefaultsExporter {
     }
 
     /**
-     * Writes one UTF-8 catalogue properties file without overwriting existing data.
+     * Writes one UTF-8 catalogue properties file without overwriting existing
+     * data.
+     *
      * @param file new file
      * @param values release properties
      * @throws IOException on write failure
@@ -107,6 +109,7 @@ public final class ConfigurationDefaultsExporter {
 
     /**
      * Rejects plugin identifiers that could escape the export directory.
+     *
      * @param id packaged plugin identifier
      */
     private static void validateId(String id) {
@@ -118,6 +121,7 @@ public final class ConfigurationDefaultsExporter {
     /**
      * Refuses nonblank credential-like defaults rather than publishing or
      * silently substituting them. Only packaged release inputs reach here.
+     *
      * @param values release property map
      */
     private static void validateReleaseValues(Map<String, String> values) {

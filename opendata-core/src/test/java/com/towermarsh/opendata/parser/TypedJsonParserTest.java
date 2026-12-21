@@ -19,6 +19,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Tests typed JSON binding and dynamic source navigation.
+ *
  * @author Terry Curran
  * @since 4.5.1
  * @version 4.5.1
@@ -30,11 +31,14 @@ class TypedJsonParserTest {
     @TempDir
     Path directory;
 
-    /** Verifies typed document and list binding from files and strings. */
+    /**
+     * Verifies typed document and list binding from files and strings.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void readsTypedDocumentsAndArrays() throws IOException {
-        var json = """
+        var json
+                = """
                 [{"name":"Alpha","value":3},{"name":"Beta","value":2}]
                 """;
         var file = directory.resolve("records.json");
@@ -44,7 +48,8 @@ class TypedJsonParserTest {
         assertEquals(expected, records);
         assertEquals(expected, parser.readList(json, Sample.class));
         assertThrows(UnsupportedOperationException.class, () -> records.add(new Sample("Other", 1)));
-        var document = """
+        var document
+                = """
                 {"name":"Alpha","value":3}
                 """;
         Files.writeString(file, document);
@@ -53,7 +58,9 @@ class TypedJsonParserTest {
         Files.delete(file);
     }
 
-    /** Verifies nested values, scalar conversion and absent fields. */
+    /**
+     * Verifies nested values, scalar conversion and absent fields.
+     */
     @Test
     void readsDynamicTree() throws IOException {
         var root = parser.readTree("""
@@ -69,7 +76,9 @@ class TypedJsonParserTest {
         assertTrue(root.field("missing").elements().isEmpty());
     }
 
-    /** Verifies malformed JSON and non-array roots are rejected. */
+    /**
+     * Verifies malformed JSON and non-array roots are rejected.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsInvalidJson() {
@@ -79,6 +88,10 @@ class TypedJsonParserTest {
         assertThrows(IOException.class, () -> parser.readTree("{"));
     }
 
-    /** Target record for typed binding tests. */
-    public record Sample(String name, int value) { }
+    /**
+     * Target record for typed binding tests.
+     */
+    public record Sample(String name, int value) {
+
+    }
 }

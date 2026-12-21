@@ -10,8 +10,9 @@ import com.towermarsh.opendata.foundation.ApplicationIdentity;
 import java.time.Duration;
 import java.util.Objects;
 
-/** 
+/**
  * SQL Server and Apache DBCP pool settings.
+ *
  * @param driverClass JDBC driver class name
  * @param jdbcUrl JDBC connection URL
  * @param user database login name
@@ -22,7 +23,7 @@ import java.util.Objects;
  * @param minIdle minimum number of idle pooled connections
  * @param maxWait maximum time to wait for a pooled connection
  * @param validationQuery SQL query used to validate pooled connections
-  *
+ *
  * @author Terry Curran
  * @since 2.1.0
  * @version 4.5.0
@@ -47,8 +48,8 @@ public record DatabasePoolConfiguration(
     static final int DEFAULT_MAX_WAIT_SECONDS = 30;
     static final String DEFAULT_VALIDATION_QUERY = "SELECT 1";
 
-    /** 
-     * Validates and normalises record components. 
+    /**
+     * Validates and normalises record components.
      */
     public DatabasePoolConfiguration {
         driverClass = ConfigurationValidation.requireText(driverClass, "driverClass");

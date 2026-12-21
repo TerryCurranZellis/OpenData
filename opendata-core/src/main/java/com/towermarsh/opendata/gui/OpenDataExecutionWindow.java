@@ -24,9 +24,10 @@ import javafx.stage.Window;
 /**
  * Modal JavaFX window that displays live Execute or Dry-run JUL output.
  *
- * <p>The Close button and window close decoration are disabled while execution
- * is active. After the background task completes, the window remains open so
- * the operator can review the complete scrollable log before closing it.</p>
+ * <p>
+ * The Close button and window close decoration are disabled while execution is
+ * active. After the background task completes, the window remains open so the
+ * operator can review the complete scrollable log before closing it.</p>
  *
  * @author Terry Curran
  * @version 4.4.0

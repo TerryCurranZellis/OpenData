@@ -14,8 +14,8 @@ import java.util.Objects;
 import java.util.Properties;
 
 /**
- * Consistent key normalisation and Java properties decoding for Core
- * bootstrap, packaged and external configuration sources.
+ * Consistent key normalisation and Java properties decoding for Core bootstrap,
+ * packaged and external configuration sources.
  *
  * @author Terry Curran
  * @since 4.5.0
@@ -42,8 +42,8 @@ final class ConfigurationPropertyReader {
 
     /**
      * Reads Java properties from a caller-owned reader. Rejects ambiguous
-     * case-insensitive keys instead of selecting an arbitrary value.
-     * Identical normalised values are permitted.
+     * case-insensitive keys instead of selecting an arbitrary value. Identical
+     * normalised values are permitted.
      *
      * @param reader reader opened with the appropriate character encoding
      * @return mutable, deterministically ordered property map

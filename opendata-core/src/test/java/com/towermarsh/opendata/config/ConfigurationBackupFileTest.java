@@ -19,7 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Tests authenticated backup creation and verification using temporary AES keys.
+ * Tests authenticated backup creation and verification using temporary AES
+ * keys.
  *
  * @author Terry Curran
  * @version 4.5.0
@@ -31,7 +32,8 @@ class ConfigurationBackupFileTest {
 
     /**
      * Checks that complete selected configuration is protected and recoverable,
-     * including existing encrypted values and plaintext sensitive plugin values.
+     * including existing encrypted values and plaintext sensitive plugin
+     * values.
      *
      * @throws IOException on test filesystem failure
      */
@@ -114,7 +116,9 @@ class ConfigurationBackupFileTest {
         assertThrows(IOException.class, () -> codec.write(root, snapshot("secret")));
     }
 
-    /** Rejects incomplete or ambiguous authenticated snapshot fields. */
+    /**
+     * Rejects incomplete or ambiguous authenticated snapshot fields.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsMalformedSnapshot() {

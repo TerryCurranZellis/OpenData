@@ -28,7 +28,9 @@ class InitialisationServiceTest {
     @TempDir
     Path directory;
 
-    /** Ensures a plugin definition enabled in source registers as disabled. */
+    /**
+     * Ensures a plugin definition enabled in source registers as disabled.
+     */
     @Test
     void forcesAllNewPluginsToDisabledWithoutMutatingOriginal() {
         var source = new PluginRegistration(
@@ -41,7 +43,10 @@ class InitialisationServiceTest {
         assertEquals("true", source.properties().get("plugin.enabled"));
     }
 
-    /** Ensures key creation is random, well formed, and never overwrites an existing key. */
+    /**
+     * Ensures key creation is random, well formed, and never overwrites an
+     * existing key.
+     */
     @Test
     void generatesAndPreservesAesKey() throws Exception {
         var key = directory.resolve("keys/setup.key");

@@ -22,6 +22,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Tests typed Excel parsing and structured worksheet access.
+ *
  * @author Terry Curran
  * @since 4.5.1
  * @version 4.5.1
@@ -33,7 +34,9 @@ class TypedExcelParserTest {
     @TempDir
     Path directory;
 
-    /** Tests both workbook formats using the same typed mapping. */
+    /**
+     * Tests both workbook formats using the same typed mapping.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void readsBothFormats() throws Exception {
@@ -49,20 +52,24 @@ class TypedExcelParserTest {
         }
     }
 
-    /** Tests worksheet coordinates, formula policy and missing cells. */
+    /**
+     * Tests worksheet coordinates, formula policy and missing cells.
+     */
     @Test
     void readsStructuredSheet() throws Exception {
         var file = directory.resolve("structured.xlsx");
         createWorkbook(file, "xlsx");
-        List<String> values = parser.readSheet(file, "Data", 0, true, sheet ->
-                List.of(sheet.name(), sheet.text(1, 0), sheet.cellAddress(1, 0), sheet.text(2, 1)));
+        List<String> values = parser.readSheet(file, "Data", 0, true, sheet
+                -> List.of(sheet.name(), sheet.text(1, 0), sheet.cellAddress(1, 0), sheet.text(2, 1)));
         assertEquals(List.of("Data", "3", "A2", ""), values);
         String cachedValue = parser.readSheet(file, "", 0, false, sheet -> sheet.text(1, 0));
         assertEquals("7", cachedValue);
         Files.delete(file);
     }
 
-    /** Tests row provenance and the existing blank-row option. */
+    /**
+     * Tests row provenance and the existing blank-row option.
+     */
     @Test
     void preservesWorksheetRowNumbers() throws Exception {
         var file = directory.resolve("rows.xlsx");
@@ -75,7 +82,9 @@ class TypedExcelParserTest {
         assertEquals("", includingBlank.get(1).getString("Value"));
     }
 
-    /** Tests missing sheet and mapper failure diagnostics. */
+    /**
+     * Tests missing sheet and mapper failure diagnostics.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void reportsInvalidSource() throws Exception {

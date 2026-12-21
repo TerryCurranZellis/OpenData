@@ -34,7 +34,8 @@ import java.util.function.Consumer;
 /**
  * Coordinates first-run configuration, SQL database provisioning and disabled
  * plugin registration. It is independent of JavaFX to permit headless tests.
- * The init flag is cleared only after successful persistence and a verified initial backup.
+ * The init flag is cleared only after successful persistence and a verified
+ * initial backup.
  *
  * @author Terry Curran
  * @version 4.5.0
@@ -77,9 +78,10 @@ public final class InitialisationService {
     }
 
     /**
-     * Installs and registers validated available plugins, disabling new registrations
-     * and retaining any existing registrations unchanged. Administrator credentials
-     * are never persisted; an authenticated encrypted backup precedes completion.
+     * Installs and registers validated available plugins, disabling new
+     * registrations and retaining any existing registrations unchanged.
+     * Administrator credentials are never persisted; an authenticated encrypted
+     * backup precedes completion.
      *
      * @param request validated wizard input
      * @param progress callback used to populate the wizard progress log
@@ -163,10 +165,10 @@ public final class InitialisationService {
         Objects.requireNonNull(source, "source");
         var descriptor = source.descriptor();
         var disabled = new PluginDescriptor(
-                descriptor.id(), 
+                descriptor.id(),
                 descriptor.displayName(),
-                descriptor.description(), 
-                descriptor.implementationClass(), 
+                descriptor.description(),
+                descriptor.implementationClass(),
                 false,
                 descriptor.configurationVersion());
         var properties = new LinkedHashMap<>(source.properties());

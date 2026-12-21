@@ -25,7 +25,9 @@ import java.util.TreeSet;
  */
 final class ConfigurationSynchronisationPlanner {
 
-    /** Prevents instantiation of the static planner. */
+    /**
+     * Prevents instantiation of the static planner.
+     */
     private ConfigurationSynchronisationPlanner() {
     }
 
@@ -127,9 +129,9 @@ final class ConfigurationSynchronisationPlanner {
     }
 
     /**
-     * Invokes the bundled provider's static typed-configuration validation hook.
-     * This deliberately avoids constructing a pipeline (which can allocate
-     * an HTTP client) or introducing a Core-to-Plugins dependency.
+     * Invokes the bundled provider's static typed-configuration validation
+     * hook. This deliberately avoids constructing a pipeline (which can
+     * allocate an HTTP client) or introducing a Core-to-Plugins dependency.
      *
      * @param descriptor validated packaged plugin identity
      * @param definition proposed parsed definition
@@ -163,7 +165,7 @@ final class ConfigurationSynchronisationPlanner {
                 || name.contains("token") || name.contains("api-key") || name.contains("apikey")
                 || name.contains("authorization") || name.contains("cookie") || name.contains("account.number")
                 || name.endsWith(".value") && Boolean.parseBoolean(
-                        release.get(name.substring(0, name.length() - 6) + ".sensitive"));
+                release.get(name.substring(0, name.length() - 6) + ".sensitive"));
     }
 
     /**
@@ -176,7 +178,8 @@ final class ConfigurationSynchronisationPlanner {
         try {
             ApplicationRuntimeConfiguration.load(new ConfigurationPropertiesSource() {
                 /**
-                 * Supplies an immutable copy of the proposed application properties.
+                 * Supplies an immutable copy of the proposed application
+                 * properties.
                  *
                  * @return immutable merged application properties
                  */
@@ -187,6 +190,7 @@ final class ConfigurationSynchronisationPlanner {
 
                 /**
                  * Rejects plugin lookup in the application-only source.
+                 *
                  * @param pluginId requested plugin
                  * @return never returns
                  */

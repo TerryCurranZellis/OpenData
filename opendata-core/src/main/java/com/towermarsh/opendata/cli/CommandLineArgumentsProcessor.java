@@ -320,20 +320,30 @@ public final class CommandLineArgumentsProcessor {
         for (var command : PluginCommand.values()) {
             if (command.configurationManagement()) {
                 var description = switch (command) {
-                    case EXPORT_DEFAULTS -> "Export packaged release defaults.";
-                    case EXPORT_CONFIG -> "Export installed configuration as a backup.";
-                    case IMPORT_CONFIG -> "Restore configuration from a backup; requires --config-dir.";
-                    case CHECK_CONFIG -> "Compare installed configuration against release defaults.";
-                    case SYNC_CONFIG -> "Add missing properties and migrate configuration without replacing local values.";
-                    case RESET_CONFIG -> "Reset supported installed operational values to defaults; requires confirmation.";
-                    default -> throw new IllegalStateException("Unsupported configuration command: " + command);
+                    case EXPORT_DEFAULTS ->
+                        "Export packaged release defaults.";
+                    case EXPORT_CONFIG ->
+                        "Export installed configuration as a backup.";
+                    case IMPORT_CONFIG ->
+                        "Restore configuration from a backup; requires --config-dir.";
+                    case CHECK_CONFIG ->
+                        "Compare installed configuration against release defaults.";
+                    case SYNC_CONFIG ->
+                        "Add missing properties and migrate configuration without replacing local values.";
+                    case RESET_CONFIG ->
+                        "Reset supported installed operational values to defaults; requires confirmation.";
+                    default ->
+                        throw new IllegalStateException("Unsupported configuration command: " + command);
                 };
                 result.addOption(Option.builder().longOpt(command.displayName())
                         .desc(description + switch (command) {
-                            case EXPORT_DEFAULTS, EXPORT_CONFIG, CHECK_CONFIG -> " Available.";
-                            case SYNC_CONFIG, IMPORT_CONFIG, RESET_CONFIG -> " Available; preview with --dry-run.";
-                            default -> throw new IllegalStateException("Unsupported configuration command: " + command);
-                        }).get());
+                    case EXPORT_DEFAULTS, EXPORT_CONFIG, CHECK_CONFIG ->
+                        " Available.";
+                    case SYNC_CONFIG, IMPORT_CONFIG, RESET_CONFIG ->
+                        " Available; preview with --dry-run.";
+                    default ->
+                        throw new IllegalStateException("Unsupported configuration command: " + command);
+                }).get());
             }
         }
         result.addOption(Option.builder().longOpt("application")
@@ -393,11 +403,11 @@ public final class CommandLineArgumentsProcessor {
         }
         var command = !configurationCommands.isEmpty() ? configurationCommands.getFirst()
                 : register ? PluginCommand.REGISTER
-                : unregister ? PluginCommand.UNREGISTER
-                        : enable ? PluginCommand.ENABLE
-                                : disable ? PluginCommand.DISABLE
-                                        : detail ? PluginCommand.DETAIL
-                                                : PluginCommand.RUN;
+                        : unregister ? PluginCommand.UNREGISTER
+                                : enable ? PluginCommand.ENABLE
+                                        : disable ? PluginCommand.DISABLE
+                                                : detail ? PluginCommand.DETAIL
+                                                        : PluginCommand.RUN;
 
         var execute = commandLine.hasOption("execute");
         var dryRun = commandLine.hasOption("dry-run");
@@ -495,7 +505,8 @@ public final class CommandLineArgumentsProcessor {
     }
 
     /**
-     * Validates configuration scope, safe previews and destructive-operation authorisation.
+     * Validates configuration scope, safe previews and destructive-operation
+     * authorisation.
      */
     private static void validateConfigurationCommand(PluginCommand command,
             boolean application, boolean plugins, boolean directory, boolean confirmed,

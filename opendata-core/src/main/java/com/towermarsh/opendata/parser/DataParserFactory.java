@@ -20,6 +20,7 @@ import java.util.logging.Logger;
 public final class DataParserFactory {
 
     private static final Logger logger = Logger.getLogger(DataParserFactory.class.getName());
+
     /**
      * Prevents instantiation of this utility class.
      */
@@ -43,7 +44,8 @@ public final class DataParserFactory {
                     new ExcelDataParser();
                 case JSON ->
                     new JsonDataParser();
-                default -> throw new IllegalStateException("Unexpected value: " + (DataFormat.fromPath(file)));   
+                default ->
+                    throw new IllegalStateException("Unexpected value: " + (DataFormat.fromPath(file)));
             };
         } catch (IllegalArgumentException ex) {
             throw new ImportException(ex.getMessage(), ex);

@@ -12,13 +12,15 @@ import java.util.Objects;
  * Aggregate result of one multi-plugin invocation.
  *
  * @param results completed results for the selected plugins
-  *
+ *
  * @author Terry Curran
  * @version 4.4.0
  */
-public record PluginExecutionSummary(List<PluginRunResult> results) {
-    /** 
-     * Validates and normalises record components. 
+public record PluginExecutionSummary(
+        List<PluginRunResult> results) {
+
+    /**
+     * Validates and normalises record components.
      */
     public PluginExecutionSummary {
         results = List.copyOf(Objects.requireNonNull(results, "results"));

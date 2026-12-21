@@ -17,7 +17,8 @@ import org.junit.jupiter.api.Test;
 class OpenDataHelpContentTest {
 
     /**
-     * Verifies that the implementation packaged help describes core gui actions.
+     * Verifies that the implementation packaged help describes core gui
+     * actions.
      */
     @Test
     void packagedHelpDescribesCoreGuiActions() {

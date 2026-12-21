@@ -12,7 +12,8 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Shared logging and resource-shutdown helpers for plugin execution entry points.
+ * Shared logging and resource-shutdown helpers for plugin execution entry
+ * points.
  *
  * @author Terry Curran
  * @version 4.4.0

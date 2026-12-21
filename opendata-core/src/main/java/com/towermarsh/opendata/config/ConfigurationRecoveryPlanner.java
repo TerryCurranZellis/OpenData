@@ -22,13 +22,15 @@ import java.util.TreeSet;
  */
 final class ConfigurationRecoveryPlanner {
 
-    /** Prevents instantiation. */
+    /**
+     * Prevents instantiation.
+     */
     private ConfigurationRecoveryPlanner() {
     }
 
     /**
-     * Restores exact selected values and registry metadata from a verified backup.
-     * No registration or schema creation is performed.
+     * Restores exact selected values and registry metadata from a verified
+     * backup. No registration or schema creation is performed.
      *
      * @param current selected destination snapshot
      * @param saved authenticated source snapshot
@@ -44,8 +46,8 @@ final class ConfigurationRecoveryPlanner {
                 || !saved.plugins().keySet().containsAll(current.plugins().keySet())) {
             throw new ConfigurationException("Backup does not contain every selected configuration scope.");
         }
-        var application = current.applicationIncluded() 
-                ? saved.application() 
+        var application = current.applicationIncluded()
+                ? saved.application()
                 : Map.<String, ConfigurationDatabaseSnapshot.StoredProperty>of();
         if (current.applicationIncluded()) {
             // A backup may contain old connection settings; do not redirect a
@@ -98,8 +100,8 @@ final class ConfigurationRecoveryPlanner {
                     pending.put(key, value);
                 }
             });
-            ConfigurationEditService.validate(session, "application", pending).forEach((key, value) ->
-                    application.put(key, new ConfigurationDatabaseSnapshot.StoredProperty(value, false)));
+            ConfigurationEditService.validate(session, "application", pending).forEach((key, value)
+                    -> application.put(key, new ConfigurationDatabaseSnapshot.StoredProperty(value, false)));
         }
         var plugins = new LinkedHashMap<>(current.plugins());
         var packaged = current.plugins().isEmpty() ? List.<String>of()

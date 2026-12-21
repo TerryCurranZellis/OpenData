@@ -39,6 +39,7 @@ public final class ConfigurationRecoveryPlan {
 
     /**
      * Returns a preview containing keys and version information, never values.
+     *
      * @return immutable report
      */
     public List<String> report() {
@@ -47,23 +48,30 @@ public final class ConfigurationRecoveryPlan {
 
     /**
      * Determines whether persistence is necessary.
+     *
      * @return true if the destination would change
      */
     public boolean hasChanges() {
         return !before.equals(after);
     }
 
-    /** @return captured destination baseline */
+    /**
+     * @return captured destination baseline
+     */
     ConfigurationDatabaseSnapshot before() {
         return before;
     }
 
-    /** @return validated proposed destination */
+    /**
+     * @return validated proposed destination
+     */
     ConfigurationDatabaseSnapshot after() {
         return after;
     }
 
-    /** @return operation identifier for revalidation and backup naming */
+    /**
+     * @return operation identifier for revalidation and backup naming
+     */
     String operation() {
         return operation;
     }

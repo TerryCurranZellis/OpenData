@@ -23,6 +23,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Regression tests for typed CSV parsing and former Common functionality.
+ *
  * @author Terry Curran
  * @version 4.5.1
  */
@@ -33,7 +34,9 @@ class TypedCsvParserTest {
     @TempDir
     Path directory;
 
-    /** Verifies typed mapping, filtering, ordering and list immutability. */
+    /**
+     * Verifies typed mapping, filtering, ordering and list immutability.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void mapsAndFiltersInSourceOrder() throws IOException {
@@ -46,7 +49,9 @@ class TypedCsvParserTest {
         assertThrows(UnsupportedOperationException.class, () -> records.add(4));
     }
 
-    /** Verifies that detached rows retain headers and typed conversion. */
+    /**
+     * Verifies that detached rows retain headers and typed conversion.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void convertsTypedFields() throws IOException {
@@ -61,7 +66,9 @@ class TypedCsvParserTest {
         assertThrows(IllegalArgumentException.class, () -> row.field("missing"));
     }
 
-    /** Verifies charset, delimiter, whitespace and quoted fields. */
+    /**
+     * Verifies charset, delimiter, whitespace and quoted fields.
+     */
     @Test
     void respectsDialectAndEncoding() throws IOException {
         var file = directory.resolve("dialect.csv");
@@ -73,7 +80,9 @@ class TypedCsvParserTest {
         assertEquals("  quoted  ", rows.get(0).getString("value"));
     }
 
-    /** Verifies short rows retain mapped headers without inventing values. */
+    /**
+     * Verifies short rows retain mapped headers without inventing values.
+     */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
     void distinguishesShortRowsFromEmptyFields() throws IOException {
@@ -85,7 +94,9 @@ class TypedCsvParserTest {
         assertEquals("", rows.get(1).getString("second"));
     }
 
-    /** Verifies mapper exceptions retain their original cause. */
+    /**
+     * Verifies mapper exceptions retain their original cause.
+     */
     @Test
     void wrapsInvalidRecord() throws IOException {
         var file = directory.resolve("invalid.csv");

@@ -35,8 +35,8 @@ final class HttpTimeoutProperties {
     static Map<String, String> overlay(Map<String, String> source, Map<String, String> overrides) {
         var result = new LinkedHashMap<>(source);
         var normalised = new LinkedHashMap<String, String>();
-        Objects.requireNonNull(overrides, "overrides").forEach((key, value) ->
-                normalised.put(key.trim().toLowerCase(Locale.ROOT), value == null ? "" : value.trim()));
+        Objects.requireNonNull(overrides, "overrides").forEach((key, value)
+                -> normalised.put(key.trim().toLowerCase(Locale.ROOT), value == null ? "" : value.trim()));
         for (var timeout : HttpTimeoutProperty.values()) {
             if (timeout.keys().stream().anyMatch(key -> normalised.containsKey(prefix(key) + "value"))) {
                 timeout.keys().forEach(key -> result.remove(prefix(key) + "value"));

@@ -46,7 +46,8 @@ class JdbcPluginRunAuditTest {
     private PreparedStatement statement;
 
     /**
-     * Sets up a mock connection and prepared statement for each audit operation.
+     * Sets up a mock connection and prepared statement for each audit
+     * operation.
      *
      * @throws Exception if a mock connection cannot be configured
      */
@@ -56,7 +57,9 @@ class JdbcPluginRunAuditTest {
         when(connection.prepareStatement(anyString())).thenReturn(statement);
     }
 
-    /** Persists the start time as UTC and records the run identity. */
+    /**
+     * Persists the start time as UTC and records the run identity.
+     */
     @Test
     void startsOneRunWithUtcTimestamp() throws Exception {
         var id = UUID.randomUUID();
@@ -71,7 +74,9 @@ class JdbcPluginRunAuditTest {
         verify(statement).setString(4, "worker-1");
     }
 
-    /** An INSERT returning no row is an audit failure, not a successful start. */
+    /**
+     * An INSERT returning no row is an audit failure, not a successful start.
+     */
     @Test
     void rejectsMissingAuditStartRow() throws Exception {
         when(statement.executeUpdate()).thenReturn(0);
@@ -81,7 +86,9 @@ class JdbcPluginRunAuditTest {
                         UUID.randomUUID(), "ofgem", "worker-1", Instant.now()));
     }
 
-    /** Stores counters and limits long failure reports to the SQL column size. */
+    /**
+     * Stores counters and limits long failure reports to the SQL column size.
+     */
     @Test
     void completesRunWithCountersAndTruncatedFailureReport() throws Exception {
         var id = UUID.randomUUID();
@@ -107,7 +114,9 @@ class JdbcPluginRunAuditTest {
         verify(statement).setObject(8, id);
     }
 
-    /** A missing audit row must produce a visible failure for the coordinator. */
+    /**
+     * A missing audit row must produce a visible failure for the coordinator.
+     */
     @Test
     void rejectsMissingAuditCompletionRow() throws Exception {
         when(statement.executeUpdate()).thenReturn(0);

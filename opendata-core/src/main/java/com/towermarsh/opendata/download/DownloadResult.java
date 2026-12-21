@@ -16,19 +16,28 @@ import com.towermarsh.opendata.model.DataFile;
  * @author Terry Curran
  * @version 4.4.0
  */
-public record DownloadResult(boolean successful, DataFile file, String message) {
+public record DownloadResult(
+        boolean successful,
+        DataFile file,
+        String message) {
 
-    /** @return success flag, for legacy JavaBeans callers */
+    /**
+     * @return success flag, for legacy JavaBeans callers
+     */
     public boolean isSuccessful() {
         return successful;
     }
 
-    /** @return downloaded file, for legacy JavaBeans callers */
+    /**
+     * @return downloaded file, for legacy JavaBeans callers
+     */
     public DataFile getFile() {
         return file;
     }
 
-    /** @return result message, for legacy JavaBeans callers */
+    /**
+     * @return result message, for legacy JavaBeans callers
+     */
     public String getMessage() {
         return message;
     }

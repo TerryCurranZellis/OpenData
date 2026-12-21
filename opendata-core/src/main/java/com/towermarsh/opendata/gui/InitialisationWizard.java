@@ -34,9 +34,9 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 /**
- * Three-step JavaFX first-run wizard. Setup occurs on a worker thread so the
- * UI stays responsive while SQL Server tables and plugin schemas are created.
- * The main application is displayed only after successful completion.
+ * Three-step JavaFX first-run wizard. Setup occurs on a worker thread so the UI
+ * stays responsive while SQL Server tables and plugin schemas are created. The
+ * main application is displayed only after successful completion.
  *
  * @author Terry Curran
  * @since 4.0.0
@@ -77,7 +77,7 @@ public final class InitialisationWizard {
      * @param stage JavaFX primary stage
      * @param completed action that opens the main application after setup
      */
-    public InitialisationWizard(Stage stage,Runnable completed) {
+    public InitialisationWizard(Stage stage, Runnable completed) {
         this(stage, completed, new InitialisationService());
     }
 
@@ -88,7 +88,7 @@ public final class InitialisationWizard {
      * @param completed main-application action
      * @param service setup service
      */
-    InitialisationWizard(Stage stage,Runnable completed,InitialisationService service) {
+    InitialisationWizard(Stage stage, Runnable completed, InitialisationService service) {
         this.stage = Objects.requireNonNull(stage, "stage");
         this.completed = Objects.requireNonNull(completed, "completed");
         this.service = Objects.requireNonNull(service, "service");
@@ -214,16 +214,24 @@ public final class InitialisationWizard {
         }
         root.setCenter(pages.get(page));
         heading.setText(switch (page) {
-            case 0 -> "Step 1 of 3 — Database server";
-            case 1 -> "Step 2 of 3 — Application account and encryption";
-            case 2 -> "Step 3 of 3 — Confirm installation";
-            default -> "Configuring OpenData";
+            case 0 ->
+                "Step 1 of 3 — Database server";
+            case 1 ->
+                "Step 2 of 3 — Application account and encryption";
+            case 2 ->
+                "Step 3 of 3 — Confirm installation";
+            default ->
+                "Configuring OpenData";
         });
         guidance.setText(switch (page) {
-            case 0 -> "Use an SQL-authenticated administrator with CREATE DATABASE and CREATE LOGIN rights.";
-            case 1 -> "The administrator password is not stored. The application password is encrypted with AES-256-GCM.";
-            case 2 -> "The database and new plugin tables will be created. New registrations are disabled.";
-            default -> "Do not close the application while SQL Server is being configured.";
+            case 0 ->
+                "Use an SQL-authenticated administrator with CREATE DATABASE and CREATE LOGIN rights.";
+            case 1 ->
+                "The administrator password is not stored. The application password is encrypted with AES-256-GCM.";
+            case 2 ->
+                "The database and new plugin tables will be created. New registrations are disabled.";
+            default ->
+                "Do not close the application while SQL Server is being configured.";
         });
         back.setDisable(page == 0 || page == 3);
         next.setText(page == 2 ? "Initialise" : "Next");
@@ -319,7 +327,9 @@ public final class InitialisationWizard {
         cancel.setDisable(true);
         var work = new Task<List<String>>() {
             /**
-             * Performs database and backup work and reports progress safely to JavaFX.
+             * Performs database and backup work and reports progress safely to
+             * JavaFX.
+             *
              * @return processed plugin identifiers
              */
             @Override
@@ -370,7 +380,7 @@ public final class InitialisationWizard {
      * @param label field label
      * @param input form control
      */
-    private static void line(GridPane grid,int row,String label,Node input) {
+    private static void line(GridPane grid, int row, String label, Node input) {
         grid.add(new Label(label), 0, row);
         grid.add(input, 1, row);
         GridPane.setHgrow(input, Priority.ALWAYS);
@@ -385,7 +395,7 @@ public final class InitialisationWizard {
      * @param title alert heading
      * @param detail error detail
      */
-    private void showError(String title,String detail) {
+    private void showError(String title, String detail) {
         var alert = new Alert(Alert.AlertType.ERROR);
         alert.initOwner(stage);
         alert.setTitle(title);
