@@ -23,10 +23,11 @@ public final class OctopusProcessedFileRepository {
     private final DatabaseResourceManager database;
 
     /**
-     * instantiate 
-     * @param database database connection 
+     * instantiate
+     *
+     * @param database database connection
      */
-    public OctopusProcessedFileRepository( DatabaseResourceManager database) {
+    public OctopusProcessedFileRepository(DatabaseResourceManager database) {
         this.database = Objects.requireNonNull(database, "database");
     }
 
@@ -39,8 +40,7 @@ public final class OctopusProcessedFileRepository {
         return JdbcCompletedFileKeys.read(
                 database, "octopus", "statement_file",
                 "Unable to read processed Octopus statement files. "
-                        + "Re-register the octopus plugin to create its tables.");
+                + "Re-register the octopus plugin to create its tables.");
     }
-
 
 }

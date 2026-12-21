@@ -27,7 +27,8 @@ import java.util.UUID;
 /**
  * Transactionally persists an Octopus statement batch and its file ledger.
  *
- * <p>Electricity and gas records use the same generic upsert executor while
+ * <p>
+ * Electricity and gas records use the same generic upsert executor while
  * retaining separate typed SQL adapters for their different columns.
  *
  * @author Terry Curran
@@ -49,7 +50,7 @@ public final class OctopusPersistenceRepository {
      * @param database database resource manager
      * @since 2.0.0
      */
-    public OctopusPersistenceRepository( DatabaseResourceManager database) {
+    public OctopusPersistenceRepository(DatabaseResourceManager database) {
         this.transactionTemplate = new JdbcTransactionTemplate(
                 Objects.requireNonNull(database, "database"));
     }
@@ -86,7 +87,7 @@ public final class OctopusPersistenceRepository {
             Connection connection,
             OctopusParseResult batch,
             UUID runId) throws SQLException {
-         var electricity = JdbcUpsertExecutor.execute(
+        var electricity = JdbcUpsertExecutor.execute(
                 connection,
                 batch.electricityRecords(),
                 runId,

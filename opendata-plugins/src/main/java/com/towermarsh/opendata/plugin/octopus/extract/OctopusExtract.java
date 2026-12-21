@@ -94,23 +94,22 @@ public class OctopusExtract {
         return List.copyOf(extracted);
     }
 
-
-
     /**
      * Find the statement date
+     *
      * @param path path to file
-     * @return  the statement date
+     * @return the statement date
      */
-    static LocalDate statementDate( Path path) {
-       var fileName = FileOperations.fileName(path);
-       var matcher = FILE_PATTERN.matcher(fileName);
-       if (!matcher.matches()) {
-           throw new IllegalArgumentException("Invalid Octopus statement filename: " + fileName);
-       }
-       try {
-           return DateTimeParsers.parseIsoDate(matcher.group(1));
-       } catch (DateTimeParseException exception) {
-           throw new IllegalArgumentException("Invalid statement date in filename: " + fileName, exception);
-       }
+    static LocalDate statementDate(Path path) {
+        var fileName = FileOperations.fileName(path);
+        var matcher = FILE_PATTERN.matcher(fileName);
+        if (!matcher.matches()) {
+            throw new IllegalArgumentException("Invalid Octopus statement filename: " + fileName);
+        }
+        try {
+            return DateTimeParsers.parseIsoDate(matcher.group(1));
+        } catch (DateTimeParseException exception) {
+            throw new IllegalArgumentException("Invalid statement date in filename: " + fileName, exception);
+        }
     }
 }

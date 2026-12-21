@@ -98,8 +98,6 @@ public class OctopusAdjustmentExtract {
         return List.copyOf(extracted);
     }
 
-
-
     /**
      * Matches candidate.
      *
@@ -107,7 +105,7 @@ public class OctopusAdjustmentExtract {
      * @param accountNumber input account number
      * @return result of matches candidate
      */
-    static boolean matchesCandidate( String fileName, String accountNumber) {
+    static boolean matchesCandidate(String fileName, String accountNumber) {
         Objects.requireNonNull(fileName, "fileName");
         Objects.requireNonNull(accountNumber, "accountNumber");
         return candidatePattern(accountNumber).matcher(fileName).matches();
@@ -119,7 +117,7 @@ public class OctopusAdjustmentExtract {
      * @param accountNumber input account number
      * @return result of candidate pattern
      */
-    private static Pattern candidatePattern( String accountNumber) {
+    private static Pattern candidatePattern(String accountNumber) {
         return Pattern.compile(
                 "^" + Pattern.quote(accountNumber) + "-.+\\.pdf$",
                 Pattern.CASE_INSENSITIVE);

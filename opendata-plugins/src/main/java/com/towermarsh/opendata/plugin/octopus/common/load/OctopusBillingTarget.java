@@ -24,12 +24,16 @@ public enum OctopusBillingTarget {
         this.gasTable = gasTable;
     }
 
-    /** @return fixed electricity table name */
+    /**
+     * @return fixed electricity table name
+     */
     public String electricityTable() {
         return electricityTable;
     }
 
-    /** @return fixed gas table name */
+    /**
+     * @return fixed gas table name
+     */
     public String gasTable() {
         return gasTable;
     }

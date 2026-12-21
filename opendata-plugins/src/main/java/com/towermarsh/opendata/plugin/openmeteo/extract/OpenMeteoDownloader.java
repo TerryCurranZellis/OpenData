@@ -34,20 +34,22 @@ public final class OpenMeteoDownloader {
     /**
      * columns to download
      */
-    private static final String DAILY_VARIABLES = String.join(",",
-            "temperature_2m_max",
-            "temperature_2m_min",
-            "temperature_2m_mean",
-            "sunrise",
-            "sunset",
-            "daylight_duration",
-            "weather_code");
+    private static final String DAILY_VARIABLES
+            = String.join(",",
+                    "temperature_2m_max",
+                    "temperature_2m_min",
+                    "temperature_2m_mean",
+                    "sunrise",
+                    "sunset",
+                    "daylight_duration",
+                    "weather_code");
 
     private final OpenMeteoConfiguration configuration;
     private final HttpTransportOptions transportOptions;
 
     /**
      * Creates a downloader with the configured HTTP policy.
+     *
      * @param configuration typed Open-Meteo configuration
      */
     public OpenMeteoDownloader(OpenMeteoConfiguration configuration) {
@@ -58,6 +60,7 @@ public final class OpenMeteoDownloader {
 
     /**
      * Downloads weather history for the configured default date range.
+     *
      * @param transport shared HTTP transport
      *
      * @return raw JSON response
@@ -71,6 +74,7 @@ public final class OpenMeteoDownloader {
 
     /**
      * Downloads weather history for an explicit date range.
+     *
      * @param transport shared HTTP transport
      *
      * @param startDate inclusive start date
@@ -109,7 +113,7 @@ public final class OpenMeteoDownloader {
      * @param endDate inclusive end date
      * @return configured HTTP request
      */
-    public HttpRequest buildRequest( LocalDate startDate, LocalDate endDate) {
+    public HttpRequest buildRequest(LocalDate startDate, LocalDate endDate) {
         var builder = HttpRequest.newBuilder(buildUri(startDate, endDate))
                 .GET().timeout(configuration.requestTimeout());
         HttpRequests.applyHeaders(builder, Map.of("Accept", "application/json"));
@@ -123,7 +127,7 @@ public final class OpenMeteoDownloader {
      * @param endDate inclusive end date
      * @return request URI
      */
-    URI buildUri( LocalDate startDate, LocalDate endDate) {
+    URI buildUri(LocalDate startDate, LocalDate endDate) {
         var separator = configuration.endpoint().toString().contains("?") ? "&" : "?";
         var query = "latitude=" + configuration.latitude()
                 + "&longitude=" + configuration.longitude()
@@ -140,7 +144,7 @@ public final class OpenMeteoDownloader {
      * @param value value to encode
      * @return encoded query parameter value
      */
-    private static String encode( String value) {
+    private static String encode(String value) {
         return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
     }
 

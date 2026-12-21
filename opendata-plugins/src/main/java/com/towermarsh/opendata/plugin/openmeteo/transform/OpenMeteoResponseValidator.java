@@ -23,7 +23,7 @@ public class OpenMeteoResponseValidator {
      * @return the validate result
      * @throws IllegalArgumentException if the operation fails
      */
-    public OpenMeteoResponse validate( OpenMeteoResponse response)
+    public OpenMeteoResponse validate(OpenMeteoResponse response)
             throws IllegalArgumentException {
         Objects.requireNonNull(response, "response");
         var daily = response.daily();

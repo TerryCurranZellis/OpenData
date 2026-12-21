@@ -12,7 +12,8 @@ import java.util.Objects;
 /**
  * Immutable source identity and provenance for one adjustment PDF.
  *
- * <p>No statement date is derived from the filename. Billing dates are derived
+ * <p>
+ * No statement date is derived from the filename. Billing dates are derived
  * from PDF content by the shared Octopus parser during transformation.</p>
  *
  * @param path source path
@@ -30,7 +31,9 @@ public record ExtractedOctopusAdjustment(
         String sha256,
         long sizeBytes) {
 
-    /** Validates and normalises source provenance. */
+    /**
+     * Validates and normalises source provenance.
+     */
     public ExtractedOctopusAdjustment {
         Objects.requireNonNull(path, "path");
         fileName = requireText(fileName, "fileName");
@@ -46,7 +49,7 @@ public record ExtractedOctopusAdjustment(
      * @param name requested name
      * @return result of require text
      */
-    private static String requireText( String value, String name) {
+    private static String requireText(String value, String name) {
         return DataValues.requireTrimmedNonEmpty(value, name, name + " must not be blank");
     }
 }

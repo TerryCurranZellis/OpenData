@@ -11,8 +11,8 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 /**
- * Immutable record holding one row of extracted gas billing data,
- * matching the column layout of {@code gas_data.csv}.
+ * Immutable record holding one row of extracted gas billing data, matching the
+ * column layout of {@code gas_data.csv}.
  *
  * <h2>Example</h2>
  * <pre>
@@ -26,27 +26,28 @@ import java.util.Objects;
  *       new BigDecimal("17.00"), new BigDecimal("5.27"), new BigDecimal("66.61"));
  * </pre>
  *
- * @param billDate                statement date in {@code yyyy-MM-dd} format
- * @param billPeriodStart         overall bill period start in {@code yyyy-MM-dd}
- * @param billPeriodEnd           overall bill period end in {@code yyyy-MM-dd}
- * @param tariffName              Octopus tariff name
- * @param tariffPeriodStart       tariff sub-period start in {@code yyyy-MM-dd}
- * @param tariffPeriodEnd         tariff sub-period end in {@code yyyy-MM-dd}
- * @param mprn                    Meter Point Reference Number (gas supply point ID)
- * @param meterId                 physical meter serial number
- * @param startReadingDate        opening meter reading date in {@code yyyy-MM-dd}
- * @param startReadingValue       opening meter reading (m³) as a string
- * @param startReadingType        how the opening reading was obtained
- * @param endReadingDate          closing meter reading date in {@code yyyy-MM-dd}
- * @param endReadingValue         closing meter reading (m³) as a string
- * @param endReadingType          how the closing reading was obtained
- * @param consumptionM3           gas consumed in cubic metres as a string
- * @param energyUsedKwh           energy equivalent in kWh as a string; may be negative
- * @param unitRatePKwh            unit rate in pence per kWh as a string
- * @param standingChargeRatePDay  standing charge rate in pence per day as a string
- * @param standingChargeTotalGbp  billed standing charge total (£) as a string
- * @param totalCostGbp            total gas charge including VAT (£) as a string
- * 
+ * @param billDate statement date in {@code yyyy-MM-dd} format
+ * @param billPeriodStart overall bill period start in {@code yyyy-MM-dd}
+ * @param billPeriodEnd overall bill period end in {@code yyyy-MM-dd}
+ * @param tariffName Octopus tariff name
+ * @param tariffPeriodStart tariff sub-period start in {@code yyyy-MM-dd}
+ * @param tariffPeriodEnd tariff sub-period end in {@code yyyy-MM-dd}
+ * @param mprn Meter Point Reference Number (gas supply point ID)
+ * @param meterId physical meter serial number
+ * @param startReadingDate opening meter reading date in {@code yyyy-MM-dd}
+ * @param startReadingValue opening meter reading (m³) as a string
+ * @param startReadingType how the opening reading was obtained
+ * @param endReadingDate closing meter reading date in {@code yyyy-MM-dd}
+ * @param endReadingValue closing meter reading (m³) as a string
+ * @param endReadingType how the closing reading was obtained
+ * @param consumptionM3 gas consumed in cubic metres as a string
+ * @param energyUsedKwh energy equivalent in kWh as a string; may be negative
+ * @param unitRatePKwh unit rate in pence per kWh as a string
+ * @param standingChargeRatePDay standing charge rate in pence per day as a
+ * string
+ * @param standingChargeTotalGbp billed standing charge total (£) as a string
+ * @param totalCostGbp total gas charge including VAT (£) as a string
+ *
  * @author Terry Curran
  * @since 2.0.0
  * @version 4.5.0

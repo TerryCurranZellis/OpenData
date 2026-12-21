@@ -19,10 +19,11 @@ import java.util.logging.Logger;
 /**
  * Parses adjustment PDFs using the existing public Octopus statement parser.
  *
- * <p>{@link OctopusStatementParser#parseAllFromFile(java.nio.file.Path, PdfTextExtractorService)} reads
- * each PDF once, derives bill dates and bill periods from document content, and
- * returns the same validated electricity and gas records used by the ordinary
- * Octopus plugin.</p>
+ * <p>
+ * {@link OctopusStatementParser#parseAllFromFile(java.nio.file.Path, PdfTextExtractorService)}
+ * reads each PDF once, derives bill dates and bill periods from document
+ * content, and returns the same validated electricity and gas records used by
+ * the ordinary Octopus plugin.</p>
  *
  * @author Terry Curran
  * @version 4.5.1

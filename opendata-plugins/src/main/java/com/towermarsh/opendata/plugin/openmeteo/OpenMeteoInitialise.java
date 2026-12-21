@@ -1,7 +1,7 @@
 /* 
  * Copyright © 2026 Terry Curran; S
  * PDX-License-Identifier: Apache-2.0 
-*/
+ */
 package com.towermarsh.opendata.plugin.openmeteo;
 
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
@@ -16,44 +16,52 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 
-/** 
- * Sets up Open-Meteo configuration and controls the plugin flow. 
- * 
+/**
+ * Sets up Open-Meteo configuration and controls the plugin flow.
+ *
  * @author Terry Curran
  * @version 4.5.1
  */
 public final class OpenMeteoInitialise {
+
     private final OpenMeteoConfiguration configuration;
     private final OpenMeteoExtract extract;
     private final OpenMeteoTransform transform;
     private final OpenMeteoLoad load = new OpenMeteoLoad();
     private final OpenMeteoFinalise finalise = new OpenMeteoFinalise();
-    
+
     /**
      * Instantiate
+     *
      * @param configuration configuration
      */
-    public OpenMeteoInitialise( OpenMeteoConfiguration configuration) {
+    public OpenMeteoInitialise(OpenMeteoConfiguration configuration) {
         this.configuration = Objects.requireNonNull(configuration, "configuration");
         this.extract = new OpenMeteoExtract(configuration);
         this.transform = new OpenMeteoTransform(configuration);
     }
+
     /**
-     * execute the plugin 
+     * execute the plugin
+     *
      * @param context context
      * @return the execute result
      * @throws Exception if the operation fails
      */
-    public PluginMetrics execute( PluginExecutionContext context) throws Exception {
+    public PluginMetrics execute(PluginExecutionContext context) throws Exception {
         var metrics = PluginMetrics.ZERO;
         try {
             var records = transform.transform(context.jsonParser(), extract.extract(context.httpTransport()));
             metrics = load.load(configuration, records, context);
             return metrics;
-        } finally { finalise.complete(metrics); }
+        } finally {
+            finalise.complete(metrics);
+        }
     }
+
     /**
      * execute the plugin step
+     *
      * @param parser framework JSON service
      * @param transport shared HTTP transport
      * @param start start
@@ -65,11 +73,13 @@ public final class OpenMeteoInitialise {
             LocalDate start, LocalDate end) throws Exception {
         return transform.transform(parser, extract.extract(transport, start, end));
     }
+
     /**
      * Get the configuration
+     *
      * @return the configuration
      */
-    public OpenMeteoConfiguration configuration() { 
-        return configuration; 
+    public OpenMeteoConfiguration configuration() {
+        return configuration;
     }
 }

@@ -12,6 +12,7 @@ import java.util.Objects;
 
 /**
  * Combined records and source-file provenance produced by one transform batch.
+ *
  * @param electricityRecords electricity usage and charges for this batch
  * @param gasRecords gas usage and charges for this batch
  * @param statements source statement metadata and provenance

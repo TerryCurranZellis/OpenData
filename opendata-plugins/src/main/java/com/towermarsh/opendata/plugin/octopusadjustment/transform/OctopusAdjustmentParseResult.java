@@ -27,7 +27,9 @@ public record OctopusAdjustmentParseResult(
         List<GasRecord> gasRecords,
         List<ExtractedOctopusAdjustment> sources) {
 
-    /** Validates and defensively copies batch content. */
+    /**
+     * Validates and defensively copies batch content.
+     */
     public OctopusAdjustmentParseResult {
         electricityRecords = List.copyOf(
                 Objects.requireNonNull(electricityRecords, "electricityRecords"));

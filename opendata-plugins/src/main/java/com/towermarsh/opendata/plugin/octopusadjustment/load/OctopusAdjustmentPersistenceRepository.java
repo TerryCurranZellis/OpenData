@@ -26,7 +26,8 @@ import java.util.UUID;
 /**
  * Transactionally persists adjustment billing records and source completion.
  *
- * <p>All writes target adjustment-specific tables. Electricity upserts, gas
+ * <p>
+ * All writes target adjustment-specific tables. Electricity upserts, gas
  * upserts and file-ledger completion share one transaction.</p>
  *
  * @author Terry Curran
@@ -48,7 +49,7 @@ public final class OctopusAdjustmentPersistenceRepository {
      * @param database database resource manager
      * @since 3.1.0
      */
-    public OctopusAdjustmentPersistenceRepository( DatabaseResourceManager database) {
+    public OctopusAdjustmentPersistenceRepository(DatabaseResourceManager database) {
         this.transactionTemplate = new JdbcTransactionTemplate(
                 Objects.requireNonNull(database, "database"));
     }
@@ -118,7 +119,8 @@ public final class OctopusAdjustmentPersistenceRepository {
             Connection connection,
             ExtractedOctopusAdjustment source,
             UUID runId) throws SQLException {
-        var sql = """
+        var sql
+                = """
                 MERGE octopus.adjustment_file WITH (HOLDLOCK) AS target
                 USING (SELECT ? AS file_name, ? AS sha256) AS source
                    ON target.file_name = source.file_name

@@ -14,14 +14,18 @@ import java.util.Objects;
 import java.util.stream.IntStream;
 import com.towermarsh.opendata.foundation.DataValues;
 
-/** Converts a validated Open-Meteo API response into domain records.  *
-* @author Terry Curran
-* @version 4.5.1
-*/
+/**
+ * Converts a validated Open-Meteo API response into domain records.
+ *
+ *
+ * @author Terry Curran
+ * @version 4.5.1
+ */
 public class OpenMeteoTransformer {
 
     /**
-     * Converts parallel daily weather arrays to immutable observations in source order.
+     * Converts parallel daily weather arrays to immutable observations in
+     * source order.
      *
      * @param response validated response from the historical weather API
      * @param configuration location and geographic coordinates
@@ -55,8 +59,8 @@ public class OpenMeteoTransformer {
                 var weatherCode = DataValues.requireValue(
                         weatherCodes.get(index),
                         "daily.weatherCodes[%d]".formatted(index));
-                var daylightMinutes =
-                        Math.round(DataValues.requireValue(
+                var daylightMinutes
+                        = Math.round(DataValues.requireValue(
                                 daylightDurations.get(index),
                                 "daily.daylightDurationSeconds[%d]".formatted(index)) / 60.0);
                 return new DailyWeatherRecord(

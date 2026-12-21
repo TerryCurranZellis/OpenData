@@ -15,6 +15,7 @@ import com.towermarsh.opendata.foundation.DataValues;
  * @version 4.5.0
  */
 final class BillingRecordValidation {
+
     private BillingRecordValidation() {
     }
 

@@ -170,12 +170,12 @@ public record OpenMeteoConfiguration(
      * @return typed Open-Meteo configuration
      * @since 2.0.0
      */
-    public static OpenMeteoConfiguration from( PluginDefinition definition) {
+    public static OpenMeteoConfiguration from(PluginDefinition definition) {
         Objects.requireNonNull(definition, "definition");
         if (!"openmeteo".equalsIgnoreCase(definition.id())) {
             throw new IllegalArgumentException(
                     "Expected plugin id 'openmeteo' but received '"
-                            + definition.id() + "'");
+                    + definition.id() + "'");
         }
 
         var properties = new PluginPropertyValues(definition);
@@ -210,14 +210,15 @@ public record OpenMeteoConfiguration(
     /**
      * Resolves the inclusive query date range.
      *
-     * <p>The default start date is {@code 2000-01-01}. The default end date is
-     * the supplied current date minus one day.
+     * <p>
+     * The default start date is {@code 2000-01-01}. The default end date is the
+     * supplied current date minus one day.
      *
      * @param today current date in the configured location timezone
      * @return inclusive query date range
      * @since 2.0.0
      */
-    public DateRange resolveDateRange( LocalDate today) {
+    public DateRange resolveDateRange(LocalDate today) {
         Objects.requireNonNull(today, "today");
         var effectiveStart = startDate.orElse(LocalDate.of(2000, 1, 1));
         var effectiveEnd = endDate.orElse(today.minusDays(1));
@@ -230,7 +231,7 @@ public record OpenMeteoConfiguration(
      * @param value value of value
      * @return result of slug
      */
-    private static String slug( String value) {
+    private static String slug(String value) {
         var result = DataValues.requireText(value, "location-name")
                 .toLowerCase(Locale.ROOT)
                 .replaceAll("[^a-z0-9]+", "-")

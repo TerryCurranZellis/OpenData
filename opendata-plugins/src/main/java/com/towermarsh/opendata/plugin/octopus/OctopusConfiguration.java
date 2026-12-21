@@ -14,8 +14,9 @@ import java.util.Objects;
 /**
  * Typed configuration for the Octopus plugin.
  *
- * <p>Holds the paths resolved from the plugin property definitions before the
- * ETL pipeline begins.
+ * <p>
+ * Holds the paths resolved from the plugin property definitions before the ETL
+ * pipeline begins.
  *
  * @param inputDirectory directory containing Octopus Energy statement PDF files
  * @param workingDirectory temporary working directory used during processing
@@ -48,7 +49,7 @@ public record OctopusConfiguration(
      * @return typed Octopus configuration
      * @since 2.0.0
      */
-    public static OctopusConfiguration from( PluginDefinition definition) {
+    public static OctopusConfiguration from(PluginDefinition definition) {
         Objects.requireNonNull(definition, "definition");
         if (!"octopus".equalsIgnoreCase(definition.id())) {
             throw new IllegalArgumentException(

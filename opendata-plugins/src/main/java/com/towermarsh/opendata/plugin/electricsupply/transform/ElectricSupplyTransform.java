@@ -53,7 +53,7 @@ public class ElectricSupplyTransform {
      * @param row input row
      * @return result of parse
      */
-    static GenerationMixRecord parse( DataRow row) {
+    static GenerationMixRecord parse(DataRow row) {
         var instant = DateTimeParsers.parseInstant(row.field("DATETIME", "Date & Time"));
         var values = Arrays.asList(
                 NesoCsv.number(row, "GAS"), NesoCsv.number(row, "COAL"), NesoCsv.number(row, "NUCLEAR"),

@@ -11,7 +11,6 @@ import java.math.BigDecimal;
 import com.towermarsh.opendata.parsing.PdfTextExtractorService;
 import com.towermarsh.opendata.plugin.octopus.common.transform.model.ElectricityRecord;
 import com.towermarsh.opendata.plugin.octopus.common.transform.model.GasRecord;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import com.towermarsh.opendata.foundation.DateTimeParsers;
 import java.time.format.DateTimeFormatter;
@@ -212,11 +211,11 @@ public final class OctopusStatementParser {
      * {@code octopus-energy-statement-YYYY-MM-DD.pdf} naming convention.
      *
      * <p>
-     * This is the gas counterpart to {@link #parseElectricityFromFile(Path, PdfTextExtractorService)}.
-     * It is intended for catch-up or adjustment billing PDFs whose filenames
-     * carry account or bill-reference identifiers rather than a statement date.
-     * The bill date is derived from the bill-period end date found in the PDF
-     * text.
+     * This is the gas counterpart to
+     * {@link #parseElectricityFromFile(Path, PdfTextExtractorService)}. It is
+     * intended for catch-up or adjustment billing PDFs whose filenames carry
+     * account or bill-reference identifiers rather than a statement date. The
+     * bill date is derived from the bill-period end date found in the PDF text.
      *
      * @param pdfPath path to the PDF file to parse
      * @param pdfTextExtractor injected PDF text service
@@ -485,10 +484,11 @@ public final class OctopusStatementParser {
      * because the two-column PDF layout causes text from both columns to appear
      * on the same extracted line.
      *
-     * @param rawText text as returned by {@link PdfTextExtractorService#extract(Path)}
+     * @param rawText text as returned by
+     * {@link PdfTextExtractorService#extract(Path)}
      * @return normalised single-line string
      */
-    private static String toJoinedText( String rawText) {
+    private static String toJoinedText(String rawText) {
         var joined = rawText.replaceAll("\\r?\\n", " ");
         return joined.replaceAll("\\s{3,}", "  ");
     }
@@ -512,7 +512,7 @@ public final class OctopusStatementParser {
      * @return the date in {@code yyyy-MM-dd} format, or an empty string if
      * {@code dateStr} is blank or cannot be parsed
      */
-    static String convertOctopusDate( String dateStr) {
+    static String convertOctopusDate(String dateStr) {
         if (dateStr == null || dateStr.isBlank()) {
             return "";
         }
@@ -550,7 +550,7 @@ public final class OctopusStatementParser {
      * {@code yyyy-MM-dd} format; both elements are empty strings if the pattern
      * is not found
      */
-    static String[] getBillPeriod( String fullText) {
+    static String[] getBillPeriod(String fullText) {
         var m = BILL_PERIOD.matcher(fullText);
         if (m.find()) {
             return new String[]{
@@ -581,7 +581,7 @@ public final class OctopusStatementParser {
      * @return three-element array {@code {name, startDate, endDate}} where each
      * element is a string (or empty if not found)
      */
-    static String[] getTariffPeriod( String sectionText) {
+    static String[] getTariffPeriod(String sectionText) {
         var startDate = "";
         var endDate = "";
         var parenPos = -1;
@@ -634,7 +634,7 @@ public final class OctopusStatementParser {
      * @param sectionText text of one tariff-period section
      * @return list of {@link MeterReading} objects sorted by date; may be empty
      */
-    static List<MeterReading> getMeterReadings( String sectionText) {
+    static List<MeterReading> getMeterReadings(String sectionText) {
         List<MeterReading> readings = new ArrayList<>();
         var m = METER_READING.matcher(sectionText);
         while (m.find()) {
@@ -654,7 +654,7 @@ public final class OctopusStatementParser {
      * @param fieldName field name for error reporting
      * @return parsed local date
      */
-    private static LocalDate requiredDate( String value, String fieldName) {
+    private static LocalDate requiredDate(String value, String fieldName) {
         return DateTimeParsers.parseIsoDate(requiredText(value, fieldName));
     }
 
@@ -665,7 +665,7 @@ public final class OctopusStatementParser {
      * @param fieldName field name for error reporting
      * @return parsed decimal value
      */
-    private static BigDecimal requiredDecimal( String value, String fieldName) {
+    private static BigDecimal requiredDecimal(String value, String fieldName) {
         var text = requiredText(value, fieldName);
         return DataValues.parse(text, BigDecimal::new,
                 exception -> new IllegalArgumentException(
@@ -680,7 +680,7 @@ public final class OctopusStatementParser {
      * @param fieldName field name for error reporting
      * @return trimmed non-blank text
      */
-    private static String requiredText( String value, String fieldName) {
+    private static String requiredText(String value, String fieldName) {
         var result = value == null ? "" : value.trim();
         return DataValues.require(result, text -> !text.isBlank(),
                 "Octopus field '%s' is required.".formatted(fieldName));
@@ -701,7 +701,7 @@ public final class OctopusStatementParser {
      * @return list of section text strings; may be empty if no electricity
      * sections are found
      */
-    static List<String> getElectricitySections( String fullText) {
+    static List<String> getElectricitySections(String fullText) {
         return extractSections(fullText, ELEC_START, ELEC_END);
     }
 
@@ -716,7 +716,7 @@ public final class OctopusStatementParser {
      * @return list of section text strings; may be empty if no gas sections are
      * found
      */
-    static List<String> getGasSections( String fullText) {
+    static List<String> getGasSections(String fullText) {
         return extractSections(fullText, GAS_START, GAS_END);
     }
 

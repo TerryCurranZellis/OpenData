@@ -18,8 +18,9 @@ import java.util.logging.Logger;
 /**
  * Reports adjustment results and archives committed source PDFs.
  *
- * <p>Archiving occurs only after a successful write-mode load. Archive failure
- * is reported as a warning and does not misrepresent an already committed SQL
+ * <p>
+ * Archiving occurs only after a successful write-mode load. Archive failure is
+ * reported as a warning and does not misrepresent an already committed SQL
  * transaction as rolled back.</p>
  *
  * @author Terry Curran

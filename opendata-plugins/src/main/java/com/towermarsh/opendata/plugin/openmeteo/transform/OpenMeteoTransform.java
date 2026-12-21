@@ -12,6 +12,7 @@ import java.util.Objects;
 
 /**
  * Converts downloaded Open-Meteo JSON into validated database records.
+ *
  * @author Terry Curran
  * @version 4.5.1
  */
@@ -26,7 +27,7 @@ public final class OpenMeteoTransform {
      *
      * @param configuration validated Open-Meteo plugin configuration
      */
-    public OpenMeteoTransform( OpenMeteoConfiguration configuration) {
+    public OpenMeteoTransform(OpenMeteoConfiguration configuration) {
         this.configuration = Objects.requireNonNull(configuration, "configuration");
     }
 

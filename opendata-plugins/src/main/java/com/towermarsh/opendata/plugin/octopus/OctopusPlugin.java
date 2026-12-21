@@ -16,35 +16,39 @@ import java.util.logging.Logger;
 /**
  * Octopus Energy personal billing import plugin.
  *
- * <p>Parses Octopus Energy statement PDF files and persists electricity and
- * gas billing records into the OpenData database schema.
+ * <p>
+ * Parses Octopus Energy statement PDF files and persists electricity and gas
+ * billing records into the OpenData database schema.
  *
- * <p>The plugin follows the five-step ETL pipeline defined by the OpenData
+ * <p>
+ * The plugin follows the five-step ETL pipeline defined by the OpenData
  * framework:
  * <ol>
- *   <li><b>Initialise</b> ({@link OctopusInitialise}) – loads configuration
- *       and orchestrates the remaining steps.</li>
- *   <li><b>Extract</b> – discovers and makes PDF files available in the input
- *       directory (placeholder: currently lists existing files).</li>
- *   <li><b>Transform</b> – parses PDF text into structured
- *       {@link com.towermarsh.opendata.plugin.octopus.common.transform.model.ElectricityRecord}
- *       and {@link com.towermarsh.opendata.plugin.octopus.common.transform.model.GasRecord}
- *       instances.</li>
- *   <li><b>Load</b> – persists records to the database; passes through on a
- *       dry run (placeholder: database write pending).</li>
- *   <li><b>Finalise</b> – archives processed files and reports statistics
- *       (placeholder: archiving pending).</li>
+ * <li><b>Initialise</b> ({@link OctopusInitialise}) – loads configuration and
+ * orchestrates the remaining steps.</li>
+ * <li><b>Extract</b> – discovers and makes PDF files available in the input
+ * directory (placeholder: currently lists existing files).</li>
+ * <li><b>Transform</b> – parses PDF text into structured
+ * {@link com.towermarsh.opendata.plugin.octopus.common.transform.model.ElectricityRecord}
+ * and
+ * {@link com.towermarsh.opendata.plugin.octopus.common.transform.model.GasRecord}
+ * instances.</li>
+ * <li><b>Load</b> – persists records to the database; passes through on a dry
+ * run (placeholder: database write pending).</li>
+ * <li><b>Finalise</b> – archives processed files and reports statistics
+ * (placeholder: archiving pending).</li>
  * </ol>
  *
- * <p>Phase failures are normalised by the framework PluginExceptionHandler.
+ * <p>
+ * Phase failures are normalised by the framework PluginExceptionHandler.
  *
  * @author Terry Curran
  * @version 4.5.0
  */
 public final class OctopusPlugin implements OpenDataPlugin {
 
-    /** 
-     * Stable plugin identifier used in configuration and CLI selection. 
+    /**
+     * Stable plugin identifier used in configuration and CLI selection.
      */
     public static final String PLUGIN_ID = "octopus";
 
@@ -58,7 +62,7 @@ public final class OctopusPlugin implements OpenDataPlugin {
      *
      * @param definition resolved plugin definition
      */
-    public OctopusPlugin( PluginDefinition definition) {
+    public OctopusPlugin(PluginDefinition definition) {
         this(OctopusConfiguration.from(definition));
     }
 
@@ -67,7 +71,7 @@ public final class OctopusPlugin implements OpenDataPlugin {
      *
      * @param configuration typed Octopus configuration
      */
-    public OctopusPlugin( OctopusConfiguration configuration) {
+    public OctopusPlugin(OctopusConfiguration configuration) {
         this.configuration = Objects.requireNonNull(configuration, "configuration");
         this.initialise = new OctopusInitialise(configuration);
     }
@@ -80,7 +84,7 @@ public final class OctopusPlugin implements OpenDataPlugin {
      * @throws Exception if a pipeline phase fails
      */
     @Override
-    public PluginMetrics execute( PluginExecutionContext context) throws Exception {
+    public PluginMetrics execute(PluginExecutionContext context) throws Exception {
         Objects.requireNonNull(context, "context");
         LOGGER.info(() -> "OctopusPlugin.execute starting (runId=%s, dryRun=%s)"
                 .formatted(context.runId(), context.dryRun()));
@@ -101,6 +105,7 @@ public final class OctopusPlugin implements OpenDataPlugin {
     public OctopusConfiguration configuration() {
         return configuration;
     }
+
     /**
      * Validates a proposed configuration without creating pipeline resources,
      * opening connections or executing ETL.

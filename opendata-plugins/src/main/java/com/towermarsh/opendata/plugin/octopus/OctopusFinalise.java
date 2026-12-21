@@ -14,13 +14,14 @@ import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-/** 
- * Archives successfully loaded source statements and reports batch statistics. 
+/**
+ * Archives successfully loaded source statements and reports batch statistics.
  *
  * @author Terry Curran
  * @version 4.5.1
  */
 public class OctopusFinalise {
+
     private static final Logger LOGGER = Logger.getLogger(OctopusFinalise.class.getName());
 
     /**
@@ -46,7 +47,9 @@ public class OctopusFinalise {
         LOGGER.info(() -> "Octopus finalise: files=%d, electricity=%d, gas=%d, inserted=%d, updated=%d, skipped=%d"
                 .formatted(statements.size(), parseResult.electricityRecords().size(),
                         parseResult.gasRecords().size(), metrics.inserted(), metrics.updated(), metrics.skipped()));
-        if (dryRun || !completed || statements.isEmpty()) return;
+        if (dryRun || !completed || statements.isEmpty()) {
+            return;
+        }
         try {
             FileOperations.moveAll(configuration.archiveDirectory(), statements,
                     ExtractedOctopusStatement::path, ExtractedOctopusStatement::fileName);

@@ -23,7 +23,8 @@ import java.util.UUID;
 public final class ElectricityRecordUpsertAdapter
         extends AbstractJdbcUpsertAdapter<ElectricityRecord, UUID> {
 
-    private static final String EXISTS_SQL = """
+    private static final String EXISTS_SQL
+            = """
             SELECT 1
               FROM ${table}
              WHERE bill_date = ?
@@ -36,7 +37,8 @@ public final class ElectricityRecordUpsertAdapter
                AND end_reading_date = ?
             """;
 
-    private static final String INSERT_SQL = """
+    private static final String INSERT_SQL
+            = """
             INSERT INTO ${table}
                 (bill_date, bill_period_start, bill_period_end, tariff_name,
                  tariff_period_start, tariff_period_end, mpan, meter_id,
@@ -47,7 +49,8 @@ public final class ElectricityRecordUpsertAdapter
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
 
-    private static final String UPDATE_SQL = """
+    private static final String UPDATE_SQL
+            = """
             UPDATE ${table}
                SET bill_period_start = ?,
                    bill_period_end = ?,
@@ -83,7 +86,9 @@ public final class ElectricityRecordUpsertAdapter
                 UPDATE_SQL.replace("${table}", target.electricityTable()));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected int bindKey(
             PreparedStatement statement,
@@ -101,7 +106,9 @@ public final class ElectricityRecordUpsertAdapter
         return parameter;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected void bindInsert(
             PreparedStatement statement,
@@ -130,7 +137,9 @@ public final class ElectricityRecordUpsertAdapter
         statement.setObject(parameter, runId, Types.VARCHAR);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected void bindUpdate(
             PreparedStatement statement,

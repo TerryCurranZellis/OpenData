@@ -24,7 +24,7 @@ public final class OpenMeteoExtract {
      *
      * @param configuration configuration
      */
-    public OpenMeteoExtract( OpenMeteoConfiguration configuration) {
+    public OpenMeteoExtract(OpenMeteoConfiguration configuration) {
         this.downloader = new OpenMeteoDownloader(Objects.requireNonNull(configuration, "configuration"));
     }
 

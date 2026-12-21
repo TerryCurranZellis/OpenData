@@ -14,18 +14,23 @@ import java.util.List;
  * One half-hourly GB generation mix observation.
  *
  * @param dateTimeUtc observation instant (UTC)
- * @param values nullable values in order: gas, coal, nuclear, wind, embedded wind,
- * hydro, imports, biomass, other, solar, storage, generation, carbon intensity
+ * @param values nullable values in order: gas, coal, nuclear, wind, embedded
+ * wind, hydro, imports, biomass, other, solar, storage, generation, carbon
+ * intensity
  *
  * @author Terry Curran
  * @version 4.4.0
  */
 public record GenerationMixRecord(Instant dateTimeUtc, List<Double> values) {
 
-    /** Number of measure columns. */
+    /**
+     * Number of measure columns.
+     */
     public static final int MEASURES = 13;
 
-    /** Validates the record. */
+    /**
+     * Validates the record.
+     */
     public GenerationMixRecord {
         if (values.size() != MEASURES) {
             throw new IllegalArgumentException("Expected " + MEASURES + " measures");

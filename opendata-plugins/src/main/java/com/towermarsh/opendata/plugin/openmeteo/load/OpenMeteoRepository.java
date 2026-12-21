@@ -41,7 +41,7 @@ public final class OpenMeteoRepository {
      * @param database database resource manager
      * @since 2.0.0
      */
-    public OpenMeteoRepository( DatabaseResourceManager database) {
+    public OpenMeteoRepository(DatabaseResourceManager database) {
         transactions = new JdbcTransactionTemplate(
                 Objects.requireNonNull(database, "database"));
     }
@@ -100,7 +100,7 @@ public final class OpenMeteoRepository {
         if (staged != records.size()) {
             throw new SQLException(
                     "Open-Meteo staging affected " + staged
-                            + " rows for " + records.size() + " records.");
+                    + " rows for " + records.size() + " records.");
         }
 
         var updated = updateExisting(
@@ -131,7 +131,8 @@ public final class OpenMeteoRepository {
     private static void acquireApplicationLock(
             Connection connection,
             OpenMeteoConfiguration configuration) throws SQLException {
-        var sql = """
+        var sql
+                = """
                 DECLARE @result int;
                 EXEC @result = sys.sp_getapplock
                     @Resource = ?,
@@ -168,11 +169,10 @@ public final class OpenMeteoRepository {
         var table = SqlNames.qualify(
                 configuration.targetSchema(),
                 configuration.locationTable());
-        var update = (
-                "UPDATE %s WITH (UPDLOCK, HOLDLOCK) "
-                        + "SET [LocationName] = ?, [Latitude] = ?, [Longitude] = ?, "
-                        + "[TimeZone] = ?, [UpdatedAt] = SYSUTCDATETIME() "
-                        + "WHERE [LocationKey] = ?")
+        var update = ("UPDATE %s WITH (UPDLOCK, HOLDLOCK) "
+                + "SET [LocationName] = ?, [Latitude] = ?, [Longitude] = ?, "
+                + "[TimeZone] = ?, [UpdatedAt] = SYSUTCDATETIME() "
+                + "WHERE [LocationKey] = ?")
                 .formatted(table);
         var count = JdbcQueries.update(connection, update, statement -> {
             statement.setString(1, configuration.locationName());
@@ -208,10 +208,9 @@ public final class OpenMeteoRepository {
             Connection connection,
             OpenMeteoConfiguration configuration,
             String table) throws SQLException {
-        var insert = (
-                "INSERT INTO %s "
-                        + "([LocationKey], [LocationName], [Latitude], [Longitude], [TimeZone]) "
-                        + "VALUES (?, ?, ?, ?, ?)")
+        var insert = ("INSERT INTO %s "
+                + "([LocationKey], [LocationName], [Latitude], [Longitude], [TimeZone]) "
+                + "VALUES (?, ?, ?, ?, ?)")
                 .formatted(table);
         JdbcQueries.update(connection, insert, statement -> {
             statement.setString(1, configuration.locationKey());
@@ -228,8 +227,9 @@ public final class OpenMeteoRepository {
      * @param connection input connection
      * @throws SQLException if create stage table fails
      */
-    private static void createStageTable( Connection connection) throws SQLException {
-        execute(connection, """
+    private static void createStageTable(Connection connection) throws SQLException {
+        execute(connection,
+                """
                 CREATE TABLE #OpenMeteoDaily (
                     [ObservationDate] date NOT NULL PRIMARY KEY,
                     [MinimumTemperatureC] decimal(6,2) NOT NULL,
@@ -257,7 +257,8 @@ public final class OpenMeteoRepository {
             Connection connection,
             List<DailyWeatherRecord> records,
             int batchSize) throws SQLException {
-        var sql = """
+        var sql
+                = """
                 INSERT INTO #OpenMeteoDaily
                     ([ObservationDate], [MinimumTemperatureC], [MaximumTemperatureC],
                      [MeanTemperatureC], [Sunrise], [Sunset], [DaylightMinutes],
@@ -300,30 +301,29 @@ public final class OpenMeteoRepository {
         var table = SqlNames.qualify(
                 configuration.targetSchema(),
                 configuration.dailyTable());
-        var sql = (
-                "UPDATE target WITH (UPDLOCK, HOLDLOCK) "
-                        + "SET [MinimumTemperatureC] = source.[MinimumTemperatureC], "
-                        + "[MaximumTemperatureC] = source.[MaximumTemperatureC], "
-                        + "[MeanTemperatureC] = source.[MeanTemperatureC], "
-                        + "[Sunrise] = source.[Sunrise], "
-                        + "[Sunset] = source.[Sunset], "
-                        + "[DaylightMinutes] = source.[DaylightMinutes], "
-                        + "[WeatherCode] = source.[WeatherCode], "
-                        + "[WeatherDescription] = source.[WeatherDescription], "
-                        + "[LastRunId] = ?, "
-                        + "[UpdatedAt] = SYSUTCDATETIME() "
-                        + "FROM %s AS target "
-                        + "JOIN #OpenMeteoDaily AS source "
-                        + "ON source.[ObservationDate] = target.[ObservationDate] "
-                        + "WHERE target.[LocationId] = ? "
-                        + "AND (target.[MinimumTemperatureC] <> source.[MinimumTemperatureC] "
-                        + "OR target.[MaximumTemperatureC] <> source.[MaximumTemperatureC] "
-                        + "OR target.[MeanTemperatureC] <> source.[MeanTemperatureC] "
-                        + "OR target.[Sunrise] <> source.[Sunrise] "
-                        + "OR target.[Sunset] <> source.[Sunset] "
-                        + "OR target.[DaylightMinutes] <> source.[DaylightMinutes] "
-                        + "OR target.[WeatherCode] <> source.[WeatherCode] "
-                        + "OR target.[WeatherDescription] <> source.[WeatherDescription])")
+        var sql = ("UPDATE target WITH (UPDLOCK, HOLDLOCK) "
+                + "SET [MinimumTemperatureC] = source.[MinimumTemperatureC], "
+                + "[MaximumTemperatureC] = source.[MaximumTemperatureC], "
+                + "[MeanTemperatureC] = source.[MeanTemperatureC], "
+                + "[Sunrise] = source.[Sunrise], "
+                + "[Sunset] = source.[Sunset], "
+                + "[DaylightMinutes] = source.[DaylightMinutes], "
+                + "[WeatherCode] = source.[WeatherCode], "
+                + "[WeatherDescription] = source.[WeatherDescription], "
+                + "[LastRunId] = ?, "
+                + "[UpdatedAt] = SYSUTCDATETIME() "
+                + "FROM %s AS target "
+                + "JOIN #OpenMeteoDaily AS source "
+                + "ON source.[ObservationDate] = target.[ObservationDate] "
+                + "WHERE target.[LocationId] = ? "
+                + "AND (target.[MinimumTemperatureC] <> source.[MinimumTemperatureC] "
+                + "OR target.[MaximumTemperatureC] <> source.[MaximumTemperatureC] "
+                + "OR target.[MeanTemperatureC] <> source.[MeanTemperatureC] "
+                + "OR target.[Sunrise] <> source.[Sunrise] "
+                + "OR target.[Sunset] <> source.[Sunset] "
+                + "OR target.[DaylightMinutes] <> source.[DaylightMinutes] "
+                + "OR target.[WeatherCode] <> source.[WeatherCode] "
+                + "OR target.[WeatherDescription] <> source.[WeatherDescription])")
                 .formatted(table);
         return JdbcQueries.update(connection, sql, statement -> {
             statement.setObject(1, runId);
@@ -349,20 +349,19 @@ public final class OpenMeteoRepository {
         var table = SqlNames.qualify(
                 configuration.targetSchema(),
                 configuration.dailyTable());
-        var sql = (
-                "INSERT INTO %s "
-                        + "([LocationId], [ObservationDate], [MinimumTemperatureC], "
-                        + "[MaximumTemperatureC], [MeanTemperatureC], [Sunrise], [Sunset], "
-                        + "[DaylightMinutes], [WeatherCode], [WeatherDescription], [LastRunId]) "
-                        + "SELECT ?, source.[ObservationDate], source.[MinimumTemperatureC], "
-                        + "source.[MaximumTemperatureC], source.[MeanTemperatureC], "
-                        + "source.[Sunrise], source.[Sunset], source.[DaylightMinutes], "
-                        + "source.[WeatherCode], source.[WeatherDescription], ? "
-                        + "FROM #OpenMeteoDaily AS source "
-                        + "WHERE NOT EXISTS ("
-                        + "SELECT 1 FROM %s AS target WITH (UPDLOCK, HOLDLOCK) "
-                        + "WHERE target.[LocationId] = ? "
-                        + "AND target.[ObservationDate] = source.[ObservationDate])")
+        var sql = ("INSERT INTO %s "
+                + "([LocationId], [ObservationDate], [MinimumTemperatureC], "
+                + "[MaximumTemperatureC], [MeanTemperatureC], [Sunrise], [Sunset], "
+                + "[DaylightMinutes], [WeatherCode], [WeatherDescription], [LastRunId]) "
+                + "SELECT ?, source.[ObservationDate], source.[MinimumTemperatureC], "
+                + "source.[MaximumTemperatureC], source.[MeanTemperatureC], "
+                + "source.[Sunrise], source.[Sunset], source.[DaylightMinutes], "
+                + "source.[WeatherCode], source.[WeatherDescription], ? "
+                + "FROM #OpenMeteoDaily AS source "
+                + "WHERE NOT EXISTS ("
+                + "SELECT 1 FROM %s AS target WITH (UPDLOCK, HOLDLOCK) "
+                + "WHERE target.[LocationId] = ? "
+                + "AND target.[ObservationDate] = source.[ObservationDate])")
                 .formatted(table, table);
         return JdbcQueries.update(connection, sql, statement -> {
             statement.setLong(1, locationId);
@@ -392,7 +391,7 @@ public final class OpenMeteoRepository {
      * @param connection input connection
      * @throws SQLException if reset pooled session fails
      */
-    private static void resetPooledSession( Connection connection)
+    private static void resetPooledSession(Connection connection)
             throws SQLException {
         SQLException failure = null;
         try {

@@ -39,7 +39,7 @@ public final class OctopusAdjustmentInitialise {
      * @param configuration typed adjustment configuration
      * @since 3.1.0
      */
-    public OctopusAdjustmentInitialise( OctopusAdjustmentConfiguration configuration) {
+    public OctopusAdjustmentInitialise(OctopusAdjustmentConfiguration configuration) {
         this(
                 configuration,
                 new OctopusAdjustmentExtract(),
@@ -78,7 +78,7 @@ public final class OctopusAdjustmentInitialise {
      * @throws Exception when a stage fails
      * @since 3.1.0
      */
-    public PluginMetrics execute( PluginExecutionContext context) throws Exception {
+    public PluginMetrics execute(PluginExecutionContext context) throws Exception {
         Objects.requireNonNull(context, "context");
         LOGGER.info(() -> "Octopus adjustment initialise: starting pipeline (dryRun=%s)"
                 .formatted(context.dryRun()));

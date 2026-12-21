@@ -15,9 +15,10 @@ import java.util.logging.Logger;
 /**
  * Imports Octopus Energy adjustment bills into adjustment-specific tables.
  *
- * <p>The plugin deliberately keeps recalculated adjustment billing facts
- * separate from ordinary Octopus statement data while reusing the existing
- * public Octopus statement parser and billing model records.</p>
+ * <p>
+ * The plugin deliberately keeps recalculated adjustment billing facts separate
+ * from ordinary Octopus statement data while reusing the existing public
+ * Octopus statement parser and billing model records.</p>
  *
  * @author Terry Curran
  * @version 4.5.0
@@ -25,7 +26,9 @@ import java.util.logging.Logger;
  */
 public final class OctopusAdjustmentPlugin implements OpenDataPlugin {
 
-    /** Stable plugin identifier used by configuration and execution. */
+    /**
+     * Stable plugin identifier used by configuration and execution.
+     */
     public static final String PLUGIN_ID = "octopus-adjustment";
 
     private static final Logger LOGGER = Logger.getLogger(OctopusAdjustmentPlugin.class.getName());
@@ -39,7 +42,7 @@ public final class OctopusAdjustmentPlugin implements OpenDataPlugin {
      * @param definition resolved plugin definition
      * @since 3.1.0
      */
-    public OctopusAdjustmentPlugin( PluginDefinition definition) {
+    public OctopusAdjustmentPlugin(PluginDefinition definition) {
         this(OctopusAdjustmentConfiguration.from(definition));
     }
 
@@ -49,7 +52,7 @@ public final class OctopusAdjustmentPlugin implements OpenDataPlugin {
      * @param configuration typed adjustment configuration
      * @since 3.1.0
      */
-    public OctopusAdjustmentPlugin( OctopusAdjustmentConfiguration configuration) {
+    public OctopusAdjustmentPlugin(OctopusAdjustmentConfiguration configuration) {
         this.configuration = Objects.requireNonNull(configuration, "configuration");
         this.initialise = new OctopusAdjustmentInitialise(configuration);
     }
@@ -63,7 +66,7 @@ public final class OctopusAdjustmentPlugin implements OpenDataPlugin {
      * @since 3.1.0
      */
     @Override
-    public PluginMetrics execute( PluginExecutionContext context) throws Exception {
+    public PluginMetrics execute(PluginExecutionContext context) throws Exception {
         Objects.requireNonNull(context, "context");
         LOGGER.info(() -> "OctopusAdjustmentPlugin.execute starting (runId=%s, dryRun=%s)"
                 .formatted(context.runId(), context.dryRun()));
@@ -84,6 +87,7 @@ public final class OctopusAdjustmentPlugin implements OpenDataPlugin {
     public OctopusAdjustmentConfiguration configuration() {
         return configuration;
     }
+
     /**
      * Validates a proposed configuration without creating pipeline resources,
      * opening connections or executing ETL.

@@ -19,17 +19,19 @@ import java.util.logging.Logger;
 /**
  * Initialise step for the Octopus plugin.
  *
- * <p>This is the pipeline entry point. It is responsible for:
+ * <p>
+ * This is the pipeline entry point. It is responsible for:
  * <ol>
- *   <li>Loading and validating the plugin configuration.</li>
- *   <li>Calling the Extract step to make PDF files available.</li>
- *   <li>Calling the Transform step to parse the PDFs into records.</li>
- *   <li>Calling the Load step to persist the records (or dry-run bypass).</li>
- *   <li>Calling the Finalise step to clean up and report statistics.</li>
+ * <li>Loading and validating the plugin configuration.</li>
+ * <li>Calling the Extract step to make PDF files available.</li>
+ * <li>Calling the Transform step to parse the PDFs into records.</li>
+ * <li>Calling the Load step to persist the records (or dry-run bypass).</li>
+ * <li>Calling the Finalise step to clean up and report statistics.</li>
  * </ol>
  *
- * <p>Phase exceptions are allowed to propagate to the framework, where the
- * central PluginExceptionHandler adds the plugin identity for logging and audit.
+ * <p>
+ * Phase exceptions are allowed to propagate to the framework, where the central
+ * PluginExceptionHandler adds the plugin identity for logging and audit.
  *
  * @author Terry Curran
  * @version 4.5.0
@@ -49,7 +51,7 @@ public final class OctopusInitialise {
      *
      * @param configuration typed Octopus plugin configuration
      */
-    public OctopusInitialise( OctopusConfiguration configuration) {
+    public OctopusInitialise(OctopusConfiguration configuration) {
         this(
                 configuration,
                 new OctopusExtract(),
@@ -84,11 +86,11 @@ public final class OctopusInitialise {
      * Executes the full Octopus ETL pipeline.
      *
      * @param context plugin execution context providing the database, run ID,
-     *                dry-run flag and other runtime dependencies
+     * dry-run flag and other runtime dependencies
      * @return plugin metrics summarising the run
      * @throws Exception if any pipeline phase fails
      */
-    public PluginMetrics execute( PluginExecutionContext context) throws Exception {
+    public PluginMetrics execute(PluginExecutionContext context) throws Exception {
         Objects.requireNonNull(context, "context");
 
         LOGGER.info(() -> "Octopus initialise: starting pipeline (dryRun=%s)"

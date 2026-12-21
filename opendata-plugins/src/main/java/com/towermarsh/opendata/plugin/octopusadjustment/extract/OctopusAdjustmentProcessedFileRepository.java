@@ -27,7 +27,7 @@ public final class OctopusAdjustmentProcessedFileRepository {
      * @param database database resource manager
      * @since 3.1.0
      */
-    public OctopusAdjustmentProcessedFileRepository( DatabaseResourceManager database) {
+    public OctopusAdjustmentProcessedFileRepository(DatabaseResourceManager database) {
         this.database = Objects.requireNonNull(database, "database");
     }
 
@@ -42,8 +42,7 @@ public final class OctopusAdjustmentProcessedFileRepository {
         return JdbcCompletedFileKeys.read(
                 database, "octopus", "adjustment_file",
                 "Unable to read processed Octopus adjustment files. "
-                        + "Re-register the octopus-adjustment plugin to create its tables.");
+                + "Re-register the octopus-adjustment plugin to create its tables.");
     }
-
 
 }

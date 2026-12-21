@@ -22,7 +22,8 @@ import java.util.UUID;
  */
 public final class GasRecordUpsertAdapter extends AbstractJdbcUpsertAdapter<GasRecord, UUID> {
 
-    private static final String EXISTS_SQL = """
+    private static final String EXISTS_SQL
+            = """
             SELECT 1
               FROM ${table}
              WHERE bill_date = ?
@@ -47,7 +48,8 @@ public final class GasRecordUpsertAdapter extends AbstractJdbcUpsertAdapter<GasR
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
 
-    private static final String UPDATE_SQL = """
+    private static final String UPDATE_SQL
+            = """
             UPDATE ${table}
                SET bill_period_start = ?,
                    bill_period_end = ?,
@@ -84,7 +86,9 @@ public final class GasRecordUpsertAdapter extends AbstractJdbcUpsertAdapter<GasR
                 UPDATE_SQL.replace("${table}", target.gasTable()));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected int bindKey(
             PreparedStatement statement,
@@ -102,7 +106,9 @@ public final class GasRecordUpsertAdapter extends AbstractJdbcUpsertAdapter<GasR
         return parameter;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected void bindInsert(
             PreparedStatement statement,
@@ -132,7 +138,9 @@ public final class GasRecordUpsertAdapter extends AbstractJdbcUpsertAdapter<GasR
         statement.setObject(parameter, runId, Types.VARCHAR);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected void bindUpdate(
             PreparedStatement statement,

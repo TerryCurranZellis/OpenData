@@ -13,19 +13,23 @@ import com.towermarsh.opendata.plugin.electric.NesoSettings;
 import java.util.Objects;
 
 /**
- * Neso historic generation mix ingestion plugin.
+ * NESO historic generation mix ingestion plugin.
  *
- * <p>Follows the standard five-step pipeline: {@link ElectricSupplyInitialise initialise}
- * (configuration and orchestration), extract (download CSV resources),
- * transform (parse rows), load (upsert into {@code electricsupply.GenerationMix}) and finalise
- * (clean up and report). Database objects are created by {@link RegisterPlugin}.</p>
+ * <p>
+ * Follows the standard five-step pipeline:
+ * {@link ElectricSupplyInitialise initialise} (configuration and
+ * orchestration), extract (download CSV resources), transform (parse rows),
+ * load (upsert into {@code electricsupply.GenerationMix}) and finalise (clean
+ * up and report). Database objects are created by {@link RegisterPlugin}.</p>
  *
  * @author Terry Curran
  * @version 4.5.0
  */
 public final class ElectricSupplyPlugin implements OpenDataPlugin {
 
-    /** Stable plugin identifier. */
+    /**
+     * Stable plugin identifier.
+     */
     public static final String PLUGIN_ID = "electric-supply";
 
     private final ElectricSupplyInitialise initialise;
@@ -35,7 +39,7 @@ public final class ElectricSupplyPlugin implements OpenDataPlugin {
      *
      * @param definition resolved plugin definition
      */
-    public ElectricSupplyPlugin( PluginDefinition definition) {
+    public ElectricSupplyPlugin(PluginDefinition definition) {
         Objects.requireNonNull(definition, "definition");
         if (!PLUGIN_ID.equals(definition.id())) {
             throw new IllegalArgumentException("Wrong plugin id: " + definition.id());
@@ -51,9 +55,10 @@ public final class ElectricSupplyPlugin implements OpenDataPlugin {
      * @throws Exception if execute fails
      */
     @Override
-    public PluginMetrics execute( PluginExecutionContext context) throws Exception {
+    public PluginMetrics execute(PluginExecutionContext context) throws Exception {
         return initialise.execute(Objects.requireNonNull(context, "context"));
     }
+
     /**
      * Validates a proposed configuration without creating pipeline resources,
      * opening connections or executing ETL.

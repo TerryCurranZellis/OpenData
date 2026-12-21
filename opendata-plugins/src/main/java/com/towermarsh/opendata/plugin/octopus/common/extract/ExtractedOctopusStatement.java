@@ -51,11 +51,12 @@ public record ExtractedOctopusStatement(
 
     /**
      * Confirm that a string is not empty
+     *
      * @param value string to check
      * @param name name of string
      * @return a valid string
      */
-    private static String requireText( String value, String name) {
+    private static String requireText(String value, String name) {
         return DataValues.requireTrimmedNonEmpty(value, name, name + " must not be blank");
     }
 }
