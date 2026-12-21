@@ -17,7 +17,10 @@ import java.nio.file.Path;
  * @author Terry Curran
  * @version 4.4.0
  */
-public record NesoResource(String name, String url, Path file) {
+public record NesoResource(
+        String name,
+        String url,
+        Path file) {
 
     /**
      * Returns a copy bound to a downloaded file.
@@ -25,7 +28,7 @@ public record NesoResource(String name, String url, Path file) {
      * @param downloaded local file
      * @return downloaded resource
      */
-    public NesoResource withFile( Path downloaded) {
+    public NesoResource withFile(Path downloaded) {
         return new NesoResource(name, url, downloaded);
     }
 }

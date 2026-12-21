@@ -52,7 +52,7 @@ public class ElectricDemandTransform {
      * @param row input row
      * @return result of parse
      */
-    static DemandRecord parse( DataRow row) {
+    static DemandRecord parse(DataRow row) {
         var date = DateTimeParsers.parseDate(row.field("SETTLEMENT_DATE", "Settlement Date"));
         var period = Integer.parseInt(row.field("SETTLEMENT_PERIOD", "Settlement Period"));
         var values = Arrays.asList(

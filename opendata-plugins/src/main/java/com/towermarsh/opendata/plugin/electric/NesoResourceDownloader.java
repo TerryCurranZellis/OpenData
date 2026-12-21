@@ -15,7 +15,8 @@ import java.util.function.Predicate;
 import java.util.logging.Logger;
 
 /**
- * Downloads selected NESO catalogue resources and cleans partial downloads on failure.
+ * Downloads selected NESO catalogue resources and cleans partial downloads on
+ * failure.
  *
  * @author Terry Curran
  * @since 4.4.0
@@ -36,7 +37,8 @@ public final class NesoResourceDownloader {
      * @param jsonParser framework JSON service
      * @param transport shared HTTP transport
      * @param settings NESO dataset settings
-     * @param pluginId provider identifier used in log messages and temporary paths
+     * @param pluginId provider identifier used in log messages and temporary
+     * paths
      * @param filter catalogue resource name predicate
      * @param logger provider logger
      * @return downloaded resources
@@ -46,9 +48,9 @@ public final class NesoResourceDownloader {
     public static NesoExtraction download(
             JsonParserService jsonParser,
             HttpTransport transport,
-            NesoSettings settings, 
+            NesoSettings settings,
             String pluginId,
-            Predicate<String> filter, 
+            Predicate<String> filter,
             Logger logger) throws IOException, InterruptedException {
         Objects.requireNonNull(settings, "settings");
         var client = new NesoCkanClient(settings, jsonParser, transport);

@@ -29,7 +29,7 @@ public final class NesoCsv {
      * @param aliases accepted header names
      * @return number, or {@code null} when blank
      */
-    public static Double number( DataRow r, String... aliases) {
+    public static Double number(DataRow r, String... aliases) {
         return r.nullable(value -> value.isBlank() || value.equalsIgnoreCase("null"),
                 value -> Double.valueOf(value.replace(",", "")), aliases);
     }
@@ -42,7 +42,7 @@ public final class NesoCsv {
      * @param end last date
      * @return true when a year matches
      */
-    public static boolean includesYear( String resourceName, LocalDate start, LocalDate end) {
+    public static boolean includesYear(String resourceName, LocalDate start, LocalDate end) {
         for (var year = start.getYear(); year <= end.getYear(); year++) {
             if (resourceName.matches("(?s).*\\b" + year + "\\b.*")) {
                 return true;

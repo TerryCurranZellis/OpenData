@@ -67,7 +67,7 @@ public final class NesoCkanClient {
      * @throws IOException on network or catalogue failure
      * @throws InterruptedException if interrupted
      */
-    public List<NesoResource> listCsvResources( Predicate<String> nameFilter)
+    public List<NesoResource> listCsvResources(Predicate<String> nameFilter)
             throws IOException, InterruptedException {
         Objects.requireNonNull(nameFilter, "nameFilter");
 
@@ -80,6 +80,7 @@ public final class NesoCkanClient {
 
     /**
      * Interprets catalogue metadata independently of its HTTP transport.
+     *
      * @param json CKAN response body
      * @param nameFilter resource name filter
      * @return matching CSV resources
@@ -115,8 +116,13 @@ public final class NesoCkanClient {
      * Resolves resource metadata to a secure CSV download URL. CKAN can publish
      * HTTP URLs even when HTTPS works on its API host. DataStore resources have
      * a canonical HTTPS export path based on their ID.
+     *
+     * @param resource the JSON response
+     * @param name name for the csv resource
+     * @return a URI mapping data onto the name
+     * @throws IOException if data cannot be read
      */
-    private URI resolveDownloadUrl( JsonValue resource, String name)
+    private URI resolveDownloadUrl(JsonValue resource, String name)
             throws IOException {
 
         var base = create(settings.baseUrl()).resolve("/");
@@ -181,12 +187,12 @@ public final class NesoCkanClient {
     }
 
     /**
-     * Checks whether uuid.
+     * Checks whether the id string is a uuid.
      *
      * @param id requested id
      * @return result of is uuid
      */
-    private static boolean isUuid( String id) {
+    private static boolean isUuid(String id) {
         try {
             return UUID.fromString(id).toString().equalsIgnoreCase(id);
         } catch (IllegalArgumentException exception) {
@@ -224,7 +230,7 @@ public final class NesoCkanClient {
      * @param uri input uri
      * @return result of request
      */
-    private HttpRequest request( URI uri) {
+    private HttpRequest request(URI uri) {
         var builder = newBuilder(uri).timeout(settings.requestTimeout()).GET();
         HttpRequests.applyHeaders(builder, Map.of());
         return builder.build();

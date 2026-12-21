@@ -15,8 +15,9 @@ import java.util.List;
 import java.util.logging.Logger;
 
 /**
- * Load step: upserts generation mix records into {@code electricsupply.GenerationMix}
- * in one transaction. A dry run reports the records as skipped and writes nothing.
+ * Load step: upserts generation mix records into
+ * {@code electricsupply.GenerationMix} in one transaction. A dry run reports
+ * the records as skipped and writes nothing.
  *
  * @author Terry Curran
  * @version 4.5.1
@@ -24,11 +25,13 @@ import java.util.logging.Logger;
 public class ElectricSupplyLoad {
 
     private static final Logger LOG = Logger.getLogger(ElectricSupplyLoad.class.getName());
-    private static final String UPDATE = "UPDATE electricsupply.GenerationMix SET "
+    private static final String UPDATE
+            = "UPDATE electricsupply.GenerationMix SET "
             + "GasMW=?,CoalMW=?,NuclearMW=?,WindMW=?,EmbeddedWindMW=?,HydroMW=?,"
             + "ImportsMW=?,BiomassMW=?,OtherMW=?,SolarMW=?,StorageMW=?,"
             + "GenerationMW=?,CarbonIntensity=? WHERE DateTimeUtc=?";
-    private static final String INSERT = "INSERT INTO electricsupply.GenerationMix("
+    private static final String INSERT
+            = "INSERT INTO electricsupply.GenerationMix("
             + "DateTimeUtc,GasMW,CoalMW,NuclearMW,WindMW,EmbeddedWindMW,"
             + "HydroMW,ImportsMW,BiomassMW,OtherMW,SolarMW,StorageMW,"
             + "GenerationMW,CarbonIntensity) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
@@ -41,7 +44,7 @@ public class ElectricSupplyLoad {
      * @return metrics
      * @throws SQLException when the database write fails
      */
-    public PluginMetrics load( List<GenerationMixRecord> records, PluginExecutionContext context)
+    public PluginMetrics load(List<GenerationMixRecord> records, PluginExecutionContext context)
             throws SQLException {
         return JdbcUpsertExecutor.executePrepared(records, context, UPDATE, INSERT,
                 (update, record) -> {

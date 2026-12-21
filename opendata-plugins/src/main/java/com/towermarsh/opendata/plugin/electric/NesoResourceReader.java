@@ -17,7 +17,8 @@ import java.util.Objects;
 import java.util.function.Function;
 
 /**
- * Applies the shared NESO CSV dialect and inclusive date range to typed observations.
+ * Applies the shared NESO CSV dialect and inclusive date range to typed
+ * observations.
  *
  * @author Terry Curran
  * @since 4.4.0
@@ -25,8 +26,8 @@ import java.util.function.Function;
  */
 public final class NesoResourceReader {
 
-    private static final CsvParserOptions FORMAT =
-            new CsvParserOptions(StandardCharsets.UTF_8, ',', false, true, true);
+    private static final CsvParserOptions FORMAT
+            = new CsvParserOptions(StandardCharsets.UTF_8, ',', false, true, true);
 
     /**
      * Creates a neso resource reader instance.

@@ -15,8 +15,9 @@ import java.util.Locale;
 import java.util.logging.Logger;
 
 /**
- * Extract step: finds the NESO historic generation mix CSV resources (resource names containing the word generation) in the
- * NESO catalogue and downloads them to a temporary working directory.
+ * Extract step: finds the NESO historic generation mix CSV resources (resource
+ * names containing the word generation) in the NESO catalogue and downloads
+ * them to a temporary working directory.
  *
  * @author Terry Curran
  * @version 4.5.1

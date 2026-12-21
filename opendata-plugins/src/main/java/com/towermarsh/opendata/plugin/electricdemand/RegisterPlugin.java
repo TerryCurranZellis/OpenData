@@ -8,26 +8,33 @@ package com.towermarsh.opendata.plugin.electricdemand;
 import com.towermarsh.opendata.database.SqlResourcePluginRegistrar;
 
 /**
- * Registration hook for the {@code electric-demand} plugin. Creates the plugin's database
- * schema and tables from {@code sql/plugins/electric-demand.sql} when the plugin is registered.
+ * Registration hook for the {@code electric-demand} plugin. Creates the
+ * plugin's database schema and tables from
+ * {@code sql/plugins/electric-demand.sql} when the plugin is registered.
  *
  * @author Terry Curran
  * @version 4.5.1
  */
 public class RegisterPlugin implements SqlResourcePluginRegistrar {
 
-    /** Creates the registrar. */
+    /**
+     * Creates the registrar.
+     */
     public RegisterPlugin() {
         // Required public no-argument registration hook.
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String pluginId() {
         return ElectricDemandPlugin.PLUGIN_ID;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String scriptResource() {
         return "sql/plugins/electric-demand.sql";

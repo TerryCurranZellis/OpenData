@@ -13,19 +13,23 @@ import com.towermarsh.opendata.plugin.electric.NesoSettings;
 import java.util.Objects;
 
 /**
- * Neso historic demand ingestion plugin.
+ * NESO historic demand ingestion plugin.
  *
- * <p>Follows the standard five-step pipeline: {@link ElectricDemandInitialise initialise}
- * (configuration and orchestration), extract (download CSV resources),
- * transform (parse rows), load (upsert into {@code electricdemand.Demand}) and finalise
- * (clean up and report). Database objects are created by {@link RegisterPlugin}.</p>
+ * <p>
+ * Follows the standard five-step pipeline:
+ * {@link ElectricDemandInitialise initialise} (configuration and
+ * orchestration), extract (download CSV resources), transform (parse rows),
+ * load (upsert into {@code electricdemand.Demand}) and finalise (clean up and
+ * report). Database objects are created by {@link RegisterPlugin}.</p>
  *
  * @author Terry Curran
  * @version 4.5.0
  */
 public final class ElectricDemandPlugin implements OpenDataPlugin {
 
-    /** Stable plugin identifier. */
+    /**
+     * Stable plugin identifier.
+     */
     public static final String PLUGIN_ID = "electric-demand";
 
     private final ElectricDemandInitialise initialise;
@@ -35,7 +39,7 @@ public final class ElectricDemandPlugin implements OpenDataPlugin {
      *
      * @param definition resolved plugin definition
      */
-    public ElectricDemandPlugin( PluginDefinition definition) {
+    public ElectricDemandPlugin(PluginDefinition definition) {
         Objects.requireNonNull(definition, "definition");
         if (!PLUGIN_ID.equals(definition.id())) {
             throw new IllegalArgumentException("Wrong plugin id: " + definition.id());
@@ -45,14 +49,16 @@ public final class ElectricDemandPlugin implements OpenDataPlugin {
 
     /**
      * Execute plugin
+     *
      * @param context plugin context
      * @return plugin context
      * @throws Exception if the operation fails
      */
     @Override
-    public PluginMetrics execute( PluginExecutionContext context) throws Exception {
+    public PluginMetrics execute(PluginExecutionContext context) throws Exception {
         return initialise.execute(Objects.requireNonNull(context, "context"));
     }
+
     /**
      * Validates a proposed configuration without creating pipeline resources,
      * opening connections or executing ETL.

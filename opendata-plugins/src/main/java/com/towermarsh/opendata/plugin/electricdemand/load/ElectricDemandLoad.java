@@ -24,11 +24,13 @@ import java.util.logging.Logger;
 public class ElectricDemandLoad {
 
     private static final Logger LOG = Logger.getLogger(ElectricDemandLoad.class.getName());
-    private static final String UPDATE = "UPDATE electricdemand.Demand SET "
+    private static final String UPDATE
+            = "UPDATE electricdemand.Demand SET "
             + "NationalDemandMW=?,TransmissionSystemDemandMW=?,EnglandWalesDemandMW=?,"
             + "EmbeddedWindMW=?,EmbeddedSolarMW=?,PumpingMW=? "
             + "WHERE SettlementDate=? AND SettlementPeriod=?";
-    private static final String INSERT = "INSERT INTO electricdemand.Demand("
+    private static final String INSERT
+            = "INSERT INTO electricdemand.Demand("
             + "SettlementDate,SettlementPeriod,NationalDemandMW,TransmissionSystemDemandMW,"
             + "EnglandWalesDemandMW,EmbeddedWindMW,EmbeddedSolarMW,PumpingMW) "
             + "VALUES (?,?,?,?,?,?,?,?)";
@@ -41,7 +43,7 @@ public class ElectricDemandLoad {
      * @return metrics
      * @throws SQLException when the database write fails
      */
-    public PluginMetrics load( List<DemandRecord> records, PluginExecutionContext context)
+    public PluginMetrics load(List<DemandRecord> records, PluginExecutionContext context)
             throws SQLException {
         return JdbcUpsertExecutor.executePrepared(records, context, UPDATE, INSERT,
                 (update, record) -> {
