@@ -71,7 +71,57 @@ Use native ISO-8601 methods for machine-readable configuration; display formats 
 
 Evaluate a pattern-based API inspired by `DateTimeFormatter`, e.g. `DurationFormatter.ofPattern("HH:mm:ss.SSS").format(duration)`. This is optional and not yet an accepted requirement. If selected, define supported tokens, total versus remainder hours, literal quoting, invalid patterns, precision, immutability and thread safety explicitly. Do not misuse local date/time types to represent an elapsed interval.
 
-### 2.3 Additional foundation improvements
+### 2.3 Standard numeric presentation
+
+Introduce or consolidate a JDK-only, thread-safe numeric formatting utility in the existing exported `com.towermarsh.opendata.foundation` package in `opendata-api` (candidate name: `NumberFormatter`, aligned with `DurationFormatter`; confirm naming and existing functionality during inventory). All consuming modules should share its conventions for human-readable logs, CLI, GUI and reports.
+
+The electric-demand execution on 21 December 2026 exposed inconsistent record counts: transform, load and finalise messages reported `298032`, whereas the coordinator and GUI gateway reported `298,032`. Review all plugins and framework stages, not just this example.
+
+Use explicit UK presentation conventions (comma thousands grouping, decimal point, groups of three digits), independent of the JVM default locale. Use JDK `NumberFormat`, `DecimalFormat` or explicit-locale formatting without sharing mutable formatter instances unsafely between concurrent plugin threads. Accept at least integral Java `int` and `long` (a long overload can serve both), and exact decimal values via `BigDecimal`. Evaluate floating-point overloads for genuinely approximate measurements. Define explicit scale/precision, trailing-zero, rounding, null and non-finite policies; never silently truncate fractional data. Candidate decimal modes include variable fractional digits and explicitly fixed fractional digits, with limits determined by domain and use case. Display rounding must not alter the stored or calculated value.
+
+| Semantic type | Input | Example display |
+|---|---|---|
+| Integer count | 298032 | 298,032 |
+| Signed count | -1234567 | -1,234,567 |
+| Decimal, variable scale | 12345.0 | 12,345 |
+| Decimal, variable scale | 12345.6789 | 12,345.6789 |
+| Decimal, fixed scale 2 | 12345 | 12,345.00 |
+| Monetary amount, GBP | 12345.6 | £12,345.60 |
+| Monetary amount, USD | 12345.6 | USD 12,345.60 |
+| Monetary amount, EUR | 12345.6 | €12,345.60 |
+
+Examples are proposed display conventions, not database representations. Do not apply thousands grouping to identifiers, years, port numbers, version components, codes, machine-readable configuration, raw source files, SQL parameters, JSON numbers or machine-readable exports. Keep any structured numeric log fields numeric; review compatibility of consumers of existing text logs. Formatting is a presentation boundary, not an ETL transformation.
+
+### 2.4 Numeric datatypes and SQL Server schema consistency
+
+Database records are outside the scope of presentation formatting. However, the scope explicitly includes a review of numeric datatype suitability and consistency across source interpretation, typed extraction/transformation, Java models, JDBC bindings, SQL Server storage and downstream retrieval. Select types by the meaning, range, precision, scale and units of the field, not by whether an individual input happens to contain a decimal point. An integral-looking observation in a fractional measurement column remains a decimal or floating-point value. SQL Server `REAL` is an approximate floating-point type, not a generic term for all real numbers.
+
+| Data category | Java representation | SQL Server representation (candidate) |
+|---|---|---|
+| Whole-number values and counts | int/Integer, long/Long | INT or BIGINT; smaller integer types where justified |
+| Exact fractional quantities, percentages or rates | BigDecimal | DECIMAL(p,s) / NUMERIC(p,s) |
+| Approximate scientific or statistical measurements | float/Float or double/Double | REAL or FLOAT(53), only when approximation is appropriate |
+| Settled monetary amounts | BigDecimal | DECIMAL(19,2) as a candidate for GBP/USD/EUR; validate range |
+| Higher-precision monetary rates, unit prices or intermediate results | BigDecimal | DECIMAL(p,s) with domain-specific scale, e.g. DECIMAL(19,6) |
+| Currency identifier, where required | java.util.Currency or validated ISO 4217 code | CHAR(3) or equivalent constrained code |
+
+Do not impose a single precision or scale across all plugins. Document units, allowed ranges, precision, scale, nullability, source accuracy and rounding rules for each numeric column. Avoid text storage of genuine numeric quantities, binary floating point for exact financial values, and new use of MONEY/SMALLMONEY in preference to explicitly scaled DECIMAL. Retain identifiers as identifiers, including leading zeros where meaningful. Use typed JDBC bindings (e.g. setInt, setLong and setBigDecimal) and corresponding reads; preserve NULL distinctly from zero. Reject or explicitly handle overflow, unexpected fractions, invalid numeric input and precision loss; never silently truncate or round source data during ingestion.
+
+Inventory existing DDL, schema setup/migration resources, models, parsers, loaders, JDBC bindings, constraints, views and tests. Produce a column-level report with current type, proposed type, rationale, source/unit, compatibility and migration risk. Existing exact or approximate types may remain where justified. Any migration requires approval and a plan for existing values, precision/range checks, dependent objects, backups/rollback, fresh setup and upgrade testing; no schema change is authorised by this proposal.
+
+### 2.5 Currency and monetary precision
+
+Use GBP as the default currency for monetary values only when the source does not specify a currency and the dataset contract permits that assumption; an explicit source currency always takes precedence. Record/document the default and preserve currency provenance. Ambiguous sources for which the default cannot be justified must be flagged rather than silently relabelled. Initially support GBP, USD and EUR and design for other ISO 4217 currencies using `java.util.Currency` instead of a closed hard-coded set.
+
+- Display ordinary GBP, USD and EUR monetary amounts with two decimal places, including trailing zeros. Use explicit UK numeric grouping and unambiguous symbols or ISO codes (especially USD versus other dollar currencies); use a currency code where clarity requires it.
+- Use the currency's defined minor-unit digits as a default for other supported currencies, not an unconditional two-decimal rule. Handle unknown/unsupported minor-unit metadata explicitly.
+- Distinguish settled amounts (e.g. bill totals, credits and payments) from tariffs, standing charges, prices per kWh, exchange rates and intermediate calculations. Preserve source precision and unit (including pence versus pounds) for rates; convert units only under an explicit documented contract. Two-decimal presentation or storage must not destroy higher precision where needed.
+- Use `BigDecimal` for exact monetary arithmetic, parsed from exact decimal text rather than binary floating point. Specify rounding mode and the stage at which rounding occurs according to source, contractual or applicable accounting rules. Evaluate HALF_EVEN as a fallback only where no governing rule applies; obtain approval of the final policy.
+- Preserve original currency; formatting is not exchange-rate conversion. Do not sum unlike currencies without a separate, approved conversion policy. For multi-currency data store or otherwise unambiguously associate the ISO currency code with the amount; a dataset-level fixed currency is acceptable when documented and invariant.
+
+Evaluate currency methods in the shared numeric formatter or a dedicated `CurrencyFormatter` if separation is justified. Keep domain-specific conversion, calculation and persistence logic with its proper owner; do not add SQL dependencies to API foundation.
+
+### 2.6 Additional foundation improvements
 
 Reserved for additional proposals from the project owner. Each proposed addition should state its purpose, existing code affected, intended ownership, compatibility constraints and acceptance criteria. Review overlap with existing decisions rather than creating duplicate utilities. Unrelated changes require a separate decision where appropriate.
 
@@ -82,6 +132,8 @@ Reserved for additional proposals from the project owner. Each proposed addition
 - Consistent, readable definitions and formatting of elapsed intervals.
 - Reuse of the existing exported foundation package without resurrecting the Common module.
 - Reduced duplication and a common basis for future formatting and utility improvements.
+- Consistent numeric output and clearer numeric, currency and unit contracts across ingestion and persistence.
+- Reduced risk of monetary precision loss and ambiguity about currency.
 - Existing public contracts and configuration representations remain stable.
 
 ### Negative or limiting
@@ -89,6 +141,7 @@ Reserved for additional proposals from the project owner. Each proposed addition
 - A public utility API creates an ongoing compatibility and documentation obligation.
 - A custom pattern formatter introduces additional complexity and edge cases; justify it against simpler predefined formats.
 - Over-centralisation can obscure business intent or couple independent defaults.
+- Existing log consumers and database schemas may require compatibility review; datatype changes can involve migration and precision/range risks.
 - The changes are not yet implemented or tested; the actual inventory and API design remain open.
 
 ## 4. Alternatives considered
@@ -98,6 +151,8 @@ Reserved for additional proposals from the project owner. Each proposed addition
 - Use `DateTimeFormatter` and local date/time objects: unsuitable for elapsed time that can exceed 24 hours.
 - Use Apache Commons Lang `DurationFormatUtils`: evaluate only if needed; its millisecond-based interface and an additional API production dependency conflict with the current JDK-only foundation boundary. No dependency addition is authorised.
 - Retain only predefined formatting options: a viable simpler alternative to a pattern language, to be decided during design review.
+- Ad hoc numeric format strings or JVM-default locale: avoid as a framework-wide policy because output can diverge by call site or environment.
+- Format data before persistence or use one numeric SQL type for all values: rejected in principle because storage must reflect semantics, precision and range, not display conventions.
 
 ## 5. Implementation notes
 
@@ -105,11 +160,11 @@ No implementation is authorised at present. After the owner finalises the scope 
 
 | Phase | Work |
 |---|---|
-| 1 | Inventory fixed durations, existing constants, formatters and call sites across all four modules, including tests; review overlaps and ownership. |
-| 2 | Finalise the constant names, formatter contracts and optional pattern API; obtain approval of the design and target version. |
-| 3 | Implement shared constants and approved formatter extensions in API; retain compatibility. |
-| 4 | Migrate appropriate production call sites, preserving configuration, timeout and retry semantics, and remove only verified redundant definitions. |
-| 5 | Add module-owned unit and regression tests; verify legacy output, ISO round trips, zero, large values, day boundaries, fractions, nulls, negative values, overflow and locale behaviour according to the approved contract. |
+| 1 | Inventory fixed durations, existing constants, formatters and call sites across all four modules, including tests; inventory numeric presentation call sites and existing numeric/currency utilities, SQL columns and Java/JDBC mappings; review overlaps and ownership. |
+| 2 | Finalise the constant names, formatter contracts and optional pattern API; finalise numeric/currency formats, precision and rounding policies and submit the column-level datatype report and any migration proposals; obtain approval of the design and target version. |
+| 3 | Implement shared constants and approved duration, numeric and currency formatter extensions/utilities in API; retain compatibility. |
+| 4 | Migrate appropriate production call sites, preserving configuration, timeout and retry semantics, and remove only verified redundant definitions. Apply any separately approved datatype and migration changes with typed JDBC and source precision preserved. |
+| 5 | Add module-owned unit and regression tests; verify legacy output, ISO round trips, zero, large values, day boundaries, fractions, nulls, negative values, overflow and locale behaviour according to the approved contract. Test grouped integers (including int/long extrema), variable/fixed decimal scales, GBP/USD/EUR, other minor-unit scales, monetary rounding and high-precision rates, concurrent formatting, locale independence, numeric storage round trips, NULL/zero and migration regression where applicable. |
 | 6 | Complete class, field, method and package Javadoc; update developer and technical user documentation, examples and decision register as appropriate. |
 | 7 | Run full Maven reactor verification, including existing quality gates and SpotBugs, and review CLI/GUI and provider acceptance evidence before closure. |
 
@@ -120,6 +175,8 @@ Keep API JDK-only, preserve the four-module dependency direction and existing JP
 - Additional foundation improvements to include.
 - Initial constant inventory and exact public naming.
 - Predefined formats, their detailed semantics and whether a custom pattern API is justified.
+- Numeric and currency formatter naming, method contracts, decimal modes, currency notation, missing-currency handling and rounding rules.
+- Column-specific datatype, precision and scale decisions, currency-code storage and approved migration scope.
 - Migration scope and target version.
 - Owner approval to commence implementation.
 
