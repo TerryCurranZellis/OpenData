@@ -6,7 +6,7 @@
 - Project: OpenData
 - Implementation: Deferred pending completion of the scope and explicit owner approval
 - Target version: To be agreed
-- Related decisions: ADR-0065 (generic utilities), ADR-0069 (centralised metadata, defaults and constants), ADR-0071 (module simplification and generic framework services)
+- Related decisions: ADR-0065 (generic utilities), ADR-0069 (centralised metadata, defaults and constants), ADR-0071 (module simplification and generic framework services), ADR-0003 (java.util.logging), ADR-0041 (contextual JUL)
 
 ## 1. Context
 
@@ -149,7 +149,53 @@ Acceptance tests include UTF-8 multilingual text (accented Latin, Welsh, Greek, 
 
 References: [Java Charset](https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/nio/charset/Charset.html), [CharsetDecoder](https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/nio/charset/CharsetDecoder.html), [Normalizer](https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/text/Normalizer.html), [SQL Server collation and Unicode support](https://learn.microsoft.com/en-us/sql/relational-databases/collations/collation-and-unicode-support).
 
-### 2.7 Additional foundation improvements
+### 2.7 Consistent JUL logger declarations and invocation conventions
+
+The owner identified inconsistent logger field names (LOG, LOGGER and other variations) and logging invocation styles during source review on 21 December 2026. Standardise application-owned logging across all four modules, including plugin, GUI, CLI, launcher and relevant test code. Continue to use java.util.logging (JUL) under ADR-0003 and preserve the contextual logging requirements of ADR-0041. This is a coding-convention improvement, not a replacement of the logging infrastructure.
+
+#### Logger declaration, visibility and inheritance
+
+Use the following normal convention in extensible classes that need logging, including abstract base classes:
+
+```java
+/**
+ * Logger for this class.
+ */
+protected static final Logger LOGGER =
+        Logger.getLogger(ClassName.class.getName());
+```
+
+Use the actual declaring class literal and fully qualified class name returned by Class.getName(). Standardise field names to LOGGER; place declarations with static constants near the beginning of the class and complete Javadoc. Prefer the owner's convention of making a logger available in classes where logging is appropriate, including new classes, but avoid unused fields, unnecessary dependencies/JPMS changes and artificial log messages. Use private static final LOGGER for final classes, non-extensible utility classes, enums and records where needed; avoid logger declarations in interfaces and simple data-only classes. Document any legitimate exceptions (including injected loggers, test fixtures, and third-party interoperability).
+
+Subclasses should normally reuse an accessible inherited LOGGER when the inherited logger category is appropriate. Static logger fields are not polymorphic: an inherited field retains the declaring superclass's logger name. Where a concrete class needs its own category for diagnostics, filtering or attribution, retain or introduce a class-specific LOGGER and document deliberate field hiding where applicable. Do not change logger categories indiscriminately or eliminate class-level attribution. Review compatibility with existing protected/public fields and consumers before renaming or changing visibility. Do not replace JUL loggers with a global logger or custom wrapper solely for naming consistency.
+
+#### Standard logging calls
+
+Use LOGGER.log(Level.<LEVEL>, message, parameters) as the ordinary invocation convention, with JUL's indexed MessageFormat placeholders {0}, {1}, etc., not SLF4J-style braces or printf placeholders:
+
+```java
+LOGGER.log(Level.INFO, "Plugin execution started");
+
+LOGGER.log(Level.INFO, "Executing plugin {0}", pluginId);
+
+LOGGER.log(Level.INFO,
+        "Transform: files={0}, records={1}",
+        new Object[] {formattedFiles, formattedRecords});
+
+LOGGER.log(Level.SEVERE, "Plugin execution failed", exception);
+```
+
+Review convenience calls (info, warning, severe, fine, finer, finest, config), eager string concatenation and String.format calls and migrate appropriate cases to LOGGER.log. Preserve the existing severity, exception propagation, message meaning and timing. Use the single-parameter overload for one non-Throwable argument and the Object[] overload for multiple parameters; handle array-valued single arguments and ambiguous null explicitly. Preserve the Throwable overload and the thrown object/stack trace rather than treating exceptions as substitution parameters. JUL has no ordinary log overload that accepts both a parameter array and a Throwable; when both are essential, use a suitable lazy message supplier plus Throwable or an appropriately constructed LogRecord, preserving source, contextual metadata and exception handling. Do not drop the throwable just to conform to one call shape.
+
+Use lazy Supplier<String> overloads or isLoggable guards when preparation is expensive; do not eagerly evaluate expensive expressions, including formatting where significant, at disabled levels. Account for JUL MessageFormat apostrophe quoting (literal apostrophes in parameterised templates generally require doubling), indexed placeholders and resource bundles. Do not mechanically replace calls without checking rendered messages. Supply preformatted strings using the approved numeric/currency/duration utilities for values requiring deterministic UK presentation; raw numeric MessageFormat arguments may use the default locale. Keep machine-readable fields typed where applicable. Avoid logging secrets, credentials, sensitive payloads and personal data; preserve existing redaction and contextual logging policy.
+
+#### Inventory, compatibility and verification
+
+Review all Java source and tests for JUL logger declarations, aliases, inheritance/hiding, category names, level selection, invocation overloads, placeholder syntax, eager construction, exception handling and unused fields. Inventory System.out/System.err and printStackTrace usage; distinguish legitimate CLI user output, launcher/bootstrap fallback and test diagnostics from application logging. Review existing custom handlers and formatters (including ContextualLogFormatter) to confirm parameterised records are rendered via Formatter.formatMessage or equivalent correctly, exceptions and stack traces are preserved, UTF-8 output and numeric presentation are consistent, and thread/plugin/run identifiers, levels, timestamps, rotation and routing are unchanged except for separately approved enhancements. Do not alter third-party code or bridge dependencies merely to enforce naming.
+
+Update coding/developer guidance and class/field/method/package Javadoc as appropriate. Evaluate a lightweight existing-quality-gate-compatible convention check (e.g. source/AST-based check) with documented exceptions; no new dependency or enforcement mechanism is approved yet. Acceptance includes single/multiple/zero arguments, apostrophes, literal braces, null and arrays, disabled-level lazy evaluation, correct logger categories for inherited/class-specific loggers, preserved throwable stack traces, UK grouped numeric messages under different default locales, concurrent plugin context, console/file/GUI output and existing CLI behaviour. Run full reactor tests and SpotBugs; no new unused-field, visibility, or logging-related findings. No code changes are authorised while this ADR remains proposed.
+
+### 2.8 Additional foundation improvements
 
 Reserved for additional proposals from the project owner. Each proposed addition should state its purpose, existing code affected, intended ownership, compatibility constraints and acceptance criteria. Review overlap with existing decisions rather than creating duplicate utilities. Unrelated changes require a separate decision where appropriate.
 
@@ -163,6 +209,7 @@ Reserved for additional proposals from the project owner. Each proposed addition
 - Consistent numeric output and clearer numeric, currency and unit contracts across ingestion and persistence.
 - Reduced risk of monetary precision loss and ambiguity about currency.
 - Preservation of multilingual source data and predictable text interchange across providers and modules.
+- Consistent LOGGER declarations and JUL invocation style, with preserved diagnostic context and exception information.
 - Existing public contracts and configuration representations remain stable.
 
 ### Negative or limiting
@@ -172,6 +219,7 @@ Reserved for additional proposals from the project owner. Each proposed addition
 - Over-centralisation can obscure business intent or couple independent defaults.
 - Existing log consumers and database schemas may require compatibility review; datatype changes can involve migration and precision/range risks.
 - Source charset detection can be ambiguous; collation/type changes can alter equality, sorting, index size and uniqueness. Legacy encoding exceptions require explicit review.
+- Logger inheritance and field renames can affect categories or compatibility; MessageFormat conversion can affect rendered messages and exception handling if done mechanically.
 - The changes are not yet implemented or tested; the actual inventory and API design remain open.
 
 ## 4. Alternatives considered
@@ -190,12 +238,12 @@ No implementation is authorised at present. After the owner finalises the scope 
 
 | Phase | Work |
 |---|---|
-| 1 | Inventory fixed durations, existing constants, formatters and call sites across all four modules, including tests; inventory numeric presentation call sites and existing numeric/currency utilities, SQL columns and Java/JDBC mappings; inventory charset boundaries, text utilities, text columns and collations; review overlaps and ownership. |
-| 2 | Finalise the constant names, formatter contracts and optional pattern API; finalise numeric/currency formats, precision and rounding policies and submit the column-level datatype report and any migration proposals; agree charset resolution, Unicode normalisation, text types and compatibility policies within the fixed database collation constraint; obtain approval of the design and target version. |
+| 1 | Inventory fixed durations, existing constants, formatters and call sites across all four modules, including tests; inventory numeric presentation call sites and existing numeric/currency utilities, SQL columns and Java/JDBC mappings; inventory charset boundaries, text utilities, text columns and collations; inventory logger fields, inheritance, categories, call styles, custom formatters and logging exceptions; review overlaps and ownership. |
+| 2 | Finalise the constant names, formatter contracts and optional pattern API; finalise numeric/currency formats, precision and rounding policies and submit the column-level datatype report and any migration proposals; agree charset resolution, Unicode normalisation, text types and compatibility policies within the fixed database collation constraint; agree logger visibility/inheritance exceptions, call-site migration and convention verification; obtain approval of the design and target version. |
 | 3 | Implement shared constants and approved duration, numeric, currency and text/charset formatter extensions/utilities in API; retain compatibility. |
-| 4 | Migrate appropriate production call sites, preserving configuration, timeout and retry semantics, and remove only verified redundant definitions. Apply any separately approved datatype and migration changes with typed JDBC and source precision preserved. |
-| 5 | Add module-owned unit and regression tests; verify legacy output, ISO round trips, zero, large values, day boundaries, fractions, nulls, negative values, overflow and locale behaviour according to the approved contract. Test grouped integers (including int/long extrema), variable/fixed decimal scales, GBP/USD/EUR, other minor-unit scales, monetary rounding and high-precision rates, concurrent formatting, locale independence, numeric storage round trips, NULL/zero and migration regression where applicable. Include the Unicode, charset, source preservation and SQL text round-trip acceptance tests in section 2.6. |
-| 6 | Complete class, field, method and package Javadoc; update developer and technical user documentation, examples and decision register as appropriate. |
+| 4 | Migrate appropriate production call sites, preserving configuration, timeout and retry semantics, and remove only verified redundant definitions. Standardise logger declarations and invocations with preserved category, level, context, exception and rendered-message semantics. Apply any separately approved datatype and migration changes with typed JDBC and source precision preserved. |
+| 5 | Add module-owned unit and regression tests; verify legacy output, ISO round trips, zero, large values, day boundaries, fractions, nulls, negative values, overflow and locale behaviour according to the approved contract. Test grouped integers (including int/long extrema), variable/fixed decimal scales, GBP/USD/EUR, other minor-unit scales, monetary rounding and high-precision rates, concurrent formatting, locale independence, numeric storage round trips, NULL/zero and migration regression where applicable. Include the Unicode, charset, source preservation and SQL text round-trip acceptance tests in section 2.6 and JUL conventions and compatibility tests in section 2.7. |
+| 6 | Complete class, field, method and package Javadoc; update coding/logging conventions, developer and technical user documentation, examples and decision register as appropriate. |
 | 7 | Run full Maven reactor verification, including existing quality gates and SpotBugs, and review CLI/GUI and provider acceptance evidence before closure. |
 
 Keep API JDK-only, preserve the four-module dependency direction and existing JPMS exports, and introduce no new module. Do not change source, tests, POMs, module descriptors, database schemas, configuration or application versions while the decision remains deferred.
@@ -208,6 +256,7 @@ Keep API JDK-only, preserve the four-module dependency direction and existing JP
 - Numeric and currency formatter naming, method contracts, decimal modes, currency notation, missing-currency handling and rounding rules.
 - Column-specific datatype, precision and scale decisions, currency-code storage and approved migration scope.
 - Source charset resolution and fallback, shared text utility boundaries, field-specific normalisation, Unicode text types, any exceptional column-level collation proposals, and any proposed text migrations. The database default collation is settled: retain `Latin1_General_CI_AS`.
+- Logger visibility and inheritance exceptions, category compatibility, parameterised-message migration and suitable convention checks.
 - Migration scope and target version.
 - Owner approval to commence implementation.
 
