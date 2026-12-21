@@ -121,7 +121,33 @@ Use GBP as the default currency for monetary values only when the source does no
 
 Evaluate currency methods in the shared numeric formatter or a dedicated `CurrencyFormatter` if separation is justified. Keep domain-specific conversion, calculation and persistence logic with its proper owner; do not add SQL dependencies to API foundation.
 
-### 2.6 Additional foundation improvements
+### 2.6 Unicode text, character encodings and database text types
+
+Adopt Unicode as the logical text repertoire and UTF-8 as the default encoding for OpenData-owned text files, source code, documentation, log files and text exports, subject to any explicit external format or interoperability contract. Java String is already Unicode text with UTF-16 code-unit semantics; a charset applies at the byte/text boundary, not to an in-memory String. Do not round-trip strings through UTF-8 merely to make them Unicode.
+
+#### Source acquisition and decoding
+
+- Preserve original downloaded bytes and existing source provenance. Decode using the correct source charset before transforming text; do not assume that every internet resource is UTF-8. Retain accents, diacritics, non-Latin scripts, supplementary characters, punctuation, mathematical symbols and currency symbols.
+- Resolve charset using format-specific requirements, applicable HTTP Content-Type charset, byte-order mark (BOM), in-document encoding declarations (e.g. XML/HTML), and documented provider/plugin overrides. Define precedence and conflicts per format; reject or explicitly diagnose contradictory/unsupported declarations. JSON received over the internet normally uses UTF-8; allow native format parsers to handle binary Excel/PDF and their internal encodings rather than transcoding the file as plain text.
+- Use explicit UTF-8 for sources without a declared charset where the source contract permits. Allow configurable, documented legacy encodings such as Windows-1252, ISO-8859-1, UTF-16LE/BE, Windows-1250 and other supported JDK charsets as required. Do not silently guess or use the host default; charset detection is heuristic and cannot reliably distinguish every legacy encoding. Review any detection/fallback need before introducing a dependency.
+- Use explicit Charset/StandardCharsets and strict CharsetDecoder/CharsetEncoder error handling (CodingErrorAction.REPORT) where the application owns decoding/encoding. Do not silently replace or discard malformed/unmappable data. Record the effective charset, its provenance, conflicts and safe diagnostic context; follow the established ETL failure/quarantine policy. Avoid logging sensitive raw payloads. Handle BOMs at the appropriate format boundary, without stripping a legitimate embedded U+FEFF.
+- Review streaming readers, HTTP clients, CSV, JSON, XML, HTML, PDF/Excel text extraction, configuration read/write contracts, logs, CSV export and Windows console interoperability. Keep binary payloads untouched; preserve format-specific contracts, including Java Properties byte-stream versus Reader behaviour. Prefer UTF-8 without BOM for owned text unless a consumer requires one. Large files must not require full-file buffering just for charset handling.
+
+#### Unicode normalisation and text utilities
+
+Evaluate a JDK-only shared text/charset utility in the existing API foundation package, reusing existing methods where suitable. Keep HTTP, parser, configuration and database policy in the appropriate owning module. Use java.text.Normalizer NFC only for explicitly approved canonical comparison or normalised fields; preserve the original source text and identifiers where fidelity matters. For example, a precomposed é and e followed by combining acute accent are canonically equivalent. Do not globally remove accents, transliterate, apply compatibility normalisation (NFKC), change case, collapse whitespace or strip control characters. Define field-specific rules and reject unsafe or invalid input as appropriate; consider code points and grapheme boundaries when measuring/truncating text, not only String.length(). Normalisation, character encoding, collation and presentation are separate concerns.
+
+#### SQL Server Unicode storage
+
+Inventory all text columns, Java/JDBC mappings, DDL, indexes, constraints and collation settings. Prefer NVARCHAR(n) for variable-length multilingual text and NCHAR(n) for fixed-length Unicode text where appropriate, with supplementary-character-aware collation. Existing VARCHAR/CHAR may remain for deliberately restricted ASCII/code fields. SQL Server 2019+ also supports Unicode VARCHAR/CHAR with a compatible _UTF8 collation; assess this as an alternative per column, not a mandatory database-wide conversion. Confirm deployed SQL Server versions, current database and column collations, storage/index costs and query compatibility before choosing. NVARCHAR lengths are UTF-16 code units (byte-pairs); UTF-8 VARCHAR lengths are bytes, not guaranteed character counts. Size columns from real source requirements and worst-case encoding lengths. Use Unicode-safe JDBC bindings (e.g. setNString/getNString for national character columns where appropriate), matching SQL parameter types and N-prefixed Unicode SQL literals when literals are unavoidable; prefer prepared statements.
+
+Review case/accent sensitivity and sorting separately from encoding; an accent-insensitive collation can consider café and cafe equal without removing the accent from the stored value. Select comparison rules according to field semantics, and assess uniqueness, joins, keys, indexes and potential collisions before any change. Do not globally change database collation or convert existing data without approval, lossless round-trip checks, migration/rollback plan and both fresh-install and upgrade tests. Flag previously corrupted text for investigation; UTF-8 conversion cannot reliably restore already lost characters.
+
+Acceptance tests include UTF-8 multilingual text (accented Latin, Welsh, Greek, CJK, supplementary characters and combining marks), Windows-1252 vs ISO-8859-1 (including euro/smart quotes), UTF-16 endianness/BOM, UTF-8 BOM, malformed and conflicting declarations, explicit overrides, streaming boundaries, NFC equivalence without raw-source mutation, SQL/JDBC round trips, length/overflow, collation-sensitive comparisons, GUI/CLI/log/export rendering and locale/platform independence. Use controlled fixtures and verify preservation of original bytes. No implementation or schema migration is authorised by this addition.
+
+References: [Java Charset](https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/nio/charset/Charset.html), [CharsetDecoder](https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/nio/charset/CharsetDecoder.html), [Normalizer](https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/text/Normalizer.html), [SQL Server collation and Unicode support](https://learn.microsoft.com/en-us/sql/relational-databases/collations/collation-and-unicode-support).
+
+### 2.7 Additional foundation improvements
 
 Reserved for additional proposals from the project owner. Each proposed addition should state its purpose, existing code affected, intended ownership, compatibility constraints and acceptance criteria. Review overlap with existing decisions rather than creating duplicate utilities. Unrelated changes require a separate decision where appropriate.
 
@@ -134,6 +160,7 @@ Reserved for additional proposals from the project owner. Each proposed addition
 - Reduced duplication and a common basis for future formatting and utility improvements.
 - Consistent numeric output and clearer numeric, currency and unit contracts across ingestion and persistence.
 - Reduced risk of monetary precision loss and ambiguity about currency.
+- Preservation of multilingual source data and predictable text interchange across providers and modules.
 - Existing public contracts and configuration representations remain stable.
 
 ### Negative or limiting
@@ -142,6 +169,7 @@ Reserved for additional proposals from the project owner. Each proposed addition
 - A custom pattern formatter introduces additional complexity and edge cases; justify it against simpler predefined formats.
 - Over-centralisation can obscure business intent or couple independent defaults.
 - Existing log consumers and database schemas may require compatibility review; datatype changes can involve migration and precision/range risks.
+- Source charset detection can be ambiguous; collation/type changes can alter equality, sorting, index size and uniqueness. Legacy encoding exceptions require explicit review.
 - The changes are not yet implemented or tested; the actual inventory and API design remain open.
 
 ## 4. Alternatives considered
@@ -160,11 +188,11 @@ No implementation is authorised at present. After the owner finalises the scope 
 
 | Phase | Work |
 |---|---|
-| 1 | Inventory fixed durations, existing constants, formatters and call sites across all four modules, including tests; inventory numeric presentation call sites and existing numeric/currency utilities, SQL columns and Java/JDBC mappings; review overlaps and ownership. |
-| 2 | Finalise the constant names, formatter contracts and optional pattern API; finalise numeric/currency formats, precision and rounding policies and submit the column-level datatype report and any migration proposals; obtain approval of the design and target version. |
-| 3 | Implement shared constants and approved duration, numeric and currency formatter extensions/utilities in API; retain compatibility. |
+| 1 | Inventory fixed durations, existing constants, formatters and call sites across all four modules, including tests; inventory numeric presentation call sites and existing numeric/currency utilities, SQL columns and Java/JDBC mappings; inventory charset boundaries, text utilities, text columns and collations; review overlaps and ownership. |
+| 2 | Finalise the constant names, formatter contracts and optional pattern API; finalise numeric/currency formats, precision and rounding policies and submit the column-level datatype report and any migration proposals; agree charset resolution, Unicode normalisation, text type/collation and compatibility policies; obtain approval of the design and target version. |
+| 3 | Implement shared constants and approved duration, numeric, currency and text/charset formatter extensions/utilities in API; retain compatibility. |
 | 4 | Migrate appropriate production call sites, preserving configuration, timeout and retry semantics, and remove only verified redundant definitions. Apply any separately approved datatype and migration changes with typed JDBC and source precision preserved. |
-| 5 | Add module-owned unit and regression tests; verify legacy output, ISO round trips, zero, large values, day boundaries, fractions, nulls, negative values, overflow and locale behaviour according to the approved contract. Test grouped integers (including int/long extrema), variable/fixed decimal scales, GBP/USD/EUR, other minor-unit scales, monetary rounding and high-precision rates, concurrent formatting, locale independence, numeric storage round trips, NULL/zero and migration regression where applicable. |
+| 5 | Add module-owned unit and regression tests; verify legacy output, ISO round trips, zero, large values, day boundaries, fractions, nulls, negative values, overflow and locale behaviour according to the approved contract. Test grouped integers (including int/long extrema), variable/fixed decimal scales, GBP/USD/EUR, other minor-unit scales, monetary rounding and high-precision rates, concurrent formatting, locale independence, numeric storage round trips, NULL/zero and migration regression where applicable. Include the Unicode, charset, source preservation and SQL text round-trip acceptance tests in section 2.6. |
 | 6 | Complete class, field, method and package Javadoc; update developer and technical user documentation, examples and decision register as appropriate. |
 | 7 | Run full Maven reactor verification, including existing quality gates and SpotBugs, and review CLI/GUI and provider acceptance evidence before closure. |
 
@@ -177,6 +205,7 @@ Keep API JDK-only, preserve the four-module dependency direction and existing JP
 - Predefined formats, their detailed semantics and whether a custom pattern API is justified.
 - Numeric and currency formatter naming, method contracts, decimal modes, currency notation, missing-currency handling and rounding rules.
 - Column-specific datatype, precision and scale decisions, currency-code storage and approved migration scope.
+- Source charset resolution and fallback, shared text utility boundaries, field-specific normalisation, Unicode text types and collations, and any proposed text migrations.
 - Migration scope and target version.
 - Owner approval to commence implementation.
 
