@@ -9,6 +9,7 @@
  *
  * <h2>Records</h2>
  * <ul>
+ * <li>{@link CurrencyResolution} &mdash; resolved currency and source/default provenance.</li>
  * <li>{@link HttpRetryPolicy} &mdash; Bounded HTTP retry configuration.</li>
  * <li>{@link ApplicationIdentity} &mdash; shared application name, version and HTTP identity.</li>
  * </ul>
@@ -19,6 +20,7 @@
  * &mdash; creates immutable copies of nullable collection values.</li>
  * <li>{@link com.towermarsh.opendata.foundation.DiscoveryTextNormalizer}
  * &mdash; normalises web discovery text, terms and extensions.</li>
+ * <li>{@link CurrencyConstants} &mdash; reusable currency identities and explicit currency resolution.</li>
  * <li>{@link DurationConstants} &mdash; immutable, reusable fixed elapsed intervals.</li>
  * <li>{@link com.towermarsh.opendata.foundation.DurationFormatter}
  * &mdash; formats elapsed execution durations using legacy and predefined presentations.</li>
