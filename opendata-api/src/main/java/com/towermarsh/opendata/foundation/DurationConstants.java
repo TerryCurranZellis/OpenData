@@ -11,8 +11,8 @@ import java.time.Duration;
  * Shared immutable elapsed-duration values used by OpenData.
  * <p>
  * These constants represent fixed intervals, not application policy.
- * Domain-specific defaults remain owned by their respective components.
- * Use {@link Duration#ZERO} for zero and duration factories for dynamic values.
+ * Domain-specific defaults remain owned by their respective components. Use
+ * {@link Duration#ZERO} for zero and duration factories for dynamic values.
  *
  * @author Terry Curran
  * @since 4.6.0
@@ -20,22 +20,34 @@ import java.time.Duration;
  */
 public final class DurationConstants {
 
-    /** One second. */
+    /**
+     * One second.
+     */
     public static final Duration ONE_SECOND = Duration.ofSeconds(1);
 
-    /** Twenty seconds. */
+    /**
+     * Twenty seconds.
+     */
     public static final Duration TWENTY_SECONDS = Duration.ofSeconds(20);
 
-    /** Thirty seconds. */
+    /**
+     * Thirty seconds.
+     */
     public static final Duration THIRTY_SECONDS = Duration.ofSeconds(30);
 
-    /** One minute. */
+    /**
+     * One minute.
+     */
     public static final Duration ONE_MINUTE = Duration.ofMinutes(1);
 
-    /** Two minutes. */
+    /**
+     * Two minutes.
+     */
     public static final Duration TWO_MINUTES = Duration.ofMinutes(2);
 
-    /** Three minutes. */
+    /**
+     * Three minutes.
+     */
     public static final Duration THREE_MINUTES = Duration.ofMinutes(3);
 
     /**

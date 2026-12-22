@@ -41,7 +41,10 @@ public class OctopusLoad {
         Objects.requireNonNull(configuration);
         Objects.requireNonNull(context);
         if (context.dryRun()) {
-            LOGGER.log(Level.INFO, () -> "Octopus load (dry run): files=%d, records=%d".formatted(result.statements().size(), result.totalRecords()));
+            LOGGER.log(Level.INFO, ()
+                    -> {
+                return "Octopus load (dry run): files=%d, records=%d".formatted(result.statements().size(), result.totalRecords());
+            });
             return new PluginMetrics(result.totalRecords(), 0, 0, result.totalRecords());
         }
         if (result.statements().isEmpty()) {

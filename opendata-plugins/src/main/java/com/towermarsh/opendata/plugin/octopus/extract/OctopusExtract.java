@@ -20,6 +20,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Pattern;
@@ -90,8 +91,11 @@ public class OctopusExtract {
                     .formatted(inputDirectory, FILE_PATTERN.pattern(), FileOperations.countFiles(inputDirectory)));
         }
         var skippedCount = skipped;
-        LOGGER.log(Level.INFO, () -> "Octopus extract: discovered %d matching PDF(s), selected %d new/changed file(s), skipped %d completed file(s)"
-                .formatted(candidates.size(), extracted.size(), skippedCount));
+        LOGGER.log(Level.INFO, ()
+                -> {
+            return "Octopus extract: discovered %d matching PDF(s), selected %d new/changed file(s), skipped %d completed file(s)"
+                    .formatted(candidates.size(), extracted.size(), skippedCount);
+        });
         return List.copyOf(extracted);
     }
 
