@@ -106,7 +106,7 @@ public final class OctopusStatementParser {
             = Pattern.compile("((?:Loyal\\s+|Flexible\\s+|Go\\s+)?Octopus(?:\\s+(?!Octopus|Flexible|Loyal|Go)\\w+){0,5}?)\\s*$");
 
     private static final Pattern METER_READING
-            = Pattern.compile("(" + ORDINAL + "\\s+" + MONTH_WORD + "\\s+" + YEAR + ")\\s+([\\d.]+)\\s+"
+            = Pattern.compile("(" + ORDINAL + "\\s+" + MONTH_WORD + "\\s+" + YEAR + ")\\s+([\\d.,]+)\\s+"
                     + "(Smart meter reading|Estimated reading|Data collector reading|"
                     + "Actual reading|Customer reading)",
                     Pattern.CASE_INSENSITIVE);
@@ -121,23 +121,27 @@ public final class OctopusStatementParser {
             = Pattern.compile("Energy Charges for Meter\\s+(\\S+)");
 
     private static final Pattern UNIT_RATE
-            = Pattern.compile("Unit Rate\\s+([\\d.]+)p/kWh");
+            = Pattern.compile("Unit Rate\\s+([\\d.,]+)p/kWh");
     private static final Pattern ENERGY_USED
-            = Pattern.compile("Energy Used\\s+(-?[\\d.]+)\\s+kWh\\s+@\\s+([\\d.]+)p/kWh");
+            = Pattern.compile("Energy Used\\s+(-?[\\d.,]+)\\s+kWh\\s+@\\s+([\\d.,]+)p/kWh");
     private static final Pattern ENERGY_USED_GAS
-            = Pattern.compile("Energy Used\\*?\\s+(-?[\\d.]+)\\s+kWh\\s+@\\s+([\\d.]+)p/kWh");
+            = Pattern.compile("Energy Used\\*?\\s+(-?[\\d.,]+)\\s+kWh\\s+@\\s+([\\d.,]+)p/kWh");
     private static final Pattern CONSUMPTION_M3
-            = Pattern.compile("Consumption\\s+([\\d.]+)\\s+Units\\s+\\(m3\\)");
+            = Pattern.compile("Consumption\\s+(-?[\\d.,]+)\\s+Units\\s+\\(m3\\)");
 
     private static final Pattern SC_FULL
-            = Pattern.compile("Standing Charge\\s+\\d+\\s+days\\s+@\\s+([\\d.]+)p/day\\s+\u00A3([\\d.]+)");
+            = Pattern.compile("Standing Charge\\s+\\d+\\s+days\\s+@\\s+([\\d.,]+)p/day\\s+(-?)\u00A3(-?[\\d.,]+)");
     private static final Pattern SC_RATE_ONLY
-            = Pattern.compile("Standing Charge\\s+([\\d.]+)p/day");
+            = Pattern.compile("Standing Charge\\s+([\\d.,]+)p/day");
 
     private static final Pattern TOTAL_ELEC
-            = Pattern.compile("Total Electricity Charges\\s+(-?)\u00A3([\\d.]+)");
+            = Pattern.compile("Total Electricity Charges\\s+(-?)\u00A3(-?[\\d.,]+)");
     private static final Pattern TOTAL_GAS
-            = Pattern.compile("Total Gas Charges\\s+(-?)\u00A3([\\d.]+)");
+            = Pattern.compile("Total Gas Charges\\s+(-?)\u00A3(-?[\\d.,]+)");
+
+    /** Valid UK comma-grouped decimal token. */
+    private static final Pattern GROUPED_DECIMAL
+            = Pattern.compile("[+-]?[0-9]{1,3}(?:,[0-9]{3})+(?:\\.[0-9]+)?");
 
     /**
      * Filename date pattern for PDF files:
@@ -664,11 +668,15 @@ public final class OctopusStatementParser {
      *
      * @param value decimal text
      * @param fieldName field name for error reporting
-     * @return parsed decimal value
+     * @return parsed exact decimal value with validated grouping
+     * @throws IllegalArgumentException if the source token is invalid
      */
     private static BigDecimal requiredDecimal(String value, String fieldName) {
         var text = requiredText(value, fieldName);
-        return DataValues.parse(text, BigDecimal::new,
+        if (text.indexOf(',') >= 0 && !GROUPED_DECIMAL.matcher(text).matches()) {
+            throw new IllegalArgumentException("Octopus field '" + fieldName + "' has invalid digit grouping");
+        }
+        return DataValues.parse(text.replace(",", ""), BigDecimal::new,
                 exception -> new IllegalArgumentException(
                         "Octopus field '%s' must be a decimal: %s".formatted(fieldName, text),
                         exception));
@@ -762,8 +770,8 @@ public final class OctopusStatementParser {
      * may be empty
      * @param billPeriodEnd overall bill period end ({@code yyyy-MM-dd}); may be
      * empty
-     * @return a fully populated {@link ElectricityRecord}; fields that cannot
-     * be parsed are empty strings
+     * @return a validated {@link ElectricityRecord}
+     * @throws IllegalArgumentException if required fields are invalid or cannot fit the SQL decimal contract
      */
     static ElectricityRecord newElectricityRecord(
             String sectionText, String billDate,
@@ -829,7 +837,7 @@ public final class OctopusStatementParser {
         var scFull = SC_FULL.matcher(sectionText);
         if (scFull.find()) {
             scRate = scFull.group(1);
-            scTotal = scFull.group(2);
+            scTotal = scFull.group(2) + scFull.group(3);
         } else {
             var scRateOnly = SC_RATE_ONLY.matcher(sectionText);
             if (scRateOnly.find()) {
@@ -878,8 +886,8 @@ public final class OctopusStatementParser {
      * may be empty
      * @param billPeriodEnd overall bill period end ({@code yyyy-MM-dd}); may be
      * empty
-     * @return a fully populated {@link GasRecord}; fields that cannot be parsed
-     * are empty strings
+     * @return a validated {@link GasRecord}
+     * @throws IllegalArgumentException if required fields are invalid or cannot fit the SQL decimal contract
      */
     static GasRecord newGasRecord(
             String sectionText, String billDate,
@@ -943,7 +951,7 @@ public final class OctopusStatementParser {
         var scFull = SC_FULL.matcher(sectionText);
         if (scFull.find()) {
             scRate = scFull.group(1);
-            scTotal = scFull.group(2);
+            scTotal = scFull.group(2) + scFull.group(3);
         } else {
             var scRateOnly = SC_RATE_ONLY.matcher(sectionText);
             if (scRateOnly.find()) {
