@@ -8,6 +8,8 @@ package com.towermarsh.opendata.plugin.electricsupply.transform;
 import com.towermarsh.opendata.plugin.electric.NesoMeasures;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -35,5 +37,15 @@ public record GenerationMixRecord(Instant dateTimeUtc, List<BigDecimal> values) 
      */
     public GenerationMixRecord {
         values = NesoMeasures.validate(values, MEASURES);
+    }
+
+    /**
+     * Returns an immutable snapshot of the nullable decimal measures.
+     *
+     * @return defensive copy of the measures
+     */
+    @Override
+    public List<BigDecimal> values() {
+        return Collections.unmodifiableList(new ArrayList<>(values));
     }
 }

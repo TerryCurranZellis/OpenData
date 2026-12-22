@@ -31,6 +31,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -52,7 +53,7 @@ import static org.mockito.Mockito.when;
 class ElectricDecimalPersistenceTest {
 
     /**
-     * Verifies both model constructors validate, normalise and copy measures.
+     * Verifies both models validate, normalise and defensively copy measures.
      */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
@@ -65,11 +66,19 @@ class ElectricDecimalPersistenceTest {
         assertNull(record.values().get(1));
         assertEquals(new BigDecimal("-12.340"), record.values().get(2));
         assertThrows(UnsupportedOperationException.class, () -> record.values().set(0, BigDecimal.ZERO));
+        assertNotSame(record.values(), record.values());
         assertThrows(IllegalArgumentException.class, () -> new DemandRecord(date, 51, values));
         assertThrows(IllegalArgumentException.class, () -> new DemandRecord(date, 1, List.of()));
         var supply = measures(GenerationMixRecord.MEASURES);
         var instant = Instant.parse("2025-01-01T00:00:00Z");
-        assertEquals(new BigDecimal("0.000"), new GenerationMixRecord(instant, supply).values().get(3));
+        var generation = new GenerationMixRecord(instant, supply);
+        supply.set(0, BigDecimal.ZERO);
+        assertEquals(new BigDecimal("999999999999999.999"), generation.values().get(0));
+        assertNull(generation.values().get(1));
+        assertEquals(new BigDecimal("-12.340"), generation.values().get(2));
+        assertEquals(new BigDecimal("0.000"), generation.values().get(3));
+        assertThrows(UnsupportedOperationException.class, () -> generation.values().set(0, BigDecimal.ZERO));
+        assertNotSame(generation.values(), generation.values());
         supply.set(12, new BigDecimal("1.0001"));
         assertThrows(IllegalArgumentException.class, () -> new GenerationMixRecord(instant, supply));
     }

@@ -218,6 +218,10 @@ Verification: eighteen Java files changed (ten production files including three 
 
 No schema, configuration property definitions, Maven dependencies, stored records or main changes. P8-N03 source implementation complete for owner validation; P8-N04 is next.
 
+#### P8-N02 SpotBugs follow-up — 22 December 2026
+
+The owner's Maven build reported two EI_EXPOSE_REP findings in DemandRecord.values() and GenerationMixRecord.values(). Constructor validation already creates a private unmodifiable list through NesoMeasures; the generated record accessor returns that field directly and SpotBugs cannot establish the helper's defensive-copy contract. Both records now explicitly return an unmodifiable fresh ArrayList snapshot. This preserves nullable BigDecimal elements (List.copyOf rejects null elements), order, scale and existing public signatures. No suppression or exclusion was introduced. ElectricDecimalPersistenceTest now checks independent immutable snapshots, source-list mutation and missing values for both models. The small per-access copy is a deliberate trade-off for clear defensive ownership and static analysis, with lists containing only six or thirteen measures. No database, dependency, configuration or main changes. The corrected Maven/SpotBugs result remains subject to local verification; P8-N04 has not commenced.
+
 ### 2.5 Currency and monetary precision
 
 Use GBP as the default currency for monetary values only when the source does not specify a currency and the dataset contract permits that assumption; an explicit source currency always takes precedence. Record/document the default and preserve currency provenance. Ambiguous sources for which the default cannot be justified must be flagged rather than silently relabelled. Initially support GBP, USD and EUR and design for other ISO 4217 currencies using `java.util.Currency` instead of a closed hard-coded set.
