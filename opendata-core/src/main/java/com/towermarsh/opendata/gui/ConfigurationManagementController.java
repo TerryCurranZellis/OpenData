@@ -24,6 +24,7 @@ import java.time.Instant;
 import javafx.stage.DirectoryChooser;
 import java.util.List;
 import java.util.Objects;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.concurrent.Task;
@@ -55,7 +56,7 @@ import javafx.stage.Window;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class ConfigurationManagementController {
 
@@ -286,7 +287,7 @@ public final class ConfigurationManagementController {
                 busy.set(false);
                 stateLabel.setText("Check failed — displayed values may be stale");
                 // Do not log raw configuration or exception messages at this GUI boundary.
-                LOGGER.warning("Configuration snapshot failed: " + task.getException().getClass().getSimpleName());
+                LOGGER.log(Level.WARNING, "Configuration snapshot failed: " + task.getException().getClass().getSimpleName());
                 OpenDataDialogs.error(stage, "Unable to check configuration",
                         "Check the database connection and installed configuration, then try Check again.");
             }
@@ -409,7 +410,7 @@ public final class ConfigurationManagementController {
             exportTask = null;
             busy.set(false);
             stateLabel.setText(operation + " failed");
-            LOGGER.warning(operation + " failed: " + task.getException().getClass().getSimpleName());
+            LOGGER.log(Level.WARNING, operation + " failed: " + task.getException().getClass().getSimpleName());
             OpenDataDialogs.error(stage, operation + " failed",
                     backup ? "Check database connectivity, AES key availability and destination permissions."
                             : "Check the destination permissions and packaged defaults.");
@@ -549,7 +550,7 @@ public final class ConfigurationManagementController {
         syncTask = null;
         busy.set(false);
         stateLabel.setText("Synchronisation failed — check configuration before retrying");
-        LOGGER.warning("Configuration synchronisation failed: " + failure.getClass().getSimpleName());
+        LOGGER.log(Level.WARNING, "Configuration synchronisation failed: " + failure.getClass().getSimpleName());
         OpenDataDialogs.error(stage, "Synchronisation failed",
                 "Check configuration versions, property validity, AES key and database access. "
                 + "Refresh the configuration before retrying. Retain any created backup.");
@@ -707,7 +708,7 @@ public final class ConfigurationManagementController {
         syncTask = null;
         busy.set(false);
         stateLabel.setText(operation + " failed — check configuration before retrying");
-        LOGGER.warning(operation + " failed: " + failure.getClass().getSimpleName());
+        LOGGER.log(Level.WARNING, operation + " failed: " + failure.getClass().getSimpleName());
         OpenDataDialogs.error(stage, operation + " failed",
                 "Check backup format, AES key, scope, database identity and supported plugin versions. "
                 + "Refresh the configuration before retrying and retain any pre-change backup.");
@@ -842,7 +843,7 @@ public final class ConfigurationManagementController {
             syncTask = null;
             busy.set(false);
             stateLabel.setText("Apply failed — pending changes retained");
-            LOGGER.warning("Configuration edit failed: " + task.getException().getClass().getSimpleName());
+            LOGGER.log(Level.WARNING, "Configuration edit failed: " + task.getException().getClass().getSimpleName());
             OpenDataDialogs.error(stage, "Unable to apply configuration",
                     "Validation, backup or database checks failed. Review property types and limits. "
                     + "If configuration has changed elsewhere, discard edits and use Check. "

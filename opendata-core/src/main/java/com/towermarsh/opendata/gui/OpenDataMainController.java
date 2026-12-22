@@ -42,7 +42,7 @@ import javafx.stage.Window;
  *
  * @author Terry Curran
  * @since 3.3.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class OpenDataMainController {
 
@@ -418,7 +418,7 @@ public final class OpenDataMainController {
             ConfigurationManagementController.show(ownerWindow(), settingsGateway);
             setState("Ready");
         } catch (IOException | RuntimeException exception) {
-            LOGGER.warning("Unable to open Configuration Management: " + exception.getClass().getSimpleName());
+            LOGGER.log(Level.WARNING, "Unable to open Configuration Management: " + exception.getClass().getSimpleName());
             OpenDataDialogs.error(ownerWindow(), "Unable to open Configuration Management",
                     "The configuration window could not be loaded.");
         }

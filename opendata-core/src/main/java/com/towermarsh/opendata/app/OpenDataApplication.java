@@ -58,14 +58,14 @@ import java.util.logging.Logger;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public class OpenDataApplication {
 
     /**
      * default logger for this class
      */
-    private static final Logger LOGGER = Logger.getLogger(OpenDataApplication.class.getName());
+    protected static final Logger LOGGER = Logger.getLogger(OpenDataApplication.class.getName());
 
     /**
      * Starts the OpenData application for one parsed command line.
@@ -204,7 +204,7 @@ public class OpenDataApplication {
             default -> {
             }
         }
-        LOGGER.warning("Configuration management --" + arguments.command().displayName()
+        LOGGER.log(Level.WARNING, "Configuration management --" + arguments.command().displayName()
                 + " is not yet executable in this phase-3 batch; no configuration changes were made.");
         return ExecutionStatus.CONFIGURATION_ERROR;
     }
@@ -359,7 +359,7 @@ public class OpenDataApplication {
                                 "Registered plugin could not be read back: "
                                 + registration.descriptor().id());
                     });
-            LOGGER.info(String.format(
+            LOGGER.log(Level.INFO, String.format(
                     "Registered or retained plugin: %s (%s)%n",
                     actual.id(),
                     actual.enabled() ? "enabled" : "disabled"));
@@ -383,7 +383,7 @@ public class OpenDataApplication {
                 ? registry.list().stream().map(PluginDescriptor::id).toList()
                 : arguments.pluginIds();
         if (pluginIds.isEmpty()) {
-            LOGGER.warning("No registered plugins matched the request.");
+            LOGGER.log(Level.WARNING, "No registered plugins matched the request.");
             return;
         }
         for (var pluginId : pluginIds) {
@@ -410,12 +410,12 @@ public class OpenDataApplication {
     private static void printRegisteredPlugins(JdbcPluginRegistry registry) {
         var plugins = registry.list();
         if (plugins.isEmpty()) {
-            LOGGER.info("No plugins are registered.");
+            LOGGER.log(Level.INFO, "No plugins are registered.");
             return;
         }
-        LOGGER.info(String.format("%-20s %-10s %-32s %s%n", "PLUGIN", "STATUS", "NAME", "IMPLEMENTATION"));
+        LOGGER.log(Level.INFO, String.format("%-20s %-10s %-32s %s%n", "PLUGIN", "STATUS", "NAME", "IMPLEMENTATION"));
         plugins.forEach((var plugin) -> {
-            LOGGER.info(String.format(
+            LOGGER.log(Level.INFO, String.format(
                     "%-20s %-10s %-32s %s%n",
                     plugin.id(),
                     plugin.enabled() ? "enabled" : "disabled",

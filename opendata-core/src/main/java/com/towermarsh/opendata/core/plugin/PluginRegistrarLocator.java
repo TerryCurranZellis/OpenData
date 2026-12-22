@@ -10,6 +10,7 @@ import com.towermarsh.opendata.plugin.PluginDescriptor;
 import com.towermarsh.opendata.plugin.PluginRegistrar;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -19,7 +20,7 @@ import java.util.logging.Logger;
  *
  * @author Terry Curran
  * @since 3.1.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 public final class PluginRegistrarLocator {
 
@@ -84,9 +85,9 @@ public final class PluginRegistrarLocator {
     public void install(PluginDescriptor descriptor, DatabaseResourceManager database) {
         find(descriptor).ifPresentOrElse(
                 registrar -> {
-                    LOGGER.info(() -> "Running registration hook for plugin " + descriptor.id());
+                    LOGGER.log(Level.INFO, () -> "Running registration hook for plugin " + descriptor.id());
                     registrar.register(database);
                 },
-                () -> LOGGER.info(() -> "Plugin " + descriptor.id() + " ships no RegisterPlugin hook."));
+                () -> LOGGER.log(Level.INFO, () -> "Plugin " + descriptor.id() + " ships no RegisterPlugin hook."));
     }
 }
