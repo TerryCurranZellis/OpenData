@@ -21,6 +21,7 @@
  * <li>{@link com.towermarsh.opendata.foundation.DiscoveryTextNormalizer}
  * &mdash; normalises web discovery text, terms and extensions.</li>
  * <li>{@link CurrencyConstants} &mdash; reusable currency identities and explicit currency resolution.</li>
+ * <li>{@link CurrencyFormatter} &mdash; UK monetary presentation with explicit currency and rounding.</li>
  * <li>{@link DurationConstants} &mdash; immutable, reusable fixed elapsed intervals.</li>
  * <li>{@link com.towermarsh.opendata.foundation.DurationFormatter}
  * &mdash; formats elapsed execution durations using legacy and predefined presentations.</li>
