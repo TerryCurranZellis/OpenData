@@ -45,11 +45,8 @@ public final class OpenData {
     private OpenData() {
     }
 
-    /**
-     * setup a default logger
-     */
-    @SuppressWarnings("NonConstantLogger")
-    private static Logger logger = Logger.getLogger(OpenData.class.getName());
+    /** Shared application category retained for startup and shutdown messages. */
+    private static final Logger LOGGER = LoggingManager.getLogger();
 
     /**
      * Starts the application without terminating the JVM explicitly.
@@ -63,7 +60,6 @@ public final class OpenData {
         try {
             enableUTF8Console();
             LoggingManager.initialise(Path.of("logs"));
-            logger = LoggingManager.getLogger();
             var effectiveArguments = args.length == 0 ? new String[]{"--gui"} : args;
             var arguments = processor.parse(effectiveArguments);
             LoggingManager.setVerbose(arguments.verbose());
@@ -78,7 +74,7 @@ public final class OpenData {
                     throw new ConfigurationException(
                             "init=true requires a desktop session. Start OpenData with a graphical desktop.");
                 }
-                logger.log(Level.INFO, "init=true: opening GUI setup wizard instead of command-line execution.");
+                LOGGER.log(Level.INFO, "init=true: opening GUI setup wizard instead of command-line execution.");
                 GuiLauncher.launch(new String[0]);
                 status = ExecutionStatus.SUCCESS;
             } else if (arguments.guiRequested()) {
@@ -92,24 +88,24 @@ public final class OpenData {
             }
         } catch (CommandLineProcessingException exception) {
             status = ExecutionStatus.COMMAND_LINE_ERROR;
-            logger.log(Level.SEVERE, "Command-line error: {0}", rootCauseMessage(exception));
+            LOGGER.log(Level.SEVERE, "Command-line error: {0}", rootCauseMessage(exception));
             processor.printHelp(new PrintWriter(System.err, true, StandardCharsets.UTF_8));
         } catch (ConfigurationException exception) {
             status = ExecutionStatus.CONFIGURATION_ERROR;
-            logger.log(Level.SEVERE, "Configuration error: {0}", rootCauseMessage(exception));
+            LOGGER.log(Level.SEVERE, "Configuration error: {0}", rootCauseMessage(exception));
         } catch (DatabaseException exception) {
             status = ExecutionStatus.DATABASE_FAILURE;
-            logger.log(Level.SEVERE, "Database failure: {0}", rootCauseMessage(exception));
+            LOGGER.log(Level.SEVERE, "Database failure: {0}", rootCauseMessage(exception));
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
             status = ExecutionStatus.INTERRUPTED;
-            logger.log(Level.WARNING, "Application execution was interrupted: {0}", rootCauseMessage(exception));
+            LOGGER.log(Level.WARNING, "Application execution was interrupted: {0}", rootCauseMessage(exception));
         } catch (IOException exception) {
             status = ExecutionStatus.APPLICATION_FAILURE;
-            logger.log(Level.SEVERE, "Application I/O failure: {0}", rootCauseMessage(exception));
+            LOGGER.log(Level.SEVERE, "Application I/O failure: {0}", rootCauseMessage(exception));
         } finally {
             var duration = Duration.between(startedAt, Instant.now());
-            logger.log(Level.INFO, "OpenData finished with status {0}; duration {1}",
+            LOGGER.log(Level.INFO, "OpenData finished with status {0}; duration {1}",
                     new Object[]{status.displayName(), formatElapsed(duration)});
             LoggingManager.shutdown();
         }
@@ -122,14 +118,14 @@ public final class OpenData {
      * @param arguments command line arguments
      */
     private static void logStartup(ApplicationInfo information, CommandLineArguments arguments) {
-        logger.log(Level.INFO, "{0} {1} starting", new Object[]{information.productName(), information.version()});
-        logger.log(Level.INFO, "Runtime: Java {0}", information.runtime());
-        logger.log(Level.INFO, "OS: {0} {1}", new Object[]{
+        LOGGER.log(Level.INFO, "{0} {1} starting", new Object[]{information.productName(), information.version()});
+        LOGGER.log(Level.INFO, "Runtime: Java {0}", information.runtime());
+        LOGGER.log(Level.INFO, "OS: {0} {1}", new Object[]{
             System.getProperty("os.name", "unknown"),
             System.getProperty("os.version", "unknown")});
-        logger.log(Level.INFO, "Working Directory: {0}", Path.of("").toAbsolutePath().normalize());
+        LOGGER.log(Level.INFO, "Working Directory: {0}", Path.of("").toAbsolutePath().normalize());
         if (!arguments.guiRequested()) {
-            logger.log(Level.INFO,
+            LOGGER.log(Level.INFO,
                     "Invocation: command={0}; dryRun={1}; verbose={2}",
                     new Object[]{arguments.command().displayName(), arguments.dryRun(), arguments.verbose()});
         }
@@ -144,7 +140,7 @@ public final class OpenData {
             System.setOut(new PrintStream(System.out, true, StandardCharsets.UTF_8));
             System.setErr(new PrintStream(System.err, true, StandardCharsets.UTF_8));
         } catch (Exception e) {
-            logger.log(Level.INFO, "UTF-8 console could not be enabled", e);
+            LOGGER.log(Level.INFO, "UTF-8 console could not be enabled", e);
         }
     }
 }

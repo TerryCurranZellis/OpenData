@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -22,7 +23,7 @@ import java.util.logging.Logger;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class ConfigurationRegistrationService {
 
@@ -61,7 +62,7 @@ public final class ConfigurationRegistrationService {
             var registry = new JdbcPluginRegistry(database);
             execute(bootstrap, plugins, false,
                     pending -> pending.forEach(plugin -> registry.installPluginSchema(plugin.descriptor())),
-                    LOGGER::info);
+                    message -> LOGGER.log(Level.INFO, message));
             if (!bootstrap.useDatabaseProperties()) {
                 bootstrapLoader.store(bootstrap.withUseDatabaseProperties(true));
             }

@@ -1,11 +1,11 @@
 # ADR-0075: Shared constants, formatting and foundation utility enhancements
 
-- Status: Proposed
+- Status: Accepted; phased implementation in progress
 - Date: 2026-12-20
 - Decision owners: OpenData maintainers
 - Project: OpenData
-- Implementation: Deferred pending completion of the scope and explicit owner approval
-- Target version: To be agreed
+- Implementation: Owner authorised 22 December 2026; start with section 2.7, then proceed through sections 2.1–2.6 in order
+- Target version: 4.6.0
 - Related decisions: ADR-0065 (generic utilities), ADR-0069 (centralised metadata, defaults and constants), ADR-0071 (module simplification and generic framework services), ADR-0003 (java.util.logging), ADR-0041 (contextual JUL)
 
 ## 1. Context
@@ -16,7 +16,7 @@ The existing `HttpTimeoutProperty` enum defines a connection default of 30 secon
 
 Java supplies ISO-8601 duration parsing and rendering via `Duration.parse()` and `Duration.toString()`, but no standard pattern-based formatter for elapsed durations equivalent to `DateTimeFormatter`. OpenData already has a JDK-only `DurationFormatter.formatElapsed(Duration)` that renders non-negative elapsed times as total hours, minutes and seconds.
 
-This record is intentionally open for further related foundation improvements before the scope is approved. It records proposals, not authorisation to change production code.
+This record remains open for further related foundation improvements. The owner authorised phased implementation on 22 December 2026, beginning with section 2.7.
 
 ## 2. Proposed decision
 
@@ -189,11 +189,15 @@ Review convenience calls (info, warning, severe, fine, finer, finest, config), e
 
 Use lazy Supplier<String> overloads or isLoggable guards when preparation is expensive; do not eagerly evaluate expensive expressions, including formatting where significant, at disabled levels. Account for JUL MessageFormat apostrophe quoting (literal apostrophes in parameterised templates generally require doubling), indexed placeholders and resource bundles. Do not mechanically replace calls without checking rendered messages. Supply preformatted strings using the approved numeric/currency/duration utilities for values requiring deterministic UK presentation; raw numeric MessageFormat arguments may use the default locale. Keep machine-readable fields typed where applicable. Avoid logging secrets, credentials, sensitive payloads and personal data; preserve existing redaction and contextual logging policy.
 
+#### Third-party logging bridges
+
+JUL is the sole application logging backend. Audit runtime and test dependency trees and packaged/classpath/module-path execution for Log4j API, Commons Logging (JCL), SLF4J and other logging APIs. Retain the existing centrally managed `org.apache.logging.log4j:log4j-to-jul` bridge (Core production, Plugins tests); confirm provider discovery and JUL delivery. Commons Logging 1.4.0 already supports JUL and can delegate via Log4j API; verify the actual selected route rather than adding redundant adapters. If a future dependency requires SLF4J, select the compatible `slf4j-jdk14` provider only after checking dependency versions and conflicting providers; do not add it speculatively. Assess legacy Log4j 1.x or other APIs only when present. Never install JUL-to-Log4j or JUL-to-SLF4J reverse bridges alongside the corresponding inbound route; avoid independent backends, multiple providers and circular routing. Keep bridges at the runtime assembly/owning module boundary and versions centrally managed. Test third-party events reaching JUL exactly once, preserving severity, category, exceptions and contextual output where applicable; root handlers receive external categories, whereas the existing scoped GUI application handler does not automatically receive external categories. Review any change to GUI routing separately to avoid unrelated external events or duplicates. Confirm dependency audit, actual Maven test runtime and packaged runtime; no claim of successful runtime verification until executed.
+
 #### Inventory, compatibility and verification
 
 Review all Java source and tests for JUL logger declarations, aliases, inheritance/hiding, category names, level selection, invocation overloads, placeholder syntax, eager construction, exception handling and unused fields. Inventory System.out/System.err and printStackTrace usage; distinguish legitimate CLI user output, launcher/bootstrap fallback and test diagnostics from application logging. Review existing custom handlers and formatters (including ContextualLogFormatter) to confirm parameterised records are rendered via Formatter.formatMessage or equivalent correctly, exceptions and stack traces are preserved, UTF-8 output and numeric presentation are consistent, and thread/plugin/run identifiers, levels, timestamps, rotation and routing are unchanged except for separately approved enhancements. Do not alter third-party code or bridge dependencies merely to enforce naming.
 
-Update coding/developer guidance and class/field/method/package Javadoc as appropriate. Evaluate a lightweight existing-quality-gate-compatible convention check (e.g. source/AST-based check) with documented exceptions; no new dependency or enforcement mechanism is approved yet. Acceptance includes single/multiple/zero arguments, apostrophes, literal braces, null and arrays, disabled-level lazy evaluation, correct logger categories for inherited/class-specific loggers, preserved throwable stack traces, UK grouped numeric messages under different default locales, concurrent plugin context, console/file/GUI output and existing CLI behaviour. Run full reactor tests and SpotBugs; no new unused-field, visibility, or logging-related findings. No code changes are authorised while this ADR remains proposed.
+Update coding/developer guidance and class/field/method/package Javadoc as appropriate. Evaluate a lightweight existing-quality-gate-compatible convention check (e.g. source/AST-based check) with documented exceptions; no new dependency or enforcement mechanism is approved yet. Acceptance includes single/multiple/zero arguments, apostrophes, literal braces, null and arrays, disabled-level lazy evaluation, correct logger categories for inherited/class-specific loggers, preserved throwable stack traces, UK grouped numeric messages under different default locales, concurrent plugin context, console/file/GUI output and existing CLI behaviour. Run full reactor tests and SpotBugs; no new unused-field, visibility, or logging-related findings. Implementation was authorised on 22 December 2026; complete section 2.7 and its verification before proceeding to other sections.
 
 ### 2.8 Additional foundation improvements
 
@@ -234,7 +238,7 @@ Reserved for additional proposals from the project owner. Each proposed addition
 
 ## 5. Implementation notes
 
-No implementation is authorised at present. After the owner finalises the scope and explicitly approves implementation, undertake these proposed phases:
+Implementation authorised on 22 December 2026 for 4.6.0. First implement section 2.7 across the reactor; after its completion work through sections 2.1–2.6 in order. Apply these phases to each batch as appropriate:
 
 | Phase | Work |
 |---|---|
@@ -246,7 +250,7 @@ No implementation is authorised at present. After the owner finalises the scope 
 | 6 | Complete class, field, method and package Javadoc; update coding/logging conventions, developer and technical user documentation, examples and decision register as appropriate. |
 | 7 | Run full Maven reactor verification, including existing quality gates and SpotBugs, and review CLI/GUI and provider acceptance evidence before closure. |
 
-Keep API JDK-only, preserve the four-module dependency direction and existing JPMS exports, and introduce no new module. Do not change source, tests, POMs, module descriptors, database schemas, configuration or application versions while the decision remains deferred.
+Keep API JDK-only, preserve the four-module dependency direction and existing JPMS exports, and introduce no new module. Use the central Maven revision 4.6.0; changed Java classes carry @version 4.6.0 and retain existing @since tags. New public contracts use @since 4.6.0 where appropriate. Database changes still require column-specific approval.
 
 ## 6. Open decisions and approval
 
@@ -258,6 +262,6 @@ Keep API JDK-only, preserve the four-module dependency direction and existing JP
 - Source charset resolution and fallback, shared text utility boundaries, field-specific normalisation, Unicode text types, any exceptional column-level collation proposals, and any proposed text migrations. The database default collation is settled: retain `Latin1_General_CI_AS`.
 - Logger visibility and inheritance exceptions, category compatibility, parameterised-message migration and suitable convention checks.
 - Migration scope and target version.
-- Owner approval to commence implementation.
+- Local verification and explicit approval of any additional scope or schema migrations.
 
-Current delivery state: proposed documentation only; implementation intentionally deferred.
+Current delivery state: section 2.7 source migration started; Maven revision 4.6.0 set. Third-party bridge verification test added; full source inventory, convention checks and local Maven/runtime acceptance remain open. Sections 2.1–2.6 not started.

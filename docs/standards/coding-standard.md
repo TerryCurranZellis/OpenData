@@ -30,6 +30,8 @@
 - Prefer `LOGGER.log(Level.INFO, "Processed {0}", value)` (indexed JUL placeholders); use an `Object[]` for multiple arguments and the throwable overload for exceptions. Preserve lazy suppliers/guards for expensive messages and intentional formatting such as aligned CLI output. Do not change severity or log context as part of style migration.
 - Use the approved numeric presentation utilities once available; preserve machine-readable values. Preserve redaction, thread/plugin/run attribution and stack traces. Do not replace legitimate console UI output with logging.
 
+- JUL is the sole backend: route required third-party logging APIs into JUL using compatible inbound bridges, preserve existing categories and avoid reverse bridges, duplicate providers and circular routing. Verify each route in the runtime dependency audit and tests.
+
 ## Plugin boundaries
 
 The root plugin class implements `OpenDataPlugin` and remains a thin facade.

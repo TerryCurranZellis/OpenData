@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Handler;
+import java.util.logging.Level;
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
 import org.junit.jupiter.api.AfterEach;
@@ -25,7 +26,7 @@ import org.junit.jupiter.api.io.TempDir;
  * not remove a handler scoped to the OpenData application logger.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 class LoggingManagerScopedHandlerTest {
 
@@ -86,7 +87,7 @@ class LoggingManagerScopedHandlerTest {
                 .contains(scopedHandler));
 
         Logger child = Logger.getLogger("com.towermarsh.opendata.plugin.batch6-test");
-        child.info("scoped handler survives root reconfiguration");
+        child.log(Level.INFO, "scoped handler survives root reconfiguration");
         assertEquals(1, records.get());
     }
 
@@ -101,13 +102,81 @@ class LoggingManagerScopedHandlerTest {
         LoggingManager.configure(
                 new LoggingConfiguration(temporaryDirectory, 1024 * 1024, 3, true),
                 false);
-        LoggingManager.getLogger().info("timestamped startup log file");
+        LoggingManager.getLogger().log(Level.INFO, "timestamped startup log file");
         LoggingManager.flush();
 
         try (var files = Files.list(temporaryDirectory)) {
             assertTrue(files
                     .map(path -> path.getFileName().toString())
                     .anyMatch(fileName -> fileName.matches("opendata-\\d{14}-\\d+\\.log")));
+        }
+    }
+
+    /**
+     * Verifies the existing Log4j API bridge and Commons Logging route
+     * dependency messages into JUL once, including the originating category.
+     *
+     * @throws Exception if a required runtime bridge cannot be exercised
+     * @since 4.6.0
+     */
+    @Test
+    void thirdPartyLoggingReachesJul() throws Exception {
+        LoggingManager.configure(
+                new LoggingConfiguration(temporaryDirectory, 1024 * 1024, 3, true),
+                false);
+        var log4jCategory = "opendata.bridge.test.log4j";
+        var commonsCategory = "opendata.bridge.test.commons";
+        var log4jCount = new AtomicInteger();
+        var commonsCount = new AtomicInteger();
+        var root = Logger.getLogger("");
+        var capture = new Handler() {
+            @Override
+            public void publish(LogRecord record) {
+                if (log4jCategory.equals(record.getLoggerName())
+                        && "Log4j bridge probe".equals(record.getMessage())
+                        && record.getLevel().intValue() >= Level.WARNING.intValue()) {
+                    log4jCount.incrementAndGet();
+                }
+                if (commonsCategory.equals(record.getLoggerName())
+                        && "Commons Logging bridge probe".equals(record.getMessage())
+                        && record.getLevel().intValue() >= Level.WARNING.intValue()) {
+                    commonsCount.incrementAndGet();
+                }
+            }
+
+            @Override
+            public void flush() {
+                // Nothing buffered.
+            }
+
+            @Override
+            public void close() {
+                // Nothing to release.
+            }
+        };
+        root.addHandler(capture);
+        try {
+            // Reflection exercises service discovery without adding application
+            // module dependencies on third-party logging APIs.
+            var logManager = Class.forName("org.apache.logging.log4j.LogManager");
+            var log4j = logManager.getMethod("getLogger", String.class)
+                    .invoke(null, log4jCategory);
+            Class.forName("org.apache.logging.log4j.Logger")
+                    .getMethod("warn", String.class)
+                    .invoke(log4j, "Log4j bridge probe");
+
+            var logFactory = Class.forName("org.apache.commons.logging.LogFactory");
+            var commons = logFactory.getMethod("getLog", String.class)
+                    .invoke(null, commonsCategory);
+            Class.forName("org.apache.commons.logging.Log")
+                    .getMethod("warn", Object.class)
+                    .invoke(commons, "Commons Logging bridge probe");
+
+            assertEquals(1, log4jCount.get(), "Log4j must route once to JUL");
+            assertEquals(1, commonsCount.get(), "Commons Logging must route once to JUL");
+        } finally {
+            root.removeHandler(capture);
+            capture.close();
         }
     }
 }
