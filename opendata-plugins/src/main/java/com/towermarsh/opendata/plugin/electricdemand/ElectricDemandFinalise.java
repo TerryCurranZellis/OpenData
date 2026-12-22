@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.electricdemand;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.plugin.PluginMetrics;
 import com.towermarsh.opendata.plugin.electric.NesoExtraction;
 import java.util.Objects;
@@ -37,8 +38,8 @@ public class ElectricDemandFinalise {
         Objects.requireNonNull(extraction, "extraction");
         Objects.requireNonNull(metrics, "metrics");
         extraction.cleanUp();
-        LOGGER.log(Level.INFO, () -> "electric-demand finalise: completed=%s, dryRun=%s, read=%d, inserted=%d, updated=%d, skipped=%d"
-                .formatted(completed, dryRun, metrics.read(), metrics.inserted(),
-                        metrics.updated(), metrics.skipped()));
+        LOGGER.log(Level.INFO, () -> "electric-demand finalise: completed=%s, dryRun=%s, read=%s, inserted=%s, updated=%s, skipped=%s"
+                .formatted(completed, dryRun, formatInteger(metrics.read()), formatInteger(metrics.inserted()),
+                        formatInteger(metrics.updated()), formatInteger(metrics.skipped())));
     }
 }

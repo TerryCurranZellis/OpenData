@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.electricsupply.transform;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.plugin.electric.NesoCsv;
 import com.towermarsh.opendata.plugin.electric.NesoResourceReader;
 import com.towermarsh.opendata.foundation.DateTimeParsers;
@@ -43,8 +44,8 @@ public class ElectricSupplyTransform {
             throws IOException {
         var records = NesoResourceReader.read(parser, extraction, settings,
                 ElectricSupplyTransform::parse, record -> record.dateTimeUtc().atOffset(ZoneOffset.UTC).toLocalDate());
-        LOGGER.log(Level.INFO, () -> "electric-supply transform: files=%d, records=%d"
-                .formatted(extraction.resources().size(), records.size()));
+        LOGGER.log(Level.INFO, () -> "electric-supply transform: files=%s, records=%s"
+                .formatted(formatInteger(extraction.resources().size()), formatInteger(records.size())));
         return records;
     }
 

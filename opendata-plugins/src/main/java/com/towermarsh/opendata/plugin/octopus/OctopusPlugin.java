@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.octopus;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.plugin.OpenDataPlugin;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
@@ -92,8 +93,9 @@ public final class OctopusPlugin implements OpenDataPlugin {
 
         var metrics = initialise.execute(context);
 
-        LOGGER.log(Level.INFO, () -> "OctopusPlugin.execute complete: read=%d inserted=%d updated=%d skipped=%d"
-                .formatted(metrics.read(), metrics.inserted(), metrics.updated(), metrics.skipped()));
+        LOGGER.log(Level.INFO, () -> "OctopusPlugin.execute complete: read=%s inserted=%s updated=%s skipped=%s"
+                .formatted(formatInteger(metrics.read()), formatInteger(metrics.inserted()),
+                        formatInteger(metrics.updated()), formatInteger(metrics.skipped())));
 
         return metrics;
     }

@@ -6,6 +6,7 @@
  */
 package com.towermarsh.opendata.plugin.octopus.load;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
 import com.towermarsh.opendata.plugin.octopus.OctopusConfiguration;
@@ -43,7 +44,8 @@ public class OctopusLoad {
         if (context.dryRun()) {
             LOGGER.log(Level.INFO, ()
                     -> {
-                return "Octopus load (dry run): files=%d, records=%d".formatted(result.statements().size(), result.totalRecords());
+                return "Octopus load (dry run): files=%s, records=%s"
+                        .formatted(formatInteger(result.statements().size()), formatInteger(result.totalRecords()));
             });
             return new PluginMetrics(result.totalRecords(), 0, 0, result.totalRecords());
         }
