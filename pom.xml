@@ -14,7 +14,7 @@
         <opendata.product.name>OpenData</opendata.product.name>
         <opendata.project.url>https://github.com/TerryCurranZellis/OpenData</opendata.project.url>
         <!-- Single authoritative OpenData reactor version. -->
-        <revision>4.5.0</revision>
+        <revision>4.6.0</revision>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <maven.compiler.release>24</maven.compiler.release>
