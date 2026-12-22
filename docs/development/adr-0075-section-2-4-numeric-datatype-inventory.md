@@ -4,22 +4,22 @@
 - Target: 4.6.0
 - Branch: `feature/4.6.0-adr-0075-foundation`
 - Reviewed baseline: `e2bab89e7e18bc554c1cf565b5826ece4542d2ef`
-- Status: source inventory and recommendations complete; live metadata/precision verification and implementation approval outstanding
+- Status: source inventory and live datatype/nullability audit reconciled; source precision verification and implementation approval outstanding
 - Related: [ADR-0075](../decisions/ADR-0075-shared-constants-formatting-and-foundation-utility-enhancements.md)
 
 ## 1. Scope and evidence
 
-Reviewed all ten unique packaged table-creation SQL resources (four core setup and six provider scripts), four corresponding standalone core scripts (identical Git blobs), key production Java models, parsers, JDBC loaders, and targeted tests. The inventory enumerates 103 persistent numeric and BIT columns across 25 tables. It is based on repository DDL, not a connection to the owner's database. The five numeric columns in the temporary OpenMeteo staging table are recorded separately. Date/time, UUID, hashes, account/meter identifiers and general text are outside the numeric datatype inventory. No persistent FLOAT, REAL, MONEY or SMALLMONEY column appears in these ten reviewed definitions. No narrowing, SQL schema edits, Java changes or data migrations are authorised by this report.
+Reviewed all ten unique packaged table-creation SQL resources (four core setup and six provider scripts), four corresponding standalone core scripts (identical Git blobs), key production Java models, parsers, JDBC loaders, and targeted tests. The corrected inventory enumerates 104 numeric and BIT columns across 25 permanent tables (103 ordinary columns and one non-persisted computed column in the repository DDL). It is based on repository DDL and the owner's exported live metadata, not a direct database connection. The five numeric columns in the temporary OpenMeteo staging table are recorded separately. Date/time, UUID, hashes, account/meter identifiers and general text are outside the numeric datatype inventory. No persistent FLOAT, REAL, MONEY or SMALLMONEY column appears in these ten reviewed definitions. No narrowing, SQL schema edits, Java changes or data migrations are authorised by this report.
 
 | Schema | Numeric/bit columns |
 |---|---:|
-| core | 21 |
+| core | 22 |
 | electricdemand | 7 |
 | electricsupply | 13 |
 | octopus | 34 |
 | ofgem | 19 |
 | openmeteo | 9 |
-| Total | 103 |
+| Total | 104 |
 
 Evidence locations:
 - `opendata-core/src/main/resources/sql/setup/{002-create-core-schema,003-create-configuration-store,003a-create-plugin-registry,006-create-plugin-run-audit}.sql`; equivalent root `sql/` files.
@@ -38,7 +38,7 @@ Evidence locations:
 | N05 | Ofgem reads an INT dataset ID with getLong/setLong, and writes BIGINT ingestion counts using setInt. Current values fit but types are inconsistent. | Align the dataset FK to int/getInt/setInt (or checked narrowing where generic key API returns long); widen audit counts to long/setLong. Retain existing DDL and count semantics. | Low code risk. |
 | N06 | Daylight is deliberately derived by rounding seconds to minutes, but the model uses long for SMALLINT and only checks nonnegative. Weather codes are int for SMALLINT. | Keep smallint and existing whole-minute definition. Validate finite source seconds and range before rounding; validate 0–1440 and 0–999 as applicable. Use checked conversion, not a narrowing cast; test fractional JSON codes and unknown valid code policy. | Medium code risk. |
 | N07 | Monetary totals and annual caps are stored at six decimal places. | Preserve current scale until section 2.5 classifies settled values versus tariffs/model values and owner approves rounding. Do not change to MONEY or impose two decimals on storage. | High migration risk if narrowed; defer. |
-| N08 | No live schema evidence or historical source profiles have been supplied. | Run the read-only metadata audit and compare against repository expectations, then review representative raw datasets for range, precision, sign and missing values. | Required before any migration. |
+| N08 | Live metadata supplied: all 103 originally expected columns MATCH; one known computed column was omitted from the audit. Historical source profiles remain outstanding. | Correct the audit and inventory; review representative raw datasets for range, precision, sign and missing values. | No datatype/nullability drift identified; source checks remain required before any migration. |
 
 ### Exact decimal policy for proposed implementation
 
@@ -48,7 +48,7 @@ Representable signed limits (not claims about source accuracy): DECIMAL(18,3) ha
 
 ## 3. Column-level inventory
 
-Each row is an individual persistent column. Current SQL type and nullability are from the reviewed DDL. Proposed types are unchanged initially; Java changes and validation are recommendations, not implemented. Risk describes the suggested change rather than an observed production failure. Source precision/accuracy and actual stored extrema remain unverified.
+Each row is an individual column in a permanent table, including the computed duration column. Current SQL type and nullability are from the reviewed DDL and corroborated by the supplied live metadata. Proposed types are unchanged initially; Java changes and validation are recommendations, not implemented. Risk describes the suggested change rather than an observed production failure. Source precision/accuracy and actual stored extrema remain unverified.
 
 ### core
 
@@ -61,6 +61,7 @@ Each row is an individual persistent column. Current SQL type and nullability ar
 | core.ingestion_run | rows_extracted | bigint | No | core long/setLong; Ofgem int/setInt | record count ≥0 | Retain BIGINT; align Ofgem audit binders to long/setLong | Low code; no DDL |
 | core.ingestion_run | rows_loaded | bigint | No | core long/setLong; Ofgem int/setInt | record count ≥0 | Retain BIGINT; align Ofgem audit binders to long/setLong | Low code; no DDL |
 | core.ingestion_run | rows_rejected | bigint | No | core long/setLong; Ofgem SQL literal 0 | record count ≥0 | Retain BIGINT | None |
+| core.ingestion_run | duration_ms | bigint (computed in DDL) | Yes | SQL DATEDIFF_BIG; no JDBC write; nullable Long if read | elapsed milliseconds; NULL until finished_at is present | Retain existing computed definition; verify live expression if required | None for datatype; live expression not audited |
 | core.source_file | source_file_id | bigint | No | long; generated key / setLong | identity / run FK | Retain BIGINT | None |
 | core.source_file | ingestion_run_id | bigint | No | long; generated key / setLong | identity / run FK | Retain BIGINT | None |
 | core.source_file | size_bytes | bigint | No | long/setLong | bytes ≥0 | Retain BIGINT | None |
@@ -216,7 +217,25 @@ Each row is an individual persistent column. Current SQL type and nullability ar
 
 ## 5. Live verification and acceptance plan
 
-Run the [read-only metadata audit](../../sql/diagnostics/adr-0075-numeric-schema-audit.sql) in SSMS against OpenData with sufficient metadata visibility. It returns database identity/collation and a row-by-row expected/actual type/nullability comparison, including unexpected numeric columns in the five reviewed schemas plus electricity supply (six schemas total). Missing tables may simply mean an optional plugin has not been installed. It reads no application records and makes no persistent changes. Review any DIFFERENT, MISSING or UNLISTED results before code/migration decisions. Metadata does not reveal precision already lost before persistence.
+### Owner-supplied live audit — 22 December 2026
+
+The owner supplied the first result set in Results.csv (database OpenData, collation Latin1_General_CI_AS) and the headerless nine-column second result set in Columns.csv. The latter contains 104 data rows: 103 MATCH, zero DIFFERENT, zero MISSING and one UNLISTED. The comparison covers type, precision/scale where applicable, and nullability. Identity is reported but was not compared to an expected identity flag.
+
+| Schema | Original expected | MATCH | UNLISTED |
+|---|---:|---:|---:|
+| core | 21 | 21 | 1 |
+| electricdemand | 7 | 7 | 0 |
+| electricsupply | 13 | 13 | 0 |
+| octopus | 34 | 34 | 0 |
+| ofgem | 19 | 19 | 0 |
+| openmeteo | 9 | 9 | 0 |
+| Total | 103 | 103 | 1 |
+
+The sole UNLISTED row is core.ingestion_run.duration_ms, actual bigint, nullable, not identity. Both identical copies of 002-create-core-schema.sql already define it as a non-persisted computed column: CASE WHEN finished_at IS NULL THEN NULL ELSE DATEDIFF_BIG(MILLISECOND, started_at, finished_at) END. Its inferred type and nullability agree with the live output. The original manual inventory omitted the column because its DDL uses AS rather than an explicitly declared numeric type. This is an audit omission, not an unexpected database column or a reason for a migration. The corrected inventory and read-only SQL audit now include it (104 expected columns); a re-run should return 104 MATCH if the live metadata remains unchanged. This corrected result has not yet been executed on SQL Server. The supplied export does not establish the live computed expression or persistence flag; the corrected script includes an optional metadata result set for checking these against the DDL.
+
+No numeric datatype/scale/nullability drift is identified by this audit in the six application schemas. Retain the existing database types and collation. The audit does not validate constraints, indexes, computed expressions, actual stored values, original source precision, or JDBC conversion behaviour. No schema migration is required to reconcile the supplied metadata.
+
+The [read-only metadata audit](../../sql/diagnostics/adr-0075-numeric-schema-audit.sql) can be repeated in SSMS with sufficient metadata visibility. It reads no application records and makes no persistent changes. Source profiling and explicit precision policies remain outstanding; metadata cannot reveal precision already lost before persistence.
 
 Next, owner-approved implementation batches: N01 NESO exact decimal path and shared binding; N02/N06 OpenMeteo precision/domain validation; N03 Octopus exact-fit validation; N04 Ofgem workbook precision investigation and N05 typed audit alignment. Do not apply schema migrations unless source profiling shows current types cannot represent required values. For any proposed widening/narrowing, document actual min/max, fractional scale, null/zero/signed counts, affected rows, indexes/FKs/views, fresh setup versus existing database upgrade, transaction/locking impact, verified backup and rollback. Use a disposable copy first. Never attempt to recover historic precision from rounded values without original sources.
 
@@ -227,6 +246,6 @@ Targeted tests already inspected: JdbcPreparedUpsertTest (currently asserts setD
 1. Approve the proposed code-only exact decimal migration and explicit validation policy; confirm how to handle source values exceeding existing precision rather than rejecting/rounding them silently.
 2. Confirm source precision of NESO and OpenMeteo and whether Ofgem's displayed or raw cell value is authoritative.
 3. Retain all reviewed SQL types until evidence supports a change; monetary display and any settled-amount policy remain section 2.5.
-4. Review live metadata evidence, then authorise any separate migration plan.
+4. Live datatype/nullability evidence is reconciled. Approve code-only batches separately; authorise any future migration only if source profiling demonstrates a need.
 
 This is the static review deliverable for section 2.4, not a completed schema or data migration.

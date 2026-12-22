@@ -18,6 +18,8 @@ SELECT DB_NAME() AS DatabaseName,
         (N'core', N'ingestion_run', N'rows_extracted', N'bigint', 0),
         (N'core', N'ingestion_run', N'rows_loaded', N'bigint', 0),
         (N'core', N'ingestion_run', N'rows_rejected', N'bigint', 0),
+        -- Computed by DATEDIFF_BIG; NULL while the run is unfinished.
+        (N'core', N'ingestion_run', N'duration_ms', N'bigint', 1),
         (N'core', N'source_file', N'source_file_id', N'bigint', 0),
         (N'core', N'source_file', N'ingestion_run_id', N'bigint', 0),
         (N'core', N'source_file', N'size_bytes', N'bigint', 0),
@@ -147,3 +149,13 @@ FROM Expected AS e
 FULL OUTER JOIN Actual AS a
     ON e.SchemaName = a.SchemaName AND e.TableName = a.TableName AND e.ColumnName = a.ColumnName
 ORDER BY SchemaName, TableName, ColumnName;
+
+-- Optional computed-column verification. The main result compares types and
+-- nullability only; compare this definition and persistence flag with DDL.
+SELECT s.name AS SchemaName, t.name AS TableName, c.name AS ColumnName,
+       c.definition AS ComputedDefinition, c.is_persisted AS IsPersisted
+FROM sys.computed_columns AS c
+JOIN sys.tables AS t ON c.object_id = t.object_id
+JOIN sys.schemas AS s ON t.schema_id = s.schema_id
+WHERE s.name = N'core' AND t.name = N'ingestion_run'
+  AND c.name = N'duration_ms';
