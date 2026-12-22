@@ -4,6 +4,7 @@
  */
 package com.towermarsh.opendata.gui;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.foundation.ApplicationIdentity;
 
 import com.towermarsh.opendata.setup.InitialisationRequest;
@@ -40,7 +41,7 @@ import javafx.stage.Stage;
  *
  * @author Terry Curran
  * @since 4.0.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class InitialisationWizard {
 
@@ -341,7 +342,8 @@ public final class InitialisationWizard {
         work.setOnSucceeded(event -> {
             busy.set(false);
             successful = true;
-            log.appendText("Processed " + work.getValue().size() + " validated plugin definition(s)." + System.lineSeparator());
+            log.appendText("Processed " + formatInteger(work.getValue().size())
+                    + " validated plugin definition(s)." + System.lineSeparator());
             next.setText("Finish — Open OpenData");
             next.setDisable(false);
             cancel.setDisable(true);

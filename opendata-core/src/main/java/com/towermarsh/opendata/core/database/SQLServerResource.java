@@ -6,6 +6,7 @@
  */
 package com.towermarsh.opendata.core.database;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.database.DatabaseAccessException;
 import com.towermarsh.opendata.database.DatabaseException;
 import com.towermarsh.opendata.config.DatabasePoolConfiguration;
@@ -38,7 +39,7 @@ import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 public final class SQLServerResource implements DatabaseResourceManager {
 
@@ -91,7 +92,7 @@ public final class SQLServerResource implements DatabaseResourceManager {
             connectionPool.preparePool();
             LOGGER.log(Level.INFO,
                     "SQL Server pool {0} initialised; maxTotal={1}, minIdle={2}",
-                    new Object[]{poolName, configuration.maxTotal(), configuration.minIdle()});
+                    new Object[]{poolName, formatInteger(configuration.maxTotal()), formatInteger(configuration.minIdle())});
         } catch (ClassNotFoundException | SQLException exception) {
             throw new DatabaseAccessException("Unable to initialise SQL Server connection pool.", exception);
         } catch (Exception exception) {

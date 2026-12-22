@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.octopus.common.transform;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.foundation.FileOperations;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -202,7 +203,7 @@ public final class OctopusStatementParser {
             records.add(newElectricityRecord(section, billDate, period[0], period[1]));
         }
         LOGGER.log(Level.INFO, "  Found {0} electricity section(s) in {1}",
-                new Object[]{records.size(), pdfPath.getFileName()});
+                new Object[]{formatInteger(records.size()), pdfPath.getFileName()});
         return records;
     }
 
@@ -244,7 +245,7 @@ public final class OctopusStatementParser {
             records.add(newGasRecord(section, billDate, period[0], period[1]));
         }
         LOGGER.log(Level.INFO, "  Found {0} gas section(s) in {1}",
-                new Object[]{records.size(), pdfPath.getFileName()});
+                new Object[]{formatInteger(records.size()), pdfPath.getFileName()});
         return records;
     }
 
@@ -280,7 +281,7 @@ public final class OctopusStatementParser {
             gas.add(newGasRecord(section, billDate, period[0], period[1]));
         }
         LOGGER.log(Level.INFO, "  {0} [electricity: {1}, gas: {2}]",
-                new Object[]{sourceName, electricity.size(), gas.size()});
+                new Object[]{sourceName, formatInteger(electricity.size()), formatInteger(gas.size())});
         return new OctopusParseResult(electricity, gas, List.of());
     }
 
@@ -318,7 +319,7 @@ public final class OctopusStatementParser {
         }
 
         LOGGER.log(Level.INFO, "  {0}  [elec: {1}, gas: {2}]",
-                new Object[]{pdfPath.getFileName(), elecRecords.size(), gasRecords.size()});
+                new Object[]{pdfPath.getFileName(), formatInteger(elecRecords.size()), formatInteger(gasRecords.size())});
         return new OctopusParseResult(elecRecords, gasRecords, List.of());
     }
 
@@ -412,7 +413,7 @@ public final class OctopusStatementParser {
                         entry.path().getFileName(),
                         period[0].isEmpty() ? "?" : period[0],
                         period[1].isEmpty() ? "?" : period[1],
-                        elecSections.size(), gasSections.size()});
+                        formatInteger(elecSections.size()), formatInteger(gasSections.size())});
         }
         return new OctopusParseResult(elecRecords, gasRecords, List.of());
     }

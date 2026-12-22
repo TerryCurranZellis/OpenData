@@ -4,6 +4,7 @@
  */
 package com.towermarsh.opendata.plugin.openmeteo;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.plugin.PluginMetrics;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -24,6 +25,7 @@ public class OpenMeteoFinalise {
      */
     public void complete(PluginMetrics metrics) {
         LOGGER.log(Level.INFO, "OpenMeteo finalise complete; read={0}, inserted={1}, updated={2}, skipped={3}",
-                new Object[]{metrics.read(), metrics.inserted(), metrics.updated(), metrics.skipped()});
+                new Object[]{formatInteger(metrics.read()), formatInteger(metrics.inserted()),
+                    formatInteger(metrics.updated()), formatInteger(metrics.skipped())});
     }
 }

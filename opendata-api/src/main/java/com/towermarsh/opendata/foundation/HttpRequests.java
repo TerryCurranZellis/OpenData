@@ -4,6 +4,7 @@
  */
 package com.towermarsh.opendata.foundation;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
@@ -168,7 +169,8 @@ public final class HttpRequests {
             Duration delay) throws InterruptedException {
         LOGGER.log(Level.WARNING,
                 "HTTP request to {0} failed ({1}); retrying after {2} ms (attempt {3} of {4})",
-                new Object[]{host, reason, Long.toString(delay.toMillis()), attempt + 1, policy.maxAttempts()});
+                new Object[]{host, reason, formatInteger(delay.toMillis()), formatInteger(attempt + 1),
+                    formatInteger(policy.maxAttempts())});
         Thread.sleep(delay);
     }
 

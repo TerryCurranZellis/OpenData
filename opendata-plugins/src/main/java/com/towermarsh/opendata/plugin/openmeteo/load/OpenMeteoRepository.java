@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.openmeteo.load;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.database.PersistenceResult;
 
 import com.towermarsh.opendata.database.DatabaseResourceManager;
@@ -26,7 +27,7 @@ import java.util.UUID;
  * Transactional and idempotent SQL Server writer for Open-Meteo daily data.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  * @since 2.0.0
  */
 public final class OpenMeteoRepository {
@@ -99,8 +100,8 @@ public final class OpenMeteoRepository {
                 configuration.databaseBatchSize());
         if (staged != records.size()) {
             throw new SQLException(
-                    "Open-Meteo staging affected " + staged
-                    + " rows for " + records.size() + " records.");
+                    "Open-Meteo staging affected " + formatInteger(staged)
+                    + " rows for " + formatInteger(records.size()) + " records.");
         }
 
         var updated = updateExisting(
