@@ -35,22 +35,21 @@ import java.util.Objects;
  * @param mprn Meter Point Reference Number (gas supply point ID)
  * @param meterId physical meter serial number
  * @param startReadingDate opening meter reading date in {@code yyyy-MM-dd}
- * @param startReadingValue opening meter reading (m³) as a string
+ * @param startReadingValue opening meter reading (m³)
  * @param startReadingType how the opening reading was obtained
  * @param endReadingDate closing meter reading date in {@code yyyy-MM-dd}
- * @param endReadingValue closing meter reading (m³) as a string
+ * @param endReadingValue closing meter reading (m³)
  * @param endReadingType how the closing reading was obtained
- * @param consumptionM3 gas consumed in cubic metres as a string
- * @param energyUsedKwh energy equivalent in kWh as a string; may be negative
- * @param unitRatePKwh unit rate in pence per kWh as a string
- * @param standingChargeRatePDay standing charge rate in pence per day as a
- * string
- * @param standingChargeTotalGbp billed standing charge total (£) as a string
- * @param totalCostGbp total gas charge including VAT (£) as a string
+ * @param consumptionM3 signed gas consumption in cubic metres
+ * @param energyUsedKwh energy equivalent in kWh; may be negative
+ * @param unitRatePKwh unit rate in pence per kWh
+ * @param standingChargeRatePDay standing charge rate in pence per day
+ * @param standingChargeTotalGbp signed billed standing charge total (£)
+ * @param totalCostGbp signed total gas charge including VAT (£)
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.5.0
+ * @version 4.6.0
  *
  */
 public record GasRecord(
@@ -76,7 +75,11 @@ public record GasRecord(
         BigDecimal totalCostGbp) {
 
     /**
-     * Validates and normalises record components.
+     * Validates record components and normalises exact decimals to six fractional digits.
+     * Readings and rates must be non-negative; signed consumption and charges are retained.
+     *
+     * @throws IllegalArgumentException if a value violates the billing or SQL decimal contract
+     * @throws NullPointerException if a required component is null
      */
     public GasRecord {
         Objects.requireNonNull(billDate, "billDate");
@@ -88,17 +91,17 @@ public record GasRecord(
         mprn = BillingRecordValidation.normaliseText(mprn, "mprn", true);
         meterId = BillingRecordValidation.normaliseText(meterId, "meterId", true);
         Objects.requireNonNull(startReadingDate, "startReadingDate");
-        Objects.requireNonNull(startReadingValue, "startReadingValue");
+        startReadingValue = BillingRecordValidation.reading(startReadingValue, "startReadingValue");
         startReadingType = BillingRecordValidation.normaliseText(startReadingType, "startReadingType", false);
         Objects.requireNonNull(endReadingDate, "endReadingDate");
-        Objects.requireNonNull(endReadingValue, "endReadingValue");
+        endReadingValue = BillingRecordValidation.reading(endReadingValue, "endReadingValue");
         endReadingType = BillingRecordValidation.normaliseText(endReadingType, "endReadingType", false);
-        Objects.requireNonNull(consumptionM3, "consumptionM3");
-        Objects.requireNonNull(energyUsedKwh, "energyUsedKwh");
-        Objects.requireNonNull(unitRatePKwh, "unitRatePKwh");
-        Objects.requireNonNull(standingChargeRatePDay, "standingChargeRatePDay");
-        Objects.requireNonNull(standingChargeTotalGbp, "standingChargeTotalGbp");
-        Objects.requireNonNull(totalCostGbp, "totalCostGbp");
+        consumptionM3 = BillingRecordValidation.quantity(consumptionM3, "consumptionM3");
+        energyUsedKwh = BillingRecordValidation.quantity(energyUsedKwh, "energyUsedKwh");
+        unitRatePKwh = BillingRecordValidation.rate(unitRatePKwh, "unitRatePKwh");
+        standingChargeRatePDay = BillingRecordValidation.rate(standingChargeRatePDay, "standingChargeRatePDay");
+        standingChargeTotalGbp = BillingRecordValidation.amount(standingChargeTotalGbp, "standingChargeTotalGbp");
+        totalCostGbp = BillingRecordValidation.amount(totalCostGbp, "totalCostGbp");
         DataValues.require(billPeriodStart, date -> !date.isAfter(billPeriodEnd),
                 "billPeriodStart must not be after billPeriodEnd");
         DataValues.require(tariffPeriodStart, date -> !date.isAfter(tariffPeriodEnd),
