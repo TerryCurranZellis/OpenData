@@ -19,6 +19,7 @@
  * &mdash; creates immutable copies of nullable collection values.</li>
  * <li>{@link com.towermarsh.opendata.foundation.DiscoveryTextNormalizer}
  * &mdash; normalises web discovery text, terms and extensions.</li>
+ * <li>{@link DurationConstants} &mdash; immutable, reusable fixed elapsed intervals.</li>
  * <li>{@link com.towermarsh.opendata.foundation.DurationFormatter}
  * &mdash; formats elapsed execution durations.</li>
  * <li>{@link com.towermarsh.opendata.foundation.ExceptionMessages}
@@ -33,6 +34,6 @@
  *
  * @author Terry Curran
  * @since 4.1.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 package com.towermarsh.opendata.foundation;

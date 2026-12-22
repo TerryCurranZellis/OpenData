@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.ofgem;
 
+import static com.towermarsh.opendata.foundation.DurationConstants.TWO_MINUTES;
 import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.config.model.PluginDirectoryProperty;
@@ -29,7 +30,7 @@ import java.util.Objects;
  * @param retryPolicy HTTP retry settings
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  * @since 2.0.0
  */
 public record OfgemConfiguration(
@@ -109,7 +110,7 @@ public record OfgemConfiguration(
                         "download.output-filename",
                         "ofgem-final-levelised-cap-rates.xlsx"),
                 properties.httpTimeout(HttpTimeoutProperty.CONNECT_TIMEOUT),
-                properties.httpTimeout(HttpTimeoutProperty.REQUEST_TIMEOUT, Duration.ofMinutes(2)),
+                properties.httpTimeout(HttpTimeoutProperty.REQUEST_TIMEOUT, TWO_MINUTES),
                 properties.booleanValue("archive.original-file", true),
                 properties.path("download.working-directory", Path.of("work/ofgem")),
                 properties.path(PluginDirectoryProperty.ARCHIVE.key(), Path.of("archive/ofgem")),

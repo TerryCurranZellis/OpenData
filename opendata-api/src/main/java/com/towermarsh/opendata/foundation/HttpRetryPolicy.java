@@ -4,6 +4,8 @@
  */
 package com.towermarsh.opendata.foundation;
 
+import static com.towermarsh.opendata.foundation.DurationConstants.ONE_SECOND;
+import static com.towermarsh.opendata.foundation.DurationConstants.THIRTY_SECONDS;
 import java.time.Duration;
 import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
@@ -15,12 +17,12 @@ import java.util.concurrent.ThreadLocalRandom;
  * @param initialDelay nominal first retry delay (zero to 30 seconds)
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public record HttpRetryPolicy(int maxAttempts, Duration initialDelay) {
 
     /** Maximum permitted delay between attempts, including Retry-After. */
-    public static final Duration MAX_DELAY = Duration.ofSeconds(30);
+    public static final Duration MAX_DELAY = THIRTY_SECONDS;
 
     /** Maximum retries after the initial request. */
     public static final int MAX_RETRIES = 10;
@@ -31,7 +33,7 @@ public record HttpRetryPolicy(int maxAttempts, Duration initialDelay) {
     /** Configuration key for the initial backoff duration. */
     public static final String INITIAL_DELAY_KEY = "http.retry.initial-delay";
 
-    private static final HttpRetryPolicy DEFAULT = new HttpRetryPolicy(6, Duration.ofSeconds(1));
+    private static final HttpRetryPolicy DEFAULT = new HttpRetryPolicy(6, ONE_SECOND);
 
     /** Validates bounded retry settings. */
     public HttpRetryPolicy {

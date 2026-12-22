@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.openmeteo;
 
+import static com.towermarsh.opendata.foundation.DurationConstants.ONE_MINUTE;
 import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.validation.PluginPropertyValues;
@@ -42,7 +43,7 @@ import java.util.Optional;
  * @param retryPolicy HTTP retry settings
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  * @since 2.0.0
  */
 public record OpenMeteoConfiguration(
@@ -192,7 +193,7 @@ public record OpenMeteoConfiguration(
                         ZoneId::of,
                         "an IANA timezone id"),
                 properties.httpTimeout(HttpTimeoutProperty.CONNECT_TIMEOUT),
-                properties.httpTimeout(HttpTimeoutProperty.REQUEST_TIMEOUT, Duration.ofMinutes(1)),
+                properties.httpTimeout(HttpTimeoutProperty.REQUEST_TIMEOUT, ONE_MINUTE),
                 properties.optionalDate("start-date"),
                 properties.optionalDate("end-date"),
                 properties.integer("default-start-days-ago", 365),

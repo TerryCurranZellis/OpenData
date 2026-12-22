@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.download;
 
+import static com.towermarsh.opendata.foundation.DurationConstants.TWENTY_SECONDS;
 import com.towermarsh.opendata.foundation.ApplicationIdentity;
 import com.towermarsh.opendata.foundation.DataValues;
 import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
@@ -21,7 +22,7 @@ import java.util.Objects;
  * @param maximumBytes maximum accepted response size, or zero for unlimited
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 public record HttpDownloadOptions(
         Duration connectTimeout,
@@ -60,7 +61,7 @@ public record HttpDownloadOptions(
      */
     public static HttpDownloadOptions defaults() {
         return new HttpDownloadOptions(
-                Duration.ofSeconds(20),
+                TWENTY_SECONDS,
                 HttpTimeoutProperty.REQUEST_TIMEOUT.defaultValue(),
                 ApplicationIdentity.current().userAgent(),
                 true,

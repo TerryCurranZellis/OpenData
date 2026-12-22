@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.discovery;
 
+import static com.towermarsh.opendata.foundation.DurationConstants.THIRTY_SECONDS;
 import com.towermarsh.opendata.config.model.LinkDiscoveryDefinition;
 import com.towermarsh.opendata.download.JdkHttpTransport;
 import com.towermarsh.opendata.exception.DiscoveryException;
@@ -41,7 +42,7 @@ import org.jsoup.nodes.Document;
  * remain distinct policies.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer, HtmlDiscoveryService {
 
@@ -65,7 +66,7 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer, HtmlDi
      * @param transport shared HTTP service
      */
     public JsoupHtmlLinkDiscoverer(HttpTransport transport) {
-        this(Duration.ofSeconds(30), ApplicationIdentity.current().userAgent(), transport);
+        this(THIRTY_SECONDS, ApplicationIdentity.current().userAgent(), transport);
     }
 
     /**
