@@ -32,7 +32,7 @@ import java.util.Objects;
  * Transactional SQL Server persistence for one Ofgem workbook.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  * @since 2.0.0
  */
 public final class OfgemPersistenceRepository {
@@ -134,7 +134,7 @@ public final class OfgemPersistenceRepository {
      * @return result of require dataset id
      * @throws SQLException if require dataset id fails
      */
-    private static long requireDatasetId(
+    private static int requireDatasetId(
             Connection connection,
             String datasetCode,
             String pluginCode) throws SQLException {
@@ -159,7 +159,7 @@ public final class OfgemPersistenceRepository {
                         + " (plugin " + pluginCode + ")");
             }
 
-            var datasetId = results.getLong(1);
+            var datasetId = results.getInt(1);
             if (results.next()) {
                 throw new SQLException(
                         "More than one active dataset is configured for plugin: "
@@ -180,7 +180,7 @@ public final class OfgemPersistenceRepository {
      */
     private static long insertRun(
             Connection connection,
-            long datasetId,
+            int datasetId,
             ResolvedDownload download) throws SQLException {
         var sql
                 = """
@@ -189,7 +189,7 @@ public final class OfgemPersistenceRepository {
                 VALUES (?, 'STARTED', ?)
                 """;
         return JdbcQueries.insertReturningKey(connection, sql, statement -> {
-            statement.setLong(1, datasetId);
+            statement.setInt(1, datasetId);
             statement.setString(2, download.requestedUri().toString());
         }, "ingestion run");
     }
@@ -380,7 +380,7 @@ public final class OfgemPersistenceRepository {
      * @return result of insert levels
      * @throws SQLException if insert levels fails
      */
-    private static int insertLevels(
+    private static long insertLevels(
             Connection connection,
             long periodId,
             long ingestionRunId,
@@ -393,7 +393,7 @@ public final class OfgemPersistenceRepository {
                      vat_included, source_sheet, source_cell, ingestion_run_id)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """;
-        return JdbcBatchExecutor.execute(
+        return JdbcBatchExecutor.executeLong(
                 connection,
                 sql,
                 levels,
@@ -424,8 +424,8 @@ public final class OfgemPersistenceRepository {
     private static void completeRun(
             Connection connection,
             long ingestionRunId,
-            int extracted,
-            int loaded) throws SQLException {
+            long extracted,
+            long loaded) throws SQLException {
         var sql 
                 = """
                 UPDATE core.ingestion_run
@@ -435,8 +435,8 @@ public final class OfgemPersistenceRepository {
                  WHERE ingestion_run_id = ?
                 """;
         JdbcQueries.update(connection, sql, statement -> {
-            statement.setInt(1, extracted);
-            statement.setInt(2, loaded);
+            statement.setLong(1, extracted);
+            statement.setLong(2, loaded);
             statement.setString(3, "Ofgem price-cap workbook imported successfully");
             statement.setLong(4, ingestionRunId);
         });

@@ -11,6 +11,7 @@ import com.towermarsh.opendata.parsing.ExcelParserOptions;
 import com.towermarsh.opendata.parsing.ExcelParserService;
 import com.towermarsh.opendata.parsing.ExcelSheet;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -21,8 +22,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.FormulaEvaluator;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -34,7 +37,7 @@ import org.apache.poi.ss.util.CellReference;
  * Single Excel parsing engine for tabular and structured XLS/XLSX sources.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class ExcelDataParser implements DataParser<Map<String, String>>, ExcelParserService {
 
@@ -242,6 +245,35 @@ public final class ExcelDataParser implements DataParser<Map<String, String>>, E
                 return "";
             }
             return evaluator == null ? formatter.formatCellValue(cell) : formatter.formatCellValue(cell, evaluator);
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public Optional<BigDecimal> numericValue(int rowIndex, int columnIndex) {
+            var row = sheet.getRow(rowIndex);
+            var cell = row == null ? null : row.getCell(columnIndex);
+            if (cell == null) {
+                return Optional.empty();
+            }
+            double number;
+            if (cell.getCellType() == CellType.FORMULA && evaluator != null) {
+                var result = evaluator.evaluate(cell);
+                if (result == null || result.getCellType() != CellType.NUMERIC) {
+                    return Optional.empty();
+                }
+                number = result.getNumberValue();
+            }
+            else {
+                var type = cell.getCellType() == CellType.FORMULA
+                        ? cell.getCachedFormulaResultType() : cell.getCellType();
+                if (type != CellType.NUMERIC) {
+                    return Optional.empty();
+                }
+                number = cell.getNumericCellValue();
+            }
+            return Double.isFinite(number) ? Optional.of(BigDecimal.valueOf(number)) : Optional.empty();
         }
 
         @Override
