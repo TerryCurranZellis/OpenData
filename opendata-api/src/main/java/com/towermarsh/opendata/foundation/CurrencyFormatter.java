@@ -64,7 +64,7 @@ public final class CurrencyFormatter {
     }
 
     /**
-     * Delegates signed decimal rounding and grouping to NumberFormatter before
+     * Applies explicit monetary rounding once, then delegates exact grouping to NumberFormatter before
      * attaching the currency label. A value rounded to zero has no minus sign.
      *
      * @param amount exact amount in major currency units
@@ -74,8 +74,8 @@ public final class CurrencyFormatter {
      * @return formatted monetary display
      */
     private static String format(BigDecimal amount, Currency currency, RoundingMode roundingMode, boolean useCode) {
-        CurrencyConstants.requireSupported(currency);
-        var numeric = NumberFormatter.formatDecimal(amount, currency.getDefaultFractionDigits(), roundingMode);
+        var rounded = MonetaryPrecision.roundAmount(amount, currency, roundingMode);
+        var numeric = NumberFormatter.formatDecimal(rounded, rounded.scale(), RoundingMode.UNNECESSARY);
         var label = useCode ? currency.getCurrencyCode() + " " : displayLabel(currency);
         return numeric.startsWith("-") ? "-" + label + numeric.substring(1) : label + numeric;
     }

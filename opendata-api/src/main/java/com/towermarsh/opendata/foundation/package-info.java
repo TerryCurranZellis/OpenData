@@ -26,6 +26,7 @@
  * <li>{@link com.towermarsh.opendata.foundation.DurationFormatter}
  * &mdash; formats elapsed execution durations using legacy and predefined presentations.</li>
  * <li>{@link DurationFormat} &mdash; predefined duration presentation formats.</li>
+ * <li>{@link MonetaryPrecision} &mdash; explicit monetary rounding and exact major/minor unit conversion.</li>
  * <li>{@link NumberFormatter} &mdash; UK integer and exact decimal presentation.</li>
  * <li>{@link com.towermarsh.opendata.foundation.ExceptionMessages}
  * &mdash; obtains stable exception cause messages.</li>
