@@ -35,7 +35,7 @@ import java.util.logging.Logger;
  *
  * @author Terry Curran
  * @since 4.0.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class OpenData {
 
@@ -78,7 +78,7 @@ public final class OpenData {
                     throw new ConfigurationException(
                             "init=true requires a desktop session. Start OpenData with a graphical desktop.");
                 }
-                logger.info("init=true: opening GUI setup wizard instead of command-line execution.");
+                logger.log(Level.INFO, "init=true: opening GUI setup wizard instead of command-line execution.");
                 GuiLauncher.launch(new String[0]);
                 status = ExecutionStatus.SUCCESS;
             } else if (arguments.guiRequested()) {

@@ -9,17 +9,15 @@ import com.towermarsh.opendata.exception.ImportException;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.Map;
-import java.util.logging.Logger;
 
 /**
  * Creates the framework parser appropriate to a downloaded file.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 public final class DataParserFactory {
 
-    private static final Logger logger = Logger.getLogger(DataParserFactory.class.getName());
 
     /**
      * Prevents instantiation of this utility class.

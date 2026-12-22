@@ -26,6 +26,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import javax.net.ssl.SSLException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Shared JDK HTTP GET execution, transient retries and safe network diagnostics.
@@ -34,11 +36,11 @@ import javax.net.ssl.SSLException;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class HttpRequests {
 
-    private static final System.Logger LOGGER = System.getLogger(HttpRequests.class.getName());
+    private static final Logger LOGGER = Logger.getLogger(HttpRequests.class.getName());
 
     private HttpRequests() {
     }
@@ -164,9 +166,9 @@ public final class HttpRequests {
 
     private static void pause(String host, String reason, int attempt, HttpRetryPolicy policy,
             Duration delay) throws InterruptedException {
-        LOGGER.log(System.Logger.Level.WARNING,
+        LOGGER.log(Level.WARNING,
                 "HTTP request to {0} failed ({1}); retrying after {2} ms (attempt {3} of {4})",
-                host, reason, Long.toString(delay.toMillis()), attempt + 1, policy.maxAttempts());
+                new Object[]{host, reason, Long.toString(delay.toMillis()), attempt + 1, policy.maxAttempts()});
         Thread.sleep(delay);
     }
 

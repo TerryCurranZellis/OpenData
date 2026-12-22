@@ -11,6 +11,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.Types;
 import java.util.List;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.sql.SQLException;
 import java.util.Objects;
@@ -20,7 +21,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class JdbcUpsertExecutor {
 
@@ -97,7 +98,7 @@ public final class JdbcUpsertExecutor {
         Objects.requireNonNull(records, "records");
         Objects.requireNonNull(context, "context");
         if (context.dryRun()) {
-            logger.info(() -> pluginId + " load (dry run): records=" + records.size());
+            logger.log(Level.INFO, () -> pluginId + " load (dry run): records=" + records.size());
             return new PluginMetrics(records.size(), 0, 0, records.size());
         }
         JdbcUpsertResult result;
@@ -113,8 +114,9 @@ public final class JdbcUpsertExecutor {
         } catch (Exception exception) {
             throw new SQLException("Unable to execute prepared upsert", exception);
         }
-        logger.info("%s load: read=%d, inserted=%d, updated=%d"
-                .formatted(pluginId, records.size(), result.inserted(), result.updated()));
+        logger.log(Level.INFO, "{0} load: read={1}, inserted={2}, updated={3}",
+                new Object[]{pluginId, Integer.toString(records.size()), Long.toString(result.inserted()),
+                    Long.toString(result.updated())});
         return new PluginMetrics(records.size(), result.inserted(), result.updated(), 0);
     }
 
