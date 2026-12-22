@@ -80,6 +80,7 @@ and [screenshot placeholders](screenshots/README.md).
 - [Final release checklist](release/Final-Release-Checklist.md)
 - [Release evidence index](release/Release-Evidence-Index.md)
 - [ADR register](decisions/ADR-REGISTER.md)
+- [ADR-0077: Bounded asynchronous resource acquisition and concurrent ETL](decisions/ADR-0077-bounded-asynchronous-resource-acquisition-and-concurrent-etl.md)
 - [ADR-0074: Centralised Maven version management](decisions/ADR-0074-centralised-maven-dependency-and-build-plugin-version-management.md)
 - [ADR-0074 Phase 1 dependency inventory](development/adr-0074-phase-1-dependency-inventory.md)
 - [ADR-0074 Phase 2 version properties](development/adr-0074-phase-2-version-properties.md)
