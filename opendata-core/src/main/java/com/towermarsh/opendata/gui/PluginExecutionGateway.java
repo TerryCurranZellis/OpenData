@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.gui;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.config.ApplicationBootstrapPropertiesLoader;
 import com.towermarsh.opendata.config.ApplicationRuntimeConfiguration;
@@ -50,7 +51,7 @@ import java.util.logging.Logger;
  *
  * @author Terry Curran
  * @since 3.3.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 public final class PluginExecutionGateway {
 
@@ -109,7 +110,7 @@ public final class PluginExecutionGateway {
         var parallelism = runtime.execution().maxParallelPlugins();
         LOGGER.log(Level.INFO,
                 "GUI selected {0} registered plugin(s); parallelism={1}; dryRun={2}",
-                new Object[]{plugins.size(), Math.min(parallelism, plugins.size()), dryRun});
+                new Object[]{formatInteger(plugins.size()), formatInteger(Math.min(parallelism, plugins.size())), dryRun});
 
         DatabaseResourceManager executionDatabase = null;
         try {

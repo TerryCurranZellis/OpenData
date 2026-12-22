@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.gui;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.core.plugin.PluginExecutionSummary;
 import java.util.List;
 import java.util.Objects;
@@ -30,7 +31,7 @@ import javafx.stage.Window;
  * operator can review the complete scrollable log before closing it.</p>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 final class OpenDataExecutionWindow {
 
@@ -128,10 +129,10 @@ final class OpenDataExecutionWindow {
         Objects.requireNonNull(summary, "summary");
         running = false;
         statusLabel.setText(summary.allSuccessful()
-                ? "Completed successfully — %d plugin%s processed."
-                        .formatted(summary.results().size(), summary.results().size() == 1 ? "" : "s")
-                : "Completed with failures — %d succeeded, %d failed or cancelled."
-                        .formatted(summary.succeeded(), summary.failed()));
+                ? "Completed successfully — %s plugin%s processed."
+                        .formatted(formatInteger(summary.results().size()), summary.results().size() == 1 ? "" : "s")
+                : "Completed with failures — %s succeeded, %s failed or cancelled."
+                        .formatted(formatInteger(summary.succeeded()), formatInteger(summary.failed())));
         closeButton.setDisable(false);
     }
 

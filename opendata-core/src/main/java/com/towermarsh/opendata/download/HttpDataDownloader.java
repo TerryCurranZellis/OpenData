@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.download;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.foundation.HttpRetryPolicy;
 import com.towermarsh.opendata.foundation.HttpRequests;
 import com.towermarsh.opendata.exception.DownloadException;
@@ -25,7 +26,7 @@ import java.util.logging.Logger;
  * Framework DataDownloader facade delegating to the shared HTTP transport.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class HttpDataDownloader implements DataDownloader {
 
@@ -92,7 +93,7 @@ public final class HttpDataDownloader implements DataDownloader {
                     new Object[]{HttpRequests.destination(sourceUri), destination.toAbsolutePath().normalize()});
             var result = transport.download(request, transportOptions, destination, options.overwrite(), options.maximumBytes());
             LOGGER.log(Level.INFO, "Downloaded {0} byte(s) from {1}",
-                    new Object[]{result.byteCount(), HttpRequests.destination(sourceUri)});
+                    new Object[]{formatInteger(result.byteCount()), HttpRequests.destination(sourceUri)});
             return new DataFile(result.localFile(), result.byteCount(),
                     LocalDateTime.ofInstant(result.completedAtUtc(), ZoneId.systemDefault()));
         } catch (InterruptedException exception) {

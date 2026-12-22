@@ -6,6 +6,7 @@
  */
 package com.towermarsh.opendata.app;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.cli.CommandLineArguments;
 import com.towermarsh.opendata.cli.CommandLineArgumentsProcessor;
@@ -292,7 +293,8 @@ public class OpenDataApplication {
                 runtime.execution().maxParallelPlugins());
         LOGGER.log(Level.INFO,
                 "Selected {0} registered plugin(s); parallelism={1}; dryRun={2}",
-                new Object[]{plugins.size(), Math.min(parallelism, plugins.size()), arguments.dryRun()});
+                new Object[]{formatInteger(plugins.size()), formatInteger(Math.min(parallelism, plugins.size())),
+                    arguments.dryRun()});
 
         DatabaseResourceManager executionDatabase = null;
         PluginExecutionSupport.closeDatabase(LOGGER, configurationDatabase);

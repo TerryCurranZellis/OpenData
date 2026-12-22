@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.discovery;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import static com.towermarsh.opendata.foundation.DurationConstants.THIRTY_SECONDS;
 import com.towermarsh.opendata.config.model.LinkDiscoveryDefinition;
 import com.towermarsh.opendata.download.JdkHttpTransport;
@@ -259,7 +260,7 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer, HtmlDi
             }
         }
         var results = List.copyOf(uniqueLinks.values());
-        LOGGER.log(Level.INFO, "Discovered {0} matching link(s)", results.size());
+        LOGGER.log(Level.INFO, "Discovered {0} matching link(s)", formatInteger(results.size()));
         return results;
     }
 

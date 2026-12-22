@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.database;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
 import java.sql.Connection;
@@ -98,7 +99,7 @@ public final class JdbcUpsertExecutor {
         Objects.requireNonNull(records, "records");
         Objects.requireNonNull(context, "context");
         if (context.dryRun()) {
-            logger.log(Level.INFO, () -> pluginId + " load (dry run): records=" + records.size());
+            logger.log(Level.INFO, () -> pluginId + " load (dry run): records=" + formatInteger(records.size()));
             return new PluginMetrics(records.size(), 0, 0, records.size());
         }
         JdbcUpsertResult result;
@@ -115,8 +116,8 @@ public final class JdbcUpsertExecutor {
             throw new SQLException("Unable to execute prepared upsert", exception);
         }
         logger.log(Level.INFO, "{0} load: read={1}, inserted={2}, updated={3}",
-                new Object[]{pluginId, Integer.toString(records.size()), Long.toString(result.inserted()),
-                    Long.toString(result.updated())});
+                new Object[]{pluginId, formatInteger(records.size()), formatInteger(result.inserted()),
+                    formatInteger(result.updated())});
         return new PluginMetrics(records.size(), result.inserted(), result.updated(), 0);
     }
 
