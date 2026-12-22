@@ -49,6 +49,25 @@ The list is illustrative, not a requirement to introduce unused constants. Inven
 
 For example, `HttpTimeoutProperty.CONNECT_TIMEOUT` may use `THIRTY_SECONDS` and `REQUEST_TIMEOUT` may use `THREE_MINUTES` via explicit static imports. Preserve existing timeout defaults, canonical keys, legacy keys, precedence, parsing, validation and configuration overrides. Do not conflate identical numeric values that have independent business meanings or require coupled future changes.
 
+#### Section 2.1 implementation — 22 December 2026
+
+The owner accepted the section 2.7 changes for progression and requested that all remaining work take place on `feature/4.6.0-adr-0075-foundation`, branched from main at `00d1ba19d685d5cc397c8ab859b901fd76199c70`. Section 2.7's previously documented runtime/bridge verification remains a release gate unless evidence is supplied.
+
+Implemented in `ae35801f009187b4027777611d11e4598d4f5a28`: the JDK-only API `DurationConstants` class with six initial constants found in production call sites.
+
+| Constant | Fixed value | Migrated consumer |
+|---|---|---|
+| ONE_SECOND | PT1S | HttpRetryPolicy default initial delay |
+| TWENTY_SECONDS | PT20S | HttpDownloadOptions default connection timeout |
+| THIRTY_SECONDS | PT30S | HttpTimeoutProperty, HttpRetryPolicy delay cap, JsoupHtmlLinkDiscoverer |
+| ONE_MINUTE | PT1M | OpenMeteoConfiguration request default |
+| TWO_MINUTES | PT2M | OfgemConfiguration request default |
+| THREE_MINUTES | PT3M | HttpTimeoutProperty request default |
+
+The source search covered Duration factory calls for seconds, minutes, milliseconds, hours, days and nanoseconds in the indexed Java source. Dynamic configuration conversions, legacy timeout keys, numeric configuration defaults, provider override semantics, retry bounds and jitter logic were deliberately preserved. Test literals remain independent expected values. No unused candidate constants or new dependencies were introduced. Foundation package Javadoc and module-owned DurationConstantsTest were added/updated. All changed Java files have version 4.6.0; existing since tags are retained.
+
+Static diff review confirms the six production consumer changes preserve their previous fixed values. Maven reactor verification, Checkstyle, SpotBugs, Javadoc generation and runtime acceptance are not executed in this environment (JDK 21, no Maven; project compiler release 24). Section 2.1 source implementation is complete for owner review; local validation remains open before advancing to section 2.2. No database or configuration changes.
+
 ### 2.2 Duration formatting
 
 Extend the existing `DurationFormatter`; do not create a competing formatter. Retain the existing public `formatElapsed(Duration)` contract (including its non-negative input constraint, null handling and total-hours output) and delegate internally only if equivalent behaviour is demonstrated.
@@ -264,4 +283,4 @@ Keep API JDK-only, preserve the four-module dependency direction and existing JP
 - Migration scope and target version.
 - Local verification and explicit approval of any additional scope or schema migrations.
 
-Current delivery state: section 2.7 source migration started; Maven revision 4.6.0 set. Third-party bridge verification test added; full source inventory, convention checks and local Maven/runtime acceptance remain open. Sections 2.1–2.6 not started.
+Current delivery state: section 2.7 accepted by owner for progression; Maven revision 4.6.0 set; bridge/runtime and remaining release checks require evidence. Section 2.1 source implementation complete on the feature branch, awaiting local validation. Sections 2.2–2.6 remain pending in sequence.
