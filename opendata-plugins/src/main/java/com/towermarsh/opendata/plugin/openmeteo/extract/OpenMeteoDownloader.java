@@ -130,8 +130,8 @@ public final class OpenMeteoDownloader {
      */
     URI buildUri(LocalDate startDate, LocalDate endDate) {
         var separator = configuration.endpoint().toString().contains("?") ? "&" : "?";
-        var query = "latitude=" + configuration.latitude()
-                + "&longitude=" + configuration.longitude()
+        var query = "latitude=" + configuration.latitude().toPlainString()
+                + "&longitude=" + configuration.longitude().toPlainString()
                 + "&start_date=" + DateTimeParsers.formatDate(startDate)
                 + "&end_date=" + DateTimeParsers.formatDate(endDate)
                 + "&daily=" + encode(DAILY_VARIABLES)

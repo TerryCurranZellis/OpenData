@@ -7,11 +7,12 @@ package com.towermarsh.opendata.plugin.openmeteo.transform;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import java.math.BigDecimal;
 import java.util.List;
 import static com.towermarsh.opendata.foundation.CollectionCopies.immutableOrEmpty;
 
 /**
- * Jackson response model for the Open-Meteo historical weather API.
+ * Jackson response model preserving decimal JSON values without binary conversion.
  *
  * @param latitude latitude of record
  * @param longitude longitude of record
@@ -19,12 +20,12 @@ import static com.towermarsh.opendata.foundation.CollectionCopies.immutableOrEmp
  * @param daily this is a daily record
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record OpenMeteoResponse(
-        double latitude,
-        double longitude,
+        BigDecimal latitude,
+        BigDecimal longitude,
         String timezone,
         Daily daily) {
 
@@ -58,26 +59,26 @@ public record OpenMeteoResponse(
      * @param sunrise sunrise times
      * @param sunset sunset times
      * @param daylightDurationSeconds daylight duration values in seconds
-     * @param weatherCodes WMO weather interpretation codes
+     * @param weatherCodes raw decimal WMO codes, checked for integrality during transformation
      *
      * @author Terry Curran
-     * @version 4.4.0
+     * @version 4.6.0
      */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Daily(
             List<String> time,
             @JsonProperty("temperature_2m_max")
-            List<Double> maximumTemperatures,
+            List<BigDecimal> maximumTemperatures,
             @JsonProperty("temperature_2m_min")
-            List<Double> minimumTemperatures,
+            List<BigDecimal> minimumTemperatures,
             @JsonProperty("temperature_2m_mean")
-            List<Double> meanTemperatures,
+            List<BigDecimal> meanTemperatures,
             List<String> sunrise,
             List<String> sunset,
             @JsonProperty("daylight_duration")
-            List<Double> daylightDurationSeconds,
+            List<BigDecimal> daylightDurationSeconds,
             @JsonProperty("weather_code")
-            List<Integer> weatherCodes) {
+            List<BigDecimal> weatherCodes) {
 
         /**
          * Copies the daily observation arrays into immutable lists.
@@ -118,7 +119,7 @@ public record OpenMeteoResponse(
          * @return daily high temperatures in degrees Celsius
          */
         @Override
-        public List<Double> maximumTemperatures() {
+        public List<BigDecimal> maximumTemperatures() {
             return List.copyOf(maximumTemperatures);
         }
 
@@ -128,7 +129,7 @@ public record OpenMeteoResponse(
          * @return daily low temperatures in degrees Celsius
          */
         @Override
-        public List<Double> minimumTemperatures() {
+        public List<BigDecimal> minimumTemperatures() {
             return List.copyOf(minimumTemperatures);
         }
 
@@ -138,7 +139,7 @@ public record OpenMeteoResponse(
          * @return daily mean temperatures in degrees Celsius
          */
         @Override
-        public List<Double> meanTemperatures() {
+        public List<BigDecimal> meanTemperatures() {
             return List.copyOf(meanTemperatures);
         }
 
@@ -168,7 +169,7 @@ public record OpenMeteoResponse(
          * @return daylight duration values in seconds
          */
         @Override
-        public List<Double> daylightDurationSeconds() {
+        public List<BigDecimal> daylightDurationSeconds() {
             return List.copyOf(daylightDurationSeconds);
         }
 
@@ -178,7 +179,7 @@ public record OpenMeteoResponse(
          * @return WMO weather codes
          */
         @Override
-        public List<Integer> weatherCodes() {
+        public List<BigDecimal> weatherCodes() {
             return List.copyOf(weatherCodes);
         }
     }

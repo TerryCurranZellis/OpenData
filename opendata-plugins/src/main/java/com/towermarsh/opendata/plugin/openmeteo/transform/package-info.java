@@ -16,11 +16,11 @@
  *
  * <h2>Records</h2>
  * <ul>
- * <li>{@link DailyWeatherRecord} &mdash; One daily historical weather observation returned by Open-Meteo.</li>
- * <li>{@link OpenMeteoResponse} &mdash; Jackson response model for the Open-Meteo historical weather API.</li>
+ * <li>{@link DailyWeatherRecord} &mdash; One daily observation with exact decimal temperatures and coordinates.</li>
+ * <li>{@link OpenMeteoResponse} &mdash; Jackson response model preserving exact numeric tokens.</li>
  * </ul>
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 package com.towermarsh.opendata.plugin.openmeteo.transform;

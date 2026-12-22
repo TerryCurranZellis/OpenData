@@ -177,8 +177,8 @@ public final class OpenMeteoRepository {
                 .formatted(table);
         var count = JdbcQueries.update(connection, update, statement -> {
             statement.setString(1, configuration.locationName());
-            statement.setDouble(2, configuration.latitude());
-            statement.setDouble(3, configuration.longitude());
+            statement.setBigDecimal(2, configuration.latitude());
+            statement.setBigDecimal(3, configuration.longitude());
             statement.setString(4, configuration.timezone().getId());
             statement.setString(5, configuration.locationKey());
         });
@@ -216,8 +216,8 @@ public final class OpenMeteoRepository {
         JdbcQueries.update(connection, insert, statement -> {
             statement.setString(1, configuration.locationKey());
             statement.setString(2, configuration.locationName());
-            statement.setDouble(3, configuration.latitude());
-            statement.setDouble(4, configuration.longitude());
+            statement.setBigDecimal(3, configuration.latitude());
+            statement.setBigDecimal(4, configuration.longitude());
             statement.setString(5, configuration.timezone().getId());
         });
     }
@@ -246,7 +246,7 @@ public final class OpenMeteoRepository {
     }
 
     /**
-     * Stage.
+     * Stages validated exact decimals and bounded integral values.
      *
      * @param connection input connection
      * @param records input records
@@ -273,12 +273,12 @@ public final class OpenMeteoRepository {
                 batchSize,
                 (statement, record) -> {
                     statement.setDate(1, Date.valueOf(record.observationDate()));
-                    statement.setDouble(2, record.minimumTemperatureC());
-                    statement.setDouble(3, record.maximumTemperatureC());
-                    statement.setDouble(4, record.meanTemperatureC());
+                    statement.setBigDecimal(2, record.minimumTemperatureC());
+                    statement.setBigDecimal(3, record.maximumTemperatureC());
+                    statement.setBigDecimal(4, record.meanTemperatureC());
                     statement.setTime(5, Time.valueOf(record.sunrise()));
                     statement.setTime(6, Time.valueOf(record.sunset()));
-                    statement.setLong(7, record.daylightMinutes());
+                    statement.setInt(7, record.daylightMinutes());
                     statement.setInt(8, record.weatherCode());
                     statement.setString(9, record.weatherDescription());
                 });
