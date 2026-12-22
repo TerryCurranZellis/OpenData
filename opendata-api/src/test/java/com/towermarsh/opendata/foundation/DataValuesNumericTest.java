@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -96,5 +97,56 @@ class DataValuesNumericTest {
         assertThrows(IllegalArgumentException.class, () -> DataValues.requireRange(-1L, 0L, 10L, "count"));
         assertThrows(IllegalArgumentException.class, () -> DataValues.requireRange(1L, 2L, 1L, "invalid bounds"));
         assertThrows(IllegalArgumentException.class, () -> DataValues.requireRange(Double.NaN, -90.0, 90.0, "latitude"));
+    }
+
+    /** Verifies exact UK grouped decimal parsing independently of provider missing-value policies. */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void parsesGroupedDecimalsWithoutRounding() {
+        assertEquals(new BigDecimal("1234567.8900"), DataValues.parseGroupedDecimal("1,234,567.8900"));
+        assertEquals(new BigDecimal("-1234.5600"), DataValues.parseGroupedDecimal("-1,234.5600"));
+        assertEquals(new BigDecimal("+1234.56"), DataValues.parseGroupedDecimal("+1,234.56"));
+        assertEquals(new BigDecimal("1.234E+6"), DataValues.parseGroupedDecimal("1,234E+3"));
+        assertEquals(new BigDecimal("12.30"), DataValues.parseGroupedDecimal("12.30"));
+        assertEquals(BigDecimal.ZERO, DataValues.parseGroupedDecimal("0"));
+        for (var token : List.of("", " 1", "1 ", "1,23", "1,,000", "12,34.56", "1,234.",
+                "1,234.5,6", "1,234e", "£1,234", "NaN", "Infinity", "0x1p0", "1d", "NULL")) {
+            assertThrows(NumberFormatException.class, () -> DataValues.parseGroupedDecimal(token), token);
+        }
+        assertThrows(NullPointerException.class, () -> DataValues.parseGroupedDecimal(null));
+    }
+
+    /** Checks every supported SQL Server decimal definition at its exact signed boundaries. */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void validatesEverySqlDecimalDefinition() {
+        for (var precision = 1; precision <= 38; precision++) {
+            for (var scale = 0; scale <= precision; scale++) {
+                var maximum = new BigDecimal(BigInteger.TEN.pow(precision).subtract(BigInteger.ONE), scale);
+                var outside = maximum.add(BigDecimal.ONE.scaleByPowerOfTen(-scale));
+                var tooFine = BigDecimal.ONE.scaleByPowerOfTen(-scale - 1);
+                var p = precision;
+                var s = scale;
+                assertEquals(maximum, DataValues.requirePrecisionAndScale(maximum, p, s, "maximum"));
+                assertEquals(maximum.negate(), DataValues.requirePrecisionAndScale(maximum.negate(), p, s, "minimum"));
+                assertEquals(BigDecimal.ZERO.setScale(s),
+                        DataValues.requirePrecisionAndScale(BigDecimal.ZERO, p, s, "zero"));
+                assertThrows(IllegalArgumentException.class,
+                        () -> DataValues.requirePrecisionAndScale(outside, p, s, "overflow"));
+                assertThrows(IllegalArgumentException.class,
+                        () -> DataValues.requirePrecisionAndScale(outside.negate(), p, s, "underflow"));
+                assertThrows(IllegalArgumentException.class,
+                        () -> DataValues.requirePrecisionAndScale(tooFine, p, s, "fraction"));
+            }
+        }
+    }
+
+    /** Rejects NaN range bounds rather than silently bypassing a finite-value check. */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void rejectsNaNRangeBounds() {
+        assertThrows(IllegalArgumentException.class, () -> DataValues.requireRange(5.0, Double.NaN, 10.0, "value"));
+        assertThrows(IllegalArgumentException.class, () -> DataValues.requireRange(5.0, 0.0, Double.NaN, "value"));
+        assertEquals(5.0, DataValues.requireRange(5.0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, "value"));
     }
 }

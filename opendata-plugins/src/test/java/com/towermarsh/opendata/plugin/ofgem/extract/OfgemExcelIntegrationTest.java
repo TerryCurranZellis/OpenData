@@ -213,4 +213,54 @@ class OfgemExcelIntegrationTest {
             assertTrue(failure.getMessage().contains("1a Levelised DTC!C13"));
         }
     }
+
+    /**
+     * Verifies integral source-column references without truncation or display rounding.
+     *
+     * @throws Exception if fixture creation or extraction fails
+     */
+    @Test
+    void extractsExactSourceColumnReference() throws Exception {
+        var file = tempDirectory.resolve("column-reference.xlsx");
+        createWorkbook(file, sheet -> {
+            var row = sheet.createRow(6);
+            row.createCell(1).setCellValue("Column reference, current charging period:");
+            row.createCell(2).setCellFormula("4");
+        });
+        var result = new OfgemPriceCapWorkbookExtractor().extract(new ExcelDataParser(), file);
+        assertEquals(Integer.valueOf(4), result.period().sourceColumnReference());
+    }
+
+    /**
+     * Rejects malformed or fractional column references, including rounded displays.
+     *
+     * @throws Exception if fixture creation fails
+     */
+    @Test
+    void rejectsInvalidSourceColumnReferences() throws Exception {
+        for (var value : java.util.List.of("12,34", "0", "-1", "2147483648", "4.5")) {
+            var file = tempDirectory.resolve("invalid-column-reference.xlsx");
+            createWorkbook(file, sheet -> {
+                var row = sheet.createRow(6);
+                row.createCell(1).setCellValue("Column reference, current charging period:");
+                row.createCell(2).setCellValue(value);
+            });
+            var failure = assertThrows(ImportException.class,
+                    () -> new OfgemPriceCapWorkbookExtractor().extract(new ExcelDataParser(), file));
+            assertTrue(failure.getMessage().contains("1a Levelised DTC!C7"));
+        }
+        var file = tempDirectory.resolve("rounded-column-reference.xlsx");
+        createWorkbook(file, sheet -> {
+            var row = sheet.createRow(6);
+            row.createCell(1).setCellValue("Column reference, current charging period:");
+            var cell = row.createCell(2);
+            cell.setCellFormula("4.5");
+            var style = sheet.getWorkbook().createCellStyle();
+            style.setDataFormat(sheet.getWorkbook().createDataFormat().getFormat("0"));
+            cell.setCellStyle(style);
+        });
+        var failure = assertThrows(ImportException.class,
+                () -> new OfgemPriceCapWorkbookExtractor().extract(new ExcelDataParser(), file));
+        assertTrue(failure.getMessage().contains("Numeric and displayed column references differ"));
+    }
 }

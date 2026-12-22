@@ -11,6 +11,7 @@ import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.plugin.PluginDescriptor;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
@@ -139,10 +140,11 @@ class JdbcPreparedUpsertTest {
     @Test
     void bindsNullableNumbers() throws SQLException {
         var statement = mock(PreparedStatement.class);
-        JdbcUpsertExecutor.bindNullableDecimals(statement, 3, Arrays.asList(2, null, 4.5));
-        verify(statement).setDouble(3, 2.0);
+        JdbcUpsertExecutor.bindNullableExactDecimals(statement, 3,
+                Arrays.asList(new BigDecimal("2"), null, new BigDecimal("4.5")), 18, 3);
+        verify(statement).setBigDecimal(3, new BigDecimal("2.000"));
         verify(statement).setNull(4, Types.DECIMAL);
-        verify(statement).setDouble(5, 4.5);
+        verify(statement).setBigDecimal(5, new BigDecimal("4.500"));
     }
 
     /**

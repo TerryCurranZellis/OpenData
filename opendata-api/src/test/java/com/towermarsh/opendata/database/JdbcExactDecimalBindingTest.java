@@ -92,21 +92,26 @@ class JdbcExactDecimalBindingTest {
     }
 
     /**
-     * Keeps legacy approximate binding compatible while preserving BigDecimal.
+     * Verifies binding boundaries for all six audited SQL decimal types.
      *
      * @throws SQLException if binding fails
      */
     @Test
-    void preservesLegacyCompatibilityAndExactDecimalArguments() throws SQLException {
-        var calls = new ArrayList<List<Object>>();
-        var statement = recordingStatement(calls);
-        var exact = new BigDecimal("999999999999999.999");
-        JdbcUpsertExecutor.bindNullableDecimals(statement, 1, Arrays.asList(2, null, 4.5, exact));
-        assertEquals(List.of(
-                List.of("setDouble", 1, 2.0),
-                List.of("setNull", 2, Types.DECIMAL),
-                List.of("setDouble", 3, 4.5),
-                List.of("setBigDecimal", 4, exact)), calls);
+    void bindsEveryAuditedDecimalType() throws SQLException {
+        for (var definition : new int[][]{{18, 3}, {18, 6}, {19, 6}, {12, 6}, {6, 2}, {9, 6}}) {
+            var precision = definition[0];
+            var scale = definition[1];
+            var maximum = new BigDecimal(new java.math.BigInteger("9".repeat(precision)), scale);
+            var calls = new ArrayList<List<Object>>();
+            var statement = recordingStatement(calls);
+            JdbcUpsertExecutor.bindNullableExactDecimals(statement, 1,
+                    Arrays.asList(maximum, maximum.negate(), null, BigDecimal.ZERO), precision, scale);
+            assertEquals(List.of(
+                    List.of("setBigDecimal", 1, maximum),
+                    List.of("setBigDecimal", 2, maximum.negate()),
+                    List.of("setNull", 3, Types.DECIMAL),
+                    List.of("setBigDecimal", 4, BigDecimal.ZERO.setScale(scale))), calls);
+        }
     }
 
     /**
@@ -135,7 +140,7 @@ class JdbcExactDecimalBindingTest {
                 PreparedStatement.class.getClassLoader(), new Class<?>[]{PreparedStatement.class},
                 (proxy, method, arguments) -> {
                     switch (method.getName()) {
-                        case "setBigDecimal", "setNull", "setDouble" ->
+                        case "setBigDecimal", "setNull" ->
                             calls.add(List.of(method.getName(), arguments[0], arguments[1]));
                         default -> throw new AssertionError("Unexpected JDBC call: " + method.getName());
                     }
