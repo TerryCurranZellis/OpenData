@@ -21,6 +21,7 @@ import com.towermarsh.opendata.transport.ResolvedDownload;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapLevel;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapPeriod;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapWorkbookData;
+import java.math.BigDecimal;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -39,7 +40,7 @@ import org.junit.jupiter.api.io.TempDir;
  * Tests Ofgem integration with the shared JDBC transaction and batch helpers.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  * @since 2.0.0
  */
 class OfgemPersistenceRepositoryTest {
@@ -86,7 +87,7 @@ class OfgemPersistenceRepositoryTest {
         ResultSet datasetResults = mock(ResultSet.class);
         when(datasetStatement.executeQuery()).thenReturn(datasetResults);
         when(datasetResults.next()).thenReturn(true, false);
-        when(datasetResults.getLong(1)).thenReturn(11L);
+        when(datasetResults.getInt(1)).thenReturn(11);
 
         generatedKey(insertRunStatement, 21L);
         generatedKey(insertSourceFileStatement, 31L);
@@ -124,6 +125,7 @@ class OfgemPersistenceRepositoryTest {
         when(level.paymentMethodCode()).thenReturn("DD");
         when(level.tariffTypeCode()).thenReturn("STANDARD");
         when(level.consumptionBasisCode()).thenReturn("TYPICAL");
+        when(level.amountGbp()).thenReturn(new BigDecimal("1234.567891"));
         when(level.sourceSheet()).thenReturn("Levelised cap rates");
         when(level.sourceCell()).thenReturn("D12");
 
@@ -141,6 +143,17 @@ class OfgemPersistenceRepositoryTest {
         verify(connection).commit();
         verify(connection).setAutoCommit(true);
         verify(connection, never()).rollback();
+        verify(datasetResults).getInt(1);
+        verify(datasetResults, never()).getLong(1);
+        verify(insertRunStatement).setInt(1, 11);
+        verify(insertRunStatement, never()).setLong(1, 11L);
+        verify(insertSourceFileStatement).setLong(1, 21L);
+        verify(insertLevelsStatement).setLong(1, 41L);
+        verify(insertLevelsStatement).setBigDecimal(6, new BigDecimal("1234.567891"));
+        verify(insertLevelsStatement).setLong(10, 21L);
+        verify(completeRunStatement).setLong(1, 1L);
+        verify(completeRunStatement).setLong(2, 1L);
+        verify(completeRunStatement).setLong(4, 21L);
         verify(insertLevelsStatement).addBatch();
         verify(insertLevelsStatement).executeBatch();
     }

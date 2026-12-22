@@ -6,8 +6,10 @@
 package com.towermarsh.opendata.plugin.ofgem.extract;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.towermarsh.opendata.exception.ImportException;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapWorkbookData;
 import com.towermarsh.opendata.parser.ExcelDataParser;
 import java.io.OutputStream;
@@ -15,6 +17,7 @@ import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.function.Consumer;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -25,7 +28,7 @@ import org.junit.jupiter.api.io.TempDir;
 /**
  * Verifies Ofgem workbook extraction using the real Core Excel parser.
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 class OfgemExcelIntegrationTest {
 
@@ -84,6 +87,16 @@ class OfgemExcelIntegrationTest {
      * @throws Exception if create workbook fails
      */
     private static void createWorkbook( Path target) throws Exception {
+        createWorkbook(target, sheet -> { });
+    }
+
+    /**
+     * Creates a fixture with optional changes to its numeric output cells.
+     * @param target workbook path
+     * @param customise fixture changes
+     * @throws Exception if fixture creation fails
+     */
+    private static void createWorkbook(Path target, Consumer<Sheet> customise) throws Exception {
         try (Workbook workbook = new XSSFWorkbook()) {
             Sheet sheet = workbook.createSheet(OfgemPriceCapWorkbookExtractor.OUTPUT_SHEET);
             Row period = sheet.createRow(5);
@@ -94,6 +107,7 @@ class OfgemExcelIntegrationTest {
             rowIndex = addSection(sheet, rowIndex, "Other Payment Method", 100.0);
             rowIndex = addSection(sheet, rowIndex, "Standard Credit", 200.0);
             addSection(sheet, rowIndex, "PPM", 300.0);
+            customise.accept(sheet);
 
             try (OutputStream output = Files.newOutputStream(target)) {
                 workbook.write(output);
@@ -142,6 +156,61 @@ class OfgemExcelIntegrationTest {
     private static void fillValues( Row row, double baseValue) {
         for (int column = 2; column <= 9; column++) {
             row.createCell(column).setCellFormula(baseValue + "+" + column);
+        }
+    }
+
+    /**
+     * Preserves the published display rather than silently substituting the
+     * unformatted formula result, and retains explicit zero and missing semantics.
+     *
+     * @throws Exception if fixture creation or extraction fails
+     */
+    @Test
+    void preservesPublishedDisplayAmounts() throws Exception {
+        var file = tempDirectory.resolve("formatted-annex-9.xlsx");
+        createWorkbook(file, sheet -> {
+            var workbook = sheet.getWorkbook();
+            var row = sheet.getRow(12);
+            var currency = workbook.createCellStyle();
+            currency.setDataFormat(workbook.createDataFormat().getFormat("£#,##0.00"));
+            row.getCell(2).setCellFormula("1234.567891");
+            row.getCell(2).setCellStyle(currency);
+            row.getCell(3).setCellFormula("0");
+            row.getCell(4).setBlank();
+            row.getCell(4).setCellValue("-");
+            var sixPlaces = workbook.createCellStyle();
+            sixPlaces.setDataFormat(workbook.createDataFormat().getFormat("0.000000"));
+            row.getCell(5).setCellFormula("12.123456");
+            row.getCell(5).setCellStyle(sixPlaces);
+        });
+
+        var data = new OfgemPriceCapWorkbookExtractor().extract(new ExcelDataParser(), file);
+        assertEquals(47, data.levels().size());
+        assertEquals(new BigDecimal("1234.570000"), data.levels().get(0).amountGbp());
+        assertEquals("C13", data.levels().get(0).sourceCell());
+        assertEquals(new BigDecimal("0.000000"), data.levels().get(1).amountGbp());
+        assertEquals("D13", data.levels().get(1).sourceCell());
+        assertEquals("F13", data.levels().get(2).sourceCell());
+        assertEquals(new BigDecimal("12.123456"), data.levels().get(2).amountGbp());
+    }
+
+    /**
+     * Rejects invalid display values with worksheet and cell diagnostics.
+     *
+     * @throws Exception if fixture creation fails
+     */
+    @Test
+    void rejectsInvalidDisplayedAmounts() throws Exception {
+        for (var value : java.util.List.of("£12,34.56", "0.1234567", "-0.01", "10000000000000", "#DIV/0!")) {
+            var file = tempDirectory.resolve("invalid-annex-9.xlsx");
+            createWorkbook(file, sheet -> {
+                var cell = sheet.getRow(12).getCell(2);
+                cell.setBlank();
+                cell.setCellValue(value);
+            });
+            var failure = assertThrows(ImportException.class,
+                    () -> new OfgemPriceCapWorkbookExtractor().extract(new ExcelDataParser(), file));
+            assertTrue(failure.getMessage().contains("1a Levelised DTC!C13"));
         }
     }
 }

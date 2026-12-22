@@ -6,9 +6,11 @@
 package com.towermarsh.opendata.parser;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.towermarsh.opendata.parsing.ExcelParserOptions;
 import java.io.OutputStream;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -21,7 +23,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 class ExcelDataParserTest {
 
@@ -86,5 +88,53 @@ class ExcelDataParserTest {
         Map<String, String> record = new ExcelDataParser().parse(file).get(0);
         assertEquals(List.of("Name", "COLUMN_2", "Name_2"),
                 List.copyOf(record.keySet()));
+    }
+
+    /**
+     * Checks unformatted numeric access separately from display text, using
+     * both the evaluated and cached formula policies.
+     *
+     * @throws Exception if the workbook cannot be created or read
+     */
+    @Test
+    void distinguishesNumericValuesFromFormattedText() throws Exception {
+        var file = tempDirectory.resolve("precision.xlsx");
+        try (var workbook = new XSSFWorkbook()) {
+            var sheet = workbook.createSheet("Data");
+            var row = sheet.createRow(0);
+            var style = workbook.createCellStyle();
+            style.setDataFormat(workbook.createDataFormat().getFormat("0.00"));
+            var numeric = row.createCell(0);
+            numeric.setCellValue(1234.567891);
+            numeric.setCellStyle(style);
+            var formula = row.createCell(1);
+            formula.setCellFormula("1234.567891");
+            formula.setCellStyle(style);
+            row.createCell(2).setCellValue("1234.567891");
+            row.createCell(3).setCellValue(true);
+            row.createCell(4).setCellValue(0);
+            row.createCell(5).setCellFormula("1/0");
+            workbook.getCreationHelper().createFormulaEvaluator().evaluateAll();
+            try (var output = Files.newOutputStream(file)) {
+                workbook.write(output);
+            }
+        }
+
+        var parser = new ExcelDataParser();
+        for (var evaluate : List.of(true, false)) {
+            var amount = parser.readSheet(file, "Data", 0, evaluate, sheet -> {
+                assertEquals("1234.57", sheet.text(0, 0));
+                assertEquals("1234.57", sheet.text(0, 1));
+                assertEquals(new BigDecimal("1234.567891"), sheet.numericValue(0, 0).orElseThrow());
+                assertTrue(sheet.numericValue(0, 2).isEmpty());
+                assertTrue(sheet.numericValue(0, 3).isEmpty());
+                assertEquals(0, BigDecimal.ZERO.compareTo(sheet.numericValue(0, 4).orElseThrow()));
+                assertTrue(sheet.numericValue(0, 5).isEmpty());
+                assertTrue(sheet.numericValue(0, 6).isEmpty());
+                assertTrue(sheet.numericValue(1, 0).isEmpty());
+                return sheet.numericValue(0, 1).orElseThrow();
+            });
+            assertEquals(new BigDecimal("1234.567891"), amount);
+        }
     }
 }
