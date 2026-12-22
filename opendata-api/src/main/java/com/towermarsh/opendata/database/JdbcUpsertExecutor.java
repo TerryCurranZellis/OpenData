@@ -160,34 +160,6 @@ public final class JdbcUpsertExecutor {
     }
 
     /**
-     * Binds nullable numeric measures using the legacy approximate contract.
-     * BigDecimal inputs are bound exactly without conversion; other Number
-     * inputs retain the original setDouble behaviour for compatibility.
-     * For new exact SQL decimal columns use
-     * {@link #bindNullableExactDecimals(PreparedStatement, int, List, int, int)}.
-     *
-     * @param statement destination prepared statement
-     * @param first one-based position of the first parameter
-     * @param values nullable numeric measures
-     * @throws SQLException when binding fails
-     * @since 4.4.0
-     */
-    public static void bindNullableDecimals(
-            PreparedStatement statement,
-            int first,
-            List<? extends Number> values) throws SQLException {
-        for (var i = 0; i < values.size(); i++) {
-            var value = values.get(i);
-            if (value == null || value instanceof BigDecimal) {
-                bindExactDecimal(statement, first + i, (BigDecimal) value);
-            }
-            else {
-                statement.setDouble(first + i, value.doubleValue());
-            }
-        }
-    }
-
-    /**
      * Binds nullable exact decimals at consecutive one-based JDBC positions.
      * Every non-null value must fit the common destination precision and
      * scale without rounding. All values are validated before binding starts;
@@ -224,7 +196,7 @@ public final class JdbcUpsertExecutor {
     }
 
     /**
-     * Binds one already validated or caller-owned decimal value.
+     * Binds one already validated nullable decimal value.
      *
      * @param statement destination statement
      * @param index one-based parameter position

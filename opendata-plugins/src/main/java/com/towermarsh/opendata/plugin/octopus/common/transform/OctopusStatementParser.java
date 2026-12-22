@@ -145,10 +145,6 @@ public final class OctopusStatementParser {
     private static final Pattern TOTAL_GAS
             = Pattern.compile("Total Gas Charges" + CHARGE_AMOUNT);
 
-    /** Valid UK comma-grouped decimal token. */
-    private static final Pattern GROUPED_DECIMAL
-            = Pattern.compile("[+-]?[0-9]{1,3}(?:,[0-9]{3})+(?:\\.[0-9]+)?");
-
     /**
      * Filename date pattern for PDF files:
      * octopus-energy-statement-YYYY-MM-DD.pdf
@@ -679,12 +675,9 @@ public final class OctopusStatementParser {
      */
     private static BigDecimal requiredDecimal(String value, String fieldName) {
         var text = requiredText(value, fieldName);
-        if (text.indexOf(',') >= 0 && !GROUPED_DECIMAL.matcher(text).matches()) {
-            throw new IllegalArgumentException("Octopus field '" + fieldName + "' has invalid digit grouping");
-        }
-        return DataValues.parse(text.replace(",", ""), BigDecimal::new,
+        return DataValues.parse(text, DataValues::parseGroupedDecimal,
                 exception -> new IllegalArgumentException(
-                        "Octopus field '%s' must be a decimal: %s".formatted(fieldName, text),
+                        "Octopus field '%s' must be a decimal: %s".formatted(fieldName, exception.getMessage()),
                         exception));
     }
 

@@ -6,6 +6,7 @@
 package com.towermarsh.opendata.plugin.ofgem.extract;
 
 import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
+import com.towermarsh.opendata.foundation.DataValues;
 import com.towermarsh.opendata.foundation.DateTimeParsers;
 import com.towermarsh.opendata.exception.ImportException;
 import com.towermarsh.opendata.parsing.ExcelParserService;
@@ -27,7 +28,6 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import java.util.regex.Pattern;
 
 /**
  * Extracts the levelised annual default-tariff-cap values from Ofgem Annex 9.
@@ -42,10 +42,6 @@ public class OfgemPriceCapWorkbookExtractor {
 
     /** Logger for source-value diagnostics. */
     protected static final Logger LOGGER = Logger.getLogger(OfgemPriceCapWorkbookExtractor.class.getName());
-
-    /** Valid UK grouping for a decimal with an optional exponent. */
-    private static final Pattern GROUPED_DECIMAL
-            = Pattern.compile("[+-]?[0-9]{1,3}(?:,[0-9]{3})+(?:\\.[0-9]*)?(?:[eE][+-]?[0-9]+)?");
 
     /**
      * Worksheet containing the published levelised annual cap values.
@@ -206,7 +202,8 @@ public class OfgemPriceCapWorkbookExtractor {
     }
 
     /**
-     * Returns find source column reference.
+     * Reads the optional positive, exact integer column reference.
+     * Rejects underlying numeric values hidden by display rounding.
      *
      * @param sheet input sheet
      * @return result of find source column reference
@@ -227,11 +224,19 @@ public class OfgemPriceCapWorkbookExtractor {
                     return null;
                 }
                 try {
-                    return Integer.valueOf(reference.replace(",", ""));
-                } catch (NumberFormatException exception) {
-                    throw new ImportException(
-                            "Invalid current Ofgem column reference: " + reference,
-                            exception);
+                    var displayed = DataValues.parseGroupedDecimal(reference);
+                    var index = DataValues.requireRange(displayed.intValueExact(), 1, Integer.MAX_VALUE,
+                            "sourceColumnReference");
+                    var numeric = sheet.numericValue(rowIndex, columnIndex + 1);
+                    if (numeric.isPresent() && numeric.get().compareTo(displayed) != 0) {
+                        throw new IllegalArgumentException("Numeric and displayed column references differ");
+                    }
+                    return index;
+                }
+                catch (IllegalArgumentException | ArithmeticException exception) {
+                    throw new ImportException("Invalid current Ofgem column reference at "
+                            + sheet.name() + "!" + sheet.cellAddress(rowIndex, columnIndex + 1)
+                            + ": " + exception.getMessage(), exception);
                 }
             }
         }
@@ -313,10 +318,7 @@ public class OfgemPriceCapWorkbookExtractor {
             normalised = normalised.substring(0, 1) + normalised.substring(2).trim();
         }
         try {
-            if (normalised.indexOf(',') >= 0 && !GROUPED_DECIMAL.matcher(normalised).matches()) {
-                throw new IllegalArgumentException("Invalid digit grouping");
-            }
-            return OfgemPriceCapLevel.validateAmount(new BigDecimal(normalised.replace(",", "")));
+            return OfgemPriceCapLevel.validateAmount(DataValues.parseGroupedDecimal(normalised));
         }
         catch (IllegalArgumentException exception) {
             throw new ImportException("Invalid Ofgem monetary value at " + OUTPUT_SHEET + "!" + address

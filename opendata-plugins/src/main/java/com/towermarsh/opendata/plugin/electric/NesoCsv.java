@@ -5,9 +5,9 @@
  */
 package com.towermarsh.opendata.plugin.electric;
 
+import com.towermarsh.opendata.foundation.DataValues;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.regex.Pattern;
 import com.towermarsh.opendata.parsing.DataRow;
 
 /**
@@ -17,10 +17,6 @@ import com.towermarsh.opendata.parsing.DataRow;
  * @version 4.6.0
  */
 public final class NesoCsv {
-
-    /** Valid comma-grouped decimal token with an optional exponent. */
-    private static final Pattern GROUPED_DECIMAL = Pattern.compile(
-            "[+-]?[0-9]{1,3}(?:,[0-9]{3})+(?:\\.[0-9]*)?(?:[eE][+-]?[0-9]+)?");
 
     /**
      * Creates a neso csv instance.
@@ -54,10 +50,7 @@ public final class NesoCsv {
      */
     private static BigDecimal parseDecimal(String value, long rowNumber, String... aliases) {
         try {
-            if (value.indexOf(',') >= 0 && !GROUPED_DECIMAL.matcher(value).matches()) {
-                throw new NumberFormatException("Invalid digit grouping");
-            }
-            return new BigDecimal(value.replace(",", ""));
+            return DataValues.parseGroupedDecimal(value);
         }
         catch (NumberFormatException exception) {
             throw new IllegalArgumentException("Invalid decimal at record " + rowNumber

@@ -15,6 +15,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.regex.Pattern;
 
 /**
  * Shared data conversion, normalisation and validation for configuration and
@@ -25,6 +26,10 @@ import java.util.function.Predicate;
  * @version 4.6.0
  */
 public final class DataValues {
+
+    /** UK thousands grouping with optional fractional digits and exponent. */
+    private static final Pattern GROUPED_DECIMAL = Pattern.compile(
+            "[+-]?[0-9]{1,3}(?:,[0-9]{3})++(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?");
 
     /**
      * Prevents instantiation.
@@ -151,6 +156,30 @@ public final class DataValues {
     }
 
     /**
+     * Parses exact decimal text with optional UK thousands separators.
+     * Unformatted input uses the BigDecimal grammar. Comma-grouped input
+     * requires groups of three digits and at least one fractional digit
+     * after a decimal point, if present. A sign and exponent are permitted.
+     * The caller owns whitespace, currency symbols and missing-value policy.
+     *
+     * @param value non-null decimal token, without surrounding whitespace
+     * @return original decimal value without binary conversion or rounding
+     * @throws NumberFormatException if the token or grouping is invalid
+     * @throws NullPointerException if the token is null
+     * @since 4.6.0
+     */
+    public static BigDecimal parseGroupedDecimal(String value) {
+        Objects.requireNonNull(value, "value");
+        if (value.indexOf(',') < 0) {
+            return new BigDecimal(value);
+        }
+        if (!GROUPED_DECIMAL.matcher(value).matches()) {
+            throw new NumberFormatException("Invalid digit grouping");
+        }
+        return new BigDecimal(value.replace(",", ""));
+    }
+
+    /**
      * Validates a SQL Server DECIMAL or NUMERIC precision and scale definition.
      *
      * @param precision total permitted digits, from 1 to 38
@@ -197,7 +226,8 @@ public final class DataValues {
 
 
     /**
-     * Requires a decimal number within an inclusive range.
+     * Requires a finite decimal number within an inclusive range.
+     * Infinite bounds are permitted; NaN bounds are invalid.
      *
      * @param value value to validate
      * @param minimum inclusive minimum
@@ -211,6 +241,9 @@ public final class DataValues {
             double maximum,
             String name) {
         requireFinite(value, name);
+        if (Double.isNaN(minimum) || Double.isNaN(maximum)) {
+            throw new IllegalArgumentException("range bounds must not be NaN");
+        }
         if (minimum > maximum) {
             throw new IllegalArgumentException("minimum must not exceed maximum");
         }
