@@ -179,4 +179,22 @@ class LoggingManagerScopedHandlerTest {
             capture.close();
         }
     }
+
+    /**
+     * Verifies JUL parameters and exception details survive contextual formatting.
+     *
+     * @since 4.6.0
+     */
+    @Test
+    void contextualFormatterPreservesParametersAndThrowable() {
+        var formatter = new ContextualLogFormatter();
+        var record = new LogRecord(Level.WARNING, "Plugin {0}: records={1}; it''s a warning");
+        record.setLoggerName("com.towermarsh.opendata.test.FormatterProbe");
+        record.setParameters(new Object[]{"electric-demand", "298,032"});
+        record.setThrown(new IllegalStateException("formatter probe failure"));
+
+        var message = formatter.format(record);
+        assertTrue(message.contains("FormatterProbe - Plugin electric-demand: records=298,032; it's a warning"));
+        assertTrue(message.contains("java.lang.IllegalStateException: formatter probe failure"));
+    }
 }

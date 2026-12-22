@@ -18,7 +18,6 @@ import java.util.Map;
  */
 public final class DataParserFactory {
 
-
     /**
      * Prevents instantiation of this utility class.
      */

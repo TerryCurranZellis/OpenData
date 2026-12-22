@@ -7,6 +7,8 @@ package com.towermarsh.opendata.core.plugin;
 
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Creates named, non-daemon worker threads for plugin execution.
@@ -18,8 +20,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class PluginThreadFactory implements ThreadFactory {
 
     /** Logger for worker thread failures. */
-    protected static final java.util.logging.Logger LOGGER =
-            java.util.logging.Logger.getLogger(PluginThreadFactory.class.getName());
+    protected static final Logger LOGGER =
+            Logger.getLogger(PluginThreadFactory.class.getName());
 
     private final AtomicInteger sequence = new AtomicInteger();
 
@@ -34,8 +36,8 @@ public class PluginThreadFactory implements ThreadFactory {
         var thread = new Thread(task, "opendata-plugin-" + sequence.incrementAndGet());
         thread.setDaemon(false);
         thread.setUncaughtExceptionHandler((worker, error)
-                -> LOGGER.log(java.util.logging.Level.SEVERE,
-                                "Uncaught exception in " + worker.getName(), error));
+                -> LOGGER.log(Level.SEVERE,
+                        "Uncaught exception in " + worker.getName(), error));
         return thread;
     }
 }

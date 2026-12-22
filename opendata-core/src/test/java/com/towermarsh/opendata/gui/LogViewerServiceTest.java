@@ -6,6 +6,7 @@
 package com.towermarsh.opendata.gui;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import java.util.logging.Level;
 
 import com.towermarsh.opendata.config.LoggingConfiguration;
 import com.towermarsh.opendata.core.logging.LoggingManager;
@@ -18,7 +19,7 @@ import org.junit.jupiter.api.io.TempDir;
  * Tests reading the active JUL file without closing the application's handlers.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 class LogViewerServiceTest {
 
@@ -45,7 +46,7 @@ class LogViewerServiceTest {
         LoggingManager.configure(
                 new LoggingConfiguration(temporaryDirectory, 1024 * 1024, 3, true),
                 false);
-        LoggingManager.getLogger().info("Batch 5 log viewer test message");
+        LoggingManager.getLogger().log(Level.INFO, "Batch 5 log viewer test message");
 
         var snapshot = new LogViewerService().load();
 

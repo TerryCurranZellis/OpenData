@@ -7,6 +7,7 @@ package com.towermarsh.opendata.database;
 
 import com.towermarsh.opendata.plugin.PluginRegistrar;
 import java.util.Objects;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -16,7 +17,7 @@ import java.util.logging.Logger;
  *
  * @author Terry Curran
  * @since 3.1.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public interface SqlResourcePluginRegistrar extends PluginRegistrar {
 
@@ -36,7 +37,8 @@ public interface SqlResourcePluginRegistrar extends PluginRegistrar {
         var id = Objects.requireNonNull(pluginId(), "pluginId");
         var resource = Objects.requireNonNull(scriptResource(), "scriptResource");
         Logger.getLogger(SqlResourcePluginRegistrar.class.getName())
-                .info(() -> "Creating database objects for plugin %s from %s".formatted(id, resource));
+                .log(Level.INFO, "Creating database objects for plugin {0} from {1}",
+                        new Object[]{id, resource});
         try {
             SqlScriptExecutor.executeResource(database, getClass().getClassLoader(), resource);
         } catch (DatabaseAccessException exception) {

@@ -38,11 +38,11 @@ import static org.mockito.Mockito.when;
  *
  * @author Terry Curran
  * @since 4.4.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 class JdbcPreparedUpsertTest {
 
-    private static final Logger LOG = Logger.getLogger(JdbcPreparedUpsertTest.class.getName());
+    private static final Logger LOGGER = Logger.getLogger(JdbcPreparedUpsertTest.class.getName());
 
     /**
      * Confirms a dry run does not obtain a database connection.
@@ -162,6 +162,6 @@ class JdbcPreparedUpsertTest {
                 Clock.systemUTC(), dryRun);
         return JdbcUpsertExecutor.executePrepared(List.of(1, 2), context, "update", "insert",
                 (statement, value) -> statement.setInt(1, value),
-                (statement, value) -> statement.setInt(1, value), LOG, "test");
+                (statement, value) -> statement.setInt(1, value), LOGGER, "test");
     }
 }
