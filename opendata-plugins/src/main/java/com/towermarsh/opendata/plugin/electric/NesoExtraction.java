@@ -23,13 +23,13 @@ import java.util.logging.Logger;
  * @param resources downloaded resources
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public record NesoExtraction(
         Path workingDirectory,
         List<NesoResource> resources) {
 
-    private static final Logger LOG = Logger.getLogger(NesoExtraction.class.getName());
+    private static final Logger LOGGER = Logger.getLogger(NesoExtraction.class.getName());
 
     /**
      * Validates the extraction.
@@ -60,7 +60,7 @@ public record NesoExtraction(
         try {
             FileOperations.deleteTree(workingDirectory);
         } catch (IOException | UncheckedIOException exception) {
-            LOG.log(Level.WARNING,
+            LOGGER.log(Level.WARNING,
                     "Unable to remove NESO working directory " + workingDirectory, exception);
         }
     }

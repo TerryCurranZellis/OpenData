@@ -19,11 +19,11 @@ import java.util.logging.Logger;
  * transaction. A dry run reports the records as skipped and writes nothing.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public class ElectricDemandLoad {
 
-    private static final Logger LOG = Logger.getLogger(ElectricDemandLoad.class.getName());
+    protected static final Logger LOGGER = Logger.getLogger(ElectricDemandLoad.class.getName());
     private static final String UPDATE
             = "UPDATE electricdemand.Demand SET "
             + "NationalDemandMW=?,TransmissionSystemDemandMW=?,EnglandWalesDemandMW=?,"
@@ -54,7 +54,7 @@ public class ElectricDemandLoad {
                     insert.setDate(1, Date.valueOf(record.settlementDate()));
                     insert.setInt(2, record.settlementPeriod());
                     JdbcUpsertExecutor.bindNullableDecimals(insert, 3, record.values());
-                }, LOG, "electric-demand");
+                }, LOGGER, "electric-demand");
     }
 
 }

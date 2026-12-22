@@ -20,11 +20,11 @@ import java.util.logging.Logger;
  * downloads them to a temporary working directory.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public class ElectricDemandExtract {
 
-    private static final Logger LOG = Logger.getLogger(ElectricDemandExtract.class.getName());
+    protected static final Logger LOGGER = Logger.getLogger(ElectricDemandExtract.class.getName());
 
     /**
      * Downloads the matching resources.
@@ -39,6 +39,6 @@ public class ElectricDemandExtract {
     public NesoExtraction extract(JsonParserService jsonParser, HttpTransport transport, NesoSettings settings)
             throws IOException, InterruptedException {
         return NesoResourceDownloader.download(jsonParser, transport, settings, "electric-demand",
-                name -> NesoCsv.includesYear(name, settings.startDate(), settings.endDate()), LOG);
+                name -> NesoCsv.includesYear(name, settings.startDate(), settings.endDate()), LOGGER);
     }
 }

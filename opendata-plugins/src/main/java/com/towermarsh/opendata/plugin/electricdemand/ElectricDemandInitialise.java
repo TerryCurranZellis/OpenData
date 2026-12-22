@@ -13,6 +13,7 @@ import com.towermarsh.opendata.plugin.electricdemand.extract.ElectricDemandExtra
 import com.towermarsh.opendata.plugin.electricdemand.load.ElectricDemandLoad;
 import com.towermarsh.opendata.plugin.electricdemand.transform.ElectricDemandTransform;
 import java.util.Objects;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -20,11 +21,11 @@ import java.util.logging.Logger;
  * finalise in order. Finalise always runs so working files are removed.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class ElectricDemandInitialise {
 
-    private static final Logger LOG = Logger.getLogger(ElectricDemandInitialise.class.getName());
+    private static final Logger LOGGER = Logger.getLogger(ElectricDemandInitialise.class.getName());
 
     private final NesoSettings settings;
     private final ElectricDemandExtract extractor;
@@ -72,7 +73,7 @@ public final class ElectricDemandInitialise {
      */
     public PluginMetrics execute(PluginExecutionContext context) throws Exception {
         Objects.requireNonNull(context, "context");
-        LOG.info(() -> "electric-demand initialise: starting pipeline (dryRun=%s, %s to %s)"
+        LOGGER.log(Level.INFO, () -> "electric-demand initialise: starting pipeline (dryRun=%s, %s to %s)"
                 .formatted(context.dryRun(), settings.startDate(), settings.endDate()));
         var extraction = NesoExtraction.empty();
         var metrics = PluginMetrics.ZERO;

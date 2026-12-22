@@ -34,11 +34,11 @@ import java.util.logging.Logger;
  * Handles CKAN's relative, HTTP and DataStore resource URL variants.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class NesoCkanClient {
 
-    private static final Logger LOG = Logger.getLogger(NesoCkanClient.class.getName());
+    private static final Logger LOGGER = Logger.getLogger(NesoCkanClient.class.getName());
 
     private final NesoSettings settings;
     private final JsonParserService jsonParser;
@@ -103,7 +103,7 @@ public final class NesoCkanClient {
             }
             var downloadUrl = resolveDownloadUrl(resource, name);
             if (downloadUrl == null) {
-                LOG.log(Level.WARNING,
+                LOGGER.log(Level.WARNING,
                         "Skipping NESO CSV resource without usable URL: {0}", name);
                 continue;
             }
@@ -147,7 +147,7 @@ public final class NesoCkanClient {
             parsed = URI.create(rawUrl);
         } catch (IllegalArgumentException exception) {
             if (datastoreUrl != null) {
-                LOG.log(Level.WARNING,
+                LOGGER.log(Level.WARNING,
                         "Invalid NESO URL for {0}; using HTTPS DataStore export instead",
                         name);
                 return datastoreUrl;
@@ -169,13 +169,13 @@ public final class NesoCkanClient {
             // Upgrade HTTP only for the same host as the HTTPS catalogue.
             candidate = URI.create("https:" + candidate.toString().substring(
                     candidate.getScheme().length() + 1));
-            LOG.log(Level.INFO, "Upgraded NESO resource URL to HTTPS: {0}", name);
+            LOGGER.log(Level.INFO, "Upgraded NESO resource URL to HTTPS: {0}", name);
         }
         if (!"https".equalsIgnoreCase(candidate.getScheme())
                 || candidate.getHost() == null
                 || candidate.getRawUserInfo() != null) {
             if (datastoreUrl != null) {
-                LOG.log(Level.WARNING,
+                LOGGER.log(Level.WARNING,
                         "Non-HTTPS NESO URL for {0}; using HTTPS DataStore export instead",
                         name);
                 return datastoreUrl;
@@ -218,7 +218,7 @@ public final class NesoCkanClient {
         if (!"https".equalsIgnoreCase(uri.getScheme())) {
             throw new IOException("Refusing non-HTTPS NESO download URL: " + uri);
         }
-        LOG.log(Level.INFO, "Downloading {0} from NESO", resource.name());
+        LOGGER.log(Level.INFO, "Downloading {0} from NESO", resource.name());
         var target = directory.resolve("resource-%03d.csv".formatted(index));
         var result = transport.download(request(uri), transportOptions, target, true, 0);
         return resource.withFile(result.localFile());
