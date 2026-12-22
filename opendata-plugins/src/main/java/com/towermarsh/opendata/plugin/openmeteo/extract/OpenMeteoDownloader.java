@@ -19,13 +19,14 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.Objects;
 import java.util.Map;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
  * Downloads raw JSON from the Open-Meteo archive API.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class OpenMeteoDownloader {
 
@@ -93,7 +94,7 @@ public final class OpenMeteoDownloader {
 
         var request = buildRequest(startDate, endDate);
 
-        LOGGER.info(() -> "Downloading Open-Meteo history for %s from %s to %s"
+        LOGGER.log(Level.INFO, () -> "Downloading Open-Meteo history for %s from %s to %s"
                 .formatted(configuration.locationName(), DateTimeParsers.formatDate(startDate),
                         DateTimeParsers.formatDate(endDate)));
         HttpResponse<String> response;

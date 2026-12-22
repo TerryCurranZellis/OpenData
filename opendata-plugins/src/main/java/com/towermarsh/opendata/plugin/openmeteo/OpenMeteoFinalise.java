@@ -12,11 +12,11 @@ import java.util.logging.Logger;
  * Performs Open-Meteo cleanup and final phase reporting.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 public class OpenMeteoFinalise {
 
-    private static final Logger LOGGER = Logger.getLogger(OpenMeteoFinalise.class.getName());
+    protected static final Logger LOGGER = Logger.getLogger(OpenMeteoFinalise.class.getName());
 
     /**
      *

@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.util.Objects;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -23,7 +24,7 @@ import java.util.logging.Logger;
  *
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class OfgemWorkbookDownloader {
 
@@ -50,7 +51,7 @@ public final class OfgemWorkbookDownloader {
         var endpoint = configuration.publicationEndpoint();
         var discovery = endpoint.linkDiscovery().orElseThrow(()
                 -> new IllegalArgumentException("Ofgem publication endpoint requires link discovery"));
-        LOGGER.info(() -> "Discovering current Ofgem price-cap workbook from " + endpoint.uri());
+        LOGGER.log(Level.INFO, () -> "Discovering current Ofgem price-cap workbook from " + endpoint.uri());
         return htmlDiscovery.download(
                 endpoint.uri(),
                 configuration.downloadPath(),
@@ -83,6 +84,6 @@ public final class OfgemWorkbookDownloader {
         }
         Files.createDirectories(archiveParent);
         Files.copy(downloadedFile, archive, StandardCopyOption.REPLACE_EXISTING);
-        LOGGER.info(() -> "Archived Ofgem workbook to " + archive.toAbsolutePath());
+        LOGGER.log(Level.INFO, () -> "Archived Ofgem workbook to " + archive.toAbsolutePath());
     }
 }

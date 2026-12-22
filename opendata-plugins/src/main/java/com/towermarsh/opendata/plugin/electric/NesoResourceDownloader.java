@@ -12,6 +12,7 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Objects;
 import java.util.function.Predicate;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -20,7 +21,7 @@ import java.util.logging.Logger;
  *
  * @author Terry Curran
  * @since 4.4.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class NesoResourceDownloader {
 
@@ -69,7 +70,7 @@ public final class NesoResourceDownloader {
             new NesoExtraction(directory, downloaded).cleanUp();
             throw exception;
         }
-        logger.info(() -> pluginId + " extract: downloaded %d resource(s)".formatted(downloaded.size()));
+        logger.log(Level.INFO, () -> pluginId + " extract: downloaded %d resource(s)".formatted(downloaded.size()));
         return new NesoExtraction(directory, downloaded);
     }
 }

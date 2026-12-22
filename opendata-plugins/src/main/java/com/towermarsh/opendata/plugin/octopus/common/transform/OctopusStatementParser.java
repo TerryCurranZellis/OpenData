@@ -53,7 +53,7 @@ import java.util.regex.Pattern;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.5.1
+ * @version 4.6.0
  *
  */
 public final class OctopusStatementParser {
@@ -147,7 +147,7 @@ public final class OctopusStatementParser {
                     Pattern.CASE_INSENSITIVE);
 
     // ── Instance state ───────────────────────────────────────────────────────
-    private static final Logger logger = Logger.getLogger(OctopusStatementParser.class.getName());
+    private static final Logger LOGGER = Logger.getLogger(OctopusStatementParser.class.getName());
     private final Path inputDirectory;
     private final PdfTextExtractorService pdfTextExtractor;
 
@@ -185,7 +185,7 @@ public final class OctopusStatementParser {
             throws IOException {
         var rawText = pdfTextExtractor.extract(pdfPath);
         if (rawText.isBlank()) {
-            logger.log(Level.INFO, "  Skipping empty file: {0}", pdfPath.getFileName());
+            LOGGER.log(Level.INFO, "  Skipping empty file: {0}", pdfPath.getFileName());
             return List.of();
         }
         var fullText = toJoinedText(rawText);
@@ -194,14 +194,14 @@ public final class OctopusStatementParser {
         var period = getBillPeriod(fullText);
         var billDate = !period[1].isEmpty() ? period[1] : period[0];
 
-        logger.log(Level.INFO, "  Parsing {0}  bill period {1} to {2}",
+        LOGGER.log(Level.INFO, "  Parsing {0}  bill period {1} to {2}",
                 new Object[]{pdfPath.getFileName(), period[0], period[1]});
 
         List<ElectricityRecord> records = new ArrayList<>();
         for (var section : getElectricitySections(fullText)) {
             records.add(newElectricityRecord(section, billDate, period[0], period[1]));
         }
-        logger.log(Level.INFO, "  Found {0} electricity section(s) in {1}",
+        LOGGER.log(Level.INFO, "  Found {0} electricity section(s) in {1}",
                 new Object[]{records.size(), pdfPath.getFileName()});
         return records;
     }
@@ -228,7 +228,7 @@ public final class OctopusStatementParser {
             throws IOException {
         var rawText = pdfTextExtractor.extract(pdfPath);
         if (rawText.isBlank()) {
-            logger.log(Level.INFO, "  Skipping empty file: {0}", pdfPath.getFileName());
+            LOGGER.log(Level.INFO, "  Skipping empty file: {0}", pdfPath.getFileName());
             return List.of();
         }
         var fullText = toJoinedText(rawText);
@@ -236,14 +236,14 @@ public final class OctopusStatementParser {
         var period = getBillPeriod(fullText);
         var billDate = !period[1].isEmpty() ? period[1] : period[0];
 
-        logger.log(Level.INFO, "  Parsing gas from {0}  bill period {1} to {2}",
+        LOGGER.log(Level.INFO, "  Parsing gas from {0}  bill period {1} to {2}",
                 new Object[]{pdfPath.getFileName(), period[0], period[1]});
 
         List<GasRecord> records = new ArrayList<>();
         for (var section : getGasSections(fullText)) {
             records.add(newGasRecord(section, billDate, period[0], period[1]));
         }
-        logger.log(Level.INFO, "  Found {0} gas section(s) in {1}",
+        LOGGER.log(Level.INFO, "  Found {0} gas section(s) in {1}",
                 new Object[]{records.size(), pdfPath.getFileName()});
         return records;
     }
@@ -265,7 +265,7 @@ public final class OctopusStatementParser {
         Objects.requireNonNull(sourceName, "sourceName");
         Objects.requireNonNull(statementDate, "statementDate");
         if (rawText.isBlank()) {
-            logger.log(Level.INFO, "  Skipping empty file: {0}", sourceName);
+            LOGGER.log(Level.INFO, "  Skipping empty file: {0}", sourceName);
             return new OctopusParseResult(List.of(), List.of(), List.of());
         }
         String fullText = toJoinedText(rawText);
@@ -279,7 +279,7 @@ public final class OctopusStatementParser {
         for (String section : getGasSections(fullText)) {
             gas.add(newGasRecord(section, billDate, period[0], period[1]));
         }
-        logger.log(Level.INFO, "  {0} [electricity: {1}, gas: {2}]",
+        LOGGER.log(Level.INFO, "  {0} [electricity: {1}, gas: {2}]",
                 new Object[]{sourceName, electricity.size(), gas.size()});
         return new OctopusParseResult(electricity, gas, List.of());
     }
@@ -297,14 +297,14 @@ public final class OctopusStatementParser {
         Objects.requireNonNull(pdfPath, "pdfPath");
         var rawText = pdfTextExtractor.extract(pdfPath);
         if (rawText.isBlank()) {
-            logger.log(Level.INFO, "  Skipping empty file: {0}", pdfPath.getFileName());
+            LOGGER.log(Level.INFO, "  Skipping empty file: {0}", pdfPath.getFileName());
             return new OctopusParseResult(List.of(), List.of(), List.of());
         }
         var fullText = toJoinedText(rawText);
         var period = getBillPeriod(fullText);
         var billDate = !period[1].isEmpty() ? period[1] : period[0];
 
-        logger.log(Level.INFO, "  Parsing {0}  bill period {1} to {2}",
+        LOGGER.log(Level.INFO, "  Parsing {0}  bill period {1} to {2}",
                 new Object[]{pdfPath.getFileName(), period[0], period[1]});
 
         List<ElectricityRecord> elecRecords = new ArrayList<>();
@@ -317,7 +317,7 @@ public final class OctopusStatementParser {
             gasRecords.add(newGasRecord(section, billDate, period[0], period[1]));
         }
 
-        logger.log(Level.INFO, "  {0}  [elec: {1}, gas: {2}]",
+        LOGGER.log(Level.INFO, "  {0}  [elec: {1}, gas: {2}]",
                 new Object[]{pdfPath.getFileName(), elecRecords.size(), gasRecords.size()});
         return new OctopusParseResult(elecRecords, gasRecords, List.of());
     }
@@ -342,7 +342,7 @@ public final class OctopusStatementParser {
             var billDate = entry.billDate();
             var fullText = toJoinedText(pdfTextExtractor.extract(entry.path()));
             if (fullText.isBlank()) {
-                logger.log(Level.INFO, "  Skipping empty file: {0}", entry.path().getFileName());
+                LOGGER.log(Level.INFO, "  Skipping empty file: {0}", entry.path().getFileName());
                 continue;
             }
             var period = getBillPeriod(fullText);
@@ -393,7 +393,7 @@ public final class OctopusStatementParser {
             var billDate = entry.billDate();
             var fullText = toJoinedText(pdfTextExtractor.extract(entry.path()));
             if (fullText.isBlank()) {
-                logger.log(Level.INFO, "  Skipping empty file: {0}", entry.path().getFileName());
+                LOGGER.log(Level.INFO, "  Skipping empty file: {0}", entry.path().getFileName());
                 continue;
             }
             var period = getBillPeriod(fullText);
@@ -407,7 +407,7 @@ public final class OctopusStatementParser {
                 gasRecords.add(newGasRecord(section, billDate, period[0], period[1]));
             });
 
-            logger.log(Level.INFO, "  {0}  bill period {1} to {2}  [elec: {3}, gas: {4}]",
+            LOGGER.log(Level.INFO, "  {0}  bill period {1} to {2}  [elec: {3}, gas: {4}]",
                     new Object[]{
                         entry.path().getFileName(),
                         period[0].isEmpty() ? "?" : period[0],
@@ -531,7 +531,7 @@ public final class OctopusStatementParser {
             return DateTimeParsers.formatDate(
                     DateTimeParsers.parseDate(clean, BILL_DATE_FORMATTERS));
         } catch (DateTimeParseException exception) {
-            logger.log(Level.WARNING, "  Could not parse date string: ''{0}''", dateStr);
+            LOGGER.log(Level.WARNING, "  Could not parse date string: ''{0}''", dateStr);
             return "";
         }
     }
