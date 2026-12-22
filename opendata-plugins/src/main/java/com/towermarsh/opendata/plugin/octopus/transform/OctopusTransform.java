@@ -4,6 +4,7 @@
  */
 package com.towermarsh.opendata.plugin.octopus.transform;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.plugin.octopus.common.extract.ExtractedOctopusStatement;
 import com.towermarsh.opendata.plugin.octopus.common.transform.OctopusParseResult;
 import com.towermarsh.opendata.plugin.octopus.common.transform.OctopusStatementParser;
@@ -39,8 +40,8 @@ public class OctopusTransform {
             electricity.addAll(result.electricityRecords());
             gas.addAll(result.gasRecords());
         }
-        LOGGER.log(Level.INFO, () -> "Octopus transform: %d file(s), %d electricity record(s), %d gas record(s)"
-                .formatted(statements.size(), electricity.size(), gas.size()));
+        LOGGER.log(Level.INFO, () -> "Octopus transform: %s file(s), %s electricity record(s), %s gas record(s)"
+                .formatted(formatInteger(statements.size()), formatInteger(electricity.size()), formatInteger(gas.size())));
         return new OctopusParseResult(electricity, gas, statements);
     }
 }

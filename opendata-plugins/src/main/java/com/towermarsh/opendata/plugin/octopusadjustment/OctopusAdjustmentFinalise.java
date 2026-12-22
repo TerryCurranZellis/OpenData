@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.octopusadjustment;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.plugin.PluginMetrics;
 import com.towermarsh.opendata.plugin.octopusadjustment.extract.ExtractedOctopusAdjustment;
 import com.towermarsh.opendata.plugin.octopusadjustment.transform.OctopusAdjustmentParseResult;
@@ -54,14 +55,14 @@ public class OctopusAdjustmentFinalise {
         Objects.requireNonNull(parseResult, "parseResult");
         Objects.requireNonNull(metrics, "metrics");
 
-        LOGGER.log(Level.INFO, () -> "Octopus adjustment finalise: files=%d, electricity=%d, gas=%d, inserted=%d, updated=%d, skipped=%d"
+        LOGGER.log(Level.INFO, () -> "Octopus adjustment finalise: files=%s, electricity=%s, gas=%s, inserted=%s, updated=%s, skipped=%s"
                 .formatted(
-                        sources.size(),
-                        parseResult.electricityRecords().size(),
-                        parseResult.gasRecords().size(),
-                        metrics.inserted(),
-                        metrics.updated(),
-                        metrics.skipped()));
+                        formatInteger(sources.size()),
+                        formatInteger(parseResult.electricityRecords().size()),
+                        formatInteger(parseResult.gasRecords().size()),
+                        formatInteger(metrics.inserted()),
+                        formatInteger(metrics.updated()),
+                        formatInteger(metrics.skipped())));
 
         if (dryRun || !completed || sources.isEmpty()) {
             return;

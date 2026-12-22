@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.octopusadjustment.transform;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.plugin.octopus.common.transform.OctopusStatementParser;
 import com.towermarsh.opendata.parsing.PdfTextExtractorService;
 import com.towermarsh.opendata.plugin.octopus.common.transform.model.ElectricityRecord;
@@ -57,8 +58,8 @@ public class OctopusAdjustmentTransform {
             gas.addAll(parsed.gasRecords());
         }
 
-        LOGGER.log(Level.INFO, () -> "Octopus adjustment transform: files=%d, electricity=%d, gas=%d"
-                .formatted(sources.size(), electricity.size(), gas.size()));
+        LOGGER.log(Level.INFO, () -> "Octopus adjustment transform: files=%s, electricity=%s, gas=%s"
+                .formatted(formatInteger(sources.size()), formatInteger(electricity.size()), formatInteger(gas.size())));
         return new OctopusAdjustmentParseResult(electricity, gas, sources);
     }
 }

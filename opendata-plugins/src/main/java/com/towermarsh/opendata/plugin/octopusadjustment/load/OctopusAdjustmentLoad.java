@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.octopusadjustment.load;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
 import com.towermarsh.opendata.plugin.octopusadjustment.OctopusAdjustmentConfiguration;
@@ -42,8 +43,8 @@ public class OctopusAdjustmentLoad {
         Objects.requireNonNull(context, "context");
 
         if (context.dryRun()) {
-            LOGGER.log(Level.INFO, () -> "Octopus adjustment load (dry run): files=%d, records=%d"
-                    .formatted(result.sources().size(), result.totalRecords()));
+            LOGGER.log(Level.INFO, () -> "Octopus adjustment load (dry run): files=%s, records=%s"
+                    .formatted(formatInteger(result.sources().size()), formatInteger(result.totalRecords())));
             return new PluginMetrics(
                     result.totalRecords(),
                     0,
