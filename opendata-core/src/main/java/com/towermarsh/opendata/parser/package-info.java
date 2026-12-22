@@ -10,7 +10,7 @@
  * <ul>
  * <li>{@link CsvDataParser} &mdash; Apache Commons CSV implementation of {@link DataParser} using both typed service and map-based contracts.</li>
  * <li>{@link DataParserFactory} &mdash; Creates the framework parser appropriate to a downloaded file.</li>
- * <li>{@link ExcelDataParser} &mdash; Parser for Excel `.xls` and `.xlsx` workbooks.</li>
+ * <li>{@link ExcelDataParser} &mdash; Excel workbook parser with formatted text and unformatted numeric access.</li>
  * <li>{@link JsonDataParser} &mdash; Parser for JSON datasets.</li>
  * <li>{@link PdfBoxTextExtractor} &mdash; Generic PDF text extraction.</li>
  * </ul>
@@ -32,6 +32,6 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 package com.towermarsh.opendata.parser;

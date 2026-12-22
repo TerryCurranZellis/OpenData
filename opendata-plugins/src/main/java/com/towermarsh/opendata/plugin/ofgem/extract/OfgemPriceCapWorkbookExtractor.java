@@ -96,7 +96,7 @@ public class OfgemPriceCapWorkbookExtractor {
             if (levels.isEmpty()) {
                 throw new ImportException("No Ofgem price-cap levels were extracted");
             }
-            LOGGER.log(Level.INFO, "Ofgem workbook: {0} numeric/display differences or hidden numeric cells;"
+            LOGGER.log(Level.INFO, "Ofgem workbook: {0} detected numeric/display differences or hidden numeric cells;"
                     + " published display values retained", formatInteger(differences));
             return new OfgemPriceCapWorkbookData(period, levels);
         });
@@ -296,12 +296,12 @@ public class OfgemPriceCapWorkbookExtractor {
     }
 
     /**
-     * Parses or formats amount.
+     * Parses a published display amount without silently rounding or removing invalid grouping.
      *
-     * @param formatted input formatted
+     * @param formatted formatted workbook cell text
      * @param address source cell address
-     * @return result of parse amount
-     * @throws ImportException if parse amount fails
+     * @return exact non-negative GBP amount at SQL scale six
+     * @throws ImportException if the amount is malformed, negative or inexact
      */
     private static BigDecimal parseAmount(String formatted, String address)
             throws ImportException {

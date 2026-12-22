@@ -8,7 +8,7 @@
  *
  * <h2>Classes</h2>
  * <ul>
- * <li>{@link OfgemPriceCapWorkbookExtractor} &mdash; Extracts the levelised annual default-tariff-cap values from Ofgem Annex 9.</li>
+ * <li>{@link OfgemPriceCapWorkbookExtractor} &mdash; Validates displayed Annex 9 amounts, with numeric comparison diagnostics.</li>
  * <li>{@link OfgemWorkbookDownloader} &mdash; Ofgem-specific discovery, download, and optional source-file archiving.</li>
  * </ul>
  *
@@ -18,6 +18,6 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 package com.towermarsh.opendata.plugin.ofgem.extract;
