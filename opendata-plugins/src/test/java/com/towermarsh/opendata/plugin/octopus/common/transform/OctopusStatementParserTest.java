@@ -109,6 +109,18 @@ class OctopusStatementParserTest {
         assertEquals(new BigDecimal("-1234.567891"), record.totalCostGbp());
     }
 
+    /** Verifies section extraction retains a complete amount after long whitespace. */
+    @Test
+    void extractsEntireChargeToken() {
+        var text = electricitySection().replace("Total Electricity Charges -£1,234.567891",
+                "Total Electricity Charges" + " ".repeat(35) + "-£1,234.567891");
+        var sections = OctopusStatementParser.getElectricitySections(text);
+        assertEquals(1, sections.size());
+        var record = OctopusStatementParser.newElectricityRecord(sections.get(0),
+                "2022-01-05", "2021-12-07", "2022-01-05");
+        assertEquals(new BigDecimal("-1234.567891"), record.totalCostGbp());
+    }
+
     /** Verifies required values with excessive scale or invalid grouping fail. */
     @Test
     void rejectsInexactAndMalformedAmounts() {

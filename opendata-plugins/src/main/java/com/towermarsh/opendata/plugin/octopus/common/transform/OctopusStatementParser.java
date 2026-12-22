@@ -130,14 +130,20 @@ public final class OctopusStatementParser {
             = Pattern.compile("Consumption\\s+(-?[\\d.,]+)\\s+Units\\s+\\(m3\\)");
 
     private static final Pattern SC_FULL
-            = Pattern.compile("Standing Charge\\s+\\d+\\s+days\\s+@\\s+([\\d.,]+)p/day\\s+(-?)\u00A3(-?[\\d.,]+)");
+            = Pattern.compile("Standing Charge\\s+\\d+\\s+days\\s+@\\s+([\\d.,]+)p/day\\s+(-?)\u00A3(-?[\\d.,]+)(?=\\s|$)");
     private static final Pattern SC_RATE_ONLY
             = Pattern.compile("Standing Charge\\s+([\\d.,]+)p/day");
 
+    /** Full signed monetary token following a charge label. */
+    private static final String CHARGE_AMOUNT = "\\s+(-?)\u00A3(-?[\\d.,]+)(?=\\s|$)";
+
+    /** Captures the entire total rather than a fixed-length text tail. */
+    private static final Pattern TOTAL_AMOUNT_TAIL = Pattern.compile(CHARGE_AMOUNT);
+
     private static final Pattern TOTAL_ELEC
-            = Pattern.compile("Total Electricity Charges\\s+(-?)\u00A3(-?[\\d.,]+)");
+            = Pattern.compile("Total Electricity Charges" + CHARGE_AMOUNT);
     private static final Pattern TOTAL_GAS
-            = Pattern.compile("Total Gas Charges\\s+(-?)\u00A3(-?[\\d.,]+)");
+            = Pattern.compile("Total Gas Charges" + CHARGE_AMOUNT);
 
     /** Valid UK comma-grouped decimal token. */
     private static final Pattern GROUPED_DECIMAL
@@ -736,8 +742,7 @@ public final class OctopusStatementParser {
      * @param fullText the full bill text
      * @param start pattern that marks the beginning of each section
      * @param end pattern that marks the end of each section
-     * @return list of section strings (each includes a 30-character tail past
-     * the end marker to capture the total charge amount)
+     * @return list of sections including the full total charge token, if present
      */
     private static List<String> extractSections(
             String fullText, Pattern start, Pattern end) {
@@ -749,8 +754,11 @@ public final class OctopusStatementParser {
             var endM = end.matcher(remainder);
             if (endM.find()) {
                 var sectionEnd = startPos + endM.start() + endM.group().length();
-                var extraLen = Math.min(30, fullText.length() - sectionEnd);
-                sections.add(fullText.substring(startPos, sectionEnd + extraLen));
+                var total = TOTAL_AMOUNT_TAIL.matcher(fullText).region(sectionEnd, fullText.length());
+                if (total.lookingAt()) {
+                    sectionEnd = total.end();
+                }
+                sections.add(fullText.substring(startPos, sectionEnd));
             }
         }
         return sections;
