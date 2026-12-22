@@ -11,7 +11,8 @@
  * <li>{@link NesoCkanClient} &mdash; Discovers and downloads CKAN CSV resources.</li>
  * <li>{@link NesoResourceReader} &mdash; Generic CSV observation filtering by date.</li>
  * <li>{@link NesoResourceDownloader} &mdash; Shared catalogue discovery and download.</li>
- * <li>{@link NesoCsv} &mdash; Common CSV parsing and date handling.</li>
+ * <li>{@link NesoCsv} &mdash; Common CSV parsing and exact decimal conversion.</li>
+ * <li>{@link NesoMeasures} &mdash; Shared SQL decimal precision and scale validation.</li>
  * </ul>
  *
  * <h2>Records</h2>
@@ -23,6 +24,6 @@
  *
  * @author Terry Curran
  * @since 3.1.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 package com.towermarsh.opendata.plugin.electric;

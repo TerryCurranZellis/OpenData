@@ -49,10 +49,11 @@ public class ElectricDemandTransform {
     }
 
     /**
-     * Parse.
+     * Parses an observation with exact decimal measures.
      *
      * @param row input row
-     * @return result of parse
+     * @return validated observation with nullable exact measures
+     * @throws IllegalArgumentException if a source value is malformed or exceeds SQL precision or scale
      */
     static DemandRecord parse(DataRow row) {
         var date = DateTimeParsers.parseDate(row.field("SETTLEMENT_DATE", "Settlement Date"));

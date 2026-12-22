@@ -5,6 +5,8 @@
  */
 package com.towermarsh.opendata.plugin.electricsupply.load;
 
+import static com.towermarsh.opendata.plugin.electric.NesoMeasures.PRECISION;
+import static com.towermarsh.opendata.plugin.electric.NesoMeasures.SCALE;
 import com.towermarsh.opendata.database.JdbcUpsertExecutor;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
@@ -37,7 +39,7 @@ public class ElectricSupplyLoad {
             + "GenerationMW,CarbonIntensity) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
 
     /**
-     * Persists the records.
+     * Persists the records using exact decimal JDBC parameters.
      *
      * @param records parsed records
      * @param context execution context
@@ -48,11 +50,11 @@ public class ElectricSupplyLoad {
             throws SQLException {
         return JdbcUpsertExecutor.executePrepared(records, context, UPDATE, INSERT,
                 (update, record) -> {
-                    JdbcUpsertExecutor.bindNullableDecimals(update, 1, record.values());
+                    JdbcUpsertExecutor.bindNullableExactDecimals(update, 1, record.values(), PRECISION, SCALE);
                     update.setTimestamp(14, Timestamp.from(record.dateTimeUtc()));
                 }, (insert, record) -> {
                     insert.setTimestamp(1, Timestamp.from(record.dateTimeUtc()));
-                    JdbcUpsertExecutor.bindNullableDecimals(insert, 2, record.values());
+                    JdbcUpsertExecutor.bindNullableExactDecimals(insert, 2, record.values(), PRECISION, SCALE);
                 }, LOGGER, "electric-supply");
     }
 

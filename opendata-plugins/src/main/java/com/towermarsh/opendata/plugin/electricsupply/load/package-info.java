@@ -8,11 +8,11 @@
  *
  * <h2>Classes</h2>
  * <ul>
- * <li>{@link ElectricSupplyLoad} &mdash; Writes transformed generation-mix observations.</li>
+ * <li>{@link ElectricSupplyLoad} &mdash; Writes transformed generation-mix observations using exact JDBC decimal bindings.</li>
  * </ul>
  *
  * @author Terry Curran
  * @since 3.1.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 package com.towermarsh.opendata.plugin.electricsupply.load;
