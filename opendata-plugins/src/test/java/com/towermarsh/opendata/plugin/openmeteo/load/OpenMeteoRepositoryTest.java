@@ -21,6 +21,7 @@ import com.towermarsh.opendata.database.DatabaseAccessException;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.plugin.openmeteo.OpenMeteoConfiguration;
 import com.towermarsh.opendata.plugin.openmeteo.transform.DailyWeatherRecord;
+import java.math.BigDecimal;
 import java.net.URI;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -40,7 +41,7 @@ import org.junit.jupiter.api.Test;
  * Tests Open-Meteo integration with the shared JDBC transaction and batch helpers.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  * @since 2.0.0
  */
 class OpenMeteoRepositoryTest {
@@ -87,6 +88,15 @@ class OpenMeteoRepositoryTest {
         verify(fixture.connection, times(2)).commit();
         verify(fixture.connection).setAutoCommit(true);
         verify(fixture.connection, never()).rollback();
+        verify(fixture.updateLocationStatement).setBigDecimal(2, new BigDecimal("51.674304"));
+        verify(fixture.updateLocationStatement).setBigDecimal(3, new BigDecimal("-0.785602"));
+        verify(fixture.stageStatement).setBigDecimal(2, new BigDecimal("10.00"));
+        verify(fixture.stageStatement).setBigDecimal(3, new BigDecimal("20.00"));
+        verify(fixture.stageStatement).setBigDecimal(4, new BigDecimal("15.00"));
+        verify(fixture.stageStatement).setInt(7, 960);
+        verify(fixture.stageStatement).setInt(8, 1);
+        verify(fixture.stageStatement, never()).setDouble(
+                org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyDouble());
         verify(fixture.stageStatement).addBatch();
         verify(fixture.stageStatement).executeBatch();
         verify(fixture.sqlStatement).execute("SET XACT_ABORT OFF");
@@ -149,8 +159,8 @@ class OpenMeteoRepositoryTest {
                 URI.create("https://archive-api.open-meteo.com/v1/archive"),
                 "home",
                 "Home",
-                51.674304,
-                -0.785602,
+                new BigDecimal("51.674304"),
+                new BigDecimal("-0.785602"),
                 ZoneId.of("Europe/London"),
                 Duration.ofSeconds(30),
                 Duration.ofSeconds(60),
@@ -175,11 +185,11 @@ class OpenMeteoRepositoryTest {
         return new DailyWeatherRecord(
                 LocalDate.of(2026, 7, day),
                 "Home",
-                51.674304,
-                -0.785602,
-                10.0,
-                20.0,
-                15.0,
+                new BigDecimal("51.674304"),
+                new BigDecimal("-0.785602"),
+                new BigDecimal("10.0"),
+                new BigDecimal("20.0"),
+                new BigDecimal("15.0"),
                 LocalTime.of(5, 0),
                 LocalTime.of(21, 0),
                 960,

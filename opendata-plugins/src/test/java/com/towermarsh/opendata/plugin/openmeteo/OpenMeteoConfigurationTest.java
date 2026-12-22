@@ -17,6 +17,7 @@ import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.config.model.PluginEndpointDefinition;
 import com.towermarsh.opendata.config.model.PluginPropertyDefinition;
 import com.towermarsh.opendata.config.model.PluginPropertyType;
+import java.math.BigDecimal;
 import java.net.URI;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -28,7 +29,7 @@ import org.junit.jupiter.api.Test;
  * Tests the Open-Meteo migration to shared typed validation.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  * @since 2.0.0
  */
 class OpenMeteoConfigurationTest {
@@ -60,8 +61,8 @@ class OpenMeteoConfigurationTest {
 
         assertEquals("home-station", configuration.locationKey());
         assertEquals("Home Station", configuration.locationName());
-        assertEquals(51.674304, configuration.latitude(), 0.000001);
-        assertEquals(-0.785602, configuration.longitude(), 0.000001);
+        assertEquals(new BigDecimal("51.674304"), configuration.latitude());
+        assertEquals(new BigDecimal("-0.785602"), configuration.longitude());
         assertEquals(ZoneId.of("Europe/London"), configuration.timezone());
         assertEquals(Duration.ofSeconds(45), configuration.connectTimeout());
         assertEquals(Duration.ofSeconds(90), configuration.requestTimeout());
@@ -179,8 +180,8 @@ class OpenMeteoConfigurationTest {
                 URI.create("https://archive-api.open-meteo.com/v1/archive"),
                 locationKey,
                 "Home",
-                51.674304,
-                -0.785602,
+                new BigDecimal("51.674304"),
+                new BigDecimal("-0.785602"),
                 ZoneId.of("Europe/London"),
                 Duration.ofSeconds(30),
                 Duration.ofSeconds(60),
