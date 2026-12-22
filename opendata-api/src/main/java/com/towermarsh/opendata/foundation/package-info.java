@@ -21,7 +21,8 @@
  * &mdash; normalises web discovery text, terms and extensions.</li>
  * <li>{@link DurationConstants} &mdash; immutable, reusable fixed elapsed intervals.</li>
  * <li>{@link com.towermarsh.opendata.foundation.DurationFormatter}
- * &mdash; formats elapsed execution durations.</li>
+ * &mdash; formats elapsed execution durations using legacy and predefined presentations.</li>
+ * <li>{@link DurationFormat} &mdash; predefined duration presentation formats.</li>
  * <li>{@link com.towermarsh.opendata.foundation.ExceptionMessages}
  * &mdash; obtains stable exception cause messages.</li>
  * <li>{@link HttpRequests} &mdash; Shared HTTP GET retries and safe network diagnostics.</li>
