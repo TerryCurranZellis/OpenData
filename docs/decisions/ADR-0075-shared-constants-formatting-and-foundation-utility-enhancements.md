@@ -66,7 +66,7 @@ Implemented in `ae35801f009187b4027777611d11e4598d4f5a28`: the JDK-only API `Dur
 
 The source search covered Duration factory calls for seconds, minutes, milliseconds, hours, days and nanoseconds in the indexed Java source. Dynamic configuration conversions, legacy timeout keys, numeric configuration defaults, provider override semantics, retry bounds and jitter logic were deliberately preserved. Test literals remain independent expected values. No unused candidate constants or new dependencies were introduced. Foundation package Javadoc and module-owned DurationConstantsTest were added/updated. All changed Java files have version 4.6.0; existing since tags are retained.
 
-Static diff review confirms the six production consumer changes preserve their previous fixed values. Maven reactor verification, Checkstyle, SpotBugs, Javadoc generation and runtime acceptance are not executed in this environment (JDK 21, no Maven; project compiler release 24). Section 2.1 source implementation is complete for owner review; local validation remains open before advancing to section 2.2. No database or configuration changes.
+Static diff review confirms the six production consumer changes preserve their previous fixed values. Maven reactor verification, Checkstyle, SpotBugs, Javadoc generation and runtime acceptance are not executed in this environment (JDK 21, no Maven; project compiler release 24). Section 2.1 source implementation was completed for owner review. On 22 December 2026 the owner reported fixing Checkstyle long lines (commit `a753d1afddb0bf1b411fcb4f8f70a2f8ddfbd4fa`), confirmed the changes looked good and authorised progression to section 2.2. The corrections are retained. No database or configuration changes.
 
 ### 2.2 Duration formatting
 
@@ -89,6 +89,23 @@ Evaluate a `DurationFormat` enum of predefined formats and an overload such as `
 Use native ISO-8601 methods for machine-readable configuration; display formats must not silently replace persisted formats. Specify total versus component units, zero padding, truncation or rounding, negative durations, null behaviour, overflow, locale, pluralisation and fractional precision before implementing the new public API. Human-readable examples above are illustrative; final display conventions require review. Preserve existing logging and display behaviour unless a change is specifically approved.
 
 Evaluate a pattern-based API inspired by `DateTimeFormatter`, e.g. `DurationFormatter.ofPattern("HH:mm:ss.SSS").format(duration)`. This is optional and not yet an accepted requirement. If selected, define supported tokens, total versus remainder hours, literal quoting, invalid patterns, precision, immutability and thread safety explicitly. Do not misuse local date/time types to represent an elapsed interval.
+
+#### Section 2.2 implementation — 22 December 2026
+
+Implemented in `2b02fcfec4b80e4643d29aedc047f3883c01b79d` on the existing feature branch. Added the public `DurationFormat` enum and extended `DurationFormatter` with `format(Duration, DurationFormat)`. All nine formats in the table above are supported. No competing formatter, dependencies, module-descriptor changes, persisted format changes or existing caller migrations were introduced.
+
+The new overload uses the following explicit contracts:
+
+- Non-negative elapsed durations only; negative values produce IllegalArgumentException and null arguments produce NullPointerException. Signed machine-readable durations may continue to use native Duration methods directly.
+- ISO_8601 delegates to Duration.toString and preserves nanosecond precision. All other formats truncate towards zero (never round up); millisecond styles retain three fractional digits where displayed, and whole-second styles omit fractions.
+- HH_MM_SS and HH_MM_SS_SSS use total hours without a 24-hour wrap. DD_HH_MM_SS uses total days and component hours. Numeric fields are padded to their stated minimum width, never truncated to that width.
+- New presentation uses explicit Locale.UK / ASCII digits with fixed separators and English unit names, independent of the JVM default. Word styles omit zero components, handle singular/plural, and show 0s, 0 secs or 0 seconds for zero/sub-second durations.
+- TOTAL_SECONDS and TOTAL_MILLISECONDS return ungrouped decimal strings. Total milliseconds use BigInteger arithmetic to avoid overflow across the full positive Duration range.
+- All formatting is stateless and thread-safe. The legacy formatElapsed method is unchanged, including its existing JVM-default locale behaviour, null/negative rejection and total-hours output. Existing logs and GUI callers therefore retain their output. The optional custom pattern API is deferred: the predefined styles satisfy the current scope without a new parser.
+
+Foundation package Javadoc and DurationFormatterTest were updated. The new JUnit cases cover all nine styles, zero/sub-second values, fractional precision, day boundaries, singular/plural forms, maximum positive Duration, null/negative handling and a non-UK default locale. All four Java files use version 4.6.0; existing since tags remain unchanged. A static line-length scan found no lines exceeding the configured 140-character limit in these files.
+
+Focused verification: compiled the exact committed DurationFormat and DurationFormatter source blobs with JDK 21 and javac -Xlint:all (no diagnostics), then executed a standalone smoke harness with 49 passing assertions. Blob hashes were compared with GitHub to verify source identity. This is not a Maven reactor or JUnit run: JDK 24+ and Maven are unavailable in the execution environment. The full configured Maven, Checkstyle, SpotBugs, Javadoc and runtime checks remain local acceptance requirements. Section 2.2 source implementation is complete for owner validation.
 
 ### 2.3 Standard numeric presentation
 
@@ -283,4 +300,4 @@ Keep API JDK-only, preserve the four-module dependency direction and existing JP
 - Migration scope and target version.
 - Local verification and explicit approval of any additional scope or schema migrations.
 
-Current delivery state: section 2.7 accepted by owner for progression; Maven revision 4.6.0 set; bridge/runtime and remaining release checks require evidence. Section 2.1 source implementation complete on the feature branch, awaiting local validation. Sections 2.2–2.6 remain pending in sequence.
+Current delivery state: section 2.7 accepted by owner for progression; Maven revision 4.6.0 set; bridge/runtime and remaining release checks require evidence. Section 2.1 accepted by owner after Checkstyle corrections. Section 2.2 source implementation complete on the feature branch; 49 focused smoke assertions passed; full local Maven verification pending. Sections 2.3–2.6 remain pending in sequence.
