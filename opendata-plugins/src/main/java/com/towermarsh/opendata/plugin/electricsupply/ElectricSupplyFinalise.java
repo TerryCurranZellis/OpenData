@@ -8,17 +8,18 @@ package com.towermarsh.opendata.plugin.electricsupply;
 import com.towermarsh.opendata.plugin.PluginMetrics;
 import com.towermarsh.opendata.plugin.electric.NesoExtraction;
 import java.util.Objects;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
  * Finalise step: removes downloaded working files and reports run statistics.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 public class ElectricSupplyFinalise {
 
-    private static final Logger LOG = Logger.getLogger(ElectricSupplyFinalise.class.getName());
+    protected static final Logger LOGGER = Logger.getLogger(ElectricSupplyFinalise.class.getName());
 
     /**
      * Cleans up and reports.
@@ -36,7 +37,7 @@ public class ElectricSupplyFinalise {
         Objects.requireNonNull(extraction, "extraction");
         Objects.requireNonNull(metrics, "metrics");
         extraction.cleanUp();
-        LOG.info(() -> "electric-supply finalise: completed=%s, dryRun=%s, read=%d, inserted=%d, updated=%d, skipped=%d"
+        LOGGER.log(Level.INFO, () -> "electric-supply finalise: completed=%s, dryRun=%s, read=%d, inserted=%d, updated=%d, skipped=%d"
                 .formatted(completed, dryRun, metrics.read(), metrics.inserted(),
                         metrics.updated(), metrics.skipped()));
     }

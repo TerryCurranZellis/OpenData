@@ -13,6 +13,7 @@ import com.towermarsh.opendata.plugin.electric.NesoSettings;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 import com.towermarsh.opendata.parsing.CsvParserService;
 import com.towermarsh.opendata.parsing.DataRow;
@@ -22,11 +23,11 @@ import com.towermarsh.opendata.parsing.DataRow;
  * inside the configured date range.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public class ElectricDemandTransform {
 
-    private static final Logger LOG = Logger.getLogger(ElectricDemandTransform.class.getName());
+    protected static final Logger LOGGER = Logger.getLogger(ElectricDemandTransform.class.getName());
 
     /**
      * Parses all downloaded files.
@@ -41,7 +42,7 @@ public class ElectricDemandTransform {
             throws IOException {
         var records = NesoResourceReader.read(parser, extraction, settings,
                 ElectricDemandTransform::parse, DemandRecord::settlementDate);
-        LOG.info(() -> "electric-demand transform: files=%d, records=%d"
+        LOGGER.log(Level.INFO, () -> "electric-demand transform: files=%d, records=%d"
                 .formatted(extraction.resources().size(), records.size()));
         return records;
     }

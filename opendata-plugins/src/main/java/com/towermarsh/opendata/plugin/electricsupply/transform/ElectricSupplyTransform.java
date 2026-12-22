@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.List;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 import com.towermarsh.opendata.parsing.CsvParserService;
 import com.towermarsh.opendata.parsing.DataRow;
@@ -23,11 +24,11 @@ import com.towermarsh.opendata.parsing.DataRow;
  * {@link GenerationMixRecord}s inside the configured date range.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public class ElectricSupplyTransform {
 
-    private static final Logger LOG = Logger.getLogger(ElectricSupplyTransform.class.getName());
+    protected static final Logger LOGGER = Logger.getLogger(ElectricSupplyTransform.class.getName());
 
     /**
      * Parses all downloaded files.
@@ -42,7 +43,7 @@ public class ElectricSupplyTransform {
             throws IOException {
         var records = NesoResourceReader.read(parser, extraction, settings,
                 ElectricSupplyTransform::parse, record -> record.dateTimeUtc().atOffset(ZoneOffset.UTC).toLocalDate());
-        LOG.info(() -> "electric-supply transform: files=%d, records=%d"
+        LOGGER.log(Level.INFO, () -> "electric-supply transform: files=%d, records=%d"
                 .formatted(extraction.resources().size(), records.size()));
         return records;
     }

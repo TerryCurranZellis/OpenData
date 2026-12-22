@@ -20,11 +20,11 @@ import java.util.logging.Logger;
  * the records as skipped and writes nothing.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public class ElectricSupplyLoad {
 
-    private static final Logger LOG = Logger.getLogger(ElectricSupplyLoad.class.getName());
+    protected static final Logger LOGGER = Logger.getLogger(ElectricSupplyLoad.class.getName());
     private static final String UPDATE
             = "UPDATE electricsupply.GenerationMix SET "
             + "GasMW=?,CoalMW=?,NuclearMW=?,WindMW=?,EmbeddedWindMW=?,HydroMW=?,"
@@ -53,7 +53,7 @@ public class ElectricSupplyLoad {
                 }, (insert, record) -> {
                     insert.setTimestamp(1, Timestamp.from(record.dateTimeUtc()));
                     JdbcUpsertExecutor.bindNullableDecimals(insert, 2, record.values());
-                }, LOG, "electric-supply");
+                }, LOGGER, "electric-supply");
     }
 
 }
