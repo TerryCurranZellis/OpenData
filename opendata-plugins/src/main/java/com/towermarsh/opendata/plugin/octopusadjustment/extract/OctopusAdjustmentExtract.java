@@ -29,12 +29,12 @@ import java.util.regex.Pattern;
  * opaque source identity and no date is parsed from it.</p>
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  * @since 3.1.0
  */
 public class OctopusAdjustmentExtract {
 
-    private static final Logger LOGGER = Logger.getLogger(OctopusAdjustmentExtract.class.getName());
+    protected static final Logger LOGGER = Logger.getLogger(OctopusAdjustmentExtract.class.getName());
 
     /**
      * Discovers adjustment PDFs that have not already completed with the same

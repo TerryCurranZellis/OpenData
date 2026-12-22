@@ -10,6 +10,7 @@ import com.towermarsh.opendata.plugin.OpenDataPlugin;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
 import java.util.Objects;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -21,7 +22,7 @@ import java.util.logging.Logger;
  * Octopus statement parser and billing model records.</p>
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  * @since 3.1.0
  */
 public final class OctopusAdjustmentPlugin implements OpenDataPlugin {
@@ -68,12 +69,12 @@ public final class OctopusAdjustmentPlugin implements OpenDataPlugin {
     @Override
     public PluginMetrics execute(PluginExecutionContext context) throws Exception {
         Objects.requireNonNull(context, "context");
-        LOGGER.info(() -> "OctopusAdjustmentPlugin.execute starting (runId=%s, dryRun=%s)"
+        LOGGER.log(Level.INFO, () -> "OctopusAdjustmentPlugin.execute starting (runId=%s, dryRun=%s)"
                 .formatted(context.runId(), context.dryRun()));
 
         var metrics = initialise.execute(context);
 
-        LOGGER.info(() -> "OctopusAdjustmentPlugin.execute complete: read=%d inserted=%d updated=%d skipped=%d"
+        LOGGER.log(Level.INFO, () -> "OctopusAdjustmentPlugin.execute complete: read=%d inserted=%d updated=%d skipped=%d"
                 .formatted(metrics.read(), metrics.inserted(), metrics.updated(), metrics.skipped()));
         return metrics;
     }

@@ -10,18 +10,19 @@ import com.towermarsh.opendata.plugin.PluginMetrics;
 import com.towermarsh.opendata.plugin.octopusadjustment.OctopusAdjustmentConfiguration;
 import com.towermarsh.opendata.plugin.octopusadjustment.transform.OctopusAdjustmentParseResult;
 import java.util.Objects;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
  * Load boundary for Octopus adjustment records.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  * @since 3.1.0
  */
 public class OctopusAdjustmentLoad {
 
-    private static final Logger LOGGER = Logger.getLogger(OctopusAdjustmentLoad.class.getName());
+    protected static final Logger LOGGER = Logger.getLogger(OctopusAdjustmentLoad.class.getName());
 
     /**
      * Persists adjustment data, or reports it without writes in dry-run mode.
@@ -41,7 +42,7 @@ public class OctopusAdjustmentLoad {
         Objects.requireNonNull(context, "context");
 
         if (context.dryRun()) {
-            LOGGER.info(() -> "Octopus adjustment load (dry run): files=%d, records=%d"
+            LOGGER.log(Level.INFO, () -> "Octopus adjustment load (dry run): files=%d, records=%d"
                     .formatted(result.sources().size(), result.totalRecords()));
             return new PluginMetrics(
                     result.totalRecords(),

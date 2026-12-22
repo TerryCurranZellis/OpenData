@@ -24,12 +24,12 @@ import java.util.logging.Logger;
  * transaction as rolled back.</p>
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  * @since 3.1.0
  */
 public class OctopusAdjustmentFinalise {
 
-    private static final Logger LOGGER = Logger.getLogger(OctopusAdjustmentFinalise.class.getName());
+    protected static final Logger LOGGER = Logger.getLogger(OctopusAdjustmentFinalise.class.getName());
 
     /**
      * Finalises one adjustment run.
@@ -54,7 +54,7 @@ public class OctopusAdjustmentFinalise {
         Objects.requireNonNull(parseResult, "parseResult");
         Objects.requireNonNull(metrics, "metrics");
 
-        LOGGER.info(() -> "Octopus adjustment finalise: files=%d, electricity=%d, gas=%d, inserted=%d, updated=%d, skipped=%d"
+        LOGGER.log(Level.INFO, () -> "Octopus adjustment finalise: files=%d, electricity=%d, gas=%d, inserted=%d, updated=%d, skipped=%d"
                 .formatted(
                         sources.size(),
                         parseResult.electricityRecords().size(),

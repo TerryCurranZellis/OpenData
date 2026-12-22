@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -26,12 +27,12 @@ import java.util.logging.Logger;
  * the ordinary Octopus plugin.</p>
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  * @since 3.1.0
  */
 public class OctopusAdjustmentTransform {
 
-    private static final Logger LOGGER = Logger.getLogger(OctopusAdjustmentTransform.class.getName());
+    protected static final Logger LOGGER = Logger.getLogger(OctopusAdjustmentTransform.class.getName());
 
     /**
      * Transforms all extracted adjustment PDFs.
@@ -56,7 +57,7 @@ public class OctopusAdjustmentTransform {
             gas.addAll(parsed.gasRecords());
         }
 
-        LOGGER.info(() -> "Octopus adjustment transform: files=%d, electricity=%d, gas=%d"
+        LOGGER.log(Level.INFO, () -> "Octopus adjustment transform: files=%d, electricity=%d, gas=%d"
                 .formatted(sources.size(), electricity.size(), gas.size()));
         return new OctopusAdjustmentParseResult(electricity, gas, sources);
     }

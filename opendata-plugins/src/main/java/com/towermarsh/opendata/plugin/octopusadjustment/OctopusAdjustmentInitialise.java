@@ -14,13 +14,14 @@ import com.towermarsh.opendata.plugin.octopusadjustment.transform.OctopusAdjustm
 import com.towermarsh.opendata.plugin.octopusadjustment.transform.OctopusAdjustmentTransform;
 import java.util.List;
 import java.util.Objects;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
  * Coordinates the five-stage Octopus adjustment ETL pipeline.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  * @since 3.1.0
  */
 public final class OctopusAdjustmentInitialise {
@@ -80,7 +81,7 @@ public final class OctopusAdjustmentInitialise {
      */
     public PluginMetrics execute(PluginExecutionContext context) throws Exception {
         Objects.requireNonNull(context, "context");
-        LOGGER.info(() -> "Octopus adjustment initialise: starting pipeline (dryRun=%s)"
+        LOGGER.log(Level.INFO, () -> "Octopus adjustment initialise: starting pipeline (dryRun=%s)"
                 .formatted(context.dryRun()));
 
         List<ExtractedOctopusAdjustment> sources = List.of();
