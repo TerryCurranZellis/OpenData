@@ -29,7 +29,7 @@
  * <li>{@link HttpRequests} &mdash; Shared HTTP GET retries and safe network diagnostics.</li>
  * <li>{@link DateTimeParsers} &mdash; Shared temporal parsing and formatting.</li>
  * <li>{@link FileOperations} &mdash; Shared file listing, hashing, publication and cleanup.</li>
- * <li>{@link DataValues} &mdash; parses, normalises and validates values, including generic conversions.</li>
+ * <li>{@link DataValues} &mdash; parses, normalises and validates values, including exact SQL decimals and numeric ranges.</li>
  * <li>{@link com.towermarsh.opendata.foundation.SqlNames}
  * &mdash; validates and quotes SQL Server identifiers.</li>
  * </ul>
