@@ -28,7 +28,7 @@
 - Use `LOGGER` for class-owned JUL loggers, declared `protected static final` in extensible classes where inheritance is appropriate, and `private static final` in final classes, records, enums and non-extensible utilities. Avoid unused loggers. Use `Logger.getLogger(DeclaringClass.class.getName())`.
 - Inherited static loggers retain the base category; keep class-specific loggers when attribution requires it. Preserve injected loggers and specialised bootstrap, routing and third-party categories as documented exceptions.
 - Prefer `LOGGER.log(Level.INFO, "Processed {0}", value)` (indexed JUL placeholders); use an `Object[]` for multiple arguments and the throwable overload for exceptions. Preserve lazy suppliers/guards for expensive messages and intentional formatting such as aligned CLI output. Do not change severity or log context as part of style migration.
-- Use the approved numeric presentation utilities once available; preserve machine-readable values. Preserve redaction, thread/plugin/run attribution and stack traces. Do not replace legitimate console UI output with logging.
+- Use the API foundation `NumberFormatter` for human-readable numeric counts and exact decimals; preserve machine-readable values. Fixed-scale display requires an explicit rounding mode. Do not format identifiers, source data, SQL parameters or persisted numeric values. Preserve redaction, thread/plugin/run attribution and stack traces. Do not replace legitimate console UI output with logging.
 
 - JUL is the sole backend: route required third-party logging APIs into JUL using compatible inbound bridges, preserve existing categories and avoid reverse bridges, duplicate providers and circular routing. Verify each route in the runtime dependency audit and tests.
 

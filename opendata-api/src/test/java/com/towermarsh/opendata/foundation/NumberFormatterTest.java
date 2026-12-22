@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.text.MessageFormat;
 import java.util.Locale;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
@@ -94,6 +95,7 @@ class NumberFormatterTest {
             Locale.setDefault(Locale.Category.FORMAT, Locale.GERMANY);
             assertEquals("298,032", NumberFormatter.formatInteger(298032));
             assertEquals("12,345.67", NumberFormatter.formatDecimal(new BigDecimal("12345.67")));
+            assertEquals("read=298,032", MessageFormat.format("read={0}", NumberFormatter.formatInteger(298032)));
         }
         finally {
             Locale.setDefault(Locale.Category.FORMAT, previous);

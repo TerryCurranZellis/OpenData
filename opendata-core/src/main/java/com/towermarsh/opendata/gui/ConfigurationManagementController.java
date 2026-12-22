@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.gui;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.config.ConfigurationSynchronisationPlan;
 import com.towermarsh.opendata.config.ConfigurationRecoveryPlan;
 import com.towermarsh.opendata.config.ConfigurationEditSession;
@@ -342,8 +343,8 @@ public final class ConfigurationManagementController {
         } else {
             var missing = section.rows().stream().filter(row -> row.status().equals("Catalogue only")).count();
             var customised = section.rows().stream().filter(row -> row.status().equals("Customised")).count();
-            countLabel.setText(section.rows().size() + " properties • " + customised
-                    + " customised • " + missing + " catalogue only");
+            countLabel.setText(formatInteger(section.rows().size()) + " properties • " + formatInteger(customised)
+                    + " customised • " + formatInteger(missing) + " catalogue only");
         }
         descriptionLabel.setText("Select a property to see its description.");
     }
@@ -770,7 +771,7 @@ public final class ConfigurationManagementController {
     private void refreshPending() {
         dirty.set(!pending.isEmpty());
         properties.refresh();
-        stateLabel.setText(dirty.get() ? pending.size() + " pending change(s) — Apply or Discard"
+        stateLabel.setText(dirty.get() ? formatInteger(pending.size()) + " pending change(s) — Apply or Discard"
                 : "Ready — no pending changes");
         if (!dirty.get()) {
             editScope = null;

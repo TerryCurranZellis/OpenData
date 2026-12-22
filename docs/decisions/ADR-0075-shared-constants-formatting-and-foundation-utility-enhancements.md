@@ -105,7 +105,7 @@ The new overload uses the following explicit contracts:
 
 Foundation package Javadoc and DurationFormatterTest were updated. The new JUnit cases cover all nine styles, zero/sub-second values, fractional precision, day boundaries, singular/plural forms, maximum positive Duration, null/negative handling and a non-UK default locale. All four Java files use version 4.6.0; existing since tags remain unchanged. A static line-length scan found no lines exceeding the configured 140-character limit in these files.
 
-Focused verification: compiled the exact committed DurationFormat and DurationFormatter source blobs with JDK 21 and javac -Xlint:all (no diagnostics), then executed a standalone smoke harness with 49 passing assertions. Blob hashes were compared with GitHub to verify source identity. This is not a Maven reactor or JUnit run: JDK 24+ and Maven are unavailable in the execution environment. The full configured Maven, Checkstyle, SpotBugs, Javadoc and runtime checks remain local acceptance requirements. Section 2.2 source implementation is complete for owner validation.
+Focused verification: compiled the exact committed DurationFormat and DurationFormatter source blobs with JDK 21 and javac -Xlint:all (no diagnostics), then executed a standalone smoke harness with 49 passing assertions. Blob hashes were compared with GitHub to verify source identity. This is not a Maven reactor or JUnit run: JDK 24+ and Maven are unavailable in the execution environment. The full configured Maven, Checkstyle, SpotBugs, Javadoc and runtime checks remain local acceptance requirements. Section 2.2 source implementation was completed for owner validation. The owner accepted the changes and reformatted new code in commit `9f7cd2178b3eeb8e10f2eca5bf88e560e390db5e`, which is retained as the base for section 2.3.
 
 ### 2.3 Standard numeric presentation
 
@@ -127,6 +127,22 @@ Use explicit UK presentation conventions (comma thousands grouping, decimal poin
 | Monetary amount, EUR | 12345.6 | €12,345.60 |
 
 Examples are proposed display conventions, not database representations. Do not apply thousands grouping to identifiers, years, port numbers, version components, codes, machine-readable configuration, raw source files, SQL parameters, JSON numbers or machine-readable exports. Keep any structured numeric log fields numeric; review compatibility of consumers of existing text logs. Formatting is a presentation boundary, not an ETL transformation.
+
+#### Section 2.3 implementation — 22 December 2026
+
+Introduced `NumberFormatter` and `NumberFormatterTest` in the exported API foundation package. The utility is JDK-only, stateless and thread-safe. The chosen public contracts are:
+
+- `formatInteger(long)`: comma grouping in threes, ASCII digits and a minus sign, for the full signed long range (including int arguments).
+- `formatDecimal(BigDecimal)`: exact plain decimal, no rounding, no exponential notation and insignificant trailing fractional zeros removed.
+- `formatDecimal(BigDecimal, int, RoundingMode)`: explicit non-negative display scale and caller-selected rounding; trailing zeros preserved. Null arguments rejected, negative scales rejected and rounding prohibited by UNNECESSARY raises ArithmeticException. A rounded zero is displayed without a negative sign.
+- UK separators and grouping are independent of the JVM formatting locale. Decimal values retain their original precision; the displayed result is a string only. Very large requested scales require corresponding output memory; callers select sensible domain-specific scales.
+- No floating-point overload is introduced: approximate measurements require an explicit conversion decision by the caller (e.g. BigDecimal.valueOf for a finite double), and non-finite inputs are not representable as BigDecimal. Currency conventions and any global monetary rounding policy remain section 2.5 decisions.
+
+Migrated identified numeric presentation boundaries in JDBC upsert diagnostics (including dry runs), the coordinator and summary, CLI/GUI selection and execution summaries, GUI configuration counts, wizard, SQL connection pool diagnostics, download byte counts, discovery link counts and retry diagnostics. Migrated electric-demand, electric-supply, NESO, Octopus, Octopus adjustment, Ofgem and OpenMeteo numeric diagnostics. Existing lazy logging, identifiers, SQL/JDBC values, configuration keys, source formats, calculations and persisted types are preserved. Preformatted string arguments avoid JUL MessageFormat reformatting numeric counts using the JVM default locale. Example: electric-demand transform, load, finalise and execution summaries now use 298,032 for the same record count.
+
+Inventory was based on indexed production source searches for existing numeric formatter usage, printf patterns, count and metrics expressions, followed by inspection of actual feature-branch files. No claim of exhaustive coverage of every possible future diagnostic or runtime output is made; full runtime acceptance remains necessary. No new dependencies, module descriptors, database changes or currency formatting are introduced.
+
+Verification: the exact committed NumberFormatter.java blob (24fe8d707b4c63c1b4047adb2d62dc5fc3ae6fbb) was compiled with JDK 21 javac -Xlint:all; Javadoc was generated using -Xdoclint:all without diagnostics. A standalone smoke harness passed 1,071 assertions covering integer extrema, exact and fixed decimals, explicit rounding, null/invalid input, UK/German/Arabic default formatting locales, JUL-style MessageFormat substitution and 500 concurrent formatting iterations. Module-owned JUnit tests cover the same principal contracts. This is focused utility verification only, not a Maven reactor build or live plugin run. The full Maven, Checkstyle, SpotBugs, Javadoc and end-to-end checks remain for the owner's configured environment. Section 2.3 source implementation is ready for owner validation before section 2.4.
 
 ### 2.4 Numeric datatypes and SQL Server schema consistency
 
@@ -300,4 +316,4 @@ Keep API JDK-only, preserve the four-module dependency direction and existing JP
 - Migration scope and target version.
 - Local verification and explicit approval of any additional scope or schema migrations.
 
-Current delivery state: section 2.7 accepted by owner for progression; Maven revision 4.6.0 set; bridge/runtime and remaining release checks require evidence. Section 2.1 accepted by owner after Checkstyle corrections. Section 2.2 source implementation complete on the feature branch; 49 focused smoke assertions passed; full local Maven verification pending. Sections 2.3–2.6 remain pending in sequence.
+Current delivery state: section 2.7 accepted by owner for progression; Maven revision 4.6.0 set; bridge/runtime and remaining release checks require evidence. Sections 2.1 and 2.2 accepted by owner; formatting corrections retained. Section 2.3 source implementation complete on the feature branch, with 1,071 focused smoke assertions passed; local Maven and runtime verification pending. Sections 2.4–2.6 remain pending in sequence.
