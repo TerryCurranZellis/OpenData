@@ -18,11 +18,11 @@ import java.util.logging.Logger;
  * Archives successfully loaded source statements and reports batch statistics.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public class OctopusFinalise {
 
-    private static final Logger LOGGER = Logger.getLogger(OctopusFinalise.class.getName());
+    protected static final Logger LOGGER = Logger.getLogger(OctopusFinalise.class.getName());
 
     /**
      *
@@ -44,7 +44,7 @@ public class OctopusFinalise {
         Objects.requireNonNull(statements, "statements");
         Objects.requireNonNull(parseResult, "parseResult");
         Objects.requireNonNull(metrics, "metrics");
-        LOGGER.info(() -> "Octopus finalise: files=%d, electricity=%d, gas=%d, inserted=%d, updated=%d, skipped=%d"
+        LOGGER.log(Level.INFO, () -> "Octopus finalise: files=%d, electricity=%d, gas=%d, inserted=%d, updated=%d, skipped=%d"
                 .formatted(statements.size(), parseResult.electricityRecords().size(),
                         parseResult.gasRecords().size(), metrics.inserted(), metrics.updated(), metrics.skipped()));
         if (dryRun || !completed || statements.isEmpty()) {

@@ -14,6 +14,7 @@ import com.towermarsh.opendata.plugin.octopus.transform.OctopusTransform;
 import com.towermarsh.opendata.plugin.octopus.load.OctopusLoad;
 import java.util.List;
 import java.util.Objects;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -34,7 +35,7 @@ import java.util.logging.Logger;
  * PluginExceptionHandler adds the plugin identity for logging and audit.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class OctopusInitialise {
 
@@ -93,7 +94,7 @@ public final class OctopusInitialise {
     public PluginMetrics execute(PluginExecutionContext context) throws Exception {
         Objects.requireNonNull(context, "context");
 
-        LOGGER.info(() -> "Octopus initialise: starting pipeline (dryRun=%s)"
+        LOGGER.log(Level.INFO, () -> "Octopus initialise: starting pipeline (dryRun=%s)"
                 .formatted(context.dryRun()));
 
         List<ExtractedOctopusStatement> statements = List.of();

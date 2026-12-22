@@ -20,6 +20,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Pattern;
 
@@ -27,11 +28,11 @@ import java.util.regex.Pattern;
  * Discovers, filters and reads local Octopus Energy statement PDFs.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public class OctopusExtract {
 
-    private static final Logger LOGGER = Logger.getLogger(OctopusExtract.class.getName());
+    protected static final Logger LOGGER = Logger.getLogger(OctopusExtract.class.getName());
 
     /**
      * look for statements matching pattern
@@ -85,11 +86,11 @@ public class OctopusExtract {
                     context.pdfTextExtractor().extract(path)));
         }
         if (candidates.isEmpty()) {
-            LOGGER.warning(() -> "Octopus extract: no file in %s matches %s; %d other file(s) were ignored"
+            LOGGER.log(Level.WARNING, () -> "Octopus extract: no file in %s matches %s; %d other file(s) were ignored"
                     .formatted(inputDirectory, FILE_PATTERN.pattern(), FileOperations.countFiles(inputDirectory)));
         }
         var skippedCount = skipped;
-        LOGGER.info(() -> "Octopus extract: discovered %d matching PDF(s), selected %d new/changed file(s), skipped %d completed file(s)"
+        LOGGER.log(Level.INFO, () -> "Octopus extract: discovered %d matching PDF(s), selected %d new/changed file(s), skipped %d completed file(s)"
                 .formatted(candidates.size(), extracted.size(), skippedCount));
         return List.copyOf(extracted);
     }
