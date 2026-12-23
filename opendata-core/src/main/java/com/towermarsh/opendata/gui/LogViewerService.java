@@ -23,6 +23,12 @@ import java.util.Optional;
  */
 public final class LogViewerService {
 
+    /**
+     * Creates the service that reads the active OpenData log.
+     */
+    public LogViewerService() {
+    }
+
     /** Fallback filename for the current rotating log. */
     private static final String CURRENT_LOG_NAME = "opendata-0.log";
 

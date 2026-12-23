@@ -55,6 +55,12 @@ import java.util.logging.Logger;
  */
 public final class PluginExecutionGateway {
 
+    /**
+     * Creates the gateway for GUI-triggered plugin execution.
+     */
+    public PluginExecutionGateway() {
+    }
+
     /** Class logger for GUI-triggered plugin execution diagnostics. */
     private static final Logger LOGGER = Logger.getLogger(PluginExecutionGateway.class.getName());
 

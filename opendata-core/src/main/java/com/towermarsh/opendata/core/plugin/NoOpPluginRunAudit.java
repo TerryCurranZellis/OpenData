@@ -13,9 +13,15 @@ import java.util.UUID;
  *
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 public class NoOpPluginRunAudit implements PluginRunAudit {
+
+    /**
+     * Creates a run audit that does not persist audit records.
+     */
+    public NoOpPluginRunAudit() {
+    }
 
     /**
      *

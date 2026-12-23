@@ -25,9 +25,15 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 public final class PluginDetailGateway {
+
+    /**
+     * Creates the gateway for reading plugin configuration and registry metadata.
+     */
+    public PluginDetailGateway() {
+    }
 
     /**
      * Loads registry metadata and stored configuration for one plugin.

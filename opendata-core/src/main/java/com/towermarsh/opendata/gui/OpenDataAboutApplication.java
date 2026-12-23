@@ -23,6 +23,12 @@ import javafx.stage.Stage;
 public final class OpenDataAboutApplication extends Application {
 
     /**
+     * Creates the standalone JavaFX About application.
+     */
+    public OpenDataAboutApplication() {
+    }
+
+    /**
      * Displays the JavaFX About dialog and terminates its JavaFX session.
      *
      * @param primaryStage primary JavaFX stage supplied by the runtime

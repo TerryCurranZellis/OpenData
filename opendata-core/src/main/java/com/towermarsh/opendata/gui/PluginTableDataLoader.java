@@ -21,9 +21,15 @@ import java.util.Map;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 public final class PluginTableDataLoader {
+
+    /**
+     * Creates a loader for the current plugin table data.
+     */
+    public PluginTableDataLoader() {
+    }
 
     /**
      * Loads the current plugin-table data from the configured SQL Server

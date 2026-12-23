@@ -29,6 +29,12 @@ import javafx.stage.Stage;
  */
 public final class OpenDataGuiApplication extends Application {
 
+    /**
+     * Creates the JavaFX application instance.
+     */
+    public OpenDataGuiApplication() {
+    }
+
     /** FXML resource defining the main application view. */
     private static final String VIEW_RESOURCE = "OpenDataMainView.fxml";
     /** Classpath resource for the application window icon. */

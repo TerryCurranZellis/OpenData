@@ -17,9 +17,15 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 public class PluginSelectionResolver {
+
+    /**
+     * Creates a resolver for registered and enabled plugin selections.
+     */
+    public PluginSelectionResolver() {
+    }
 
     /**
      * Resolves an explicit plugin-id snapshot against the authoritative

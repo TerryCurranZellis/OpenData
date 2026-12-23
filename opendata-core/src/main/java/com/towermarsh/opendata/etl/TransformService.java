@@ -15,9 +15,15 @@ import java.util.Objects;
  * Performs transformation of extracted data.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 public class TransformService {
+
+    /**
+     * Creates the shared record transformation service.
+     */
+    public TransformService() {
+    }
 
     /**
      * Cleans and prepares records.

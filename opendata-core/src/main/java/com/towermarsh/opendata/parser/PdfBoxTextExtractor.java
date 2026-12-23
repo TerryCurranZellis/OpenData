@@ -25,6 +25,12 @@ import org.apache.pdfbox.text.PDFTextStripper;
 public class PdfBoxTextExtractor implements PdfTextExtractorService {
 
     /**
+     * Creates the PDFBox-backed text extraction service.
+     */
+    public PdfBoxTextExtractor() {
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override

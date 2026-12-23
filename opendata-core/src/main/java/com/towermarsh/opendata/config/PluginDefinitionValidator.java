@@ -23,6 +23,12 @@ import com.towermarsh.opendata.config.model.PluginDefinition;
  */
 public class PluginDefinitionValidator {
 
+    /**
+     * Creates the structural plugin definition validator.
+     */
+    public PluginDefinitionValidator() {
+    }
+
     // plugin id must start with a letter
     /** Pattern requiring 2 to 100 lowercase identifier characters, starting with a letter. */
     private static final Pattern PLUGIN_ID = Pattern.compile("[a-z][a-z0-9-]{1,99}");

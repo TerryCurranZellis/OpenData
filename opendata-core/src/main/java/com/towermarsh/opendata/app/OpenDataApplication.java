@@ -64,6 +64,12 @@ import java.util.logging.Logger;
 public class OpenDataApplication {
 
     /**
+     * Creates the application coordinator for plugin administration and execution.
+     */
+    public OpenDataApplication() {
+    }
+
+    /**
      * default logger for this class
      */
     protected static final Logger LOGGER = Logger.getLogger(OpenDataApplication.class.getName());

@@ -23,6 +23,12 @@ import java.util.Objects;
 public class PluginExceptionHandler {
 
     /**
+     * Creates the handler that normalises plugin execution failures.
+     */
+    public PluginExceptionHandler() {
+    }
+
+    /**
      * Executes a plugin and normalises any stage failure.
      *
      * @param pluginId pluginId

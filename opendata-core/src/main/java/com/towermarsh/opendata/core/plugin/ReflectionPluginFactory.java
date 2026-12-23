@@ -14,9 +14,15 @@ import java.lang.reflect.InvocationTargetException;
  *
  * @author Terry Curran
  * @since 3.3.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 public class ReflectionPluginFactory implements PluginFactory {
+
+    /**
+     * Creates the factory for instantiating configured plugin implementations.
+     */
+    public ReflectionPluginFactory() {
+    }
 
     /**
      * Creates one executable plugin instance from the resolved definition.
