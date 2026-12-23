@@ -54,7 +54,7 @@ public final class DataValues {
      *
      * @param value value to validate
      * @param name field name used in error messages
-     * @param maximumLength maximum permitted length
+     * @param maximumLength maximum permitted UTF-16 code units after legacy trimming
      * @return trimmed value
      */
     public static String requireText(String value, String name, int maximumLength) {
@@ -63,11 +63,7 @@ public final class DataValues {
             throw new IllegalArgumentException("maximumLength must be positive");
         }
         var result = requireTrimmedNonBlank(value, name + " must not be blank");
-        if (result.length() > maximumLength) {
-            throw new IllegalArgumentException(
-                    name + " must not exceed " + maximumLength + " characters");
-        }
-        return result;
+        return UnicodeText.requireUtf16Capacity(result, maximumLength, name);
     }
 
     /**
@@ -338,7 +334,7 @@ public final class DataValues {
      * @since 4.5.1
      */
     public static String requireNonBlank(String value, String message) {
-        return require(value, text -> !text.isBlank(), message);
+        return UnicodeText.requireWellFormed(require(value, text -> !text.isBlank(), message), "text");
     }
 
     /**
@@ -376,8 +372,8 @@ public final class DataValues {
      * @since 4.5.0
      */
     public static String requireTrimmedNonEmpty(String value, String name, String message) {
-        return require(Objects.requireNonNull(value, name).trim(),
-                text -> !text.isEmpty(), message);
+        return UnicodeText.requireWellFormed(require(Objects.requireNonNull(value, name).trim(),
+                text -> !text.isEmpty(), message), name);
     }
 
     /**

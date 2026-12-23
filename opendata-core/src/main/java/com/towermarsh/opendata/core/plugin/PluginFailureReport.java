@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.core.plugin;
 
+import com.towermarsh.opendata.foundation.UnicodeText;
 import java.net.http.HttpTimeoutException;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -26,7 +27,7 @@ import java.util.Set;
  *
  * @author Terry Curran
  * @since 3.1.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 public final class PluginFailureReport {
 
@@ -68,7 +69,7 @@ public final class PluginFailureReport {
      * Describes a plugin failure.
      *
      * @param failure the failure
-     * @return multi-line description, at most {@link #MAX_LENGTH} characters
+     * @return multi-line description, at most {@link #MAX_LENGTH} UTF-16 code units
      */
     @SuppressWarnings("ThrowableResultIgnored")
     public static String describe(Throwable failure) {
@@ -95,7 +96,7 @@ public final class PluginFailureReport {
             }
         }
         var result = text.toString().stripTrailing();
-        return result.length() <= MAX_LENGTH ? result : result.substring(0, MAX_LENGTH);
+        return UnicodeText.diagnosticPrefix(result, MAX_LENGTH);
     }
 
     /**

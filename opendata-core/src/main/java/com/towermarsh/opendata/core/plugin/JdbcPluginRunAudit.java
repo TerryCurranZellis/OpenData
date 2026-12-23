@@ -8,6 +8,7 @@ package com.towermarsh.opendata.core.plugin;
 import com.towermarsh.opendata.database.DatabaseAccessException;
 import com.towermarsh.opendata.database.JdbcQueries;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
+import com.towermarsh.opendata.foundation.UnicodeText;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.sql.SQLException;
@@ -77,8 +78,8 @@ public final class JdbcPluginRunAudit implements PluginRunAudit {
                 statement.setObject(1, runId);
                 statement.setNString(2, pluginId);
                 statement.setObject(3, utcDateTime(startedAt));
-                statement.setNString(4, truncate(threadName, 128));
-                statement.setNString(5, truncate(hostName, 128));
+                statement.setNString(4, UnicodeText.diagnosticPrefix(threadName, 128));
+                statement.setNString(5, UnicodeText.diagnosticPrefix(hostName, 128));
             });
             if (count != 1) {
                 throw new DatabaseAccessException(
@@ -104,7 +105,8 @@ public final class JdbcPluginRunAudit implements PluginRunAudit {
                 statement.setLong(4, result.metrics().inserted());
                 statement.setLong(5, result.metrics().updated());
                 statement.setLong(6, result.metrics().skipped());
-                statement.setNString(7, result.errorMessage().map(value -> truncate(value, PluginFailureReport.MAX_LENGTH)).orElse(null));
+                statement.setNString(7, result.errorMessage()
+                        .map(value -> UnicodeText.diagnosticPrefix(value, PluginFailureReport.MAX_LENGTH)).orElse(null));
                 statement.setObject(8, result.runId());
             });
             if (count != 1) {
@@ -138,17 +140,4 @@ public final class JdbcPluginRunAudit implements PluginRunAudit {
         }
     }
 
-    /**
-     * Truncate.
-     *
-     * @param value value of value
-     * @param maxLength input max length
-     * @return result of truncate
-     */
-    private static String truncate(String value, int maxLength) {
-        if (value == null || value.length() <= maxLength) {
-            return value;
-        }
-        return value.substring(0, maxLength);
-    }
 }

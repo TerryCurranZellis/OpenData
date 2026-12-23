@@ -119,6 +119,10 @@ final class ConfigurationBackupFile {
         var outer = new Properties();
         try (var input = Files.newInputStream(directory.resolve(FILE_NAME)); var reader = TextEncoding.utf8Reader(input)) {
             outer.load(reader);
+            outer.forEach((key, value) -> {
+                ConfigurationPropertyReader.validateUnicode((String) key);
+                ConfigurationPropertyReader.validateUnicode((String) value);
+            });
         }
         var encrypted = outer.getProperty("backup.payload", "");
         if (!FORMAT.equals(outer.getProperty("backup.format-version"))
@@ -128,6 +132,10 @@ final class ConfigurationBackupFile {
         var payload = new Properties();
         try (var reader = new StringReader(cipher.decrypt(encrypted))) {
             payload.load(reader);
+            payload.forEach((key, value) -> {
+                ConfigurationPropertyReader.validateUnicode((String) key);
+                ConfigurationPropertyReader.validateUnicode((String) value);
+            });
         }
         if (!FORMAT.equals(payload.remove("backup.format-version"))
                 || !(payload.remove("backup.application-version") instanceof String version) || version.isBlank()

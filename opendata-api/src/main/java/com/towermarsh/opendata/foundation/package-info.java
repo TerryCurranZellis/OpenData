@@ -29,6 +29,7 @@
  * <li>{@link MonetaryPrecision} &mdash; explicit monetary rounding and exact major/minor unit conversion.</li>
  * <li>{@link NumberFormatter} &mdash; UK integer and exact decimal presentation.</li>
  * <li>{@link ByteOrderMark} &mdash; recognised leading Unicode byte signatures.</li>
+ * <li>{@link UnicodeText} &mdash; explicit Unicode validity, storage capacity and comparison operations.</li>
  * <li>{@link TextEncoding} &mdash; strict explicit charset conversion, document readers and BOM resolution.</li>
  * <li>{@link com.towermarsh.opendata.foundation.ExceptionMessages}
  * &mdash; obtains stable exception cause messages.</li>

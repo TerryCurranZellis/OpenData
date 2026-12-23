@@ -6,6 +6,8 @@
 package com.towermarsh.opendata.plugin.octopus.common.transform.model;
 
 import com.towermarsh.opendata.foundation.DataValues;
+import com.towermarsh.opendata.foundation.UnicodeText;
+import java.nio.charset.Charset;
 import java.math.BigDecimal;
 import java.util.Objects;
 
@@ -42,9 +44,34 @@ final class BillingRecordValidation {
      * @return normalised text
      */
     static String normaliseText(String value, String fieldName, boolean blankAllowed) {
-        var result = Objects.requireNonNull(value, fieldName).trim();
+        var result = UnicodeText.requireWellFormed(Objects.requireNonNull(value, fieldName), fieldName).trim();
         return DataValues.require(result, text -> blankAllowed || !text.isBlank(),
                 fieldName + " must not be blank");
+    }
+
+    /**
+     * Validates a national billing field against its audited storage capacity.
+     *
+     * @param value normalised text
+     * @param maximumUnits NVARCHAR capacity
+     * @param fieldName safe field name
+     * @return unchanged text
+     */
+    static String nationalText(String value, int maximumUnits, String fieldName) {
+        return UnicodeText.requireUtf16Capacity(value, maximumUnits, fieldName);
+    }
+
+    /**
+     * Validates an existing legacy VARCHAR identifier under the agreed
+     * Latin1_General_CI_AS code page without imposing an ASCII-only rule.
+     *
+     * @param value normalised identifier
+     * @param maximumBytes VARCHAR capacity
+     * @param fieldName safe field name
+     * @return unchanged identifier
+     */
+    static String legacyText(String value, int maximumBytes, String fieldName) {
+        return UnicodeText.requireEncodedCapacity(value, Charset.forName("windows-1252"), maximumBytes, fieldName);
     }
 
     /**
