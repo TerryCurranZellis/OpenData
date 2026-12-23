@@ -31,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 class PdfBoxTextExtractorTest {
 
+    /** PDF text extraction implementation exercised by the tests. */
     private final PdfTextExtractorService extractor = new PdfBoxTextExtractor();
 
     /**

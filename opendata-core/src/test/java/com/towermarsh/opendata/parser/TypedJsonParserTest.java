@@ -26,8 +26,10 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class TypedJsonParserTest {
 
+    /** Typed JSON parsing service under test. */
     private final JsonParserService parser = new JsonDataParser();
 
+    /** Temporary directory for JSON document fixtures. */
     @TempDir
     Path directory;
 

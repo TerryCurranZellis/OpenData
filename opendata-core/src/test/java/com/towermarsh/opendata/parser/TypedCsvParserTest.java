@@ -29,8 +29,10 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class TypedCsvParserTest {
 
+    /** Typed CSV parsing service under test. */
     private final CsvParserService parser = new CsvDataParser();
 
+    /** Temporary directory for CSV document fixtures. */
     @TempDir
     Path directory;
 

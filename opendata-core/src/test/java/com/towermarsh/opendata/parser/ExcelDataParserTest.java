@@ -27,6 +27,7 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class ExcelDataParserTest {
 
+    /** Temporary directory for generated workbook fixtures. */
     @TempDir
     Path tempDirectory;
 

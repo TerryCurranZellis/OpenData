@@ -17,10 +17,11 @@ import org.junit.jupiter.api.Test;
  *
  * @author Terry Curran
  * @since 4.1.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 class SqlServerSetupResourcesTest {
 
+    /** Ordered SQL resources expected during Core schema and registry setup. */
     private static final List<String> CORE_SCRIPTS = List.of(
             "sql/setup/002-create-core-schema.sql",
             "sql/setup/003-create-configuration-store.sql",
