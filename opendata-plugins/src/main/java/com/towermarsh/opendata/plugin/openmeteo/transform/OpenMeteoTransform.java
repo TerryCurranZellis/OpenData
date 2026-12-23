@@ -14,12 +14,15 @@ import java.util.Objects;
  * Converts downloaded Open-Meteo JSON into validated database records.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class OpenMeteoTransform {
 
+    /** Validated weather configuration used during response transformation. */
     private final OpenMeteoConfiguration configuration;
+    /** Validator checking the structure and consistency of weather responses. */
     private final OpenMeteoResponseValidator validator = new OpenMeteoResponseValidator();
+    /** Component mapping validated response data to daily weather records. */
     private final OpenMeteoTransformer transformer = new OpenMeteoTransformer();
 
     /**

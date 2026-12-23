@@ -30,6 +30,7 @@ import java.util.logging.Logger;
  */
 public final class OpenMeteoDownloader {
 
+    /** Logger for weather API download diagnostics. */
     private static final Logger LOGGER
             = Logger.getLogger(OpenMeteoDownloader.class.getName());
     /**
@@ -45,7 +46,9 @@ public final class OpenMeteoDownloader {
                     "daylight_duration",
                     "weather_code");
 
+    /** Typed weather configuration controlling the request and date range. */
     private final OpenMeteoConfiguration configuration;
+    /** HTTP policy disabling redirects and applying configured connection and retry settings. */
     private final HttpTransportOptions transportOptions;
 
     /**

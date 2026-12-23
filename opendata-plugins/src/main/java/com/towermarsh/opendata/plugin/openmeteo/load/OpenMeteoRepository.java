@@ -32,8 +32,10 @@ import java.util.UUID;
  */
 public final class OpenMeteoRepository {
 
+    /** Connection-local temporary table used to stage daily weather observations. */
     private static final String STAGE_TABLE = "#OpenMeteoDaily";
 
+    /** Transaction template coordinating weather persistence and temporary-table cleanup. */
     private final JdbcTransactionTemplate transactions;
 
     /**
