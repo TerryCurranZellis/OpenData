@@ -19,7 +19,7 @@
  * <li>{@link JdbcTransactionTemplate} &mdash; Borrowed connection transaction template.</li>
  * <li>{@link JdbcUpsertExecutor} &mdash; Generic record and prepared-statement upserts, including exact nullable decimal bindings.</li>
  * <li>{@link SqlBatchParser} &mdash; Splits SQL Server GO-delimited scripts.</li>
- * <li>{@link SqlScriptExecutor} &mdash; Loads and executes SQL Server scripts.</li>
+ * <li>{@link SqlScriptExecutor} &mdash; Strict UTF-8 loading and execution of SQL Server scripts.</li>
  * </ul>
  *
  * <h2>Records</h2>

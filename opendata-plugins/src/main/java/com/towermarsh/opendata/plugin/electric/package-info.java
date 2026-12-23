@@ -8,7 +8,7 @@
  *
  * <h2>Classes</h2>
  * <ul>
- * <li>{@link NesoCkanClient} &mdash; Discovers and downloads CKAN CSV resources.</li>
+ * <li>{@link NesoCkanClient} &mdash; Discovers CKAN CSV resources using strict UTF-8 JSON metadata and downloads original resource bytes.</li>
  * <li>{@link NesoResourceReader} &mdash; Generic CSV observation filtering by date.</li>
  * <li>{@link NesoResourceDownloader} &mdash; Shared catalogue discovery and download.</li>
  * <li>{@link NesoCsv} &mdash; Common CSV parsing and exact decimal conversion.</li>
