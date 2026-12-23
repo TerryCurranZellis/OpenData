@@ -12,7 +12,8 @@
  * <li>{@link CsvDataParser} &mdash; Apache Commons CSV implementation of {@link DataParser} using both typed service and map-based contracts.</li>
  * <li>{@link DataParserFactory} &mdash; Creates the framework parser appropriate to a downloaded file.</li>
  * <li>{@link ExcelDataParser} &mdash; Excel workbook parser with formatted text and unformatted numeric access.</li>
- * <li>{@link JsonDataParser} &mdash; Strict UTF-8 parser for JSON datasets.</li>
+ * <li>{@link UnicodeJsonParser} &mdash; Validates decoded JSON text during token advancement.</li>
+ * <li>{@link JsonDataParser} &mdash; Strict UTF-8 parser for JSON datasets with decoded Unicode validation.</li>
  * <li>{@link PdfBoxTextExtractor} &mdash; Generic PDF text extraction.</li>
  * </ul>
  *

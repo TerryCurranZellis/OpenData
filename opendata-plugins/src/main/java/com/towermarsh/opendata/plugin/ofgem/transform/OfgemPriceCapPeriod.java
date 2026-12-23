@@ -18,7 +18,7 @@ import java.util.Objects;
  * @param current whether the period is marked as current
   *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 public record OfgemPriceCapPeriod(
         String periodName,
@@ -30,7 +30,7 @@ public record OfgemPriceCapPeriod(
     /** Validates and normalises record components. */
 
     public OfgemPriceCapPeriod {
-        periodName = requireText(periodName, "periodName");
+        periodName = DataValues.requireText(periodName, "periodName", 100);
         Objects.requireNonNull(effectiveFrom, "effectiveFrom");
         Objects.requireNonNull(effectiveTo, "effectiveTo");
         if (effectiveTo.isBefore(effectiveFrom)) {
@@ -41,14 +41,4 @@ public record OfgemPriceCapPeriod(
         }
     }
 
-    /**
-     * Validates text.
-     *
-     * @param value value of value
-     * @param name requested name
-     * @return result of require text
-     */
-    private static String requireText( String value, String name) {
-        return DataValues.requireTrimmedNonBlank(value, name + " cannot be blank");
-    }
 }

@@ -25,7 +25,8 @@ import java.util.Objects;
 /**
  * Core JSON dataset parser supporting typed documents, lists and dynamic
  * values. File inputs require strict UTF-8 with an optional initial BOM.
- * Trailing documents are rejected. The configured mapper is shared safely across concurrent plugin runs.
+ * Trailing documents and unpaired surrogates in decoded strings or names are rejected.
+ * The configured mapper is shared safely across concurrent plugin runs.
  *
  * @author Terry Curran
  * @version 4.6.0
@@ -46,8 +47,9 @@ public final class JsonDataParser implements DataParser<Map<String, String>>, Js
      */
     @Override
     public List<Map<String, String>> parse(Path file) throws ImportException {
-        try (var input = Files.newInputStream(file); var reader = TextEncoding.utf8Reader(input)) {
-            return mapper.readValue(reader, new TypeReference<List<Map<String, String>>>() {
+        try (var input = Files.newInputStream(file); var reader = TextEncoding.utf8Reader(input);
+                var parser = new UnicodeJsonParser(mapper.getFactory().createParser(reader))) {
+            return mapper.readValue(parser, new TypeReference<List<Map<String, String>>>() {
             });
         } catch (IOException exception) {
             throw new ImportException("Unable to parse JSON file", exception);
@@ -60,8 +62,9 @@ public final class JsonDataParser implements DataParser<Map<String, String>>, Js
     @Override
     public <T> T readDocument(Path file, Class<T> type) throws IOException {
         try (var input = Files.newInputStream(Objects.requireNonNull(file, "file"));
-                var reader = TextEncoding.utf8Reader(input)) {
-            return mapper.readValue(reader, type);
+                var reader = TextEncoding.utf8Reader(input);
+                var parser = new UnicodeJsonParser(mapper.getFactory().createParser(reader))) {
+            return mapper.readValue(parser, type);
         }
     }
 
@@ -70,7 +73,9 @@ public final class JsonDataParser implements DataParser<Map<String, String>>, Js
      */
     @Override
     public <T> T readDocument(String json, Class<T> type) throws IOException {
-        return mapper.readValue(json, type);
+        try (var parser = new UnicodeJsonParser(mapper.getFactory().createParser(json))) {
+            return mapper.readValue(parser, type);
+        }
     }
 
     /**
@@ -79,8 +84,9 @@ public final class JsonDataParser implements DataParser<Map<String, String>>, Js
     @Override
     public <T> List<T> readList(Path file, Class<T> type) throws IOException {
         try (var input = Files.newInputStream(Objects.requireNonNull(file, "file"));
-                var reader = TextEncoding.utf8Reader(input)) {
-            List<T> records = mapper.readValue(reader, mapper.getTypeFactory().constructCollectionType(List.class, type));
+                var reader = TextEncoding.utf8Reader(input);
+                var parser = new UnicodeJsonParser(mapper.getFactory().createParser(reader))) {
+            List<T> records = mapper.readValue(parser, mapper.getTypeFactory().constructCollectionType(List.class, type));
             return immutableRecords(records);
         }
     }
@@ -90,8 +96,10 @@ public final class JsonDataParser implements DataParser<Map<String, String>>, Js
      */
     @Override
     public <T> List<T> readList(String json, Class<T> type) throws IOException {
-        List<T> records = mapper.readValue(json, mapper.getTypeFactory().constructCollectionType(List.class, type));
-        return immutableRecords(records);
+        try (var parser = new UnicodeJsonParser(mapper.getFactory().createParser(json))) {
+            List<T> records = mapper.readValue(parser, mapper.getTypeFactory().constructCollectionType(List.class, type));
+            return immutableRecords(records);
+        }
     }
 
     /**
@@ -99,11 +107,13 @@ public final class JsonDataParser implements DataParser<Map<String, String>>, Js
      */
     @Override
     public JsonValue readTree(String json) throws IOException {
-        var node = mapper.readTree(json);
-        if (node == null || node.isMissingNode()) {
-            throw new IOException("JSON response does not contain a document");
+        try (var parser = new UnicodeJsonParser(mapper.getFactory().createParser(json))) {
+            JsonNode node = mapper.readTree(parser);
+            if (node == null || node.isMissingNode()) {
+                throw new IOException("JSON response does not contain a document");
+            }
+            return new JacksonValue(node);
         }
-        return new JacksonValue(node);
     }
 
     /**

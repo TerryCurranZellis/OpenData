@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.openmeteo.transform;
 
+import com.towermarsh.opendata.foundation.UnicodeText;
 import com.towermarsh.opendata.foundation.DataValues;
 import com.towermarsh.opendata.plugin.openmeteo.OpenMeteoNumbers;
 import java.math.BigDecimal;
@@ -50,10 +51,10 @@ public record DailyWeatherRecord(
      */
     public DailyWeatherRecord {
         Objects.requireNonNull(observationDate, "observationDate");
-        Objects.requireNonNull(locationName, "locationName");
+        UnicodeText.requireUtf16Capacity(locationName, 200, "locationName");
         Objects.requireNonNull(sunrise, "sunrise");
         Objects.requireNonNull(sunset, "sunset");
-        Objects.requireNonNull(weatherDescription, "weatherDescription");
+        UnicodeText.requireUtf16Capacity(weatherDescription, 200, "weatherDescription");
 
         if (locationName.isBlank()) {
             throw new IllegalArgumentException("locationName must not be blank");
