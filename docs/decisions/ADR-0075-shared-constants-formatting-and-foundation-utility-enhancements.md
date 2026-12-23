@@ -546,3 +546,29 @@ correct them in additional independently committed batches, including
 implicit constructors not previously reported. Do not mark the expanded
 documentation standard verified until both checks succeed. The later
 architecture, guide, packaging and live acceptance tasks remain open.
+
+
+### P11-D02G first validation and remaining aggregate corrections
+
+The owner supplied JavaDocumentationAudit(1).txt: 527 sources, 3,738
+declarations, zero findings. This validates the original missing-comment
+audit. The strict aggregate report Javadoc-Validation.txt dated
+23 December 2026 19:12 UTC compiled the reactor and reported 47 Javadoc
+warnings (37 Core, eight Plugins, two API), with no Launcher warnings.
+The aggregate goal failed as intended.
+
+The remaining reported issues were addressed in b84c4a6 (Core tags and
+descriptions), 740b895 (15 Core default constructors), 32e27e7 (seven
+API/Plugins default constructors and three missing descriptions), and
+4ad65ab plus 57345d8 (six duplicate JavaFX property comments). The last
+two commits distinguish the six private PluginRow backing-field names
+from the public JavaFX property names, retain field and accessor
+documentation, and consolidate redundant accessor comments. Public
+methods, binding names, constructor parameters and values remain unchanged.
+The naming strategy was checked using a small JDK 21 JavaFX-aware Javadoc
+example; this is not a full build on the owner's JDK 27.
+
+The compiler also reports the known filename-based commons-math3
+automatic-module warning, separate from Javadoc. No dependency change
+was made. Repeat the source audit, strict aggregate and Maven tests on the
+updated checkout before recording the expanded documentation gate as passed.
