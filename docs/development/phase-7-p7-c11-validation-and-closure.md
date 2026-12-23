@@ -148,3 +148,26 @@ production dependencies and module descriptors remain unchanged. API retains
 its existing unit tests without sibling dependencies. No tests were removed
 without replacement. See ADR-0071 and the current dependency rules. Local Maven
 verification and end-to-end acceptance remain outstanding.
+
+
+## 5. ADR-0071 architecture follow-up — 23 December 2026
+
+Owner accepted R71-01 through R71-04 and confirmed P10-U07 otherwise complete.
+R71-01 documents the Core legacy DataParser and DataParserFactory compatibility
+adapters rather than relocating them; typed provider contracts remain in API.
+R71-02–04 extend ModuleBoundariesTest with named utility/adapter/provider
+ownership, production package and compilation-unit uniqueness and JDK-only API
+dependency checks. Source-level checks use declared POM dependencies and source
+filenames; they are not a complete effective-POM or bytecode analysis.
+Commits ea77f42, dacfc91 and 38201d20 implement the approved follow-up.
+Repository inventory confirms all 20 named source owners, four modules, no
+retired Common directory or split production package directories. New JUnit
+checks have not been executed here. ARCH-005, ARCH-016, parser package Javadoc
+and ADR register reconciled in 452b719, a6cc2b0, db396de and 4012633.
+No dependency, schema, production behaviour or main changes.
+
+Combine remaining Phase 7.11 documentation and acceptance with ADR-0075 rather
+than duplicate the release review. The strict member audit, generated Javadoc,
+manuals and diagrams, local reactor and effective dependency verification,
+packaged runtime and post-merge live SQL Server acceptance remain open.
+Do not record final completion until the evidence is available.
