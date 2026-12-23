@@ -76,7 +76,7 @@ public final class JdbcPluginRunAudit implements PluginRunAudit {
         try (var connection = database.getConnection()) {
             var count = JdbcQueries.update(connection, INSERT_SQL, statement -> {
                 statement.setObject(1, runId);
-                statement.setNString(2, pluginId);
+                statement.setNString(2, UnicodeText.requireUtf16Capacity(pluginId, 100, "plugin id"));
                 statement.setObject(3, utcDateTime(startedAt));
                 statement.setNString(4, UnicodeText.diagnosticPrefix(threadName, 128));
                 statement.setNString(5, UnicodeText.diagnosticPrefix(hostName, 128));

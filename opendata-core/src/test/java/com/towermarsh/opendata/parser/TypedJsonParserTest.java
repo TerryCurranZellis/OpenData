@@ -152,6 +152,7 @@ class TypedJsonParserTest {
         assertThrows(IOException.class, () -> parser.readList(file, Sample.class));
         Files.writeString(file, "{\"name\":\"\\uDC00\",\"value\":1}");
         assertThrows(IOException.class, () -> parser.readDocument(file, Sample.class));
+        Files.writeString(file, "[{\"name\":\"\\uD800\",\"value\":\"1\"}]");
         assertThrows(com.towermarsh.opendata.exception.ImportException.class,
                 () -> new JsonDataParser().parse(file));
     }

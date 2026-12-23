@@ -11,6 +11,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
@@ -93,7 +94,7 @@ class UnicodeTextTest {
         assertEquals("a\uD83D\uDE80", UnicodeText.diagnosticPrefix(value, 3));
         assertEquals(value, UnicodeText.diagnosticPrefix(value, 4));
         assertEquals("a\uFFFDb\uFFFD", UnicodeText.diagnosticPrefix("a\uD800b\uDC00", 10));
-        assertEquals(null, UnicodeText.diagnosticPrefix(null, 10));
+        assertNull(UnicodeText.diagnosticPrefix(null, 10));
         assertThrows(IllegalArgumentException.class, () -> UnicodeText.diagnosticPrefix(value, -1));
     }
 }

@@ -82,4 +82,22 @@ class OfgemModelTest {
                 () -> new OfgemPriceCapLevel("GB", "DD", "SVT", "TYPICAL",
                         new BigDecimal("1.1234567"), true, "Sheet", "A1"));
     }
+
+    /** National text is bounded in UTF-16 units and provider codes remain ASCII. */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void validatesTextWidthsWithoutNormalising() {
+        var date = LocalDate.of(2026, 1, 1);
+        var period = "\uD83D\uDE80".repeat(50);
+        assertEquals(period, new OfgemPriceCapPeriod(period, date, date, 1, false).periodName());
+        assertThrows(IllegalArgumentException.class,
+                () -> new OfgemPriceCapPeriod(period + "a", date, date, 1, false));
+        var sheet = "cafe\u0301 中文";
+        assertEquals(sheet, new OfgemPriceCapLevel("GB", "DD", "SVT", "TYPICAL",
+                BigDecimal.ONE, true, sheet, "A1").sourceSheet());
+        assertThrows(IllegalArgumentException.class, () -> new OfgemPriceCapLevel("GＢ", "DD", "SVT", "TYPICAL",
+                BigDecimal.ONE, true, sheet, "A1"));
+        assertThrows(IllegalArgumentException.class, () -> new OfgemPriceCapLevel("GB", "DD", "SVT", "TYPICAL",
+                BigDecimal.ONE, true, "a".repeat(129), "A1"));
+    }
 }

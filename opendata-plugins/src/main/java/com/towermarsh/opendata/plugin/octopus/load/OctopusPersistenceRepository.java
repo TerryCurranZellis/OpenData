@@ -17,6 +17,7 @@ import com.towermarsh.opendata.database.JdbcTransactionTemplate;
 import com.towermarsh.opendata.database.JdbcUpsertExecutor;
 import com.towermarsh.opendata.plugin.octopus.common.extract.ExtractedOctopusStatement;
 import com.towermarsh.opendata.plugin.octopus.common.transform.OctopusParseResult;
+import com.towermarsh.opendata.foundation.UnicodeText;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.SQLException;
@@ -137,12 +138,12 @@ public final class OctopusPersistenceRepository {
                 """;
         JdbcQueries.update(connection, sql, preparedStatement -> {
             var parameter = 1;
-            preparedStatement.setNString(parameter++, statement.fileName());
+            preparedStatement.setNString(parameter++, UnicodeText.requireUtf16Capacity(statement.fileName(), 260, "file name"));
             preparedStatement.setString(parameter++, statement.sha256());
             preparedStatement.setDate(parameter++, Date.valueOf(statement.statementDate()));
             preparedStatement.setLong(parameter++, statement.sizeBytes());
             preparedStatement.setObject(parameter++, runId, Types.VARCHAR);
-            preparedStatement.setNString(parameter++, statement.fileName());
+            preparedStatement.setNString(parameter++, UnicodeText.requireUtf16Capacity(statement.fileName(), 260, "file name"));
             preparedStatement.setDate(parameter++, Date.valueOf(statement.statementDate()));
             preparedStatement.setString(parameter++, statement.sha256());
             preparedStatement.setLong(parameter++, statement.sizeBytes());

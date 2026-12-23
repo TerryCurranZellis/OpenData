@@ -179,9 +179,21 @@ class OctopusDecimalContractTest {
      * @return electricity record
      */
     private static ElectricityRecord electricity(List<BigDecimal> values) {
+        return electricity(values, "Llŷn café 中文 tariff", "Meter");
+    }
+
+    /**
+     * Builds a billing fixture with explicit text boundary values.
+     *
+     * @param values numeric fixture values
+     * @param tariffName tariff text
+     * @param meterId legacy meter identifier
+     * @return electricity record
+     */
+    private static ElectricityRecord electricity(List<BigDecimal> values, String tariffName, String meterId) {
         var start = LocalDate.of(2025, 1, 1);
         var end = LocalDate.of(2025, 1, 31);
-        return new ElectricityRecord(end, start, end, "Llŷn café 中文 tariff", start, end, "2000012845052", "Meter",
+        return new ElectricityRecord(end, start, end, tariffName, start, end, "2000012845052", meterId,
                 start, values.get(0), "Café reading", end, values.get(1), "中文 reading",
                 values.get(2), values.get(3), values.get(4), values.get(5), values.get(6));
     }
@@ -198,5 +210,21 @@ class OctopusDecimalContractTest {
         return new GasRecord(end, start, end, "Test tariff", start, end, "1234567890", "Meter",
                 start, values.get(0), "Actual reading", end, values.get(1), "Actual reading",
                 values.get(2), values.get(3), values.get(4), values.get(5), values.get(6), values.get(7));
+    }
+
+    /** Checks national tariff and legacy meter values without loss or canonical rewriting. */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void validatesBillingTextStorage() {
+        var tariff = "cafe\u0301 \uD83D\uDE80";
+        var record = electricity(electricityValues(), tariff, "Café");
+        assertEquals(tariff, record.tariffName());
+        assertEquals("Café", record.meterId());
+        assertEquals("\uD83D\uDE80".repeat(100),
+                electricity(electricityValues(), "\uD83D\uDE80".repeat(100), "Meter").tariffName());
+        assertThrows(IllegalArgumentException.class,
+                () -> electricity(electricityValues(), "\uD83D\uDE80".repeat(100) + "x", "Meter"));
+        assertThrows(IllegalArgumentException.class, () -> electricity(electricityValues(), tariff, "Llŷn"));
+        assertThrows(IllegalArgumentException.class, () -> electricity(electricityValues(), tariff, "a".repeat(101)));
     }
 }
