@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 /**
- * Shared Octopus statement parsing and transformed-record aggregation.
+ * Shared Octopus statement parsing, explicit GBP charge validation and transformed-record aggregation.
  *
  * <h2>Classes</h2>
  * <ul>
@@ -18,6 +18,6 @@
  *
  * @author Terry Curran
  * @since 4.1.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 package com.towermarsh.opendata.plugin.octopus.common.transform;

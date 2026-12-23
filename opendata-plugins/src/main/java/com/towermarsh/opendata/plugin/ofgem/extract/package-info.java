@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 /**
- * Workbook extraction for Ofgem price-cap source files.
+ * Workbook extraction for Ofgem price-cap source files under the fixed GBP dataset contract.
  *
  * <h2>Classes</h2>
  * <ul>

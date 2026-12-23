@@ -6,6 +6,7 @@
 package com.towermarsh.opendata.plugin.octopus.common.transform;
 
 import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
+import com.towermarsh.opendata.domain.energy.GbpAmount;
 import com.towermarsh.opendata.foundation.FileOperations;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -120,22 +121,26 @@ public final class OctopusStatementParser {
     private static final Pattern METER_ID
             = Pattern.compile("Energy Charges for Meter\\s+(\\S+)");
 
-    private static final Pattern UNIT_RATE
-            = Pattern.compile("Unit Rate\\s+([\\d.,]+)p/kWh");
+    /** Primary rate label; fallback is permitted only if this label is absent. */
+    private static final Pattern UNIT_RATE_LABEL = Pattern.compile("\\bUnit Rate\\s+");
+
+    /** Explicit GBP minor-unit rate, without any currency or unit conversion. */
+    private static final Pattern UNIT_RATE = Pattern.compile("([\\d.,]+)p/kWh(?=\\s|$)");
     private static final Pattern ENERGY_USED
-            = Pattern.compile("Energy Used\\s+(-?[\\d.,]+)\\s+kWh\\s+@\\s+([\\d.,]+)p/kWh");
+            = Pattern.compile("Energy Used\\s+(-?[\\d.,]+)\\s+kWh\\s+@\\s+([\\d.,]+)p/kWh(?=\\s|$)");
     private static final Pattern ENERGY_USED_GAS
-            = Pattern.compile("Energy Used\\*?\\s+(-?[\\d.,]+)\\s+kWh\\s+@\\s+([\\d.,]+)p/kWh");
+            = Pattern.compile("Energy Used\\*?\\s+(-?[\\d.,]+)\\s+kWh\\s+@\\s+([\\d.,]+)p/kWh(?=\\s|$)");
     private static final Pattern CONSUMPTION_M3
             = Pattern.compile("Consumption\\s+(-?[\\d.,]+)\\s+Units\\s+\\(m3\\)");
 
-    private static final Pattern SC_FULL
-            = Pattern.compile("Standing Charge\\s+\\d+\\s+days\\s+@\\s+([\\d.,]+)p/day\\s+(-?)\u00A3(-?[\\d.,]+)(?=\\s|$)");
+    private static final Pattern SC_FULL = Pattern.compile(
+            "Standing Charge\\s+\\d+\\s+days\\s+@\\s+([\\d.,]+)p/day\\s+("
+                    + GbpAmount.EXPLICIT_TOKEN + ")(?=\\s|$)");
     private static final Pattern SC_RATE_ONLY
             = Pattern.compile("Standing Charge\\s+([\\d.,]+)p/day");
 
     /** Full signed monetary token following a charge label. */
-    private static final String CHARGE_AMOUNT = "\\s+(-?)\u00A3(-?[\\d.,]+)(?=\\s|$)";
+    private static final String CHARGE_AMOUNT = "\\s+(" + GbpAmount.EXPLICIT_TOKEN + ")(?=\\s|$)";
 
     /** Captures the entire total rather than a fixed-length text tail. */
     private static final Pattern TOTAL_AMOUNT_TAIL = Pattern.compile(CHARGE_AMOUNT);
@@ -682,6 +687,42 @@ public final class OctopusStatementParser {
     }
 
     /**
+     * Reads a GBP major-unit charge with explicit currency provenance.
+     * Octopus statement totals must carry a recognised GBP prefix.
+     *
+     * @param value captured monetary token
+     * @param fieldName field name for diagnostics
+     * @return exact signed amount in pounds
+     */
+    private static BigDecimal requiredGbpAmount(String value, String fieldName) {
+        return DataValues.parse(requiredText(value, fieldName), text -> GbpAmount.parse(text, false).amount(),
+                exception -> new IllegalArgumentException(
+                        "Octopus field '" + fieldName + "': " + exception.getMessage(), exception));
+    }
+
+    /**
+     * Reads the first primary pence/kWh tariff rate or, when its label is absent,
+     * the rate in the energy-used line. A present invalid primary rate must not
+     * be concealed by a valid fallback.
+     *
+     * @param sectionText statement section
+     * @param energyPattern fuel-specific energy-used pattern
+     * @return captured decimal rate, or empty if no rate is found
+     */
+    private static String readUnitRate(String sectionText, Pattern energyPattern) {
+        var label = UNIT_RATE_LABEL.matcher(sectionText);
+        if (label.find()) {
+            var rate = UNIT_RATE.matcher(sectionText).region(label.end(), sectionText.length());
+            if (!rate.lookingAt()) {
+                throw new IllegalArgumentException("Octopus field 'unitRatePKwh' must be expressed in p/kWh");
+            }
+            return rate.group(1);
+        }
+        var energy = energyPattern.matcher(sectionText);
+        return energy.find() ? energy.group(2) : "";
+    }
+
+    /**
      * Returns one required text field.
      *
      * @param value source value
@@ -805,16 +846,7 @@ public final class OctopusStatementParser {
         // Fallback: rate embedded in "Energy Used N kWh @ Xp/kWh" when the primary
         // is not available (PDFBox may place the "About Your Tariff" column outside
         // the section boundaries).
-        var unitRate = "";
-        var unitM = UNIT_RATE.matcher(sectionText);
-        if (unitM.find()) {
-            unitRate = unitM.group(1);
-        } else {
-            var energyM2 = ENERGY_USED.matcher(sectionText);
-            if (energyM2.find()) {
-                unitRate = energyM2.group(2);
-            }
-        }
+        var unitRate = readUnitRate(sectionText, ENERGY_USED);
 
         // Meter readings – take first (start) and last (end) chronologically
         var readings = getMeterReadings(sectionText);
@@ -838,7 +870,7 @@ public final class OctopusStatementParser {
         var scFull = SC_FULL.matcher(sectionText);
         if (scFull.find()) {
             scRate = scFull.group(1);
-            scTotal = scFull.group(2) + scFull.group(3);
+            scTotal = scFull.group(2);
         } else {
             var scRateOnly = SC_RATE_ONLY.matcher(sectionText);
             if (scRateOnly.find()) {
@@ -850,7 +882,7 @@ public final class OctopusStatementParser {
         var totalCost = "";
         var totalM = TOTAL_ELEC.matcher(sectionText);
         if (totalM.find()) {
-            totalCost = totalM.group(1) + totalM.group(2);
+            totalCost = totalM.group(1);
         }
 
         return new ElectricityRecord(
@@ -871,8 +903,8 @@ public final class OctopusStatementParser {
                 requiredDecimal(energyKwh, "energyUsedKwh"),
                 requiredDecimal(unitRate, "unitRatePKwh"),
                 requiredDecimal(scRate, "standingChargeRatePDay"),
-                requiredDecimal(scTotal, "standingChargeTotalGbp"),
-                requiredDecimal(totalCost, "totalCostGbp"));
+                requiredGbpAmount(scTotal, "standingChargeTotalGbp"),
+                requiredGbpAmount(totalCost, "totalCostGbp"));
     }
 
     /**
@@ -912,16 +944,7 @@ public final class OctopusStatementParser {
         var tariff = getTariffPeriod(sectionText);
 
         // Unit rate (p/kWh) – same two-pattern approach as electricity
-        var unitRate = "";
-        var unitM = UNIT_RATE.matcher(sectionText);
-        if (unitM.find()) {
-            unitRate = unitM.group(1);
-        } else {
-            var energyM2 = ENERGY_USED_GAS.matcher(sectionText);
-            if (energyM2.find()) {
-                unitRate = energyM2.group(2);
-            }
-        }
+        var unitRate = readUnitRate(sectionText, ENERGY_USED_GAS);
 
         // Meter readings – take first (start) and last (end) chronologically
         var readings = getMeterReadings(sectionText);
@@ -952,7 +975,7 @@ public final class OctopusStatementParser {
         var scFull = SC_FULL.matcher(sectionText);
         if (scFull.find()) {
             scRate = scFull.group(1);
-            scTotal = scFull.group(2) + scFull.group(3);
+            scTotal = scFull.group(2);
         } else {
             var scRateOnly = SC_RATE_ONLY.matcher(sectionText);
             if (scRateOnly.find()) {
@@ -964,7 +987,7 @@ public final class OctopusStatementParser {
         var totalCost = "";
         var totalM = TOTAL_GAS.matcher(sectionText);
         if (totalM.find()) {
-            totalCost = totalM.group(1) + totalM.group(2);
+            totalCost = totalM.group(1);
         }
 
         return new GasRecord(
@@ -986,8 +1009,8 @@ public final class OctopusStatementParser {
                 requiredDecimal(energyKwh, "energyUsedKwh"),
                 requiredDecimal(unitRate, "unitRatePKwh"),
                 requiredDecimal(scRate, "standingChargeRatePDay"),
-                requiredDecimal(scTotal, "standingChargeTotalGbp"),
-                requiredDecimal(totalCost, "totalCostGbp"));
+                requiredGbpAmount(scTotal, "standingChargeTotalGbp"),
+                requiredGbpAmount(totalCost, "totalCostGbp"));
     }
 
     // ── Inner helper types ───────────────────────────────────────────────────

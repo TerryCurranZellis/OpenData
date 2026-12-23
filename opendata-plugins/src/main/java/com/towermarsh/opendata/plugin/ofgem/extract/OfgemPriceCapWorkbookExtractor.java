@@ -6,6 +6,7 @@
 package com.towermarsh.opendata.plugin.ofgem.extract;
 
 import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
+import com.towermarsh.opendata.domain.energy.GbpAmount;
 import com.towermarsh.opendata.foundation.DataValues;
 import com.towermarsh.opendata.foundation.DateTimeParsers;
 import com.towermarsh.opendata.exception.ImportException;
@@ -310,15 +311,12 @@ public class OfgemPriceCapWorkbookExtractor {
      */
     private static BigDecimal parseAmount(String formatted, String address)
             throws ImportException {
-        var normalised = formatted.trim();
-        if (normalised.startsWith("£")) {
-            normalised = normalised.substring(1).trim();
-        }
-        else if (normalised.startsWith("-£") || normalised.startsWith("+£")) {
-            normalised = normalised.substring(0, 1) + normalised.substring(2).trim();
-        }
         try {
-            return OfgemPriceCapLevel.validateAmount(DataValues.parseGroupedDecimal(normalised));
+            var parsed = GbpAmount.parse(formatted, true);
+            if (parsed.resolution().defaulted()) {
+                LOGGER.log(Level.FINE, "Ofgem {0}: GBP supplied by the fixed dataset contract", address);
+            }
+            return OfgemPriceCapLevel.validateAmount(parsed.amount());
         }
         catch (IllegalArgumentException exception) {
             throw new ImportException("Invalid Ofgem monetary value at " + OUTPUT_SHEET + "!" + address

@@ -4,7 +4,12 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 /**
- * Provider-independent energy billing classifications.
+ * Provider-independent energy billing classifications and UK energy monetary contracts.
+ *
+ * <h2>Records</h2>
+ * <ul>
+ * <li>{@link GbpAmount} &mdash; exact GBP source amount and currency resolution provenance.</li>
+ * </ul>
  *
  * <h2>Enums</h2>
  * <ul>
@@ -13,6 +18,6 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 package com.towermarsh.opendata.domain.energy;
