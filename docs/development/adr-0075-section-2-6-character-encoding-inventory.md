@@ -285,3 +285,53 @@ Both SqlServerInitialiser and sql/001-create-database-and-login.sql now explicit
 ### Verification status
 
 Production commit `37af17ef4135e61d80a028f87529e5e70f03d86b`, regression updates `eddf6b56644bc8df37815b421ba7b821a749bc5a`, live diagnostic fixtures `20f64339a151b87b7e606bd0ebb14d24658db8cf`. Updated nine existing regression test classes to reflect the explicit getters/setters and verify configuration Unicode values, audit null/message handling, shared Octopus exact decimal and national text parameters, and OpenMeteo bindings; added one opt-in real-driver test class. Static compare verified no removed since tags or new overlength Java lines in those commits. Actual local CSV re-read completed; no Maven, SQL Server or sqlcmd available in this environment (installed JDK 21.0.12.1, below build minimum). No claim of executed JUnit, Checkstyle, SpotBugs, real database or driver round-trip success. Run the full reactor locally and execute the diagnostic; use the opt-in JDBC test to verify the real driver. Supplementary-character storage and comparison, non-ASCII legacy codes, effective user connection settings and actual historical text fidelity remain unproven until tested. U05 implementation delivered for local validation; U06 next. Final documentation and release pass remains deferred. Main untouched.
+
+### Deployed SQL Unicode probe reconciliation — 23 December 2026
+
+Owner supplied four CSV exports from sql/diagnostics/adr-0075-unicode-round-trip.sql:
+Database(1).csv, adr-0075-unicode-round-trip.csv, adr-0075-unicode-round-trip2.csv and
+adr-0075-unicode-round-trip3.csv. Read all four directly as strict UTF-8 with initial BOM,
+CRLF line endings and no header row. Column interpretation follows the committed SELECT order.
+
+- OpenData, SQL Server 17.0.1165.4; server and database both Latin1_General_CI_AS.
+- Five synthetic rows, all ten bounded/MAX binary round-trip comparisons MATCH.
+  Row 1: multilingual sample (Welsh, composed/decomposed accented Latin, Chinese,
+  pound/euro) 42 bytes, SQL LEN 21, repeated MAX value 12,600 bytes.
+  Row 2: supplementary U+1F680, bounded and MAX both 4 bytes, SQL LEN 2.
+  Row 3: bounded empty 0 bytes, MAX SQL NULL; row 4: bounded SQL NULL, MAX empty 0 bytes.
+  Row 5: embedded U+FEFF and trailing space preserved (8 bytes, LEN 3);
+  decomposed cafe + U+0301 in MAX preserved (10 bytes).
+  All hash fields have 64 bytes; ASCII code column returned OFGEM_PRICE_CAP, MPAN_001,
+  EMPTY, literal NULL, EXACT respectively. Export represents SQL NULL as text NULL;
+  interpret the storage nulls using lengths and the known fixture, not CSV text alone.
+- Comparison result case_equal=1, accent_equal=0, canonical_forms_equal=1.
+  The tested composed/decomposed cafe forms compare equal but retain different bytes.
+  This is an observed comparison for these specific values, not a guarantee of general
+  canonical equivalence or identical Java/SQL comparison semantics.
+- Supplementary storage: SQL LEN=2, DATALENGTH=4, UTF-16LE 0x3DD880DE.
+  SUBSTRING(value,1,1) returned 0x3DD8, an isolated high surrogate. Confirmed actual
+  non-SC string-function behavior. LEN also excludes trailing spaces (row 5),
+  so do not use LEN as an exact NVARCHAR capacity or fidelity check.
+- Legacy VARCHAR conversion: original "Llŷn café café 中文 £€" became
+  "Llyn café cafe´ ?? £€"; varchar_preserved_unicode=0. Confirms best-fit
+  substitution and loss, not merely replacement with question marks. No application
+  record was involved. National parameter binding cannot make legacy VARCHAR storage
+  lossless when the destination code page cannot represent the input.
+
+SQL storage probe accepted for progression: no existing datatype or collation migration
+indicated for the known Unicode fields. Retain the agreed Latin1_General_CI_AS and
+all indexed keys; do not globally normalise, transliterate or rewrite persisted values.
+U06 must distinguish Unicode scalar validity from UTF-16 capacity: reject unpaired
+surrogates, truncate only approved bounded diagnostic text without splitting a pair,
+measure NVARCHAR(n) capacity in code units including trailing spaces, preserve raw
+source/secret/key values, and apply NFC only to explicitly approved comparison fields.
+Review VARCHAR field contracts and lossless representability (strict rejection rather
+than best-fit substitution where applicable); do not assume all external identifiers
+are ASCII or change existing column definitions without explicit approval.
+
+This verifies SQL engine storage and comparison with synthetic batch-local values,
+not Java-to-SQL transport, application persistence, all historical text or every
+possible character. Opt-in SqlServerUnicodeRoundTripTest against the real Microsoft
+driver, full Maven/Checkstyle/SpotBugs and fresh-install validation remain outstanding
+unless separately confirmed. No code, SQL, schema, configuration, main or final
+documentation changes in this reconciliation. U06 ready for owner authorisation.
