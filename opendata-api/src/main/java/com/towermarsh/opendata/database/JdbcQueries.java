@@ -20,10 +20,11 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class JdbcQueries {
 
+    /** Prevents instantiation of this utility class. */
     private JdbcQueries() {
         // Utility class.
     }

@@ -175,6 +175,7 @@ class TextEncodingTest {
     @Test
     void preservesEmbeddedFeffAcrossSplitReads() throws IOException {
         var source = new ByteArrayInputStream(bytes("efbbbf61efbbbf62")) {
+            /** {@inheritDoc} */
             @Override
             public synchronized int read(byte[] buffer, int offset, int length) {
                 return super.read(buffer, offset, Math.min(length, 1));

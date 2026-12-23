@@ -19,10 +19,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Tests shared source-file archiving.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 class FileOperationsArchiveTest {
 
+    /** Isolated temporary filesystem for source and archive fixtures. */
     @TempDir
     Path directory;
 
