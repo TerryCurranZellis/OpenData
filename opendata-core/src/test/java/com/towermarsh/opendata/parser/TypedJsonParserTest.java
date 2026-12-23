@@ -22,7 +22,7 @@ import org.junit.jupiter.api.io.TempDir;
  *
  * @author Terry Curran
  * @since 4.5.1
- * @version 4.5.1
+ * @version 4.6.0
  */
 class TypedJsonParserTest {
 
@@ -93,5 +93,42 @@ class TypedJsonParserTest {
      */
     public record Sample(String name, int value) {
 
+    }
+
+    /**
+     * Checks that file and string bindings preserve valid Unicode, including an embedded FEFF.
+     *
+     * @throws IOException if valid JSON cannot be written or read
+     */
+    @Test
+    void preservesUnicodeJson() throws IOException {
+        var file = directory.resolve("unicode.json");
+        var name = "Llŷn cafe\u0301 中文 \uD83D\uDE80 £€ a\uFEFFb";
+        var json = "{\"name\":\"" + name + "\",\"value\":1}";
+        for (var prefix : List.of("", "\uFEFF")) {
+            Files.writeString(file, prefix + json);
+            assertEquals(new Sample(name, 1), parser.readDocument(file, Sample.class));
+            Files.writeString(file, prefix + "[" + json + "]");
+            assertEquals(List.of(new Sample(name, 1)), parser.readList(file, Sample.class));
+        }
+        assertEquals(name, parser.readTree(json).field("name").text(""));
+        assertEquals(new Sample(name, 1), parser.readDocument(json, Sample.class));
+    }
+
+    /**
+     * Enforces the fixed UTF-8 file contract and complete-document parsing.
+     *
+     * @throws IOException if the fixture cannot be written
+     */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void rejectsInvalidJsonEncodingAndTrailingDocuments() throws IOException {
+        var file = directory.resolve("invalid-encoding.json");
+        for (var hex : List.of("fffe7b007d00", "7b226e616d65223a22ff227d", "7b7dff")) {
+            Files.write(file, java.util.HexFormat.of().parseHex(hex));
+            assertThrows(IOException.class, () -> parser.readDocument(file, Sample.class));
+        }
+        assertThrows(IOException.class, () -> parser.readTree("{} {}"));
+        assertThrows(IOException.class, () -> parser.readList("[] []", Sample.class));
     }
 }

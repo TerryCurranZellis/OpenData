@@ -137,4 +137,34 @@ class ExcelDataParserTest {
             assertEquals(new BigDecimal("1234.567891"), amount);
         }
     }
+
+    /**
+     * Confirms native XLS and XLSX text and string formula handling without transcoding.
+     *
+     * @throws Exception if workbook creation or reading fails
+     */
+    @Test
+    void preservesUnicodeWorkbookText() throws Exception {
+        var value = "Llŷn cafe\u0301 中文 \uD83D\uDE80 £€";
+        for (var extension : List.of("xls", "xlsx")) {
+            var file = tempDirectory.resolve("unicode." + extension);
+            try (org.apache.poi.ss.usermodel.Workbook workbook = extension.equals("xls")
+                    ? new org.apache.poi.hssf.usermodel.HSSFWorkbook() : new XSSFWorkbook()) {
+                var row = workbook.createSheet("Café 中文").createRow(0);
+                row.createCell(0).setCellValue(value);
+                row.createCell(1).setCellFormula("\"" + value + "\"");
+                workbook.getCreationHelper().createFormulaEvaluator().evaluateAll();
+                try (var output = Files.newOutputStream(file)) {
+                    workbook.write(output);
+                }
+            }
+            for (var evaluate : List.of(true, false)) {
+                var parsed = new ExcelDataParser().readSheet(file, "Café 中文", 0, evaluate, sheet -> {
+                    assertEquals(value, sheet.text(0, 1));
+                    return sheet.text(0, 0);
+                });
+                assertEquals(value, parsed);
+            }
+        }
+    }
 }
