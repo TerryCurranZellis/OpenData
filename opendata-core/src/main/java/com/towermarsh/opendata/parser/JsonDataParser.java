@@ -7,12 +7,15 @@ package com.towermarsh.opendata.parser;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.towermarsh.opendata.foundation.TextEncoding;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.towermarsh.opendata.exception.ImportException;
 import com.towermarsh.opendata.parsing.JsonParserService;
 import com.towermarsh.opendata.parsing.JsonValue;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -21,14 +24,15 @@ import java.util.Objects;
 
 /**
  * Core JSON dataset parser supporting typed documents, lists and dynamic
- * values. The configured mapper is shared safely across concurrent plugin runs.
+ * values. File inputs require strict UTF-8 with an optional initial BOM.
+ * Trailing documents are rejected. The configured mapper is shared safely across concurrent plugin runs.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class JsonDataParser implements DataParser<Map<String, String>>, JsonParserService {
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
 
     /**
      * Creates a JSON parser using default mapping rules.
@@ -42,8 +46,8 @@ public final class JsonDataParser implements DataParser<Map<String, String>>, Js
      */
     @Override
     public List<Map<String, String>> parse(Path file) throws ImportException {
-        try {
-            return mapper.readValue(file.toFile(), new TypeReference<List<Map<String, String>>>() {
+        try (var input = Files.newInputStream(file); var reader = TextEncoding.utf8Reader(input)) {
+            return mapper.readValue(reader, new TypeReference<List<Map<String, String>>>() {
             });
         } catch (IOException exception) {
             throw new ImportException("Unable to parse JSON file", exception);
@@ -55,7 +59,10 @@ public final class JsonDataParser implements DataParser<Map<String, String>>, Js
      */
     @Override
     public <T> T readDocument(Path file, Class<T> type) throws IOException {
-        return mapper.readValue(Objects.requireNonNull(file, "file").toFile(), type);
+        try (var input = Files.newInputStream(Objects.requireNonNull(file, "file"));
+                var reader = TextEncoding.utf8Reader(input)) {
+            return mapper.readValue(reader, type);
+        }
     }
 
     /**
@@ -71,9 +78,11 @@ public final class JsonDataParser implements DataParser<Map<String, String>>, Js
      */
     @Override
     public <T> List<T> readList(Path file, Class<T> type) throws IOException {
-        List<T> records = mapper.readValue(Objects.requireNonNull(file, "file").toFile(),
-                mapper.getTypeFactory().constructCollectionType(List.class, type));
-        return immutableRecords(records);
+        try (var input = Files.newInputStream(Objects.requireNonNull(file, "file"));
+                var reader = TextEncoding.utf8Reader(input)) {
+            List<T> records = mapper.readValue(reader, mapper.getTypeFactory().constructCollectionType(List.class, type));
+            return immutableRecords(records);
+        }
     }
 
     /**

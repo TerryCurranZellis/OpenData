@@ -72,12 +72,12 @@ public final class HttpRequests {
     public static String decodeJsonUtf8(HttpResponse<byte[]> response) throws IOException {
         Objects.requireNonNull(response, "response");
         var host = destination(response.uri());
-        var declared = false;
-        for (var contentType : response.headers().allValues("Content-Type")) {
-            declared |= requireUtf8Parameters(contentType, host);
+        var declared = responseCharset(response);
+        if (declared.isPresent() && !StandardCharsets.UTF_8.equals(declared.orElseThrow())) {
+            throw new IOException("Non-UTF-8 charset declared for JSON from " + host);
         }
         LOGGER.log(Level.FINE, "JSON from {0}: UTF-8 ({1})",
-                new Object[]{host, declared ? "HTTP declaration" : "JSON interchange contract"});
+                new Object[]{host, declared.isPresent() ? "HTTP declaration" : "JSON interchange contract"});
         try {
             return TextEncoding.decodeUtf8(response.body());
         } catch (IOException exception) {
@@ -86,39 +86,64 @@ public final class HttpRequests {
     }
 
     /**
-     * Validates every charset parameter in a Content-Type field. Does not
-     * include untrusted header values in diagnostic messages.
+     * Resolves explicit HTTP charset declarations across all Content-Type
+     * fields, rejecting unsupported, malformed or conflicting parameters.
      *
-     * @param contentType response Content-Type field
-     * @param host safe destination for diagnostics
-     * @return true if UTF-8 was explicitly declared
-     * @throws IOException if a parameter is malformed or the charset is not UTF-8
+     * @param response accepted response
+     * @return declared charset, or empty when absent
+     * @throws IOException if declarations are invalid
+     * @since 4.6.0
      */
-    private static boolean requireUtf8Parameters(String contentType, String host) throws IOException {
+    public static Optional<Charset> responseCharset(HttpResponse<?> response) throws IOException {
+        Charset declared = null;
+        for (var contentType : response.headers().allValues("Content-Type")) {
+            var current = contentTypeCharset(contentType);
+            if (current.isPresent()) {
+                if (declared != null && !declared.equals(current.orElseThrow())) {
+                    throw new IOException("Conflicting HTTP charset declarations");
+                }
+                declared = current.orElseThrow();
+            }
+        }
+        return Optional.ofNullable(declared);
+    }
+
+    /**
+     * Parses charset parameters without interpreting text inside unrelated
+     * quoted parameters. No untrusted header text is included in errors.
+     *
+     * @param contentType media type and parameters
+     * @return declared charset, or empty when absent
+     * @throws IOException if declarations are invalid
+     * @since 4.6.0
+     */
+    public static Optional<Charset> contentTypeCharset(String contentType) throws IOException {
         var position = contentType.indexOf(';');
-        var declared = false;
+        Charset declared = null;
         while (position >= 0 && position < contentType.length()) {
             var parameter = CONTENT_PARAMETER.matcher(contentType).region(position, contentType.length());
             if (!parameter.lookingAt()) {
-                throw new IOException("Malformed Content-Type parameter for JSON from " + host);
+                throw new IOException("Malformed Content-Type parameter");
             }
             if ("charset".equalsIgnoreCase(parameter.group(1))) {
                 var value = parameter.group(2);
                 if (value.startsWith("\"")) {
                     value = value.substring(1, value.length() - 1);
                 }
+                Charset current;
                 try {
-                    if (!StandardCharsets.UTF_8.equals(Charset.forName(value))) {
-                        throw new IOException("Non-UTF-8 charset declared for JSON from " + host);
-                    }
+                    current = Charset.forName(value);
                 } catch (IllegalArgumentException exception) {
-                    throw new IOException("Invalid charset declaration for JSON from " + host);
+                    throw new IOException("Invalid charset declaration");
                 }
-                declared = true;
+                if (declared != null && !declared.equals(current)) {
+                    throw new IOException("Conflicting charset parameters");
+                }
+                declared = current;
             }
             position = parameter.end();
         }
-        return declared;
+        return Optional.ofNullable(declared);
     }
 
     /**

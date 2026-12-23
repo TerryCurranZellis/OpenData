@@ -158,6 +158,34 @@ public final class TextEncoding {
     }
 
     /**
+     * Opens a document reader with an explicit source charset and optional
+     * compatible BOM. Native UTF-32 decoders consume their own signature.
+     * The caller closes the input if opening fails.
+     *
+     * @param input source at its beginning
+     * @param charset declared source charset
+     * @return strict reader
+     * @throws IOException if a BOM conflicts or inspection fails
+     * @since 4.6.0
+     */
+    public static BufferedReader documentReader(InputStream input, Charset charset) throws IOException {
+        Objects.requireNonNull(charset, "charset");
+        var source = new java.io.BufferedInputStream(Objects.requireNonNull(input, "input"));
+        source.mark(ByteOrderMark.MAX_LENGTH);
+        var mark = ByteOrderMark.detect(source.readNBytes(ByteOrderMark.MAX_LENGTH));
+        source.reset();
+        try {
+            var resolved = resolveCharset(mark, charset, null);
+            if (mark.isPresent() && !resolved.name().startsWith("UTF-32")) {
+                source.skipNBytes(mark.orElseThrow().length());
+            }
+            return reader(source, resolved);
+        } catch (IllegalArgumentException exception) {
+            throw new IOException("Document BOM conflicts with declared charset " + charset.name(), exception);
+        }
+    }
+
+    /**
      * Rejects Unicode signatures inconsistent with a fixed UTF-8 contract.
      *
      * @param mark observed signature, or empty

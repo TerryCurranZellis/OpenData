@@ -6,6 +6,7 @@
 package com.towermarsh.opendata.parser;
 
 import com.towermarsh.opendata.exception.ImportException;
+import com.towermarsh.opendata.foundation.TextEncoding;
 import com.towermarsh.opendata.parsing.CsvParserOptions;
 import com.towermarsh.opendata.parsing.CsvParserService;
 import com.towermarsh.opendata.parsing.DataRow;
@@ -24,10 +25,11 @@ import org.apache.commons.csv.CSVFormat;
 
 /**
  * Single CSV parsing implementation for framework and plugin consumers. Apache
- * Commons CSV handles quoting, delimiters and multiline records.
+ * Commons CSV handles quoting, delimiters and multiline records. Source charset
+ * is explicit; compatible initial BOMs are accepted and malformed bytes rejected.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class CsvDataParser implements DataParser<Map<String, String>>, CsvParserService {
 
@@ -92,7 +94,8 @@ public final class CsvDataParser implements DataParser<Map<String, String>>, Csv
                 .get();
 
         long rowNumber = 0;
-        try (var reader = Files.newBufferedReader(file, dialect.charset()); var parser = format.parse(reader)) {
+        try (var input = Files.newInputStream(file);
+                var reader = TextEncoding.documentReader(input, dialect.charset()); var parser = format.parse(reader)) {
             var headers = List.copyOf(parser.getHeaderNames());
             var records = new ArrayList<T>();
             for (var csvRecord : parser) {

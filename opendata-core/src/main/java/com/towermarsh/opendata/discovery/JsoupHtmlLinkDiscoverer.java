@@ -13,6 +13,8 @@ import com.towermarsh.opendata.exception.DiscoveryException;
 import com.towermarsh.opendata.exception.DownloadException;
 import com.towermarsh.opendata.foundation.ApplicationIdentity;
 import com.towermarsh.opendata.foundation.HttpRequests;
+import com.towermarsh.opendata.foundation.ByteOrderMark;
+import com.towermarsh.opendata.foundation.TextEncoding;
 import com.towermarsh.opendata.foundation.HttpRetryPolicy;
 import com.towermarsh.opendata.transport.HtmlDiscoveryService;
 import com.towermarsh.opendata.transport.HttpTransport;
@@ -23,6 +25,7 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpRequest;
 import java.nio.charset.Charset;
+import java.io.StringWriter;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -48,7 +51,6 @@ import org.jsoup.nodes.Document;
 public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer, HtmlDiscoveryService {
 
     private static final Logger LOGGER = Logger.getLogger(JsoupHtmlLinkDiscoverer.class.getName());
-    private static final Pattern CHARSET = Pattern.compile("(?i)charset\\s*=\\s*[\"']?([^;\"'\\s]+)");
 
     private final Duration timeout;
     private final String userAgent;
@@ -206,19 +208,69 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer, HtmlDi
                 && !"application/xml".equals(mime) && !mime.endsWith("+xml")) {
             throw new IOException("Unsupported HTML content type: " + mime);
         }
-        var matcher = CHARSET.matcher(contentType);
-        String charset = null;
-        if (matcher.find()) {
-            try {
-                if (Charset.isSupported(matcher.group(1))) {
-                    charset = matcher.group(1);
+        return decodeDocument(response.body(), HttpRequests.responseCharset(response).orElse(null), response.uri());
+    }
+
+    /**
+     * Uses Jsoup's native declaration discovery only when no transport charset
+     * or BOM exists. The original bytes are then strictly decoded, and actual
+     * HTML meta declarations checked for conflicts before link extraction.
+     *
+     * @param bytes original response bytes
+     * @param declared HTTP charset, or null
+     * @param uri final response URI
+     * @return strictly decoded HTML document
+     * @throws IOException if encoding or declarations conflict
+     */
+    static Document decodeDocument(byte[] bytes, Charset declared, URI uri) throws IOException {
+        var mark = ByteOrderMark.detect(bytes);
+        Charset charset;
+        try {
+            if (declared == null && mark.isEmpty()) {
+                try (var input = new ByteArrayInputStream(bytes)) {
+                    charset = Jsoup.parse(input, null, uri.toString()).charset();
                 }
-            } catch (IllegalArgumentException ignored) {
-                // Invalid HTTP charset; let Jsoup detect the document encoding.
+            } else {
+                charset = TextEncoding.resolveCharset(mark, declared, null);
             }
+            var text = new StringWriter();
+            try (var input = new ByteArrayInputStream(bytes);
+                    var reader = TextEncoding.documentReader(input, charset)) {
+                reader.transferTo(text);
+            }
+            var document = Jsoup.parse(text.toString(), uri.toString());
+            for (var meta : document.select("meta[charset], meta[http-equiv=content-type]")) {
+                if (meta.hasAttr("charset")) {
+                    requireCompatibleCharset(charset, Charset.forName(meta.attr("charset").trim()), mark);
+                }
+                if ("content-type".equalsIgnoreCase(meta.attr("http-equiv"))) {
+                    var metaCharset = HttpRequests.contentTypeCharset(meta.attr("content"));
+                    if (metaCharset.isPresent()) {
+                        requireCompatibleCharset(charset, metaCharset.orElseThrow(), mark);
+                    }
+                }
+            }
+            document.outputSettings().charset(charset);
+            LOGGER.log(Level.FINE, "HTML encoding from {0}: {1}",
+                    new Object[]{HttpRequests.destination(uri), charset.name()});
+            return document;
+        } catch (IllegalArgumentException exception) {
+            throw new IOException("Invalid or conflicting HTML charset from " + HttpRequests.destination(uri), exception);
         }
-        try (var input = new ByteArrayInputStream(response.body())) {
-            return Jsoup.parse(input, charset, response.uri().toString());
+    }
+
+    /**
+     * Checks an in-document declaration against the selected charset.
+     *
+     * @param selected effective charset
+     * @param declared meta charset
+     * @param mark observed BOM
+     * @throws IOException if declarations disagree
+     */
+    private static void requireCompatibleCharset(Charset selected, Charset declared,
+            java.util.Optional<ByteOrderMark> mark) throws IOException {
+        if (!selected.equals(TextEncoding.resolveCharset(mark, declared, null))) {
+            throw new IOException("Conflicting HTML charset declarations");
         }
     }
 
