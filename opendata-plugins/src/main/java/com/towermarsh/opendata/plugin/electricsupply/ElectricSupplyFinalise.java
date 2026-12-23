@@ -20,6 +20,13 @@ import java.util.logging.Logger;
  */
 public class ElectricSupplyFinalise {
 
+    /**
+     * Creates the finalisation step for cleaning up working files and reporting metrics.
+     */
+    public ElectricSupplyFinalise() {
+    }
+
+    /** Logger for electricity generation mix finalise diagnostics. */
     protected static final Logger LOGGER = Logger.getLogger(ElectricSupplyFinalise.class.getName());
 
     /**

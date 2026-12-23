@@ -22,6 +22,7 @@ import java.util.UUID;
  */
 public final class GasRecordUpsertAdapter extends AbstractJdbcUpsertAdapter<GasRecord, UUID> {
 
+    /** Checks for an existing gas billing record by bill date, tariff period, tariff, MPRN, meter and reading dates. */
     private static final String EXISTS_SQL
             = """
             SELECT 1
@@ -36,6 +37,7 @@ public final class GasRecordUpsertAdapter extends AbstractJdbcUpsertAdapter<GasR
                AND end_reading_date = ?
             """;
 
+    /** Inserts a new gas billing record with its source run identifier. */
     private static final String INSERT_SQL = """
             INSERT INTO ${table}
                 (bill_date, bill_period_start, bill_period_end, tariff_name,
@@ -48,6 +50,7 @@ public final class GasRecordUpsertAdapter extends AbstractJdbcUpsertAdapter<GasR
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
 
+    /** Updates the measures and audit metadata of a matching gas billing record. */
     private static final String UPDATE_SQL
             = """
             UPDATE ${table}

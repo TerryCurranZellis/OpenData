@@ -23,6 +23,7 @@ import java.util.UUID;
 public final class ElectricityRecordUpsertAdapter
         extends AbstractJdbcUpsertAdapter<ElectricityRecord, UUID> {
 
+    /** Checks for an existing electricity billing record by bill date, tariff period, tariff, MPAN, meter and reading dates. */
     private static final String EXISTS_SQL
             = """
             SELECT 1
@@ -37,6 +38,7 @@ public final class ElectricityRecordUpsertAdapter
                AND end_reading_date = ?
             """;
 
+    /** Inserts a new electricity billing record with its source run identifier. */
     private static final String INSERT_SQL
             = """
             INSERT INTO ${table}
@@ -49,6 +51,7 @@ public final class ElectricityRecordUpsertAdapter
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
 
+    /** Updates the measures and audit metadata of a matching electricity billing record. */
     private static final String UPDATE_SQL
             = """
             UPDATE ${table}

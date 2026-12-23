@@ -29,6 +29,13 @@ import com.towermarsh.opendata.parsing.DataRow;
  */
 public class ElectricSupplyTransform {
 
+    /**
+     * Creates the transformation step for parsing electricity generation mix observations.
+     */
+    public ElectricSupplyTransform() {
+    }
+
+    /** Logger for electricity generation mix transform diagnostics. */
     protected static final Logger LOGGER = Logger.getLogger(ElectricSupplyTransform.class.getName());
 
     /**

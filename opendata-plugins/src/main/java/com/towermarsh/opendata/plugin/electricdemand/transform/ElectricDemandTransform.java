@@ -28,6 +28,13 @@ import com.towermarsh.opendata.parsing.DataRow;
  */
 public class ElectricDemandTransform {
 
+    /**
+     * Creates the transformation step for parsing electricity demand observations.
+     */
+    public ElectricDemandTransform() {
+    }
+
+    /** Logger for electricity demand transform diagnostics. */
     protected static final Logger LOGGER = Logger.getLogger(ElectricDemandTransform.class.getName());
 
     /**

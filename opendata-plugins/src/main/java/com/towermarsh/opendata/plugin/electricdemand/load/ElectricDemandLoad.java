@@ -25,12 +25,21 @@ import java.util.logging.Logger;
  */
 public class ElectricDemandLoad {
 
+    /**
+     * Creates the load step for persisting electricity demand observations.
+     */
+    public ElectricDemandLoad() {
+    }
+
+    /** Logger for electricity demand load diagnostics. */
     protected static final Logger LOGGER = Logger.getLogger(ElectricDemandLoad.class.getName());
+    /** Updates existing electricity demand measures identified by settlement date and period. */
     private static final String UPDATE
             = "UPDATE electricdemand.Demand SET "
             + "NationalDemandMW=?,TransmissionSystemDemandMW=?,EnglandWalesDemandMW=?,"
             + "EmbeddedWindMW=?,EmbeddedSolarMW=?,PumpingMW=? "
             + "WHERE SettlementDate=? AND SettlementPeriod=?";
+    /** Inserts a new electricity demand observation with its identifying key. */
     private static final String INSERT
             = "INSERT INTO electricdemand.Demand("
             + "SettlementDate,SettlementPeriod,NationalDemandMW,TransmissionSystemDemandMW,"

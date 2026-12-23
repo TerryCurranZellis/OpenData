@@ -24,6 +24,13 @@ import java.util.logging.Logger;
  */
 public class ElectricDemandExtract {
 
+    /**
+     * Creates the extraction step for downloading NESO electricity demand resources.
+     */
+    public ElectricDemandExtract() {
+    }
+
+    /** Logger for electricity demand extract diagnostics. */
     protected static final Logger LOGGER = Logger.getLogger(ElectricDemandExtract.class.getName());
 
     /**

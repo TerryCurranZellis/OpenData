@@ -20,6 +20,13 @@ import java.util.logging.Logger;
  */
 public class ElectricDemandFinalise {
 
+    /**
+     * Creates the finalisation step for cleaning up working files and reporting metrics.
+     */
+    public ElectricDemandFinalise() {
+    }
+
+    /** Logger for electricity demand finalise diagnostics. */
     protected static final Logger LOGGER = Logger.getLogger(ElectricDemandFinalise.class.getName());
 
     /**

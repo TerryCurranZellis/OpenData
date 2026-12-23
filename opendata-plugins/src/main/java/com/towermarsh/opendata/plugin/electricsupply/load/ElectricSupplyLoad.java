@@ -26,12 +26,21 @@ import java.util.logging.Logger;
  */
 public class ElectricSupplyLoad {
 
+    /**
+     * Creates the load step for persisting electricity generation mix observations.
+     */
+    public ElectricSupplyLoad() {
+    }
+
+    /** Logger for electricity generation mix load diagnostics. */
     protected static final Logger LOGGER = Logger.getLogger(ElectricSupplyLoad.class.getName());
+    /** Updates existing electricity generation mix measures identified by UTC observation timestamp. */
     private static final String UPDATE
             = "UPDATE electricsupply.GenerationMix SET "
             + "GasMW=?,CoalMW=?,NuclearMW=?,WindMW=?,EmbeddedWindMW=?,HydroMW=?,"
             + "ImportsMW=?,BiomassMW=?,OtherMW=?,SolarMW=?,StorageMW=?,"
             + "GenerationMW=?,CarbonIntensity=? WHERE DateTimeUtc=?";
+    /** Inserts a new electricity generation mix observation with its identifying key. */
     private static final String INSERT
             = "INSERT INTO electricsupply.GenerationMix("
             + "DateTimeUtc,GasMW,CoalMW,NuclearMW,WindMW,EmbeddedWindMW,"

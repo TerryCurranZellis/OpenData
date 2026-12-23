@@ -25,12 +25,18 @@ import java.util.logging.Logger;
  */
 public final class ElectricDemandInitialise {
 
+    /** Logger for electricity demand initialise diagnostics. */
     private static final Logger LOGGER = Logger.getLogger(ElectricDemandInitialise.class.getName());
 
+    /** Validated NESO configuration for the pipeline. */
     private final NesoSettings settings;
+    /** Stage downloading source resources. */
     private final ElectricDemandExtract extractor;
+    /** Stage converting source rows to validated observations. */
     private final ElectricDemandTransform transformer;
+    /** Stage persisting validated observations. */
     private final ElectricDemandLoad loader;
+    /** Stage cleaning up working files and reporting completion. */
     private final ElectricDemandFinalise finaliser;
 
     /**

@@ -24,6 +24,13 @@ import java.util.logging.Logger;
  */
 public class ElectricSupplyExtract {
 
+    /**
+     * Creates the extraction step for downloading NESO electricity generation mix resources.
+     */
+    public ElectricSupplyExtract() {
+    }
+
+    /** Logger for electricity generation mix extract diagnostics. */
     protected static final Logger LOGGER = Logger.getLogger(ElectricSupplyExtract.class.getName());
 
     /**
