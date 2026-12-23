@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
  * @param archiveDirectory post-commit archive directory
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  * @since 3.1.0
  */
 public record OctopusAdjustmentConfiguration(
@@ -35,6 +35,7 @@ public record OctopusAdjustmentConfiguration(
      */
     public static final String PROP_ACCOUNT_NUMBER = "account.number";
 
+    /** Pattern restricting account identifiers used in adjustment filename matching to letters, digits and hyphens. */
     private static final Pattern SAFE_ACCOUNT_NUMBER = Pattern.compile("[A-Za-z0-9][A-Za-z0-9-]*");
 
     /**

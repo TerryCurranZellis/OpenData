@@ -33,6 +33,11 @@ import java.util.logging.Logger;
  */
 public class OctopusAdjustmentTransform {
 
+    /** Creates the adjustment PDF transformation stage. */
+    public OctopusAdjustmentTransform() {
+    }
+
+    /** Logger for transformed adjustment file and record counts. */
     protected static final Logger LOGGER = Logger.getLogger(OctopusAdjustmentTransform.class.getName());
 
     /**

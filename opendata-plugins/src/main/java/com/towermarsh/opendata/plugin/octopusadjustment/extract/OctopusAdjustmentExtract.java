@@ -35,6 +35,11 @@ import java.util.regex.Pattern;
  */
 public class OctopusAdjustmentExtract {
 
+    /** Creates the adjustment source discovery stage. */
+    public OctopusAdjustmentExtract() {
+    }
+
+    /** Logger for adjustment source discovery diagnostics. */
     protected static final Logger LOGGER = Logger.getLogger(OctopusAdjustmentExtract.class.getName());
 
     /**

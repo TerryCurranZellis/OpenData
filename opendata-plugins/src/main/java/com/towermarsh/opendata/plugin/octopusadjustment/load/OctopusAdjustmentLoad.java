@@ -23,6 +23,11 @@ import java.util.logging.Logger;
  */
 public class OctopusAdjustmentLoad {
 
+    /** Creates the adjustment persistence stage. */
+    public OctopusAdjustmentLoad() {
+    }
+
+    /** Logger for adjustment persistence and dry-run metrics. */
     protected static final Logger LOGGER = Logger.getLogger(OctopusAdjustmentLoad.class.getName());
 
     /**

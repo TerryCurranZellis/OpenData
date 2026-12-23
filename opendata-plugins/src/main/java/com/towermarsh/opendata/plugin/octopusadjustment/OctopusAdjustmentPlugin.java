@@ -33,9 +33,12 @@ public final class OctopusAdjustmentPlugin implements OpenDataPlugin {
      */
     public static final String PLUGIN_ID = "octopus-adjustment";
 
+    /** Logger for adjustment plugin execution diagnostics. */
     private static final Logger LOGGER = Logger.getLogger(OctopusAdjustmentPlugin.class.getName());
 
+    /** Typed configuration for the adjustment plugin. */
     private final OctopusAdjustmentConfiguration configuration;
+    /** Configured entry point controlling the adjustment pipeline. */
     private final OctopusAdjustmentInitialise initialise;
 
     /**

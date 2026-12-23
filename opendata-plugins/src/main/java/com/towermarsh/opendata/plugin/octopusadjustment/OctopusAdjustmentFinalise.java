@@ -30,6 +30,11 @@ import java.util.logging.Logger;
  */
 public class OctopusAdjustmentFinalise {
 
+    /** Creates the finalisation stage for adjustment runs. */
+    public OctopusAdjustmentFinalise() {
+    }
+
+    /** Logger for adjustment completion metrics and finalisation diagnostics. */
     protected static final Logger LOGGER = Logger.getLogger(OctopusAdjustmentFinalise.class.getName());
 
     /**

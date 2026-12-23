@@ -26,12 +26,18 @@ import java.util.logging.Logger;
  */
 public final class OctopusAdjustmentInitialise {
 
+    /** Logger for adjustment pipeline diagnostics. */
     private static final Logger LOGGER = Logger.getLogger(OctopusAdjustmentInitialise.class.getName());
 
+    /** Validated adjustment import configuration. */
     private final OctopusAdjustmentConfiguration configuration;
+    /** Stage discovering eligible adjustment source PDFs. */
     private final OctopusAdjustmentExtract extractor;
+    /** Stage parsing adjustment PDFs into billing records. */
     private final OctopusAdjustmentTransform transformer;
+    /** Stage persisting transformed adjustment data. */
     private final OctopusAdjustmentLoad loader;
+    /** Stage reporting adjustment metrics and completing source-file handling. */
     private final OctopusAdjustmentFinalise finaliser;
 
     /**

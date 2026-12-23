@@ -14,11 +14,12 @@ import java.util.Set;
  * Reads completed Octopus adjustment source identities.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  * @since 3.1.0
  */
 public final class OctopusAdjustmentProcessedFileRepository {
 
+    /** Resource manager supplying connections for completed adjustment-file lookups. */
     private final DatabaseResourceManager database;
 
     /**
