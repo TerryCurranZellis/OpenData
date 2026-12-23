@@ -5,6 +5,7 @@
  */
 /**
  * First-run installation services for SQL Server provisioning, AES credential setup and disabled plugin registration.
+ * Newly created databases use Latin1_General_CI_AS; existing database collations are not altered.
  *
  * <h2>Classes</h2>
  * <ul>
@@ -19,6 +20,6 @@
  *
  * @author Terry Curran
  * @since 4.0.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 package com.towermarsh.opendata.setup;

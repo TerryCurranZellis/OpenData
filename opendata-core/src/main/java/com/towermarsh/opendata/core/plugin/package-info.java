@@ -5,6 +5,7 @@
  */
 /**
  * Provider-neutral plugin registry, execution, auditing, and factory support.
+ * Registry and audit repositories preserve national character fields using explicit JDBC bindings.
  *
  * <h2>Classes</h2>
  * <ul>
@@ -40,6 +41,6 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 package com.towermarsh.opendata.core.plugin;

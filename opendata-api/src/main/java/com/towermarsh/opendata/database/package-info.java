@@ -5,6 +5,8 @@
  */
 /**
  * Shared database resource contracts exposed to plugins and reusable infrastructure.
+ * Bind known national character columns using JDBC national string methods; retain
+ * the original text and do not infer character type from Java String alone.
  *
  * <h2>Classes and utilities</h2>
  * <ul>

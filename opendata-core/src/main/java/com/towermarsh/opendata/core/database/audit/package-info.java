@@ -4,7 +4,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 /**
- * Database-backed ingestion audit and source provenance support.
+ * Database-backed ingestion audit and source provenance support, with explicit national character bindings
+ * for Unicode messages, source names and payloads.
  *
  * <h2>Classes</h2>
  * <ul>
@@ -28,6 +29,6 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 package com.towermarsh.opendata.core.database.audit;

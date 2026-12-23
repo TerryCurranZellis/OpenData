@@ -244,3 +244,44 @@ OfgemDisplayDifference introduces diagnostic-only thresholds: absolute delta at 
 ### Verification
 
 Parser changes `9037d5c59866042d7ca2cb2719381095fd91c3b0`; Ofgem diagnostics `565f19464efe286a8c903016a0931c43a860e273`; parser regression fixtures `7e60ce10b10fb8a4f91ba81d33036df507993438`. Three exact production sources were reconstructed and independently checked against their Git blob hashes: TextEncoding `7b1180f39a500daf064f98d4b47e8031e2ea8a04`, ByteOrderMark `5040efba8f712ae11a447c552c180fc07e30290f`, OfgemDisplayDifference `0a969eef315aceb4c4aa635a15812f9f1ce4e4aa`. Compiled on JDK 21.0.12.1 with javac -encoding UTF-8 -Xlint:all. Standalone harness passed 131 checks (55 document-reader checks including one-byte reads, long streams, UTF-8/16/32 BOM and double-FEFF preservation, CP1252/Latin-1 and malformed/conflicting input; 76 Ofgem checks including all 65 supplied numeric/display pairs, aggregate counts, maximum delta, classification boundaries and logging levels). This executes only those three types, not the full library-backed parsers, JUnit or GUI. Added JUnit fixtures for all five formats and Ofgem diagnostics, including workbook summary. Full Maven, JUnit, Checkstyle, SpotBugs and actual provider compatibility must be validated in the owner's environment; Maven and required dependency versions are unavailable here. No schema, dependency, POM, configuration, historical data, main or final documentation changes. P10-U05 next after local validation: SQL Server Unicode storage and JDBC mappings using reconciled 94-column inventory; retain existing collation and schema unless explicitly approved otherwise.
+
+## 9. P10-U05 — SQL Server Unicode storage and JDBC consistency
+
+Owner accepted U04 for progression. Baseline `581064ab26a4d7963bcc1f7dad7dd5c5246d83f2`. Re-read the three supplied audit CSV files using UTF-8 with BOM handling: Database.csv reports SQL Server 17.0.1165.4 Enterprise Developer Edition and database/server Latin1_General_CI_AS; TextColumns.csv contains 94 MATCH and AGREED_COLLATION records (50 NVARCHAR, 41 VARCHAR, 3 CHAR); TextIndexes.csv contains 64 memberships. No new live metadata query or application data read was performed. Earlier reconciliation remains the deployed evidence.
+
+### Binding policy and mapping
+
+Microsoft JDBC national setters always transmit Unicode regardless of sendStringParametersAsUnicode; ordinary setString depends on that property (default true). Explicit setNString/getNString are used for known national columns; ordinary methods retained for existing CHAR/VARCHAR codes. Do not globally set sendStringParametersAsUnicode=false or override user connection settings, and do not claim ordinary setString necessarily sends a non-Unicode parameter. No broad ASCII enforcement or transliteration of externally supplied identifiers; review field contracts in U06. Unknown-destination generic SqlServerRepository remains unchanged, as it can also map non-text columns and lacks a typed schema contract. No new JDBC dependency or driver-specific API.
+
+Reference: Microsoft Learn [International features](https://learn.microsoft.com/en-us/sql/connect/jdbc/international-features-of-the-jdbc-driver?view=sql-server-ver17), [connection properties](https://learn.microsoft.com/en-us/sql/connect/jdbc/setting-the-connection-properties?view=sql-server-ver17), [nchar and nvarchar](https://learn.microsoft.com/en-us/sql/t-sql/data-types/nchar-and-nvarchar-transact-sql?view=sql-server-ver17).
+
+| Production type | Changed national bindings | Destination / use |
+|---|---:|---|
+| JdbcCompletedFileKeys | 1 | Completed file_name read; hash unchanged |
+| JdbcConfigurationPropertiesSource | 4 | Application/plugin property values |
+| JdbcConfigurationSnapshotStore | 16 | Configuration values, registry display name/description, database identity metadata |
+| SqlServerIngestionAuditRepository | 8 | Source page/URI/file name/content type, host, status/error message and raw payload |
+| JdbcPluginRegistry | 3 | Registry display name/description, plugin.enabled property value |
+| JdbcPluginRunAudit | 4 | PluginId, ThreadName, HostName, ErrorMessage |
+| ElectricityRecordUpsertAdapter | 6 | Tariff name in key/insert/update and reading types |
+| GasRecordUpsertAdapter | 6 | Same for gas; both adapters shared by Octopus and Adjustment |
+| OctopusPersistenceRepository | 2 | File name in MERGE source and insert |
+| OctopusAdjustmentPersistenceRepository | 2 | Adjustment file name in MERGE source and insert |
+| OfgemPersistenceRepository | 7 | URLs, file name/content type, period name, source sheet and run status message |
+| OpenMeteoRepository | 9 | LocationKey, LocationName, TimeZone, WeatherDescription, Unicode application-lock resource |
+| **Total** | **68** | Existing binding call sites, not a count of distinct columns |
+
+All 94 persistent column definitions, indexes, lengths, nullability and existing collations retained. Null national values use setNString(index, null), not empty strings. Numeric and temporal bindings unchanged. OpenMeteo's transaction-scoped #OpenMeteoDaily WeatherDescription uses COLLATE DATABASE_DEFAULT rather than inheriting tempdb's collation. Reviewed packaged Ofgem national seed literals already use N prefixes. Existing provider model trim/truncation and SQL legacy comparison policies not changed; in particular UTF-16-safe truncation, malformed in-memory surrogate validation and comparison/normalisation rules are U06 tasks. VARCHAR identifiers may be lossy outside the destination code page; no assertion that all arbitrary user strings are ASCII or that setNString can make a VARCHAR column lossless.
+
+### Fresh installation policy
+
+Both SqlServerInitialiser and sql/001-create-database-and-login.sql now explicitly create absent databases with Latin1_General_CI_AS, the previously agreed default. Existing databases are never altered; the setup paths report a warning if a different collation is observed. SQL bootstrap password literal now uses the national prefix, matching the GUI DDL path; SQLCMD substitution restrictions remain. No ALTER DATABASE, ALTER COLUMN, data migration or re-indexing. This is a fresh-install default decision and an ephemeral staging-table definition change, not a migration of deployed tables. Local first-run test on a server with a different instance default remains outstanding.
+
+### Real database verification deliverables
+
+- sql/diagnostics/adr-0075-unicode-round-trip.sql: synthetic batch-local table variable only; reports database/server metadata, exact byte round trips for bounded/MAX Unicode, null/empty, hash/code widths, supplementary UTF-16 byte storage and SQL LEN/SUBSTRING, case/accent/canonical-equivalence comparisons and the observable loss from converting Unicode to legacy VARCHAR. Does not read or modify application rows. Report supplementary and canonical comparison behaviour rather than assuming the non-SC collation supports full Unicode semantics.
+- SqlServerUnicodeRoundTripTest: opt-in real-driver JUnit, enabled by OPENDATA_TEST_JDBC_URL. Supply OPENDATA_TEST_JDBC_USER and OPENDATA_TEST_JDBC_PASSWORD locally if required; omit sendStringParametersAsUnicode from URL, because the test sets it true and false separately. Batch-local table variable only; verifies national setters/getters, exact UTF-16LE bytes, large NVARCHAR(MAX), nullable and empty values and ASCII code with both settings. Do not upload passwords or connection strings containing secrets. SQL script results alone do not establish JDBC transport fidelity.
+
+### Verification status
+
+Production commit `37af17ef4135e61d80a028f87529e5e70f03d86b`, regression updates `eddf6b56644bc8df37815b421ba7b821a749bc5a`, live diagnostic fixtures `20f64339a151b87b7e606bd0ebb14d24658db8cf`. Updated nine existing regression test classes to reflect the explicit getters/setters and verify configuration Unicode values, audit null/message handling, shared Octopus exact decimal and national text parameters, and OpenMeteo bindings; added one opt-in real-driver test class. Static compare verified no removed since tags or new overlength Java lines in those commits. Actual local CSV re-read completed; no Maven, SQL Server or sqlcmd available in this environment (installed JDK 21.0.12.1, below build minimum). No claim of executed JUnit, Checkstyle, SpotBugs, real database or driver round-trip success. Run the full reactor locally and execute the diagnostic; use the opt-in JDBC test to verify the real driver. Supplementary-character storage and comparison, non-ASCII legacy codes, effective user connection settings and actual historical text fidelity remain unproven until tested. U05 implementation delivered for local validation; U06 next. Final documentation and release pass remains deferred. Main untouched.

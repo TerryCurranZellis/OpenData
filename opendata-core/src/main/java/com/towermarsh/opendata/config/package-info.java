@@ -5,6 +5,7 @@
  */
 /**
  * Application, execution, logging, database-pool and override configuration with strict UTF-8 file and resource decoding.
+ * Database-backed configuration uses national string bindings for Unicode values, names and descriptions.
  *
  * <h2>Classes</h2>
  * <p>Configuration failures use {@link com.towermarsh.opendata.exception.ConfigurationException} from API.</p>
