@@ -29,7 +29,9 @@ public enum HttpTimeoutProperty {
     REQUEST_TIMEOUT(THREE_MINUTES, "http.request-timeout",
             "download.request-timeout", "http.request-timeout-seconds", "request-timeout-seconds");
 
+    /** Framework fallback duration when no configured timeout is supplied. */
     private final Duration defaultValue;
+    /** Immutable property keys in descending precedence, with the canonical key first. */
     private final List<String> keys;
 
     /**
