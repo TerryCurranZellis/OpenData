@@ -28,6 +28,7 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class AesConfigurationPasswordCipherTest {
 
+    /** Isolated temporary directory for AES key and encryption fixtures. */
     @TempDir
     Path temporaryDirectory;
 

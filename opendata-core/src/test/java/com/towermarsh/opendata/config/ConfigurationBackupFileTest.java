@@ -23,10 +23,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * keys.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 class ConfigurationBackupFileTest {
 
+    /** Isolated temporary directory for encrypted backup fixtures. */
     @TempDir
     Path directory;
 

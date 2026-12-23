@@ -24,6 +24,7 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class PropertiesFileConfigurationPropertiesSourceTest {
 
+    /** Isolated temporary directory for external plugin properties fixtures. */
     @TempDir
     Path temporaryDirectory;
 

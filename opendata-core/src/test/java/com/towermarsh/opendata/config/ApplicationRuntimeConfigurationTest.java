@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
  * Tests runtime configuration loading from abstract property sources.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 class ApplicationRuntimeConfigurationTest {
 
@@ -28,6 +28,7 @@ class ApplicationRuntimeConfigurationTest {
     @Test
     void usesBuiltInDefaultsWhenBootstrapFileIsMinimal() {
         var source = new ConfigurationPropertiesSource() {
+            /** {@inheritDoc} */
             @Override
             public Map<String, String> loadApplicationProperties() {
                 return Map.of(
@@ -36,6 +37,7 @@ class ApplicationRuntimeConfigurationTest {
                         "database.password", "");
             }
 
+            /** {@inheritDoc} */
             @Override
             public Map<String, String> loadPluginProperties(String pluginId) {
                 return Map.of();
@@ -85,6 +87,7 @@ class ApplicationRuntimeConfigurationTest {
     @SuppressWarnings("ThrowableResultIgnored")
     void rejectsInvalidTypedApplicationValue() {
         var source = new ConfigurationPropertiesSource() {
+            /** {@inheritDoc} */
             @Override
             public Map<String, String> loadApplicationProperties() {
                 return Map.of(
@@ -94,6 +97,7 @@ class ApplicationRuntimeConfigurationTest {
                         "execution.max-parallel-plugins", "many");
             }
 
+            /** {@inheritDoc} */
             @Override
             public Map<String, String> loadPluginProperties(String pluginId) {
                 return Map.of();

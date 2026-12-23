@@ -38,6 +38,7 @@ import static org.mockito.Mockito.when;
  */
 class ConfigurationRegistrationServiceTest {
 
+    /** Isolated temporary directory for bootstrap and verified backup fixtures. */
     @TempDir
     Path directory;
 

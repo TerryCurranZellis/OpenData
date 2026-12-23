@@ -37,21 +37,27 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class JdbcConfigurationPropertiesSourceTest {
 
+    /** Mock resource manager supplying test database connections. */
     @Mock
     private DatabaseResourceManager database;
 
+    /** Mock JDBC connection used by configuration operations. */
     @Mock
     private Connection connection;
 
+    /** Mock prepared statement used for property queries. */
     @Mock
     private PreparedStatement statement;
 
+    /** Mock result set supplying stored configuration rows. */
     @Mock
     private ResultSet resultSet;
 
+    /** Mock prepared statement for deleting plugin properties. */
     @Mock
     private PreparedStatement deleteStatement;
 
+    /** Mock prepared statement for inserting or updating properties. */
     @Mock
     private PreparedStatement upsertStatement;
 

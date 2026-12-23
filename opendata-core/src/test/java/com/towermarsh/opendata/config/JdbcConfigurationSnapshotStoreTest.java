@@ -37,26 +37,37 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class JdbcConfigurationSnapshotStoreTest {
 
+    /** Isolated temporary directory for backup and recovery fixtures. */
     @TempDir
     Path directory;
+    /** Mock resource manager supplying the transaction connection. */
     @Mock
     private DatabaseResourceManager database;
+    /** Mock JDBC connection for snapshot and change transactions. */
     @Mock
     private Connection connection;
+    /** Mock statement querying the destination database identity. */
     @Mock
     private PreparedStatement identity;
+    /** Mock statement reading captured configuration properties. */
     @Mock
     private PreparedStatement read;
+    /** Mock statement inserting missing configuration values. */
     @Mock
     private PreparedStatement insert;
+    /** Mock statement deleting properties during recovery. */
     @Mock
     private PreparedStatement recoveryDelete;
+    /** Mock statement inserting properties during recovery. */
     @Mock
     private PreparedStatement recoveryInsert;
+    /** Mock statement updating properties during recovery. */
     @Mock
     private PreparedStatement recoveryUpdate;
+    /** Mock result set supplying database identity metadata. */
     @Mock
     private ResultSet identityRows;
+    /** Mock result set supplying installed property rows. */
     @Mock
     private ResultSet propertyRows;
 

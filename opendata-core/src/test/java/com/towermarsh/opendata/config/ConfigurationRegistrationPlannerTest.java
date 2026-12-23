@@ -25,10 +25,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 class ConfigurationRegistrationPlannerTest {
 
+    /** Isolated temporary directory for registration and setup fixtures. */
     @TempDir
     Path directory;
 

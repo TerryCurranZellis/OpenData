@@ -23,10 +23,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 class ConfigurationCommandTest {
 
+    /** Command-line parser exercised by the configuration command tests. */
     private final CommandLineArgumentsProcessor processor = new CommandLineArgumentsProcessor();
 
     /**
