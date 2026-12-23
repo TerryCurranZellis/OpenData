@@ -2,7 +2,7 @@
 
 | Attribute | Value |
 |---|---|
-| Status | Accepted; implementation batches complete; documentation and acceptance open |
+| Status | Accepted; implementation and architecture follow-up delivered; final documentation and acceptance open |
 | Date | 2026-12-19 |
 | Project | OpenData |
 | Baseline | 4.5.0 |
@@ -66,8 +66,14 @@ startup-only Launcher. The full reactor test run remains required.
 
 ## 3. Generic parsing
 
-Move or redesign the existing `DataParser<T>` contract in API. The primary
+Expose typed parsing service contracts in API. The primary
 file parsing operation returns `List<T>` for the requested record type.
+The legacy `com.towermarsh.opendata.parser.DataParser<T>` and its factory
+remain Core-owned compatibility adapters for generic map-based ingestion;
+they are not provider service contracts. CSV, Excel, JSON and PDF consumers
+use the specialised API interfaces where appropriate. Do not duplicate engines
+or widen API solely to expose the legacy adapter. This allocation was approved
+by the owner on 23 December 2026 (R71-01).
 Core owns resource lifetimes, character encoding, CSV dialects, Excel sheet
 selection and JSON decoding. Provide a format-neutral row abstraction and
 caller-supplied typed mapper for tabular data; keep source-specific alias,
