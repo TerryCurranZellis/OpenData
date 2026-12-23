@@ -10,6 +10,8 @@
 -private
 --release
 24
+-Xmaxwarns
+1000
 -author
 -bottom
 'Copyright &#169; 2026. All rights reserved.'
@@ -399,10 +401,10 @@
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/openmeteo/transform/package-info.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-launcher/src/main/java/com/towermarsh/opendata/launcher/OpenDataLauncher.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-launcher/src/main/java/com/towermarsh/opendata/launcher/package-info.java'
-C:\Users\terry\Documents\NetBeansProjects\opendata\opendata-api\target\opendata-api-4.6.0.jar = 1798036921058
-C:\Users\terry\Documents\NetBeansProjects\opendata\opendata-core\target\opendata-core-4.6.0.jar = 1798036929925
-C:\Users\terry\Documents\NetBeansProjects\opendata\opendata-plugins\target\opendata-plugins-4.6.0.jar = 1798036933022
-C:\Users\terry\Documents\NetBeansProjects\opendata\opendata-launcher\target\opendata-launcher-4.6.0.jar = 1798036933300
+C:\Users\terry\Documents\NetBeansProjects\opendata\opendata-api\target\opendata-api-4.6.0.jar = 1798064361071
+C:\Users\terry\Documents\NetBeansProjects\opendata\opendata-core\target\opendata-core-4.6.0.jar = 1798064372149
+C:\Users\terry\Documents\NetBeansProjects\opendata\opendata-plugins\target\opendata-plugins-4.6.0.jar = 1798064376331
+C:\Users\terry\Documents\NetBeansProjects\opendata\opendata-launcher\target\opendata-launcher-4.6.0.jar = 1798064377241
 C:\Users\terry\.m2\repository\org\apache\pdfbox\pdfbox\3.0.8\pdfbox-3.0.8.jar = 1786052057391
 C:\Users\terry\.m2\repository\org\apache\pdfbox\pdfbox-io\3.0.8\pdfbox-io-3.0.8.jar = 1786052057439
 C:\Users\terry\.m2\repository\org\apache\pdfbox\fontbox\3.0.8\fontbox-3.0.8.jar = 1786052057618
@@ -441,19 +443,19 @@ C:\Users\terry\.m2\repository\com\microsoft\sqlserver\mssql-jdbc\14.1.0.jre11-pr
 C:\Users\terry\.m2\repository\com\fasterxml\jackson\core\jackson-annotations\2.23\jackson-annotations-2.23.jar = 1796239485394
 C:\Users\terry\.m2\repository\com\github\spotbugs\spotbugs-annotations\4.10.5\spotbugs-annotations-4.10.5.jar = 1793837809710
 C:\Users\terry\.m2\repository\com\google\code\findbugs\jsr305\3.0.2\jsr305-3.0.2.jar = 1785363573991
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\allclasses-index.html = 1798036949863
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\allpackages-index.html = 1798036949870
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\constant-values.html = 1798036947785
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\element-list = 1798036947047
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\help-doc.html = 1798036952087
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\index-all.html = 1798036952071
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\index.html = 1798036949633
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\member-search-index.js = 1798036951356
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\module-search-index.js = 1798036950118
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\overview-summary.html = 1798036952081
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\overview-tree.html = 1798036949623
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\package-search-index.js = 1798036950606
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\search.html = 1798036952077
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\serialized-form.html = 1798036947828
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\tag-search-index.js = 1798036951704
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\type-search-index.js = 1798036951066
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\allclasses-index.html = 1798064401297
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\allpackages-index.html = 1798064401303
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\constant-values.html = 1798064399096
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\element-list = 1798064398383
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\help-doc.html = 1798064401620
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\index-all.html = 1798064401544
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\index.html = 1798064401100
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\member-search-index.js = 1798064401354
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\module-search-index.js = 1798064401306
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\overview-summary.html = 1798064401616
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\overview-tree.html = 1798064401096
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\package-search-index.js = 1798064401309
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\search.html = 1798064401613
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\serialized-form.html = 1798064399113
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\tag-search-index.js = 1798064401356
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\type-search-index.js = 1798064401344
