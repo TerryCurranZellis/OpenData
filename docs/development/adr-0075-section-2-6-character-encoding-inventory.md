@@ -1,0 +1,176 @@
+# ADR-0075 section 2.6 — P10-U01 Unicode and character encoding inventory
+
+Reviewed baseline: `c730e25bf359c98b201ee450da58db486f7c3584` on `feature/4.6.0-adr-0075-foundation`. Target 4.6.0.
+Status: inventory and proposed implementation plan for owner review. Owner accepted section 2.5 for progression. Final documentation/release pass remains deferred until section 2.6 is complete.
+
+## Scope and evidence
+
+Enumerated the feature-branch tree (370 main Java source files across the four application modules: API 94, Core 158, plugins 116, launcher 2; documentation examples/templates excluded). This is a targeted inspection of the identified high-risk byte/text boundaries, key JDBC writers and ten packaged production schema scripts, not a line-by-line review of all 370 files. Reviewed five selected PowerShell scripts as well. The detailed inventory below is the baseline for subsequent code changes; search for additional boundaries as each batch proceeds. No live SQL Server connection, historical source corpus, full Maven run, or platform encoding test was performed in P10-U01.
+
+Preserve Unicode text and distinguish Java UTF-16 code units, character encodings, comparison/normalisation, SQL collation and rendering. UTF-8 is the default for OpenData-owned text; external data must follow its format/provider contract. No global Unicode normalisation, guessed charset fallback, binary payload transcoding, or database migration is authorised by this inventory.
+
+## 1. Byte/text boundary review
+
+| Boundary | Observed current implementation | Gap or decision | Batch |
+|---|---|---|---|
+| Maven source/report/resources | Parent pom.xml declares UTF-8 source/report, resources including properties, and relevant compiler/documentation settings | Retain; check generated artifacts and cross-platform scripts | U03/U07 |
+| HTTP raw acquisition | JdkHttpTransport.getBytes uses byte array; download uses input stream and preserves Content-Type in ResolvedDownload | Preserve bytes, digest and provenance; ensure downstream receives charset evidence where useful | U03 |
+| OpenMeteo JSON | OpenMeteoDownloader explicitly uses BodyHandlers.ofString(UTF_8); URI query values UTF-8 | Explicit encoding is good, but String body decoding may replace invalid bytes. Prefer strict UTF-8 byte decoding under JSON network contract; diagnose conflicting declarations | U03/U04 |
+| NESO CKAN JSON | NesoCkanClient BodyHandlers.ofString() uses HTTP charset selection/fallback; URI encoding explicit UTF-8 | Align network JSON policy with OpenMeteo; do not silently trust arbitrary contradictory charset | U03/U04 |
+| NESO CSV | NesoResourceReader uses CsvParserOptions(UTF_8, comma, false, true, true); API default UTF-8 | Document provider encoding; test BOM and legacy source evidence; do not reinterpret unknown bytes | U04 |
+| Shared CSV | CsvDataParser Files.newBufferedReader(file, dialect.charset()) and Commons CSV header extraction | Reader uses explicit charset with decoding errors reported; no identified initial BOM removal. Leading BOM may contaminate first header. Preserve embedded U+FEFF, test both malformed and legacy inputs, retain streaming reader (current output list buffering is separate) | U04 |
+| HTML discovery | JsoupHtmlLinkDiscoverer fetches bytes, checks content type, uses recognised HTTP charset or null for Jsoup detection | Unsupported or invalid declaration currently falls through without diagnostic; define precedence for BOM/header/document declarations, use format-specific policy, avoid generic guessing | U04 |
+| JSON file and String parsing | JsonDataParser delegates to Jackson File or String overloads | Native parser handles byte encoding; String input already decoded, cannot recover lost bytes. Test malformed UTF-8, escaped unpaired surrogates, format BOM behavior and conflicting source declarations. Do not round-trip String to UTF-8 | U04 |
+| Excel | ExcelDataParser uses native POI workbook parser and UK DataFormatter | Binary format; no text transcoding; verify multilingual names, cells, formulas, and currency symbols. Display numeric authority remains separate outstanding Ofgem decision | U04 |
+| PDF | PdfBoxTextExtractor uses Loader.loadPDF and PDFTextStripper | Binary format; glyph maps/fonts and extracted text fidelity matter, not external plain-text charset. Test £, accents, supplementary chars and historical statements. Do not globally rewrite extracted text | U04 |
+| SQL resource scripts | SqlScriptExecutor new String(source.readAllBytes(), UTF_8) | Explicit charset but permissive replacement on malformed bytes. Strict UTF-8 before execution; BOM policy and batch diagnostics | U03 |
+| Bootstrap/classpath properties | ApplicationBootstrapPropertiesLoader and ClasspathConfigurationPropertiesSource InputStreamReader(input, UTF_8); Properties Reader-based load | Decoder replacement risk. Preserve Reader-based UTF-8 contract, not Properties.load(InputStream) ISO-8859-1 semantics; strict reader, leading BOM and escaped Unicode tests | U03 |
+| Properties file source | PropertiesFileConfigurationPropertiesSource Files.newBufferedReader(UTF_8) | Explicit and strict read; test BOM, escaped values and malformed input | U03 |
+| Configuration export/backup | ConfigurationDefaultsExporter and ConfigurationBackupFile buffered UTF-8 writer; backup Properties StringWriter/StringReader inner payload | Retain UTF-8 and encrypted backup format, verify original text and malformed surrogate rejection. No encoding migration or secret logging | U03 |
+| AES config cipher | AesConfigurationPasswordCipher getBytes(UTF_8), new String(..., UTF_8); key file readString(US_ASCII); properties InputStreamReader UTF-8 | Strict UTF-8 encoder/decoder for encrypted plaintext, preserve encryption format and valid existing values; ASCII Base64 key contract retained. Reject invalid text without exposing plaintext/key | U03 |
+| JUL log output | LoggingManager creates ConsoleHandler and FileHandler without setEncoding | Explicit UTF-8 file output required. Console encoding is a separate terminal contract; test Windows cmd/PowerShell and NetBeans rather than blindly change console | U03 |
+| GUI log reading | LogViewerService Files.readString(file, UTF_8) | Potential writer/reader mismatch if handler encoding differs; legacy non-UTF-8 logs need diagnostic, not silent fallback. Review large-file handling separately | U03 |
+| Documentation scripts | Invoke-Documentation.ps1 many explicit UTF8 reads/writes and BOM-free .NET writers; CHM project explicitly ASCII; some Get-Content calls implicit | Audit consumer-specific HTML Help encoding; no indiscriminate conversion. PowerShell 5.1 and 7 differ in default encodings/BOM behavior | U03/U07 |
+| Version script | Update-Version.ps1 line 14 Get-Content -Raw without -Encoding; line 17 writes UTF-8 without BOM | High-risk mismatch: Windows PowerShell may misread UTF-8 without BOM and rewrite corrupted source. Explicit strict read/write and non-ASCII fixture | U03 |
+| Other selected scripts | Convert-PlantUml reads UTF8 config; Export-DependencyAudit metadata writes UTF8; New-ConfigurationEncryptionKey uses BOM-free UTF8 for Base64 | Preserve contracts; assess version-dependent BOM and remaining 10 scripts during implementation | U03/U07 |
+
+No new XML/HTML/archive parser implementation is included here; future ADR-0072 must adopt the resolved encoding contract.
+
+## 2. SQL text inventory
+
+Extracted 94 unique persistent text-column declarations from the ten packaged setup/plugin scripts (41 VARCHAR, 50 NVARCHAR, 3 CHAR). Electric Demand/Supply have no matching persistent text declarations in these scripts. The four duplicate core setup scripts in root sql/ were compared: sql/002-create-core-schema.sql identical; sql/003-create-configuration-store.sql identical; sql/003a-create-plugin-registry.sql identical; sql/006-create-plugin-run-audit.sql identical. This is a DDL baseline, not deployed metadata. Temporary tables and dynamic/generated SQL must be checked separately in U05.
+
+| Schema | Text columns |
+|---|---:|
+| core | 35 |
+| octopus | 28 |
+| ofgem | 27 |
+| openmeteo | 4 |
+
+| Schema.table | Column | SQL datatype | Nullable | DDL source line |
+|---|---|---|---|---:|
+| core.schema_version | version | VARCHAR(20) | No | 002-create-core-schema.sql:18 |
+| core.schema_version | description | NVARCHAR(200) | No | 002-create-core-schema.sql:19 |
+| core.dataset | plugin_code | VARCHAR(50) | No | 002-create-core-schema.sql:34 |
+| core.dataset | dataset_code | VARCHAR(100) | No | 002-create-core-schema.sql:35 |
+| core.dataset | dataset_name | NVARCHAR(200) | No | 002-create-core-schema.sql:36 |
+| core.dataset | publisher_name | NVARCHAR(200) | No | 002-create-core-schema.sql:37 |
+| core.dataset | description | NVARCHAR(1000) | Yes | 002-create-core-schema.sql:38 |
+| core.dataset | source_page_url | NVARCHAR(2048) | Yes | 002-create-core-schema.sql:39 |
+| core.ingestion_run | status | VARCHAR(32) | No | 002-create-core-schema.sql:60 |
+| core.ingestion_run | source_page_url | NVARCHAR(2048) | Yes | 002-create-core-schema.sql:65 |
+| core.ingestion_run | host_name | NVARCHAR(255) | Yes | 002-create-core-schema.sql:66 |
+| core.ingestion_run | application_version | VARCHAR(50) | Yes | 002-create-core-schema.sql:67 |
+| core.ingestion_run | status_message | NVARCHAR(2000) | Yes | 002-create-core-schema.sql:74 |
+| core.source_file | source_uri | NVARCHAR(2048) | No | 002-create-core-schema.sql:110 |
+| core.source_file | original_file_name | NVARCHAR(512) | No | 002-create-core-schema.sql:111 |
+| core.source_file | content_type | NVARCHAR(255) | Yes | 002-create-core-schema.sql:112 |
+| core.source_file | sha256 | CHAR(64) | No | 002-create-core-schema.sql:114 |
+| core.ingestion_error | processing_stage | VARCHAR(50) | No | 002-create-core-schema.sql:144 |
+| core.ingestion_error | error_code | VARCHAR(100) | Yes | 002-create-core-schema.sql:145 |
+| core.ingestion_error | error_message | NVARCHAR(4000) | No | 002-create-core-schema.sql:146 |
+| core.ingestion_error | raw_payload | NVARCHAR(max) | Yes | 002-create-core-schema.sql:147 |
+| core.application_property | property_key | VARCHAR(200) | No | 003-create-configuration-store.sql:12 |
+| core.application_property | property_value | NVARCHAR(max) | No | 003-create-configuration-store.sql:13 |
+| core.plugin_property | plugin_id | VARCHAR(100) | No | 003-create-configuration-store.sql:28 |
+| core.plugin_property | property_key | VARCHAR(200) | No | 003-create-configuration-store.sql:29 |
+| core.plugin_property | property_value | NVARCHAR(max) | No | 003-create-configuration-store.sql:30 |
+| core.plugin_registry | plugin_id | VARCHAR(100) | No | 003a-create-plugin-registry.sql:12 |
+| core.plugin_registry | display_name | NVARCHAR(200) | No | 003a-create-plugin-registry.sql:13 |
+| core.plugin_registry | description | NVARCHAR(1000) | No | 003a-create-plugin-registry.sql:14 |
+| core.plugin_registry | implementation_class | VARCHAR(500) | No | 003a-create-plugin-registry.sql:16 |
+| core.PluginRun | PluginId | NVARCHAR(100) | No | 006-create-plugin-run-audit.sql:21 |
+| core.PluginRun | Status | VARCHAR(20) | No | 006-create-plugin-run-audit.sql:22 |
+| core.PluginRun | ThreadName | NVARCHAR(128) | No | 006-create-plugin-run-audit.sql:25 |
+| core.PluginRun | HostName | NVARCHAR(128) | No | 006-create-plugin-run-audit.sql:26 |
+| core.PluginRun | ErrorMessage | NVARCHAR(4000) | Yes | 006-create-plugin-run-audit.sql:31 |
+| octopus.adjustment_file | file_name | NVARCHAR(260) | No | octopus-adjustment.sql:23 |
+| octopus.adjustment_file | sha256 | CHAR(64) | No | octopus-adjustment.sql:24 |
+| octopus.adjustment_file | status | VARCHAR(20) | No | octopus-adjustment.sql:26 |
+| octopus.adjustment_file | failure_message | NVARCHAR(2000) | Yes | octopus-adjustment.sql:29 |
+| octopus.adjustment_electric_data | tariff_name | NVARCHAR(200) | No | octopus-adjustment.sql:56 |
+| octopus.adjustment_electric_data | mpan | VARCHAR(13) | No | octopus-adjustment.sql:59 |
+| octopus.adjustment_electric_data | meter_id | VARCHAR(100) | No | octopus-adjustment.sql:60 |
+| octopus.adjustment_electric_data | start_reading_type | NVARCHAR(100) | No | octopus-adjustment.sql:63 |
+| octopus.adjustment_electric_data | end_reading_type | NVARCHAR(100) | No | octopus-adjustment.sql:66 |
+| octopus.adjustment_gas_data | tariff_name | NVARCHAR(200) | No | octopus-adjustment.sql:133 |
+| octopus.adjustment_gas_data | mprn | VARCHAR(20) | No | octopus-adjustment.sql:136 |
+| octopus.adjustment_gas_data | meter_id | VARCHAR(100) | No | octopus-adjustment.sql:137 |
+| octopus.adjustment_gas_data | start_reading_type | NVARCHAR(100) | No | octopus-adjustment.sql:140 |
+| octopus.adjustment_gas_data | end_reading_type | NVARCHAR(100) | No | octopus-adjustment.sql:143 |
+| octopus.statement_file | file_name | NVARCHAR(260) | No | octopus.sql:19 |
+| octopus.statement_file | sha256 | CHAR(64) | No | octopus.sql:21 |
+| octopus.statement_file | status | VARCHAR(20) | No | octopus.sql:23 |
+| octopus.statement_file | failure_message | NVARCHAR(2000) | Yes | octopus.sql:26 |
+| octopus.electric_data | tariff_name | NVARCHAR(200) | No | octopus.sql:46 |
+| octopus.electric_data | mpan | VARCHAR(13) | No | octopus.sql:49 |
+| octopus.electric_data | meter_id | VARCHAR(100) | No | octopus.sql:50 |
+| octopus.electric_data | start_reading_type | NVARCHAR(100) | No | octopus.sql:53 |
+| octopus.electric_data | end_reading_type | NVARCHAR(100) | No | octopus.sql:56 |
+| octopus.gas_data | tariff_name | NVARCHAR(200) | No | octopus.sql:121 |
+| octopus.gas_data | mprn | VARCHAR(20) | No | octopus.sql:124 |
+| octopus.gas_data | meter_id | VARCHAR(100) | No | octopus.sql:125 |
+| octopus.gas_data | start_reading_type | NVARCHAR(100) | No | octopus.sql:128 |
+| octopus.gas_data | end_reading_type | NVARCHAR(100) | No | octopus.sql:131 |
+| ofgem.charge_restriction_region | region_code | VARCHAR(40) | No | ofgem.sql:17 |
+| ofgem.charge_restriction_region | region_name | NVARCHAR(100) | No | ofgem.sql:18 |
+| ofgem.payment_method | payment_method_code | VARCHAR(30) | No | ofgem.sql:34 |
+| ofgem.payment_method | payment_method_name | NVARCHAR(100) | No | ofgem.sql:35 |
+| ofgem.tariff_type | tariff_type_code | VARCHAR(40) | No | ofgem.sql:49 |
+| ofgem.tariff_type | tariff_type_name | NVARCHAR(150) | No | ofgem.sql:50 |
+| ofgem.tariff_type | fuel_code | VARCHAR(20) | No | ofgem.sql:51 |
+| ofgem.tariff_type | metering_arrangement | VARCHAR(30) | Yes | ofgem.sql:52 |
+| ofgem.consumption_basis | consumption_basis_code | VARCHAR(20) | No | ofgem.sql:68 |
+| ofgem.consumption_basis | consumption_basis_name | NVARCHAR(100) | No | ofgem.sql:69 |
+| ofgem.price_cap_period | period_name | NVARCHAR(100) | No | ofgem.sql:82 |
+| ofgem.price_cap_level | region_code | VARCHAR(40) | No | ofgem.sql:120 |
+| ofgem.price_cap_level | payment_method_code | VARCHAR(30) | No | ofgem.sql:121 |
+| ofgem.price_cap_level | tariff_type_code | VARCHAR(40) | No | ofgem.sql:122 |
+| ofgem.price_cap_level | consumption_basis_code | VARCHAR(20) | No | ofgem.sql:123 |
+| ofgem.price_cap_level | source_sheet | NVARCHAR(128) | No | ofgem.sql:126 |
+| ofgem.price_cap_level | source_cell | VARCHAR(20) | No | ofgem.sql:127 |
+| ofgem.price_cap_component | component_code | VARCHAR(20) | No | ofgem.sql:177 |
+| ofgem.price_cap_component | component_name | NVARCHAR(150) | No | ofgem.sql:178 |
+| ofgem.price_cap_component | description | NVARCHAR(1000) | Yes | ofgem.sql:179 |
+| ofgem.price_cap_component_value | region_code | VARCHAR(40) | No | ofgem.sql:192 |
+| ofgem.price_cap_component_value | payment_method_code | VARCHAR(30) | No | ofgem.sql:193 |
+| ofgem.price_cap_component_value | tariff_type_code | VARCHAR(40) | No | ofgem.sql:194 |
+| ofgem.price_cap_component_value | consumption_basis_code | VARCHAR(20) | No | ofgem.sql:195 |
+| ofgem.price_cap_component_value | component_code | VARCHAR(20) | No | ofgem.sql:196 |
+| ofgem.price_cap_component_value | source_sheet | NVARCHAR(128) | No | ofgem.sql:200 |
+| ofgem.price_cap_component_value | source_cell | VARCHAR(20) | No | ofgem.sql:201 |
+| openmeteo.Location | LocationKey | NVARCHAR(100) | No | openmeteo.sql:18 |
+| openmeteo.Location | LocationName | NVARCHAR(200) | No | openmeteo.sql:19 |
+| openmeteo.Location | TimeZone | NVARCHAR(100) | No | openmeteo.sql:22 |
+| openmeteo.DailyWeather | WeatherDescription | NVARCHAR(200) | No | openmeteo.sql:46 |
+
+### Storage and binding findings
+
+- Owner's existing decision: retain Latin1_General_CI_AS database default. Previous numeric audit reported this collation; live deployed column collations and SQL Server version need current metadata.
+- Fresh installation discrepancy: root sql/001-create-database-and-login.sql executes CREATE DATABASE [OpenData] without COLLATE; SqlServerInitialiser line 167 also creates a quoted database without COLLATE. Both can inherit the instance default. Plan to make the already agreed fresh-install default explicit in U05 after review; do not ALTER DATABASE or change an existing collation. Report a mismatched existing database rather than silently alter it.
+- NVARCHAR fields already include names/descriptions, tariff names, reading types, messages, URLs, file names, configuration values, weather descriptions. National string binding is not consistently explicit. JdbcConfigurationPropertiesSource, JdbcConfigurationSnapshotStore, SqlServerIngestionAuditRepository, OfgemPersistenceRepository, OpenMeteoRepository and shared Octopus upsert adapters use setString/getString for reviewed mixed text mappings. This is not proof of current corruption: JDBC driver configuration and SQL parameter types matter. Verify effective sendStringParametersAsUnicode policy; align setNString/getNString to national columns and retain suitable ASCII binding for code fields; test actual driver and null handling. Review generic SqlServerRepository's setString mapping and remaining repositories, staging/temp columns, seed literals and indexes.
+- VARCHAR/CHAR candidates: schema/version, status, SHA-256, plugin/dataset/property keys, class name, region/payment/tariff/component codes, MPAN/MPRN, meter_id, spreadsheet cell reference. Retain where contract explicitly limits ASCII. Meter identifiers and externally supplied keys must be checked rather than assumed ASCII. No automatic conversion of all VARCHAR columns. Use field-specific validation only with evidence; never transliterate identifiers.
+- NVARCHAR(n) capacity is UTF-16 byte-pairs, not guaranteed user-perceived characters; VARCHAR(n) capacity is bytes under its collation. Supplementary character storage and SQL string functions/comparison under the legacy non-SC collation require actual round-trip and query tests. No global _SC/_UTF8 migration; exceptional column changes require explicit approval.
+- The read-only diagnostic sql/diagnostics/adr-0075-text-schema-audit.sql compares expected types, byte lengths and nullability, lists current database/server collations and SQL version, and identifies indexed text columns. It reports unmatched/extra fields separately from collation differences; it does not read application data or change schema. Run it against OpenData and export all three result sets for U05. Metadata permissions may limit visibility.
+
+## 3. Normalisation and identifier rules
+
+DiscoveryTextNormalizer intentionally lowercases and restricts its discovery matching representation to ASCII a-z0-9. This is a search/matching helper, not a lossless normalisation function; retain original text and review international matching separately. ConfigurationPropertyReader normalises keys via trim/lowercase(Locale.ROOT); do not apply that to values, passwords or arbitrary source identifiers. DataValues length validation and existing model field rules require field-specific audit of UTF-16 units versus code points; never truncate mid-surrogate or arbitrarily remove diacritics. NFC should only be applied to approved comparison/normalised fields. Preserve raw source text, keys and provenance; no global NFC/NFKC, accent removal, whitespace collapsing or case conversion. Distinguish a leading BOM byte signature from embedded U+FEFF.
+
+## 4. Proposed shared API and delivery plan
+
+JDK-only foundation utility (candidate TextEncoding): strict CharsetDecoder/CharsetEncoder factories using REPORT for malformed/unmappable data, explicit UTF-8 convenience, byte-to-text and text-to-byte operations, streaming reader/writer construction, carefully bounded BOM inspection with preservation of consumed bytes. Do not duplicate StandardCharsets constants unnecessarily or use host default. Charset selection belongs to format/provider callers; define a separate resolution/provenance contract if needed. Explicit unsupported charset/conflicting declaration must be diagnosed. Preserve binary formats and original bytes; no heuristic dependency. Do not apply generic BOM handling to native Excel/PDF/JSON parsers without a format-specific decision.
+
+| Batch | Deliverable and acceptance |
+|---|---|
+| P10-U01 | This inventory and read-only database audit; owner reviews proposed boundaries |
+| P10-U02 | Shared strict text encoding utilities; test UTF-8, UTF-16LE/BE, Windows-1252, ISO-8859-1, malformed bytes, unmappable characters, isolated surrogates, BOM and streaming |
+| P10-U03 | Owned text and HTTP boundaries: SQL resources, config/encrypted backups, log writer/reader, PowerShell version/documentation scripts, explicit HTTP decoding and diagnostic provenance; retain format interoperability |
+| P10-U04 | CSV BOM/legacy encoding, network and file JSON, HTML declared charset conflicts, native Excel/PDF regression fixtures; no global transcode |
+| P10-U05 | Reconcile actual SQL metadata and JDBC mappings, ASCII contracts, collation and index behavior, explicit fresh-install default; no existing-schema changes without approval |
+| P10-U06 | Selective Unicode normalisation/validation, field-specific comparison and length rules, no source mutation |
+| P10-U07 | Consolidated source review, regression and local build/test acceptance; final documentation and release pass follows separately |
+
+Fixtures: Welsh names (e.g. Llŷn), accented Latin café and decomposed cafe + combining acute, Greek, CJK, supplementary characters, £/€/smart quotes, invalid UTF-8, Windows-1252 vs ISO-8859-1 bytes 0x80/0x93/0x94, UTF-16 endian/BOM cases, embedded FEFF, trailing/leading spaces and invalid surrogate sequences. Test source byte fidelity, malformed/conflict diagnostics without sensitive payloads, case/accent comparisons and SQL lengths, GUI/log/console and Windows PowerShell/PowerShell 7 interoperability. Actual provider encodings must be verified with representative inputs and documented declarations. Legacy collation semantics and historical text corruption cannot be inferred solely from DDL.
+
+P10-U01 is review-only: no Java, tests, DDL, stored records, dependencies, POM, main or final documentation changed. The focused inventory and metadata-only diagnostic are working deliverables. P10-U02 next, subject to owner acceptance.
