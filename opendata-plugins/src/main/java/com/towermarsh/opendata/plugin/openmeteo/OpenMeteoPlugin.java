@@ -74,8 +74,9 @@ public class OpenMeteoPlugin implements OpenDataPlugin {
     }
 
     /**
+     * Returns the validated configuration used by this weather plugin.
      *
-     * @return the configuration result
+     * @return current Open-Meteo configuration
      */
     public OpenMeteoConfiguration configuration() {
         return initialise.configuration();

@@ -173,6 +173,10 @@ public final class SqlBatchParser {
     /** Mutable lexical state retained while scanning a SQL batch. */
     private static final class ScanState {
 
+        /** Creates a fresh scanner state in normal lexical mode. */
+        private ScanState() {
+        }
+
         /** Current lexical mode. */
         private Mode mode = Mode.NORMAL;
         /** Whether executable SQL has been encountered in the current batch. */

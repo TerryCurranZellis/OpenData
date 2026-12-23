@@ -24,6 +24,10 @@ import com.towermarsh.opendata.foundation.DataValues;
  */
 public class OpenMeteoTransformer {
 
+    /** Creates the transformer for validated daily weather responses. */
+    public OpenMeteoTransformer() {
+    }
+
     /**
      * Converts parallel daily weather arrays to immutable observations in
      * source order.
