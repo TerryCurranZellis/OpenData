@@ -11,9 +11,9 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 
 /**
- * Shared currency identities and explicit source-currency resolution.
- * A missing source code may use only a caller-authorised dataset default.
- * No global default, exchange-rate conversion or rounding is applied.
+ * Shared currency identities and explicit source-currency resolution. A missing
+ * source code may use only a caller-authorised dataset default. No global
+ * default, exchange-rate conversion or rounding is applied.
  *
  * @author Terry Curran
  * @since 4.6.0
@@ -21,16 +21,24 @@ import java.util.regex.Pattern;
  */
 public final class CurrencyConstants {
 
-    /** Pound sterling. */
+    /**
+     * Pound sterling.
+     */
     public static final Currency GBP = Currency.getInstance("GBP");
 
-    /** United States dollar. */
+    /**
+     * United States dollar.
+     */
     public static final Currency USD = Currency.getInstance("USD");
 
-    /** Euro. */
+    /**
+     * Euro.
+     */
     public static final Currency EUR = Currency.getInstance("EUR");
 
-    /** ISO currency codes consist of exactly three ASCII letters. */
+    /**
+     * ISO currency codes consist of exactly three ASCII letters.
+     */
     private static final Pattern ISO_CODE = Pattern.compile("[A-Za-z]{3}");
 
     /**
@@ -42,12 +50,13 @@ public final class CurrencyConstants {
 
     /**
      * Resolves a recognised ISO currency code with usable minor-unit metadata.
-     * Surrounding whitespace and ASCII letter case are normalised; symbols
-     * and currency names are not accepted as codes.
+     * Surrounding whitespace and ASCII letter case are normalised; symbols and
+     * currency names are not accepted as codes.
      *
      * @param code explicit ISO currency code
      * @return recognised currency
-     * @throws IllegalArgumentException if the code is absent, invalid or unsupported
+     * @throws IllegalArgumentException if the code is absent, invalid or
+     * unsupported
      */
     public static Currency parseCode(String code) {
         if (code == null || !ISO_CODE.matcher(code.strip()).matches()) {
@@ -58,9 +67,9 @@ public final class CurrencyConstants {
     }
 
     /**
-     * Requires a currency with non-negative JDK default fraction digits.
-     * This rejects pseudo-currencies with undefined minor units, but does
-     * not establish current legal tender status or provider support.
+     * Requires a currency with non-negative JDK default fraction digits. This
+     * rejects pseudo-currencies with undefined minor units, but does not
+     * establish current legal tender status or provider support.
      *
      * @param currency currency to validate
      * @return the supplied currency
@@ -77,15 +86,16 @@ public final class CurrencyConstants {
     }
 
     /**
-     * Resolves source currency without losing whether a default was used.
-     * Null or blank source codes are absent. An explicit code always takes
-     * precedence over the default; invalid explicit codes are never treated
-     * as missing. Provider-specific symbol interpretation belongs to the caller.
+     * Resolves source currency without losing whether a default was used. Null
+     * or blank source codes are absent. An explicit code always takes
+     * precedence over the default; invalid explicit codes are never treated as
+     * missing. Provider-specific symbol interpretation belongs to the caller.
      *
      * @param sourceCode explicit ISO code, or null or blank if absent
      * @param datasetDefault authorised fallback currency, or null if none
      * @return resolved currency and its provenance
-     * @throws IllegalArgumentException if no currency can be resolved or the selected currency is unsupported
+     * @throws IllegalArgumentException if no currency can be resolved or the
+     * selected currency is unsupported
      */
     public static CurrencyResolution resolve(String sourceCode, Currency datasetDefault) {
         if (sourceCode != null && !sourceCode.isBlank()) {
@@ -98,15 +108,16 @@ public final class CurrencyConstants {
     }
 
     /**
-     * Checks that a resolved currency matches a fixed-currency destination.
-     * A conflict fails rather than relabelling or converting the source amount.
+     * Checks that a resolved currency matches a fixed-currency destination. A
+     * conflict fails rather than relabelling or converting the source amount.
      * Returns the original resolution so its provenance remains available.
      *
      * @param resolution resolved source currency
      * @param expected required destination currency
      * @return original compatible resolution
      * @throws NullPointerException if either argument is null
-     * @throws IllegalArgumentException if the expected currency is unsupported or differs from the resolved currency
+     * @throws IllegalArgumentException if the expected currency is unsupported
+     * or differs from the resolved currency
      */
     public static CurrencyResolution requireCurrency(CurrencyResolution resolution, Currency expected) {
         Objects.requireNonNull(resolution, "resolution");
