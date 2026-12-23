@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Set;
 import java.util.Objects;
 import com.towermarsh.opendata.foundation.SqlNames;
+import com.towermarsh.opendata.foundation.UnicodeText;
 import java.util.List;
 import java.util.Map;
 
@@ -20,7 +21,7 @@ import java.util.Map;
  * SQL Server implementation of the database repository.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public class SqlServerRepository
         implements DatabaseRepository<Map<String, String>> {
@@ -64,6 +65,15 @@ public class SqlServerRepository
             Objects.requireNonNull(record, "record");
             if (!record.keySet().equals(expectedColumns)) {
                 throw new ImportException("Records do not have the same set of columns");
+            }
+            for (var value : record.values()) {
+                if (value != null) {
+                    try {
+                        UnicodeText.requireWellFormed(value, "database field");
+                    } catch (IllegalArgumentException exception) {
+                        throw new ImportException("Record contains malformed Unicode text", exception);
+                    }
+                }
             }
         }
         try (var connection = connectionManager.getConnection()) {
