@@ -37,7 +37,7 @@ function Normalize-JavaCode {
 function Extract-ClassName {
     param([string]$filePath)
     
-    $content = Get-Content $filePath -Raw
+    $content = Get-Content -LiteralPath $filePath -Raw -Encoding UTF8
     
     # Extract class name
     if ($content -match 'class\s+(\w+)') {
@@ -50,7 +50,7 @@ function Extract-ClassName {
 function Extract-Package {
     param([string]$filePath)
     
-    $content = Get-Content $filePath -Raw
+    $content = Get-Content -LiteralPath $filePath -Raw -Encoding UTF8
     
     # Extract package name
     if ($content -match 'package\s+([\w.]+)') {
@@ -73,7 +73,7 @@ Get-ChildItem -Path $javaSourcePath -Filter "*.java" -Recurse | ForEach-Object {
             FullPath = $_.FullName
             ClassName = $className
             Package = $package
-            Content = (Get-Content $_.FullName -Raw)
+            Content = (Get-Content -LiteralPath $_.FullName -Raw -Encoding UTF8)
         }
     }
 }
@@ -143,7 +143,7 @@ foreach ($duplicate in $identicalDuplicates) {
     
     # Search for import statements and usage
     Get-ChildItem -Path $javaSourcePath -Filter "*.java" -Recurse | ForEach-Object {
-        $content = Get-Content $_.FullName -Raw
+        $content = Get-Content -LiteralPath $_.FullName -Raw -Encoding UTF8
         
         # Look for imports of this class
         if ($content -match "import\s+[\w.]*$className") {

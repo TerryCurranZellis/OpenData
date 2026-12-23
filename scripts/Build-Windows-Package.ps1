@@ -56,7 +56,7 @@ if ($null -eq $jpackage) {
 }
 
 # Packaging uses the build JDK, not the application's lower runtime floor.
-[xml] $project = Get-Content -LiteralPath $pom -Raw
+[xml] $project = Get-Content -LiteralPath $pom -Raw -Encoding UTF8
 $minimumBuildJdk = [int] $project.project.properties.'opendata.java.build.minimum'
 if ($minimumBuildJdk -le 0) {
     throw 'The parent POM must declare opendata.java.build.minimum.'

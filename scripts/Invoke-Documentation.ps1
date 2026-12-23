@@ -1940,11 +1940,11 @@ Install HTML Help Workshop or add hhc.exe to PATH.
     Write-Output -InputObject ('  Contents: {0}' -f $contentsFile)
     Write-Output -InputObject ('  Topic   : {0}' -f $topicFile)
     Write-Verbose -Message '----- HHP -----'
-    Get-Content -LiteralPath $projectFile |
+    Get-Content -LiteralPath $projectFile -Encoding ASCII |
     ForEach-Object { Write-Verbose -Message $_ }
 
     Write-Verbose -Message '----- HHC -----'
-    Get-Content -LiteralPath $contentsFile |
+    Get-Content -LiteralPath $contentsFile -Encoding UTF8 |
     ForEach-Object { Write-Verbose -Message $_ }
 
     Push-Location -LiteralPath $helpDirectory
