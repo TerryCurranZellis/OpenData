@@ -28,25 +28,34 @@ import java.util.logging.Logger;
 @SuppressWarnings("ClassWithMultipleLoggers")
 public class LoggingManager {
 
+    /** Root category for OpenData application loggers. */
     private static final String LOGGER_NAME = "com.towermarsh.opendata";
 
+    /** Message prefix identifying the JavaFX unsupported-configuration warning. */
     private static final String JAVAFX_CONFIGURATION_WARNING
             = "Unsupported JavaFX configuration:";
 
+    /** Compact startup timestamp used when naming log files. */
     private static final String STARTUP_TIMESTAMP
             = DateTimeParsers.formatStartupTimestamp(LocalDateTime.now());
 
+    /** JUL root logger used to configure global handlers. */
     private static final Logger ROOT = Logger.getLogger("");
+    /** Shared OpenData application logger. */
     private static final Logger LOGGER = Logger.getLogger(LOGGER_NAME);
 
+    /** JavaFX logger used for targeted warning filtering. */
     private static final Logger JAVAFX_LOGGER
             = Logger.getLogger("javafx");
 
+    /** FontBox PostScript table logger used to control noisy font diagnostics. */
     private static final Logger PDFBOX_FONT_LOGGER
             = Logger.getLogger("org.apache.fontbox.ttf.PostScriptTable");
 
+    /** Monitor serializing logging configuration and handler lifecycle operations. */
     private static final Object LOCK = new Object();
 
+    /** Currently configured log directory, visible across application threads. */
     private static volatile Path activeLogDirectory;
 
     /**

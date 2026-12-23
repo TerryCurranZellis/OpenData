@@ -18,10 +18,11 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 public final class DatabaseConnectionManager implements AutoCloseable {
 
+    /** Resource manager supplying the underlying pooled connections. */
     private final DatabaseResourceManager resourceManager;
 
     /**

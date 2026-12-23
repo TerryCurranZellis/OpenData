@@ -26,6 +26,7 @@ import java.util.Map;
 public class SqlServerRepository
         implements DatabaseRepository<Map<String, String>> {
 
+    /** Connection manager used to borrow connections for generic persistence. */
     private final DatabaseConnectionManager connectionManager;
 
     /**

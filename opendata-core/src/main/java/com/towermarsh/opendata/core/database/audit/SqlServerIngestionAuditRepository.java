@@ -78,6 +78,7 @@ public final class SqlServerIngestionAuditRepository
             VALUES (?, ?, ?, ?, ?, ?, ?)
             """;
 
+    /** Connection manager supplying connections for ingestion audit operations. */
     private final DatabaseConnectionManager connectionManager;
 
     /**

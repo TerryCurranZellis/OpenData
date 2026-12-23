@@ -19,10 +19,11 @@ import java.util.logging.LogRecord;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public class ContextualLogFormatter extends Formatter {
 
+    /** System default time zone used to present log timestamps. */
     private static final ZoneId DISPLAY_ZONE = ZoneId.systemDefault();
 
     /**

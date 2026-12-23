@@ -43,18 +43,25 @@ import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
  */
 public final class SQLServerResource implements DatabaseResourceManager {
 
+    /** Class logger for connection pool lifecycle diagnostics. */
     private static final Logger LOGGER = Logger.getLogger(SQLServerResource.class.getName());
 
     /**
      * pool settings
      */
     private static final String POOL_URL_PREFIX = "jdbc:apache:commons:dbcp:";
+    /** Monitor guarding singleton pool lifecycle operations. */
     private static final Object LOCK = new Object();
+    /** Currently initialized singleton database resource. */
     private static SQLServerResource instance;
 
+    /** Registered name of the DBCP connection pool. */
     private final String poolName;
+    /** DBCP pooling-driver URL used to borrow connections. */
     private final String poolUrl;
+    /** Thread-safe pool of validated SQL Server connections. */
     private final GenericObjectPool<PoolableConnection> connectionPool;
+    /** Atomic flag preventing repeated resource closure. */
     private final AtomicBoolean closed = new AtomicBoolean(false);
 
     /**
