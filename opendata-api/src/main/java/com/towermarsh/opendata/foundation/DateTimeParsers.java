@@ -40,10 +40,11 @@ import java.util.Objects;
  * dates are rejected rather than silently corrected.</p>
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class DateTimeParsers {
 
+    /** Strict local-date parsers in configured resolution order. */
     private static final List<DateTimeFormatter> DEFAULT_DATE_FORMATTERS = List.of(
             DateTimeFormatter.ISO_LOCAL_DATE,
             DateTimeFormatter.ofPattern("dd/MM/uuuu")
@@ -60,8 +61,11 @@ public final class DateTimeParsers {
                     .withResolverStyle(ResolverStyle.STRICT)
     );
 
+    /** Minute-resolution timestamp format for log output. */
     private static final DateTimeFormatter LOG_TIMESTAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    /** Compact second-resolution timestamp for startup identifiers. */
     private static final DateTimeFormatter STARTUP_TIMESTAMP = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+    /** UK presentation format for the last execution timestamp. */
     private static final DateTimeFormatter LAST_RUN_TIMESTAMP
             = DateTimeFormatter.ofPattern("dd MMM yyyy HH:mm", Locale.UK);
 
