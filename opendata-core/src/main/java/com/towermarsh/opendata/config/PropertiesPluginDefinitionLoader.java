@@ -403,13 +403,15 @@ public final class PropertiesPluginDefinitionLoader
     }
 
     /**
+     * Resolves a property to an enumeration constant, using the supplied default when absent.
      *
-     * @param <E>
-     * @param values values
-     * @param key key
-     * @param enumClass enumClass
-     * @param defaultValue defaultValue
-     * @return the enum value result
+     * @param <E> enumeration type
+     * @param values configuration property map
+     * @param key property key
+     * @param enumClass enumeration class
+     * @param defaultValue fallback constant, or null if the property is required
+     * @return resolved enumeration constant
+     * @throws ConfigurationException if a required property is missing or its value is invalid
      */
     private static <E extends Enum<E>> E enumValue(
             Map<String, String> values,

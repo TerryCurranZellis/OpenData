@@ -871,8 +871,9 @@ public final class OpenDataMainController {
     }
 
     /**
-     * Run administration task.
+     * Runs an administration operation on a background worker.
      *
+     * @param <T> operation result type
      * @param workingState input working state
      * @param operation input operation
      * @param onSucceeded input on succeeded
@@ -952,8 +953,9 @@ public final class OpenDataMainController {
     }
 
     /**
-     * Run information task.
+     * Runs an information retrieval operation on a background worker.
      *
+     * @param <T> operation result type
      * @param workingState input working state
      * @param operation input operation
      * @param onSucceeded input on succeeded

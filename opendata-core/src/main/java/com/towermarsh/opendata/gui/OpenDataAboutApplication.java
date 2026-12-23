@@ -18,14 +18,14 @@ import javafx.stage.Stage;
  * keeping {@code --about} as a standalone command.</p>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 public final class OpenDataAboutApplication extends Application {
 
     /**
      * Displays the JavaFX About dialog and terminates its JavaFX session.
      *
-     * @param primaryStage
+     * @param primaryStage primary JavaFX stage supplied by the runtime
      */
     @Override
     public void start(Stage primaryStage) {

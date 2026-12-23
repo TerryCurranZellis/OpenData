@@ -235,8 +235,9 @@ public final class PluginAdministrationGateway {
     }
 
     /**
-     * With context.
+     * Executes an operation using a scoped administration context and database pool.
      *
+     * @param <T> operation result type
      * @param operation input operation
      * @return result of with context
      */

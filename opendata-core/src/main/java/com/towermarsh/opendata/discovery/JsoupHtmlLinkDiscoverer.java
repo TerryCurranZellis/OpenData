@@ -304,6 +304,10 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer, HtmlDi
     /**
      * Applies the original framework absolute-URI filtering and deduplication
      * policy.
+     *
+     * @param document parsed HTML document
+     * @param request discovery criteria and source page URI
+     * @return immutable matching links in discovery order, deduplicated by URI
      */
     private static List<DiscoveredLink> discoverDocument(Document document, LinkDiscoveryRequest request) {
         Map<URI, DiscoveredLink> uniqueLinks = new LinkedHashMap<>();
@@ -333,6 +337,11 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer, HtmlDi
     /**
      * Applies the original configured raw-href, visible-text and
      * first/last-match policy.
+     *
+     * @param document parsed HTML document
+     * @param definition configured link selection rules
+     * @return URI of the selected downloadable resource
+     * @throws DownloadException if no link matches the configured rules
      */
     private static URI resolveDocument(Document document, LinkDiscoveryDefinition definition) throws DownloadException {
         var hrefPattern = Pattern.compile(definition.hrefPattern());
