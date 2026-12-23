@@ -46,11 +46,14 @@ class LogViewerServiceTest {
         LoggingManager.configure(
                 new LoggingConfiguration(temporaryDirectory, 1024 * 1024, 3, true),
                 false);
+        var unicode = "Llŷn café cafe\u0301 Ελληνικά 中文 \uD83D\uDE80 £€ a\uFEFFb";
         LoggingManager.getLogger().log(Level.INFO, "Batch 5 log viewer test message");
+        LoggingManager.getLogger().log(Level.INFO, "Unicode: {0}", unicode);
 
         var snapshot = new LogViewerService().load();
 
         assertTrue(snapshot.file().getFileName().toString().startsWith("opendata-"));
         assertTrue(snapshot.content().contains("Batch 5 log viewer test message"));
+        assertTrue(snapshot.content().contains("Unicode: " + unicode));
     }
 }
