@@ -10,10 +10,11 @@ package com.towermarsh.opendata.database;
  *
  * @author Terry Curran
  * @since 4.1.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 public class DatabaseException extends RuntimeException {
 
+    /** Serialization version identifier. */
     private static final long serialVersionUID = 1L;
 
     /**
