@@ -30,17 +30,17 @@ import javafx.beans.property.StringProperty;
 public final class PluginRow {
 
     /** Observable selection state used by the table checkbox. */
-    private final BooleanProperty selected;
+    private final BooleanProperty selectedValue;
     /** Observable plugin identifier. */
-    private final StringProperty pluginId;
+    private final StringProperty pluginIdValue;
     /** Observable plugin description. */
-    private final StringProperty description;
+    private final StringProperty descriptionValue;
     /** Observable display text for enabled or disabled state. */
-    private final StringProperty enabledState;
+    private final StringProperty enabledStateValue;
     /** Observable last-run status, blank when no run exists. */
-    private final StringProperty lastRunStatus;
+    private final StringProperty lastRunStatusValue;
     /** Observable formatted last-run timestamp, blank when no run exists. */
-    private final StringProperty lastRunDate;
+    private final StringProperty lastRunDateValue;
 
     /**
      * Creates a row for display in the plugin table.
@@ -60,12 +60,12 @@ public final class PluginRow {
             String enabledState,
             String lastRunStatus,
             String lastRunDate) {
-        this.selected = new SimpleBooleanProperty(selected);
-        this.pluginId = new SimpleStringProperty(pluginId);
-        this.description = new SimpleStringProperty(description);
-        this.enabledState = new SimpleStringProperty(enabledState);
-        this.lastRunStatus = new SimpleStringProperty(lastRunStatus);
-        this.lastRunDate = new SimpleStringProperty(lastRunDate);
+        this.selectedValue = new SimpleBooleanProperty(selected);
+        this.pluginIdValue = new SimpleStringProperty(pluginId);
+        this.descriptionValue = new SimpleStringProperty(description);
+        this.enabledStateValue = new SimpleStringProperty(enabledState);
+        this.lastRunStatusValue = new SimpleStringProperty(lastRunStatus);
+        this.lastRunDateValue = new SimpleStringProperty(lastRunDate);
     }
 
     /**
@@ -111,21 +111,16 @@ public final class PluginRow {
     }
 
     /**
-     * Selection property used by the table checkbox.
+     * Returns the live formatted timestamp property for the most recent run.
      *
-     * @return selection property
+     * @return last-run date property
      */
     @SuppressFBWarnings(
             value = "EI_EXPOSE_REP",
             justification = "JavaFX property accessor intentionally exposes the live property for binding."
     )
-    /**
-     * Selected property.
-     *
-     * @return result of selected property
-     */
     public BooleanProperty selectedProperty() {
-        return selected;
+        return selectedValue;
     }
 
     /**
@@ -134,7 +129,7 @@ public final class PluginRow {
      * @return {@code true} when the row is selected
      */
     public boolean isSelected() {
-        return selected.get();
+        return selectedValue.get();
     }
 
     /**
@@ -143,7 +138,7 @@ public final class PluginRow {
      * @param selectedState new selected state
      */
     public void setSelected(boolean selectedState) {
-        selected.set(selectedState);
+        selectedValue.set(selectedState);
     }
 
     /**
@@ -155,13 +150,8 @@ public final class PluginRow {
             value = "EI_EXPOSE_REP",
             justification = "JavaFX property accessor intentionally exposes the live property for binding."
     )
-    /**
-     * Plugin id property.
-     *
-     * @return result of plugin id property
-     */
     public StringProperty pluginIdProperty() {
-        return pluginId;
+        return pluginIdValue;
     }
 
     /**
@@ -173,13 +163,8 @@ public final class PluginRow {
             value = "EI_EXPOSE_REP",
             justification = "JavaFX property accessor intentionally exposes the live property for binding."
     )
-    /**
-     * Description property.
-     *
-     * @return result of description property
-     */
     public StringProperty descriptionProperty() {
-        return description;
+        return descriptionValue;
     }
 
     /**
@@ -191,13 +176,8 @@ public final class PluginRow {
             value = "EI_EXPOSE_REP",
             justification = "JavaFX property accessor intentionally exposes the live property for binding."
     )
-    /**
-     * Enabled state property.
-     *
-     * @return result of enabled state property
-     */
     public StringProperty enabledStateProperty() {
-        return enabledState;
+        return enabledStateValue;
     }
 
     /**
@@ -209,13 +189,8 @@ public final class PluginRow {
             value = "EI_EXPOSE_REP",
             justification = "JavaFX property accessor intentionally exposes the live property for binding."
     )
-    /**
-     * Last run status property.
-     *
-     * @return result of last run status property
-     */
     public StringProperty lastRunStatusProperty() {
-        return lastRunStatus;
+        return lastRunStatusValue;
     }
 
     /**
@@ -227,12 +202,7 @@ public final class PluginRow {
             value = "EI_EXPOSE_REP",
             justification = "JavaFX property accessor intentionally exposes the live property for binding."
     )
-    /**
-     * Last run date property.
-     *
-     * @return result of last run date property
-     */
     public StringProperty lastRunDateProperty() {
-        return lastRunDate;
+        return lastRunDateValue;
     }
 }
