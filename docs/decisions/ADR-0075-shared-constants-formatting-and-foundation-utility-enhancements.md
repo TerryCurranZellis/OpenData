@@ -1,6 +1,6 @@
 # ADR-0075: Shared constants, formatting and foundation utility enhancements
 
-- Status: Accepted; phased implementation in progress
+- Status: Accepted; functional implementation accepted; P11 documentation and release acceptance in progress
 - Date: 2026-12-20
 - Decision owners: OpenData maintainers
 - Project: OpenData
@@ -415,3 +415,34 @@ Keep API JDK-only, preserve the four-module dependency direction and existing JP
 - Local verification and explicit approval of any additional scope or schema migrations.
 
 Current delivery state: section 2.7 accepted by owner for progression; Maven revision 4.6.0 set; bridge/runtime and remaining release checks require evidence. Sections 2.1 and 2.2 accepted by owner; formatting corrections retained. Section 2.3 accepted by owner for progression. Section 2.4 inventory and live datatype/nullability reconciliation completed (103 matches plus one known computed column omitted by original audit; corrected expected total 104); P8-N01 shared numeric validation and exact JDBC binding implemented; owner authorised progression. P8-N02 electricity BigDecimal migration implemented, MW units confirmed, five source observations sampled, 1,037 focused smoke assertions passed. Full historical precision checks and local reactor/runtime validation remain open. P8-N03 OpenMeteo exact decimal and bounded integer conversion implemented; 87,423 focused helper assertions passed; historical weather precision and local full verification pending. P8-N04 Octopus/adjustment exact decimal validation and targeted parser corrections implemented; 10,027 focused helper assertions passed; full PDF and local reactor/runtime verification pending. P8-N04 accepted by owner. P8-N05 Ofgem displayed-value precision validation, numeric comparison diagnostics and JDBC alignment implemented; actual workbook precision/authority and local validation pending. P8-N06 pending. No schema changes required by the audit. Sections 2.5–2.6 remain pending in sequence.
+
+
+## 7. P11 finalisation — 23 December 2026
+
+The owner accepted the functional implementation including P10-U07 and the
+ADR-0071 architecture follow-up, and authorised ADR-0071 finalisation.
+The preceding delivery-state paragraph is retained as historical progress,
+not the current status. ADR-0071 implementation is completed; remaining
+shared documentation and release acceptance are tracked here.
+
+| Batch | Scope |
+|---|---|
+| P11-D01 | Comprehensive Java source and Javadoc audit |
+| P11-D02 | Correct missing/incomplete declaration documentation |
+| P11-D03 | Architecture and PlantUML diagram reconciliation |
+| P11-D04 | Developer Guide review |
+| P11-D05 | Technical User Guide review |
+| P11-D06 | Documentation generation and validation |
+| P11-D07 | Final strict reactor, dependency and packaged-runtime verification |
+| P11-D08 | Approved merge, blank-database end-to-end acceptance and formal closure |
+
+D01 started with the existing compiler-based JavaDocumentationAudit utility:
+commit d43e7ab adds field and enum constant coverage and permits the absent
+Launcher test directory. Record components are documented on their owning
+record; parameter-tag completeness and semantic accuracy need separate
+review. Run the audit on the complete local checkout using JDK 27.
+No repository-wide executed audit findings are available yet; do not
+claim D01 passed or begin bulk corrections based on guessed findings.
+The existing SQL/JDBC and packaged-runtime acceptance evidence remains
+required. Database default collation remains Latin1_General_CI_AS.
+No merge or tag performed.
