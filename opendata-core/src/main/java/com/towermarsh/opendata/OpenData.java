@@ -5,20 +5,20 @@
  */
 package com.towermarsh.opendata;
 
-import com.towermarsh.opendata.exception.ConfigurationException;
+import com.towermarsh.opendata.app.ApplicationInfo;
 import com.towermarsh.opendata.app.ExecutionStatus;
 import com.towermarsh.opendata.app.OpenDataApplication;
 import com.towermarsh.opendata.cli.CommandLineArguments;
 import com.towermarsh.opendata.cli.CommandLineArgumentsProcessor;
 import com.towermarsh.opendata.cli.CommandLineProcessingException;
-import com.towermarsh.opendata.config.ApplicationBootstrapPropertiesLoader;
 import com.towermarsh.opendata.config.AesConfigurationPasswordCipher;
-import com.towermarsh.opendata.database.DatabaseException;
+import com.towermarsh.opendata.config.ApplicationBootstrapPropertiesLoader;
 import com.towermarsh.opendata.core.logging.LoggingManager;
-import com.towermarsh.opendata.gui.GuiLauncher;
-import com.towermarsh.opendata.app.ApplicationInfo;
+import com.towermarsh.opendata.database.DatabaseException;
+import com.towermarsh.opendata.exception.ConfigurationException;
 import static com.towermarsh.opendata.foundation.DurationFormatter.formatElapsed;
 import static com.towermarsh.opendata.foundation.ExceptionMessages.rootCauseMessage;
+import com.towermarsh.opendata.gui.GuiLauncher;
 import java.awt.GraphicsEnvironment;
 import java.io.IOException;
 import java.io.PrintStream;
@@ -40,12 +40,8 @@ import java.util.logging.Logger;
 public final class OpenData {
 
     /**
-     * Instantiate main code
+     * Shared application category retained for startup and shutdown messages.
      */
-    private OpenData() {
-    }
-
-    /** Shared application category retained for startup and shutdown messages. */
     private static final Logger LOGGER = LoggingManager.getLogger();
 
     /**
@@ -142,5 +138,11 @@ public final class OpenData {
         } catch (Exception e) {
             LOGGER.log(Level.INFO, "UTF-8 console could not be enabled", e);
         }
+    }
+
+    /**
+     * Instantiate main code
+     */
+    private OpenData() {
     }
 }
