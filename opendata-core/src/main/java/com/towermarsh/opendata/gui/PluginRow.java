@@ -111,9 +111,9 @@ public final class PluginRow {
     }
 
     /**
-     * Returns the live formatted timestamp property for the most recent run.
+     * Returns the live selection property used by the table checkbox.
      *
-     * @return last-run date property
+     * @return selection property
      */
     @SuppressFBWarnings(
             value = "EI_EXPOSE_REP",
@@ -142,7 +142,7 @@ public final class PluginRow {
     }
 
     /**
-     * Plugin identifier property.
+     * Returns the live plugin identifier property for table binding.
      *
      * @return plugin identifier property
      */
@@ -155,7 +155,7 @@ public final class PluginRow {
     }
 
     /**
-     * Plugin description property.
+     * Returns the live plugin description property for table binding.
      *
      * @return description property
      */
@@ -168,7 +168,7 @@ public final class PluginRow {
     }
 
     /**
-     * Enabled-state display property.
+     * Returns the live display property for the enabled or disabled state.
      *
      * @return enabled-state property
      */
@@ -181,9 +181,9 @@ public final class PluginRow {
     }
 
     /**
-     * Most-recent run status property.
+     * Returns the live status property for the most recent run.
      *
-     * @return run status property
+     * @return last-run status property
      */
     @SuppressFBWarnings(
             value = "EI_EXPOSE_REP",
@@ -194,9 +194,9 @@ public final class PluginRow {
     }
 
     /**
-     * Most-recent run date property.
+     * Returns the live formatted timestamp property for the most recent run.
      *
-     * @return run date property
+     * @return last-run date property
      */
     @SuppressFBWarnings(
             value = "EI_EXPOSE_REP",
