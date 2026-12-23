@@ -23,6 +23,8 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.OptionalInt;
 import java.util.List;
 import java.util.Locale;
@@ -75,7 +77,7 @@ public class OfgemPriceCapWorkbookExtractor {
                     periodName,
                     findSourceColumnReference(sheet));
             var levels = new ArrayList<OfgemPriceCapLevel>();
-            var differences = 0L;
+            var diagnostics = new EnumMap<OfgemDisplayDifference, Long>(OfgemDisplayDifference.class);
 
             for (var payment : OfgemPaymentMethod.values()) {
                 var sectionRow = findRow(sheet, payment.heading());
@@ -83,18 +85,22 @@ public class OfgemPriceCapWorkbookExtractor {
                         sheet,
                         sectionRow,
                         "Charge Restriction Region");
-                differences += extractSection(
+                extractSection(
                         sheet,
                         regionHeaderRow + 2,
                         payment.code(),
-                        levels);
+                        levels, diagnostics);
             }
 
             if (levels.isEmpty()) {
                 throw new ImportException("No Ofgem price-cap levels were extracted");
             }
-            LOGGER.log(Level.INFO, "Ofgem workbook: {0} detected numeric/display differences or hidden numeric cells;"
-                    + " published display values retained", formatInteger(differences));
+            LOGGER.log(Level.INFO, "Ofgem workbook: floating-point artefacts={0}; display rounding={1};"
+                    + " hidden numeric cells={2}; significant discrepancies={3}; published display values retained",
+                    new Object[]{formatInteger(diagnostics.getOrDefault(OfgemDisplayDifference.FLOATING_POINT, 0L)),
+                        formatInteger(diagnostics.getOrDefault(OfgemDisplayDifference.DISPLAY_ROUNDING, 0L)),
+                        formatInteger(diagnostics.getOrDefault(OfgemDisplayDifference.HIDDEN_NUMERIC, 0L)),
+                        formatInteger(diagnostics.getOrDefault(OfgemDisplayDifference.SIGNIFICANT, 0L))});
             return new OfgemPriceCapWorkbookData(period, levels);
         });
     }
@@ -106,19 +112,19 @@ public class OfgemPriceCapWorkbookExtractor {
      * @param firstDataRow input first data row
      * @param paymentMethodCode input payment method code
      * @param destination extracted price-cap levels
-     * @return number of numeric/display differences and hidden numeric cells
+     * @param diagnostics per-workbook diagnostic counts
      * @throws ImportException if extraction or exact amount validation fails
      */
-    private static long extractSection(
+    private static void extractSection(
             ExcelSheet sheet,
             int firstDataRow,
             String paymentMethodCode,
-            List<OfgemPriceCapLevel> destination) throws ImportException {
-        var differences = 0L;
+            List<OfgemPriceCapLevel> destination,
+            Map<OfgemDisplayDifference, Long> diagnostics) throws ImportException {
         for (var rowIndex = firstDataRow; rowIndex <= sheet.lastRowIndex(); rowIndex++) {
             var regionText = sheet.text(rowIndex, 1).trim();
             if (regionText.isBlank()) {
-                return differences;
+                return;
             }
 
             var vatIncluded = regionText.toLowerCase(Locale.ROOT)
@@ -130,17 +136,18 @@ public class OfgemPriceCapWorkbookExtractor {
                 var numeric = sheet.numericValue(rowIndex, meaning.columnIndex());
                 if (formatted.isBlank() || formatted.equals("-")) {
                     if (numeric.isPresent()) {
-                        differences++;
-                        LOGGER.log(Level.FINE, "Ofgem {0}: numeric cell {1} has a blank or dash display; omitted",
+                        diagnostics.merge(OfgemDisplayDifference.HIDDEN_NUMERIC, 1L, Long::sum);
+                        LOGGER.log(Level.WARNING, "Ofgem {0}: numeric cell {1} has a blank or dash display; omitted",
                                 new Object[]{address, numeric.get().toPlainString()});
                     }
                     continue;
                 }
                 var amount = parseAmount(formatted, address);
                 if (numeric.isPresent() && numeric.get().compareTo(amount) != 0) {
-                    differences++;
-                    LOGGER.log(Level.FINE, "Ofgem {0}: numeric value {1}; displayed amount {2} retained",
-                            new Object[]{address, numeric.get().toPlainString(), amount.toPlainString()});
+                    var difference = OfgemDisplayDifference.classify(numeric.orElseThrow(), amount);
+                    diagnostics.merge(difference, 1L, Long::sum);
+                    LOGGER.log(difference.logLevel(), "Ofgem {0}: {1}; numeric value {2}; displayed amount {3} retained",
+                            new Object[]{address, difference.name(), numeric.get().toPlainString(), amount.toPlainString()});
                 }
                 destination.add(new OfgemPriceCapLevel(
                         regionCode,
@@ -153,7 +160,6 @@ public class OfgemPriceCapWorkbookExtractor {
                         address));
             }
         }
-        return differences;
     }
 
     /**

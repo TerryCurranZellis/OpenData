@@ -17,6 +17,8 @@
  * <li>{@link OfgemOutputColumn} &mdash; fixed Annex 9 output-column mappings.</li>
  * </ul>
  *
+ * <p>Published display amounts are retained; numeric differences are classified for diagnostics only.</p>
+ *
  * @author Terry Curran
  * @version 4.6.0
  */
