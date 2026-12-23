@@ -190,6 +190,29 @@ class OctopusStatementParserTest {
         }
     }
 
+    /** Rejects recognised suffix conflicts without mistaking the VAT heading for currency. */
+    @Test
+    void validatesTrailingCurrencyMarkers() {
+        for (var suffix : java.util.List.of(" USD", " EUR", " JPY", " XXX", " €", " $")) {
+            var text = electricitySection().replace("-£1,234.567891", "-£1,234.567891" + suffix);
+            var failure = assertThrows(IllegalArgumentException.class,
+                    () -> OctopusStatementParser.getElectricitySections(text));
+            assertTrue(failure.getMessage().contains("totalCostGbp"));
+            var direct = assertThrows(IllegalArgumentException.class,
+                    () -> OctopusStatementParser.newElectricityRecord(text, "2022-01-05", "2021-12-07", "2022-01-05"));
+            assertTrue(direct.getMessage().contains("totalCostGbp"));
+            var standing = electricitySection().replace("-£5.96", "-£5.96" + suffix);
+            var standingFailure = assertThrows(IllegalArgumentException.class,
+                    () -> OctopusStatementParser.newElectricityRecord(standing,
+                            "2022-01-05", "2021-12-07", "2022-01-05"));
+            assertTrue(standingFailure.getMessage().contains("standingChargeTotalGbp"));
+        }
+        var text = electricitySection().replace("-£1,234.567891", "-£1,234.567891 VAT");
+        var section = OctopusStatementParser.getElectricitySections(text).get(0);
+        var record = OctopusStatementParser.newElectricityRecord(section, "2022-01-05", "2021-12-07", "2022-01-05");
+        assertEquals(new BigDecimal("-1234.567891"), record.totalCostGbp());
+    }
+
     /** A missing primary rate may fall back, but an invalid explicit rate may not. */
     @Test
     void rejectsIncorrectPrimaryTariffUnits() {

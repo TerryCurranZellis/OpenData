@@ -5,8 +5,10 @@
  */
 package com.towermarsh.opendata.plugin.octopus.common.transform;
 
+import static com.towermarsh.opendata.foundation.CurrencyConstants.GBP;
 import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.domain.energy.GbpAmount;
+import com.towermarsh.opendata.foundation.CurrencyConstants;
 import com.towermarsh.opendata.foundation.FileOperations;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -22,6 +24,7 @@ import java.time.format.ResolverStyle;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Currency;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -141,6 +144,12 @@ public final class OctopusStatementParser {
 
     /** Full signed monetary token following a charge label. */
     private static final String CHARGE_AMOUNT = "\\s+(" + GbpAmount.EXPLICIT_TOKEN + ")(?=\\s|$)";
+
+    /**
+     * Standalone trailing currency markers that must not be lost when a
+     * prefix-labelled monetary token is extracted from the joined text.
+     */
+    private static final Pattern TRAILING_CURRENCY = Pattern.compile("\\s+([A-Z]{3}|[A-Za-z]{0,3}\\p{Sc})(?=\\s|$)");
 
     /** Captures the entire total rather than a fixed-length text tail. */
     private static final Pattern TOTAL_AMOUNT_TAIL = Pattern.compile(CHARGE_AMOUNT);
@@ -701,6 +710,45 @@ public final class OctopusStatementParser {
     }
 
     /**
+     * Rejects recognisable conflicting currency suffixes immediately after a
+     * captured charge. Unknown three-letter words are not assumed to be codes
+     * because PDF columns are interleaved and may contain headings such as VAT.
+     * A repeated GBP marker is compatible. Other suffix layouts are unsupported.
+     *
+     * @param text statement text
+     * @param end index immediately after the captured amount
+     * @param fieldName diagnostic field name
+     * @throws IllegalArgumentException if an explicit suffix conflicts with GBP
+     */
+    private static void rejectConflictingCurrencySuffix(String text, int end, String fieldName) {
+        var suffix = TRAILING_CURRENCY.matcher(text).region(end, text.length());
+        if (!suffix.lookingAt()) {
+            return;
+        }
+        var marker = suffix.group(1);
+        if (marker.equals("£")) {
+            return;
+        }
+        if (marker.matches("[A-Z]{3}")) {
+            try {
+                Currency.getInstance(marker);
+            }
+            catch (IllegalArgumentException exception) {
+                // Not a recognised ISO code: may be an adjacent statement heading.
+                return;
+            }
+            try {
+                CurrencyConstants.requireCurrency(CurrencyConstants.resolve(marker, null), GBP);
+                return;
+            }
+            catch (IllegalArgumentException exception) {
+                throw new IllegalArgumentException("Octopus field '" + fieldName + "': " + exception.getMessage(), exception);
+            }
+        }
+        throw new IllegalArgumentException("Octopus field '" + fieldName + "': conflicting or ambiguous currency suffix");
+    }
+
+    /**
      * Reads the first primary pence/kWh tariff rate or, when its label is absent,
      * the rate in the energy-used line. A present invalid primary rate must not
      * be concealed by a valid fallback.
@@ -790,6 +838,7 @@ public final class OctopusStatementParser {
                 var sectionEnd = startPos + endM.start() + endM.group().length();
                 var total = TOTAL_AMOUNT_TAIL.matcher(fullText).region(sectionEnd, fullText.length());
                 if (total.lookingAt()) {
+                    rejectConflictingCurrencySuffix(fullText, total.end(), "totalCostGbp");
                     sectionEnd = total.end();
                 }
                 sections.add(fullText.substring(startPos, sectionEnd));
@@ -870,6 +919,7 @@ public final class OctopusStatementParser {
         var scFull = SC_FULL.matcher(sectionText);
         if (scFull.find()) {
             scRate = scFull.group(1);
+            rejectConflictingCurrencySuffix(sectionText, scFull.end(), "standingChargeTotalGbp");
             scTotal = scFull.group(2);
         } else {
             var scRateOnly = SC_RATE_ONLY.matcher(sectionText);
@@ -882,6 +932,7 @@ public final class OctopusStatementParser {
         var totalCost = "";
         var totalM = TOTAL_ELEC.matcher(sectionText);
         if (totalM.find()) {
+            rejectConflictingCurrencySuffix(sectionText, totalM.end(), "totalCostGbp");
             totalCost = totalM.group(1);
         }
 
@@ -975,6 +1026,7 @@ public final class OctopusStatementParser {
         var scFull = SC_FULL.matcher(sectionText);
         if (scFull.find()) {
             scRate = scFull.group(1);
+            rejectConflictingCurrencySuffix(sectionText, scFull.end(), "standingChargeTotalGbp");
             scTotal = scFull.group(2);
         } else {
             var scRateOnly = SC_RATE_ONLY.matcher(sectionText);
@@ -987,6 +1039,7 @@ public final class OctopusStatementParser {
         var totalCost = "";
         var totalM = TOTAL_GAS.matcher(sectionText);
         if (totalM.find()) {
+            rejectConflictingCurrencySuffix(sectionText, totalM.end(), "totalCostGbp");
             totalCost = totalM.group(1);
         }
 
