@@ -14,14 +14,19 @@ import com.towermarsh.opendata.domain.energy.PaymentMethod;
  *
  * @author Terry Curran
  * @since 4.2.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public enum OfgemPaymentMethod {
+    /** Residual Other Payment Method workbook section, not a direct-debit synonym. */
     OTHER("Other Payment Method", PaymentMethod.OTHER),
+    /** Standard Credit workbook section. */
     STANDARD_CREDIT("Standard Credit", PaymentMethod.STANDARD_CREDIT),
+    /** Prepayment meter workbook section. */
     PPM("PPM", PaymentMethod.PPM);
 
+    /** Published section heading in the workbook. */
     private final String heading;
+    /** Shared payment category used for persisted classification codes. */
     private final PaymentMethod paymentMethod;
 
     /**

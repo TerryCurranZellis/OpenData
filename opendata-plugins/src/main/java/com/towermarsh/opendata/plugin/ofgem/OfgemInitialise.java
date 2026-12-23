@@ -15,14 +15,20 @@ import java.util.Objects;
 /**
  * Sets up Ofgem configuration and controls the complete plugin flow.
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class OfgemInitialise {
+    /** Validated Ofgem price-cap source configuration. */
     private final OfgemConfiguration configuration;
+    /** Stage discovering and downloading the current workbook. */
     private final OfgemWorkbookDownloader extract;
+    /** Stage extracting typed price-cap observations from the workbook. */
     private final OfgemPriceCapWorkbookExtractor transform;
+    /** Validator checking extracted workbook data before persistence. */
     private final OfgemWorkbookDataValidator validator;
+    /** Stage persisting validated price-cap data. */
     private final OfgemLoad load;
+    /** Stage archiving successfully processed workbooks. */
     private final OfgemFinalise finalise;
 
     /**

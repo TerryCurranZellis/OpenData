@@ -43,6 +43,10 @@ import java.util.logging.Logger;
  */
 public class OfgemPriceCapWorkbookExtractor {
 
+    /** Creates an extractor for the published Annex 9 workbook structure. */
+    public OfgemPriceCapWorkbookExtractor() {
+    }
+
     /** Logger for source-value diagnostics. */
     protected static final Logger LOGGER = Logger.getLogger(OfgemPriceCapWorkbookExtractor.class.getName());
 
@@ -51,6 +55,7 @@ public class OfgemPriceCapWorkbookExtractor {
      */
     public static final String OUTPUT_SHEET = "1a Levelised DTC";
 
+    /** Case-insensitive UK formatter for full month names and years in period headings. */
     private static final DateTimeFormatter MONTH_YEAR =
             new DateTimeFormatterBuilder()
                     .parseCaseInsensitive()

@@ -18,7 +18,9 @@ import java.util.logging.Logger;
  * @version 4.6.0
  */
 public final class OfgemFinalise {
+    /** Logger for Ofgem finalisation metrics. */
     private static final Logger LOGGER = Logger.getLogger(OfgemFinalise.class.getName());
+    /** Component responsible for archiving successfully processed workbooks. */
     private final OfgemWorkbookDownloader downloader;
 
     /**

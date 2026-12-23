@@ -37,8 +37,10 @@ import java.util.Objects;
  */
 public final class OfgemPersistenceRepository {
 
+    /** Maximum number of price-cap level rows per JDBC batch. */
     private static final int LEVEL_BATCH_SIZE = 500;
 
+    /** Transaction template providing atomic workbook persistence. */
     private final JdbcTransactionTemplate transactions;
 
     /**

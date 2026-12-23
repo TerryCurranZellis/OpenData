@@ -37,11 +37,16 @@ import java.util.logging.Logger;
  */
 public final class NesoCkanClient {
 
+    /** Logger for CKAN discovery and download diagnostics. */
     private static final Logger LOGGER = Logger.getLogger(NesoCkanClient.class.getName());
 
+    /** Validated NESO endpoint, dataset and download settings. */
     private final NesoSettings settings;
+    /** Shared JSON service decoding CKAN catalogue responses. */
     private final JsonParserService jsonParser;
+    /** Shared HTTP transport retrieving catalogue and resource data. */
     private final HttpTransport transport;
+    /** HTTPS-only transport policy derived from NESO connection and retry settings. */
     private final HttpTransportOptions transportOptions;
 
     /**

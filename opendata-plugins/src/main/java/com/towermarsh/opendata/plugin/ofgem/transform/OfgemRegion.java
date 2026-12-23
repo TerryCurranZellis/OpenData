@@ -14,25 +14,41 @@ import java.util.Locale;
  *
  * @author Terry Curran
  * @since 4.2.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 public enum OfgemRegion {
+    /** Great Britain aggregate average. */
     GB_AVERAGE("gb average"),
+    /** North West charge-restriction region. */
     NORTH_WEST("north west"),
+    /** Northern charge-restriction region. */
     NORTHERN("northern"),
+    /** Yorkshire charge-restriction region. */
     YORKSHIRE("yorkshire"),
+    /** Northern Scotland charge-restriction region. */
     NORTHERN_SCOTLAND("northern scotland"),
+    /** Southern charge-restriction region. */
     SOUTHERN("southern"),
+    /** Southern Scotland charge-restriction region. */
     SOUTHERN_SCOTLAND("southern scotland"),
+    /** North Wales and Mersey charge-restriction region. */
     N_WALES_AND_MERSEY("n wales and mersey"),
+    /** London charge-restriction region. */
     LONDON("london"),
+    /** South East charge-restriction region. */
     SOUTH_EAST("south east"),
+    /** Eastern charge-restriction region. */
     EASTERN("eastern"),
+    /** East Midlands charge-restriction region. */
     EAST_MIDLANDS("east midlands"),
+    /** Midlands charge-restriction region. */
     MIDLANDS("midlands"),
+    /** Southern Western charge-restriction region. */
     SOUTHERN_WESTERN("southern western"),
+    /** South Wales charge-restriction region. */
     SOUTH_WALES("south wales");
 
+    /** Lower-case worksheet label used when resolving published region names. */
     private final String label;
 
     /**
