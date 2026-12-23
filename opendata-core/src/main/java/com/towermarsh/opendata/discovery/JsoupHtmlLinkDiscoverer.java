@@ -202,6 +202,12 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer, HtmlDi
      * Fetches bytes through Core transport so Jsoup can detect BOM and HTML
      * charset declarations. The final response URI is the base for relative
      * links after redirects.
+     *
+     * @param request HTTP request for the discovery document
+     * @param options HTTP transport policy
+     * @return parsed document with the final response URI as its base
+     * @throws IOException if fetching, decoding or content-type validation fails
+     * @throws InterruptedException if the HTTP operation is interrupted
      */
     private Document fetchDocument(HttpRequest request, HttpTransportOptions options)
             throws IOException, InterruptedException {
@@ -281,6 +287,10 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer, HtmlDi
     /**
      * Shared extraction of candidate metadata; matching policies do not reparse
      * HTML.
+     *
+     * @param document parsed HTML document
+     * @param selector CSS selector identifying candidate elements
+     * @return candidate metadata in document order
      */
     private static List<LinkCandidate> candidates(Document document, String selector) {
         var links = new ArrayList<LinkCandidate>();
@@ -370,6 +380,11 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer, HtmlDi
 
     /**
      * Detached candidate metadata shared by both matching policies.
+     *
+     * @param rawHref trimmed original href attribute
+     * @param absoluteHref resolved absolute link URL, or empty when unresolved
+     * @param text trimmed link text
+     * @param title link title attribute
      */
     private record LinkCandidate(String rawHref, String absoluteHref, String text, String title) {
 

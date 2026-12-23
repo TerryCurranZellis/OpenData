@@ -557,6 +557,8 @@ final class JdbcConfigurationSnapshotStore {
 
     /**
      * Transaction callback allowing checked database and backup I/O failures.
+     *
+     * @param <T> transaction result type
      */
     @FunctionalInterface
     private interface TransactionWork<T> {

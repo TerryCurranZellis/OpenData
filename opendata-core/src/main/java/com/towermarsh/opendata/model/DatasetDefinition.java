@@ -14,7 +14,7 @@ import java.util.Objects;
  * @param name dataset name
  * @param source owning data source
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 public record DatasetDefinition(
         String datasetId,
@@ -31,6 +31,8 @@ public record DatasetDefinition(
     }
 
     /**
+     * Returns the identifier of this dataset.
+     *
      * @return dataset identifier; legacy JavaBeans accessor
      */
     public String getDatasetId() {
@@ -38,6 +40,8 @@ public record DatasetDefinition(
     }
 
     /**
+     * Returns the dataset display name.
+     *
      * @return dataset name; legacy JavaBeans accessor
      */
     public String getName() {
@@ -45,6 +49,8 @@ public record DatasetDefinition(
     }
 
     /**
+     * Returns the associated source definition.
+     *
      * @return source definition; legacy JavaBeans accessor
      */
     public DataSourceDefinition getSource() {

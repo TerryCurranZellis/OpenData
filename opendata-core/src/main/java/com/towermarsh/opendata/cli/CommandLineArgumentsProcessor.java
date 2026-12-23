@@ -30,7 +30,7 @@ import org.apache.commons.cli.ParseException;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class CommandLineArgumentsProcessor {
 
@@ -507,6 +507,17 @@ public final class CommandLineArgumentsProcessor {
     /**
      * Validates configuration scope, safe previews and destructive-operation
      * authorisation.
+     *
+     * @param command selected configuration command
+     * @param application whether application scope was requested
+     * @param plugins whether plugin scope was requested
+     * @param directory whether a configuration directory was specified
+     * @param confirmed whether destructive changes were explicitly confirmed
+     * @param dryRun whether preview mode was requested
+     * @param execute whether the execution flag was supplied
+     * @param file whether a dataset file was supplied
+     * @param parallelism whether a parallelism option was supplied
+     * @throws IllegalArgumentException if the command and options are incompatible
      */
     private static void validateConfigurationCommand(PluginCommand command,
             boolean application, boolean plugins, boolean directory, boolean confirmed,

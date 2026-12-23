@@ -15,7 +15,7 @@ import java.util.Map;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 final class ConfigurationBackupDecoder {
 
@@ -127,6 +127,8 @@ final class ConfigurationBackupDecoder {
     }
 
     /**
+     * Creates a diagnostic for malformed or incomplete authenticated backups.
+     *
      * @return safe format exception without payload contents
      */
     private static ConfigurationException invalid() {

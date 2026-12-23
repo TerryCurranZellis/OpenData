@@ -16,7 +16,7 @@ import java.util.Objects;
  * @param size size in bytes
  * @param downloadedAt download timestamp
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 public record DataFile(
         Path filePath,
@@ -32,6 +32,8 @@ public record DataFile(
     }
 
     /**
+     * Returns the local path of the downloaded file.
+     *
      * @return local file path, for legacy JavaBeans callers
      */
     public Path getFilePath() {
@@ -39,6 +41,8 @@ public record DataFile(
     }
 
     /**
+     * Returns the downloaded file size.
+     *
      * @return file size, for legacy JavaBeans callers
      */
     public long getSize() {
@@ -46,6 +50,8 @@ public record DataFile(
     }
 
     /**
+     * Returns the recorded download timestamp.
+     *
      * @return timestamp, for legacy JavaBeans callers
      */
     public LocalDateTime getDownloadedAt() {

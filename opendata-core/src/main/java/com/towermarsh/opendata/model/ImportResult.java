@@ -13,7 +13,7 @@ package com.towermarsh.opendata.model;
  * @param recordsFailed number rejected
  * @param successful whether import completed
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 public record ImportResult(
         String datasetId,
@@ -22,6 +22,8 @@ public record ImportResult(
         boolean successful) {
 
     /**
+     * Returns the identifier of the imported dataset.
+     *
      * @return dataset identifier, for legacy JavaBeans callers
      */
     public String getDatasetId() {
@@ -29,6 +31,8 @@ public record ImportResult(
     }
 
     /**
+     * Returns the number of records processed.
+     *
      * @return processed count, for legacy JavaBeans callers
      */
     public long getRecordsProcessed() {
@@ -36,6 +40,8 @@ public record ImportResult(
     }
 
     /**
+     * Returns the number of records that failed processing.
+     *
      * @return failed count, for legacy JavaBeans callers
      */
     public long getRecordsFailed() {
@@ -43,6 +49,8 @@ public record ImportResult(
     }
 
     /**
+     * Indicates whether the import succeeded.
+     *
      * @return success flag, for legacy JavaBeans callers
      */
     public boolean isSuccessful() {

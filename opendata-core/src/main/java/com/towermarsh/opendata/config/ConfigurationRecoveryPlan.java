@@ -60,6 +60,8 @@ public final class ConfigurationRecoveryPlan {
     }
 
     /**
+     * Returns the captured destination for conflict checking.
+     *
      * @return captured destination baseline
      */
     ConfigurationDatabaseSnapshot before() {
@@ -67,6 +69,8 @@ public final class ConfigurationRecoveryPlan {
     }
 
     /**
+     * Returns the intended configuration state after recovery.
+     *
      * @return validated proposed destination
      */
     ConfigurationDatabaseSnapshot after() {
@@ -74,6 +78,8 @@ public final class ConfigurationRecoveryPlan {
     }
 
     /**
+     * Identifies the recovery operation represented by this plan.
+     *
      * @return operation identifier for revalidation and backup naming
      */
     String operation() {
