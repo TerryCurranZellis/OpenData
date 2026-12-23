@@ -42,11 +42,12 @@ import com.towermarsh.opendata.config.model.PluginPropertyType;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class PropertiesPluginDefinitionLoader
         implements PluginDefinitionLoader {
 
+    /** Configuration property source supplying plugin definition data. */
     private final ConfigurationPropertiesSource source;
 
     /**

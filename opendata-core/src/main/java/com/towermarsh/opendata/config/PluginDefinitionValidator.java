@@ -19,11 +19,12 @@ import com.towermarsh.opendata.config.model.PluginDefinition;
  * Validates structural and cross-reference rules for plugin definitions.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public class PluginDefinitionValidator {
 
     // plugin id must start with a letter
+    /** Pattern requiring 2 to 100 lowercase identifier characters, starting with a letter. */
     private static final Pattern PLUGIN_ID = Pattern.compile("[a-z][a-z0-9-]{1,99}");
 
     /**

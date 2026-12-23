@@ -12,13 +12,17 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class ConfigurationRecoveryPlan {
 
+    /** Captured destination snapshot used for conflict checking. */
     private final ConfigurationDatabaseSnapshot before;
+    /** Validated proposed destination snapshot. */
     private final ConfigurationDatabaseSnapshot after;
+    /** Identifier of the proposed recovery operation. */
     private final String operation;
+    /** Immutable preview containing safe report lines without property values. */
     private final List<String> report;
 
     /**

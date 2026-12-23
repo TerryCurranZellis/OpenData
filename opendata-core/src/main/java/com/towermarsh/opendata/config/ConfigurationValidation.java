@@ -19,6 +19,7 @@ import java.nio.charset.Charset;
  */
 final class ConfigurationValidation {
 
+    /** Prevents instantiation of this utility class. */
     private ConfigurationValidation() {
         // Utility class.
     }

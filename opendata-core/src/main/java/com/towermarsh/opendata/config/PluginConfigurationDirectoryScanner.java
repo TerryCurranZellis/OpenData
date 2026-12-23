@@ -33,12 +33,14 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class PluginConfigurationDirectoryScanner {
 
+    /** Classpath catalogue filename excluded from external definition discovery. */
     private static final String INDEX_FILE = "index.properties";
 
+    /** Normalized, distinct configuration directories in search order. */
     private final List<Path> directories;
 
     /**

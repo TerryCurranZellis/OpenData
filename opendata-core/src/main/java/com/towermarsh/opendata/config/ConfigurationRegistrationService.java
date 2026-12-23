@@ -27,9 +27,13 @@ import java.util.logging.Logger;
  */
 public final class ConfigurationRegistrationService {
 
+    /** Class logger for configuration registration diagnostics. */
     private static final Logger LOGGER = Logger.getLogger(ConfigurationRegistrationService.class.getName());
+    /** Caller-owned resource manager for configuration database access. */
     private final DatabaseResourceManager database;
+    /** Loader for writable installation bootstrap settings. */
     private final ApplicationBootstrapPropertiesLoader bootstrapLoader;
+    /** Installation password cipher used during registration. */
     private final ConfigurationPasswordCipher cipher;
 
     /**

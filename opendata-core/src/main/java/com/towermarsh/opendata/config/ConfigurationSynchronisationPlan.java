@@ -13,13 +13,17 @@ import java.util.Map;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class ConfigurationSynchronisationPlan {
 
+    /** Captured original snapshot for locked conflict checking. */
     private final ConfigurationDatabaseSnapshot expected;
+    /** Immutable map of application defaults absent from the installation. */
     private final Map<String, String> applicationAdditions;
+    /** Immutable map of changed plugin states only. */
     private final Map<String, ConfigurationDatabaseSnapshot.PluginState> plugins;
+    /** Immutable key-level preview without raw property values. */
     private final List<String> report;
 
     /**

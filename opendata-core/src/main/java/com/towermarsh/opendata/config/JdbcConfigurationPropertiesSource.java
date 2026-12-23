@@ -29,12 +29,14 @@ import java.util.Objects;
 public final class JdbcConfigurationPropertiesSource
         implements ConfigurationPropertiesSource {
 
+    /** Reads application property values and encryption flags in key order. */
     private static final String SELECT_APPLICATION_SQL
             = """
             SELECT [property_key], [property_value], [is_encrypted]
               FROM [core].[application_property]
              ORDER BY [property_key]
             """;
+    /** Reads the selected plugin's property values in key order. */
     private static final String SELECT_PLUGIN_SQL
             = """
             SELECT [property_key], [property_value]
@@ -42,6 +44,7 @@ public final class JdbcConfigurationPropertiesSource
              WHERE [plugin_id] = ?
              ORDER BY [property_key]
             """;
+    /** Inserts or updates an application property by its key, including encryption metadata. */
     private static final String UPSERT_APPLICATION_SQL
             = """
             MERGE [core].[application_property] AS target
@@ -55,6 +58,7 @@ public final class JdbcConfigurationPropertiesSource
                 INSERT ([property_key], [property_value], [is_encrypted], [updated_at])
                 VALUES (source.[property_key], source.[property_value], source.[is_encrypted], source.[updated_at]);
             """;
+    /** Inserts or updates a plugin property by plugin identifier and property key. */
     private static final String UPSERT_PLUGIN_SQL
             = """
             MERGE [core].[plugin_property] AS target
@@ -68,12 +72,14 @@ public final class JdbcConfigurationPropertiesSource
                 INSERT ([plugin_id], [property_key], [property_value], [updated_at])
                 VALUES (source.[plugin_id], source.[property_key], source.[property_value], source.[updated_at]);
             """;
+    /** Deletes properties belonging to the selected plugin. */
     private static final String DELETE_PLUGIN_SQL
             = """
             DELETE FROM [core].[plugin_property]
              WHERE [plugin_id] = ?
             """;
 
+    /** Resource manager supplying connections for configuration reads and writes. */
     private final DatabaseResourceManager database;
 
     /**
@@ -238,6 +244,7 @@ public final class JdbcConfigurationPropertiesSource
         }
     }
 
+    /** Transaction callback that can report a checked SQL failure. */
     @FunctionalInterface
     private interface SqlWork {
 

@@ -26,7 +26,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 2.1.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public record DatabasePoolConfiguration(
         String driverClass,
@@ -40,12 +40,19 @@ public record DatabasePoolConfiguration(
         Duration maxWait,
         String validationQuery) {
 
+    /** Default SQL Server JDBC driver class name. */
     static final String DEFAULT_DRIVER_CLASS = "com.microsoft.sqlserver.jdbc.SQLServerDriver";
+    /** Default pool name derived from the shared application identity. */
     static final String DEFAULT_POOL_NAME = ApplicationIdentity.current().productName();
+    /** Default maximum number of pooled connections. */
     static final int DEFAULT_MAX_TOTAL = 8;
+    /** Default maximum number of idle connections. */
     static final int DEFAULT_MAX_IDLE = 8;
+    /** Default minimum number of idle connections. */
     static final int DEFAULT_MIN_IDLE = 1;
+    /** Default connection acquisition wait limit, in seconds. */
     static final int DEFAULT_MAX_WAIT_SECONDS = 30;
+    /** Lightweight SQL query used to validate pooled connections. */
     static final String DEFAULT_VALIDATION_QUERY = "SELECT 1";
 
     /**

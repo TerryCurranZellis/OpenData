@@ -31,6 +31,7 @@ import java.util.Objects;
  */
 final class JdbcConfigurationSnapshotStore {
 
+    /** Resource manager supplying connections for transactional configuration operations. */
     private final DatabaseResourceManager database;
 
     /**

@@ -28,10 +28,11 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class PluginRegistrationResolver {
 
+    /** Class loader containing packaged plugin definitions and catalogue resources. */
     private final ClassLoader classLoader;
 
     /**

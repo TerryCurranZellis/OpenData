@@ -26,6 +26,7 @@ import java.util.Objects;
 public final class PropertiesFileConfigurationPropertiesSource
         implements ConfigurationPropertiesSource {
 
+    /** Absolute, normalized path to the external plugin definition file. */
     private final Path file;
 
     /**

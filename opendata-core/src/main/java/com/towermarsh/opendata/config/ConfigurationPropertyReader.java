@@ -24,6 +24,7 @@ import java.util.Properties;
  */
 final class ConfigurationPropertyReader {
 
+    /** Prevents instantiation of this utility class. */
     private ConfigurationPropertyReader() {
     }
 
