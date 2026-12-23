@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *
  * @author Terry Curran
  * @since 4.3.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 class GenericEtlServicesTest {
 
@@ -49,11 +49,13 @@ class GenericEtlServicesTest {
     @Test
     void loadsTypedRecords() throws Exception {
         DatabaseRepository<Number> repository = new DatabaseRepository<>() {
+            /** {@inheritDoc} */
             @Override
             public long insert(String table, List<? extends Number> records) {
                 return records.size();
             }
 
+            /** {@inheritDoc} */
             @Override
             public boolean tableExists(String table) {
                 return true;

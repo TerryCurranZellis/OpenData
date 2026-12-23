@@ -32,9 +32,11 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class LoggingManagerScopedHandlerTest {
 
+    /** Temporary directory for logging configuration and file output. */
     @TempDir
     Path temporaryDirectory;
 
+    /** Handler attached to the application logger and removed during cleanup. */
     private Handler scopedHandler;
 
     /**
@@ -60,6 +62,7 @@ class LoggingManagerScopedHandlerTest {
     void runtimeConfigurePreservesAndUsesApplicationScopedHandler() throws Exception {
         var records = new AtomicInteger();
         scopedHandler = new Handler() {
+            /** {@inheritDoc} */
             @Override
             public void publish(LogRecord record) {
                 if (isLoggable(record)
@@ -69,11 +72,13 @@ class LoggingManagerScopedHandlerTest {
                 }
             }
 
+            /** {@inheritDoc} */
             @Override
             public void flush() {
                 // Nothing buffered.
             }
 
+            /** {@inheritDoc} */
             @Override
             public void close() {
                 // Nothing to release.
@@ -132,6 +137,7 @@ class LoggingManagerScopedHandlerTest {
         var commonsCount = new AtomicInteger();
         var root = Logger.getLogger("");
         var capture = new Handler() {
+            /** {@inheritDoc} */
             @Override
             public void publish(LogRecord record) {
                 if (log4jCategory.equals(record.getLoggerName())
@@ -146,11 +152,13 @@ class LoggingManagerScopedHandlerTest {
                 }
             }
 
+            /** {@inheritDoc} */
             @Override
             public void flush() {
                 // Nothing buffered.
             }
 
+            /** {@inheritDoc} */
             @Override
             public void close() {
                 // Nothing to release.

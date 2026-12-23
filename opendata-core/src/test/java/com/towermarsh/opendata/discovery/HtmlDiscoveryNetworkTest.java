@@ -32,22 +32,31 @@ import org.junit.jupiter.api.io.TempDir;
  *
  * @author Terry Curran
  * @since 4.5.1
- * @version 4.5.1
+ * @version 4.6.0
  */
 class HtmlDiscoveryNetworkTest {
 
+    /** Temporary directory for isolated HTML discovery fixtures. */
     @TempDir
     Path directory;
 
+    /** Loopback HTTP server supplying discovery test responses. */
     private HttpServer server;
+    /** Shared HTML link discovery implementation under test. */
     private final JsoupHtmlLinkDiscoverer discoverer = new JsoupHtmlLinkDiscoverer();
 
+    /**
+     * Starts an isolated loopback server on an available port.
+     *
+     * @throws IOException if the server cannot be created
+     */
     @BeforeEach
     void start() throws IOException {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.start();
     }
 
+    /** Stops the loopback server after each test. */
     @AfterEach
     void stop() {
         if (server != null) {
@@ -101,6 +110,13 @@ class HtmlDiscoveryNetworkTest {
                 Map.of(), Duration.ofSeconds(5), options, new LinkDiscoveryDefinition("a[href]", ".*", "", false)));
     }
 
+    /**
+     * Registers an HTML response encoded using ISO-8859-1.
+     *
+     * @param path response context path
+     * @param type response Content-Type header
+     * @param html HTML response body
+     */
     private void serve(String path, String type, String html) {
         server.createContext(path, exchange -> {
             try (exchange) {
@@ -112,6 +128,12 @@ class HtmlDiscoveryNetworkTest {
         });
     }
 
+    /**
+     * Builds a URI for a context on the current loopback server.
+     *
+     * @param path response context path
+     * @return absolute loopback URI
+     */
     private URI uri(String path) {
         return URI.create("http://127.0.0.1:" + server.getAddress().getPort() + path);
     }

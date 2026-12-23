@@ -23,6 +23,7 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class LogViewerServiceTest {
 
+    /** Temporary directory for rotating log files used by the viewer tests. */
     @TempDir
     Path temporaryDirectory;
 

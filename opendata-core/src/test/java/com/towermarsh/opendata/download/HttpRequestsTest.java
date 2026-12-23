@@ -27,11 +27,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Exercises shared HTTP retries using a local HTTP server only.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 class HttpRequestsTest {
 
+    /** Three-attempt retry policy with no configured backoff delay. */
     private static final HttpRetryPolicy POLICY = new HttpRetryPolicy(3, Duration.ZERO);
+    /** Local HTTP server used to exercise request and retry behavior. */
     private HttpServer server;
 
     /**
@@ -172,6 +174,13 @@ class HttpRequestsTest {
         }
     }
 
+    /**
+     * Starts a loopback server with the supplied response handler.
+     *
+     * @param handler handler for the test data endpoint
+     * @return URI of the data endpoint
+     * @throws IOException if the server cannot be created
+     */
     private URI serve(HttpHandler handler) throws IOException {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/data", handler);
@@ -179,6 +188,12 @@ class HttpRequestsTest {
         return URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/data");
     }
 
+    /**
+     * Creates a GET request with a bounded timeout.
+     *
+     * @param uri request destination
+     * @return configured HTTP request
+     */
     private static HttpRequest request(URI uri) {
         return HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(5)).GET().build();
     }

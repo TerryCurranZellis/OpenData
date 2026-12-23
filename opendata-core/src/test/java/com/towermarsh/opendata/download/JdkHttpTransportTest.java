@@ -36,19 +36,29 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class JdkHttpTransportTest {
 
+    /** Temporary directory for completed and staged download fixtures. */
     @TempDir
     Path directory;
 
+    /** Shared HTTP transport implementation under test. */
     private final HttpTransport transport = new JdkHttpTransport();
+    /** Two-attempt retry policy with no configured backoff delay. */
     private final HttpRetryPolicy retry = new HttpRetryPolicy(2, Duration.ZERO);
+    /** Loopback server supplying controlled transport responses. */
     private HttpServer server;
 
+    /**
+     * Starts an isolated loopback HTTP server before each test.
+     *
+     * @throws IOException if the server cannot be created
+     */
     @BeforeEach
     void start() throws IOException {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.start();
     }
 
+    /** Stops the loopback server after each test. */
     @AfterEach
     void stop() {
         if (server != null) {
@@ -143,6 +153,13 @@ class JdkHttpTransportTest {
         assertNoParts(directory);
     }
 
+    /**
+     * Registers a UTF-8 text response with a specified HTTP status.
+     *
+     * @param path response context path
+     * @param status HTTP response status
+     * @param text response body
+     */
     private void serve(String path, int status, String text) {
         server.createContext(path, exchange -> {
             try (exchange) {
@@ -154,19 +171,42 @@ class JdkHttpTransportTest {
         });
     }
 
+    /**
+     * Builds the URI of a local response context.
+     *
+     * @param path response context path
+     * @return absolute loopback URI
+     */
     private URI uri(String path) {
         return URI.create("http://127.0.0.1:" + server.getAddress().getPort() + path);
     }
 
+    /**
+     * Creates a bounded GET request with the test user agent.
+     *
+     * @param path response context path
+     * @return configured HTTP request
+     */
     private HttpRequest request(String path) {
         return HttpRequest.newBuilder(uri(path)).timeout(Duration.ofSeconds(5))
                 .header("User-Agent", "OpenData-Test").GET().build();
     }
 
+    /**
+     * Creates standard transport options using the test retry policy.
+     *
+     * @return transport options with a five-second connection timeout
+     */
     private HttpTransportOptions standard() {
         return HttpTransportOptions.standard(Duration.ofSeconds(5), retry);
     }
 
+    /**
+     * Checks that no incomplete download staging files remain.
+     *
+     * @param parent directory to inspect
+     * @throws IOException if the directory cannot be listed
+     */
     private static void assertNoParts(Path parent) throws IOException {
         try (var files = Files.list(parent)) {
             assertFalse(files.anyMatch(path -> path.getFileName().toString().endsWith(".part")));

@@ -30,13 +30,15 @@ import org.junit.jupiter.api.io.TempDir;
  *
  * @author Terry Curran
  * @since 4.5.1
- * @version 4.5.1
+ * @version 4.6.0
  */
 class HtmlDownloadIntegrationTest {
 
+    /** Temporary directory for downloaded integration-test files. */
     @TempDir
     Path directory;
 
+    /** Loopback HTTP server hosting integration-test content. */
     private HttpServer server;
 
     /**
