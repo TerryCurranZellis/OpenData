@@ -400,3 +400,13 @@ native format output, CLI/GUI rendering and actual provider compatibility.
 Real-driver opt-in JDBC and fresh-install acceptance remain unconfirmed.
 No persistent schema, collation, dependency version or main changes.
 Do not mark U07 or ADR completed on this initial review evidence.
+
+
+### Owner acceptance and ADR-0071 follow-up — 23 December 2026
+
+Owner confirmed P10-U07 complete except approved R71-01–04. Those architecture
+changes are now delivered (ea77f42, dacfc91, 38201d20), with targeted architecture
+documentation and register reconciliation. See ADR-0071 closure evidence.
+New architecture tests require local execution; combined final documentation,
+release verification and end-to-end acceptance remain open. This does not
+assert that the optional real-driver test or fresh installation was executed.
