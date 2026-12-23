@@ -307,4 +307,24 @@ class OfgemExcelIntegrationTest {
             assertTrue(failure.getMessage().contains("1a Levelised DTC!C13"));
         }
     }
+
+    /**
+     * Rejects a foreign currency visibly rendered by an Excel cell number format.
+     *
+     * @throws Exception if the fixture cannot be created
+     */
+    @Test
+    void rejectsRenderedForeignCurrencyFormat() throws Exception {
+        var file = tempDirectory.resolve("foreign-format-annex-9.xlsx");
+        createWorkbook(file, sheet -> {
+            var cell = sheet.getRow(12).getCell(2);
+            var style = sheet.getWorkbook().createCellStyle();
+            style.setDataFormat(sheet.getWorkbook().createDataFormat().getFormat("\"USD \"0.00"));
+            cell.setCellFormula("12.34");
+            cell.setCellStyle(style);
+        });
+        var failure = assertThrows(ImportException.class,
+                () -> new OfgemPriceCapWorkbookExtractor().extract(new ExcelDataParser(), file));
+        assertTrue(failure.getMessage().contains("1a Levelised DTC!C13"));
+    }
 }

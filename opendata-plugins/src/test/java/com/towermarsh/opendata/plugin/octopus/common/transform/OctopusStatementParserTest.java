@@ -241,6 +241,34 @@ class OctopusStatementParserTest {
         }
     }
 
+    /** Checks gas currency and unit validation uses the same contract as electricity. */
+    @Test
+    void validatesGasCurrencyAndRateUnits() {
+        var text = """
+                Gas Meter Point Reference: 3343444302
+                Energy Charges for Meter E6E01319111907
+                About Your Tariff Octopus Flexible Tariff (7th Dec. 2021 - 5th Jan. 2022)
+                Unit Rate 2.98p/kWh
+                7th Dec. 2021 1,839.9 Smart meter reading
+                5th Jan. 2022 1,664.2 Actual reading
+                Consumption -175.7 Units (m3)
+                Energy Used* -1,952.1 kWh @ 2.98p/kWh
+                Standing Charge 31 days @ 17.00p/day GBP -5.27
+                Total Gas Charges GBP -66.61
+                """;
+        var record = OctopusStatementParser.newGasRecord(text, "2022-01-05", "2021-12-07", "2022-01-05");
+        assertEquals(new BigDecimal("-66.610000"), record.totalCostGbp());
+        assertEquals(new BigDecimal("2.980000"), record.unitRatePKwh());
+        var failure = assertThrows(IllegalArgumentException.class,
+                () -> OctopusStatementParser.newGasRecord(text.replace("GBP -66.61", "EUR -66.61"),
+                        "2022-01-05", "2021-12-07", "2022-01-05"));
+        assertTrue(failure.getMessage().contains("totalCostGbp"));
+        var rateFailure = assertThrows(IllegalArgumentException.class,
+                () -> OctopusStatementParser.newGasRecord(text.replace("Unit Rate 2.98p/kWh", "Unit Rate USD 2.98/kWh"),
+                        "2022-01-05", "2021-12-07", "2022-01-05"));
+        assertTrue(rateFailure.getMessage().contains("unitRatePKwh"));
+    }
+
     /**
      * Returns a representative signed statement section with grouped numbers.
      *

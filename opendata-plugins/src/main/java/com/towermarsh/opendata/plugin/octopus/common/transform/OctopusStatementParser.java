@@ -9,6 +9,7 @@ import static com.towermarsh.opendata.foundation.CurrencyConstants.GBP;
 import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.domain.energy.GbpAmount;
 import com.towermarsh.opendata.foundation.CurrencyConstants;
+import com.towermarsh.opendata.foundation.CurrencyResolution;
 import com.towermarsh.opendata.foundation.FileOperations;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -730,15 +731,16 @@ public final class OctopusStatementParser {
             return;
         }
         if (marker.matches("[A-Z]{3}")) {
+            Currency recognised;
             try {
-                Currency.getInstance(marker);
+                recognised = Currency.getInstance(marker);
             }
             catch (IllegalArgumentException exception) {
                 // Not a recognised ISO code: may be an adjacent statement heading.
                 return;
             }
             try {
-                CurrencyConstants.requireCurrency(CurrencyConstants.resolve(marker, null), GBP);
+                CurrencyConstants.requireCurrency(new CurrencyResolution(recognised, false), GBP);
                 return;
             }
             catch (IllegalArgumentException exception) {
