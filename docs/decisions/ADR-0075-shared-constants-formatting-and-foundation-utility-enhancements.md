@@ -523,3 +523,26 @@ and Octopus adapter documentation (including eight equivalent explicit
 constructors) in 9d60e41. These are source corrections, not a successful
 rerun of Javadoc. The warning display limit is raised to 1000 for subsequent
 runs; strictness remains unchanged. D02D and later gates remain open.
+
+
+### P11-D02D–F delivery and D02G validation
+
+All correction batches for the original 772 source-audit findings have
+been delivered. D02D: 32 original findings addressed by 9d60e41
+(plus eight implicit constructors), 56 by d1fdcf7, 45 by 6a7fac5,
+18 by 132a5ef6 and 17 by 8b03ef5. D02E: 24 test findings by ff2baf5
+and 23 by f74efe9. D02F: one Launcher constructor finding by ff83725.
+Note: the D02D batch subtotals must reconcile to the original 168
+production findings; all original named declarations have been targeted,
+but only a rerun of the compiler audit establishes the remaining count.
+Additional descriptions, parameter tags and equivalent explicit
+constructors were corrected during source review. No provider behavior,
+SQL schema or dependency changes were intended.
+
+D02G is active: pull the branch and run the compiler source audit and
+strict aggregate Javadoc commands. The maximum reported warnings is now
+1000, configured in the root POM by 13d913e. If any warnings remain,
+correct them in additional independently committed batches, including
+implicit constructors not previously reported. Do not mark the expanded
+documentation standard verified until both checks succeed. The later
+architecture, guide, packaging and live acceptance tasks remain open.
