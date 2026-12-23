@@ -23,14 +23,17 @@ import java.util.Objects;
  * @param <C> operation context type
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  * @since 4.5.0
  */
 public abstract class AbstractJdbcUpsertAdapter<T, C>
         implements JdbcUpsertAdapter<T, C> {
 
+    /** Parameterized query used to determine whether the record already exists. */
     private final String existsSql;
+    /** Parameterized statement used to insert a new record. */
     private final String insertSql;
+    /** Parameterized statement used to update an existing record. */
     private final String updateSql;
 
     /**
