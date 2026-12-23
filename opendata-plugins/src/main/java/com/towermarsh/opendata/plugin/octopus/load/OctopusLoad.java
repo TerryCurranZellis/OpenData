@@ -24,6 +24,11 @@ import java.util.logging.Logger;
  */
 public class OctopusLoad {
 
+    /** Creates the statement persistence stage. */
+    public OctopusLoad() {
+    }
+
+    /** Logger for statement load and dry-run metrics. */
     protected static final Logger LOGGER = Logger.getLogger(OctopusLoad.class.getName());
 
     /**

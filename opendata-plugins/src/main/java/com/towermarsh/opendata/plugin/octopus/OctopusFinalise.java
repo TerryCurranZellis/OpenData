@@ -23,16 +23,22 @@ import java.util.logging.Logger;
  */
 public class OctopusFinalise {
 
+    /** Creates the finalisation stage for statement imports. */
+    public OctopusFinalise() {
+    }
+
+    /** Logger for statement completion metrics and archival failures. */
     protected static final Logger LOGGER = Logger.getLogger(OctopusFinalise.class.getName());
 
     /**
+     * Reports import metrics and archives statements after a successful writing run.
      *
-     * @param configuration configuration
-     * @param statements statements
-     * @param parseResult parseResult
-     * @param metrics metrics
-     * @param dryRun dryRun
-     * @param completed completed
+     * @param configuration validated statement configuration
+     * @param statements extracted source statements
+     * @param parseResult combined parsed billing records
+     * @param metrics execution row counts
+     * @param dryRun whether persistence is disabled
+     * @param completed whether the preceding stages completed successfully
      */
     public void finalise(
             OctopusConfiguration configuration,

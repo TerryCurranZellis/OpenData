@@ -54,9 +54,12 @@ public final class OctopusPlugin implements OpenDataPlugin {
      */
     public static final String PLUGIN_ID = "octopus";
 
+    /** Logger for Octopus plugin execution diagnostics. */
     private static final Logger LOGGER = Logger.getLogger(OctopusPlugin.class.getName());
 
+    /** Typed configuration for this plugin instance. */
     private final OctopusConfiguration configuration;
+    /** Configured entry point controlling the statement pipeline. */
     private final OctopusInitialise initialise;
 
     /**

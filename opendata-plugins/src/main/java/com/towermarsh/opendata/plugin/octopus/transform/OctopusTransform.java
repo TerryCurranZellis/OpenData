@@ -22,6 +22,11 @@ import java.util.logging.Logger;
  * @version 4.6.0
  */
 public class OctopusTransform {
+
+    /** Creates the statement transformation stage. */
+    public OctopusTransform() {
+    }
+    /** Logger for transformed statement and billing record counts. */
     protected static final Logger LOGGER = Logger.getLogger(OctopusTransform.class.getName());
 
     /**

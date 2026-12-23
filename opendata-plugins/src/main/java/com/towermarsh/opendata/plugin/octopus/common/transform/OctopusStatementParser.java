@@ -64,6 +64,7 @@ import java.util.regex.Pattern;
  */
 public final class OctopusStatementParser {
 
+    /** Strict English bill-date parsers accepting full and abbreviated month names. */
     private static final List<DateTimeFormatter> BILL_DATE_FORMATTERS = List.of(
             new DateTimeFormatterBuilder().parseCaseInsensitive()
                     .appendPattern("d MMMM uuuu").toFormatter(Locale.ENGLISH)
@@ -92,36 +93,49 @@ public final class OctopusStatementParser {
             = "(" + ORDINAL + "\\s+" + MONTH_WORD + "\\s+" + YEAR + ")";
 
     // ── Section delimiters ───────────────────────────────────────────────────
+    /** Pattern marking the start of an electricity charge section. */
     private static final Pattern ELEC_START = Pattern.compile("Electricity Supply number");
+    /** Pattern marking the electricity section total. */
     private static final Pattern ELEC_END = Pattern.compile("Total Electricity Charges");
+    /** Pattern marking the start of a gas charge section. */
     private static final Pattern GAS_START = Pattern.compile("Gas Meter Point Reference:");
+    /** Pattern marking the gas section total. */
     private static final Pattern GAS_END = Pattern.compile("Total Gas Charges");
 
     // ── Field patterns ───────────────────────────────────────────────────────
+    /** Pattern capturing the start and end dates of the billing period. */
     private static final Pattern BILL_PERIOD
             = Pattern.compile(DATE_FRAG + "\\s*-\\s*" + DATE_FRAG);
 
+    /** Pattern capturing a parenthesized tariff period with two complete dates. */
     private static final Pattern TARIFF_PERIOD_EXACT
             = Pattern.compile("\\(" + DATE_FRAG + "\\s*-\\s*" + DATE_FRAG + "\\)");
 
+    /** Fallback pattern for a tariff period with intervening text before the end year. */
     private static final Pattern TARIFF_PERIOD_RELAXED
             = Pattern.compile("\\(" + DATE_FRAG + "\\s*-\\s*(" + ORDINAL + "\\s+" + MONTH_WORD + ")\\s[^)]+?(\\d{4})\\)");
 
+    /** Pattern identifying the Octopus tariff name at the end of a line. */
     private static final Pattern TARIFF_NAME
             = Pattern.compile("((?:Loyal\\s+|Flexible\\s+|Go\\s+)?Octopus(?:\\s+(?!Octopus|Flexible|Loyal|Go)\\w+){0,5}?)\\s*$");
 
+    /** Pattern capturing the reading date, numeric value and reading type. */
     private static final Pattern METER_READING
             = Pattern.compile("(" + ORDINAL + "\\s+" + MONTH_WORD + "\\s+" + YEAR + ")\\s+([\\d.,]+)\\s+"
                     + "(Smart meter reading|Estimated reading|Data collector reading|"
                     + "Actual reading|Customer reading)",
                     Pattern.CASE_INSENSITIVE);
 
+    /** Pattern extracting the 13-digit supply number from the electricity supply section. */
     private static final Pattern MPAN
             = Pattern.compile("Electricity Supply number\\s+\\S+(?:\\s+\\S+)*?\\s+(\\d{13})\\b");
+    /** Fallback pattern identifying a standalone 13-digit supply number. */
     private static final Pattern MPAN_FALLBACK
             = Pattern.compile("\\b(\\d{13})\\b");
+    /** Pattern capturing the gas meter point reference number. */
     private static final Pattern MPRN
             = Pattern.compile("Gas Meter Point Reference:\\s+(\\d+)");
+    /** Pattern capturing the meter identifier from the energy charges heading. */
     private static final Pattern METER_ID
             = Pattern.compile("Energy Charges for Meter\\s+(\\S+)");
 
@@ -130,16 +144,21 @@ public final class OctopusStatementParser {
 
     /** Explicit GBP minor-unit rate, without any currency or unit conversion. */
     private static final Pattern UNIT_RATE = Pattern.compile("([\\d.,]+)p/kWh(?=\\s|$)");
+    /** Pattern capturing signed electricity consumption in kWh and its pence-per-kWh rate. */
     private static final Pattern ENERGY_USED
             = Pattern.compile("Energy Used\\s+(-?[\\d.,]+)\\s+kWh\\s+@\\s+([\\d.,]+)p/kWh(?=\\s|$)");
+    /** Pattern capturing signed gas energy usage and rate, allowing the gas usage footnote marker. */
     private static final Pattern ENERGY_USED_GAS
             = Pattern.compile("Energy Used\\*?\\s+(-?[\\d.,]+)\\s+kWh\\s+@\\s+([\\d.,]+)p/kWh(?=\\s|$)");
+    /** Pattern capturing signed gas consumption in cubic metres. */
     private static final Pattern CONSUMPTION_M3
             = Pattern.compile("Consumption\\s+(-?[\\d.,]+)\\s+Units\\s+\\(m3\\)");
 
+    /** Pattern capturing the standing charge daily rate and explicitly marked monetary total. */
     private static final Pattern SC_FULL = Pattern.compile(
             "Standing Charge\\s+\\d+\\s+days\\s+@\\s+([\\d.,]+)p/day\\s+("
                     + GbpAmount.EXPLICIT_TOKEN + ")(?=\\s|$)");
+    /** Fallback pattern capturing only the standing charge rate in pence per day. */
     private static final Pattern SC_RATE_ONLY
             = Pattern.compile("Standing Charge\\s+([\\d.,]+)p/day");
 
@@ -155,8 +174,10 @@ public final class OctopusStatementParser {
     /** Captures the entire total rather than a fixed-length text tail. */
     private static final Pattern TOTAL_AMOUNT_TAIL = Pattern.compile(CHARGE_AMOUNT);
 
+    /** Pattern capturing the explicitly marked total electricity charge. */
     private static final Pattern TOTAL_ELEC
             = Pattern.compile("Total Electricity Charges" + CHARGE_AMOUNT);
+    /** Pattern capturing the explicitly marked total gas charge. */
     private static final Pattern TOTAL_GAS
             = Pattern.compile("Total Gas Charges" + CHARGE_AMOUNT);
 
@@ -169,8 +190,11 @@ public final class OctopusStatementParser {
                     Pattern.CASE_INSENSITIVE);
 
     // ── Instance state ───────────────────────────────────────────────────────
+    /** Logger for statement parsing diagnostics. */
     private static final Logger LOGGER = Logger.getLogger(OctopusStatementParser.class.getName());
+    /** Directory searched for Octopus statement PDFs. */
     private final Path inputDirectory;
+    /** Injected service for extracting statement text from PDF documents. */
     private final PdfTextExtractorService pdfTextExtractor;
 
     /**

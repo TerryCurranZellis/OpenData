@@ -34,6 +34,11 @@ import java.util.regex.Pattern;
  */
 public class OctopusExtract {
 
+    /** Creates the statement discovery and extraction stage. */
+    public OctopusExtract() {
+    }
+
+    /** Logger for statement file discovery and extraction diagnostics. */
     protected static final Logger LOGGER = Logger.getLogger(OctopusExtract.class.getName());
 
     /**

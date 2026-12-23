@@ -38,11 +38,14 @@ import java.util.UUID;
  */
 public final class OctopusPersistenceRepository {
 
+    /** Upsert adapter targeting the ordinary electricity statement table. */
     private static final ElectricityRecordUpsertAdapter ELECTRICITY_ADAPTER
             = new ElectricityRecordUpsertAdapter(OctopusBillingTarget.STATEMENT);
+    /** Upsert adapter targeting the ordinary gas statement table. */
     private static final GasRecordUpsertAdapter GAS_ADAPTER
             = new GasRecordUpsertAdapter(OctopusBillingTarget.STATEMENT);
 
+    /** Transaction template ensuring atomic persistence of billing data and file provenance. */
     private final JdbcTransactionTemplate transactionTemplate;
 
     /**
