@@ -25,10 +25,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Exercises release catalogue export and additive planning against packaged plugins.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 class ConfigurationCatalogueTest {
 
+    /** Temporary directory for exported release catalogue fixtures. */
     @TempDir
     Path directory;
 

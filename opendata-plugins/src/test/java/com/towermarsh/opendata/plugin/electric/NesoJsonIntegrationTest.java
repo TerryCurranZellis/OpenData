@@ -19,10 +19,11 @@ import org.junit.jupiter.api.Test;
  * Verifies real Core JSON parsing with the NESO provider without network access.
  * @author Terry Curran
  * @since 4.5.1
- * @version 4.5.1
+ * @version 4.6.0
  */
 class NesoJsonIntegrationTest {
 
+    /** Framework JSON parser used by the NESO integration tests. */
     private final JsonParserService parser = new JsonDataParser();
 
     /** Verifies CKAN filtering and secure URL resolution are preserved. */

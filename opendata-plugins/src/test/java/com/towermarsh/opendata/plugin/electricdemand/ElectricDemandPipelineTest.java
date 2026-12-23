@@ -14,10 +14,11 @@ import org.junit.jupiter.api.io.TempDir;
  * Regression tests for ElectricDemandPipeline behaviour.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 class ElectricDemandPipelineTest {
 
+    /** Temporary directory for demand pipeline source fixtures. */
     @TempDir
     Path directory;
 

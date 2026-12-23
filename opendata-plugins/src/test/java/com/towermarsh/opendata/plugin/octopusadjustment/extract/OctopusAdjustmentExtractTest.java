@@ -23,10 +23,11 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** Tests adjustment filename discovery and dry-run database isolation.
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 class OctopusAdjustmentExtractTest {
 
+    /** Temporary directory for adjustment source discovery fixtures. */
     @TempDir
     Path temporaryDirectory;
 

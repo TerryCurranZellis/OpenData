@@ -18,10 +18,11 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** Tests adjustment finalise dry-run archive isolation.
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 class OctopusAdjustmentFinaliseTest {
 
+    /** Temporary directory for adjustment finalisation and archive fixtures. */
     @TempDir
     Path temporaryDirectory;
 

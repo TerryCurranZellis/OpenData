@@ -28,6 +28,7 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class ElectricCsvIntegrationTest {
 
+    /** Temporary directory for NESO CSV integration fixtures. */
     @TempDir
     Path directory;
 

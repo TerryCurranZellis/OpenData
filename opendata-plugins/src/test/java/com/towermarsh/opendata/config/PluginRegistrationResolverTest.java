@@ -23,10 +23,11 @@ import org.junit.jupiter.api.io.TempDir;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 class PluginRegistrationResolverTest {
 
+    /** Temporary directory for external plugin definition fixtures. */
     @TempDir
     Path temporaryDirectory;
 
