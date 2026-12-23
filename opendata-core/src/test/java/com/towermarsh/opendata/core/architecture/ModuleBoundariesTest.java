@@ -427,7 +427,8 @@ class ModuleBoundariesTest {
                             "Split production package: " + pkg + " in " + previousModule + " and " + module);
                     if (!"package-info.java".equals(name)) {
                         var previousFile = types.putIfAbsent(pkg + "." + name, file);
-                        assertTrue(previousFile == null, "Duplicate compilation unit: " + previousFile + " and " + file);
+                        assertTrue(previousFile == null,
+                                "Duplicate compilation unit: " + previousFile + " and " + file);
                     }
                 }
             }
@@ -442,6 +443,8 @@ class ModuleBoundariesTest {
     @Test
     void unicodeParserAndProviderPoliciesHaveCorrectOwners() throws IOException {
         var root = repositoryRoot();
+        assertUniqueSourceOwner(root, "DataParser", "opendata-core");
+        assertUniqueSourceOwner(root, "DataParserFactory", "opendata-core");
         assertUniqueSourceOwner(root, "UnicodeJsonParser", "opendata-core");
         assertUniqueSourceOwner(root, "OpenMeteoNumbers", "opendata-plugins");
         assertUniqueSourceOwner(root, "OfgemDisplayDifference", "opendata-plugins");
