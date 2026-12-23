@@ -11,11 +11,10 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Recognised Unicode byte-order marks at the start of a text stream.
- * Longer signatures are checked first: FF FE 00 00 is interpreted as
- * UTF-32LE, not UTF-16LE followed by a null character. Recognition is
- * not general charset detection and must only be used where the format
- * permits a BOM.
+ * Recognised Unicode byte-order marks at the start of a text stream. Longer
+ * signatures are checked first: FF FE 00 00 is interpreted as UTF-32LE, not
+ * UTF-16LE followed by a null character. Recognition is not general charset
+ * detection and must only be used where the format permits a BOM.
  *
  * @author Terry Curran
  * @since 4.6.0
@@ -23,24 +22,40 @@ import java.util.Optional;
  */
 public enum ByteOrderMark {
 
-    /** UTF-32 big-endian signature. */
+    /**
+     * UTF-32 big-endian signature.
+     */
     UTF_32_BE("0000feff", "UTF-32BE"),
-    /** UTF-32 little-endian signature. */
+    /**
+     * UTF-32 little-endian signature.
+     */
     UTF_32_LE("fffe0000", "UTF-32LE"),
-    /** UTF-8 signature. */
+    /**
+     * UTF-8 signature.
+     */
     UTF_8("efbbbf", "UTF-8"),
-    /** UTF-16 big-endian signature. */
+    /**
+     * UTF-16 big-endian signature.
+     */
     UTF_16_BE("feff", "UTF-16BE"),
-    /** UTF-16 little-endian signature. */
+    /**
+     * UTF-16 little-endian signature.
+     */
     UTF_16_LE("fffe", "UTF-16LE");
 
-    /** Maximum number of bytes required for signature recognition. */
+    /**
+     * Maximum number of bytes required for signature recognition.
+     */
     public static final int MAX_LENGTH = 4;
 
-    /** Lowercase hexadecimal signature, stored without mutable byte arrays. */
+    /**
+     * Lowercase hexadecimal signature, stored without mutable byte arrays.
+     */
     private final String signature;
 
-    /** Canonical charset name, resolved only when needed. */
+    /**
+     * Canonical charset name, resolved only when needed.
+     */
     private final String charsetName;
 
     /**
@@ -67,7 +82,8 @@ public enum ByteOrderMark {
      * Returns the charset identified by this signature.
      *
      * @return explicit charset, including endianness where applicable
-     * @throws java.nio.charset.UnsupportedCharsetException if the JDK lacks the charset
+     * @throws java.nio.charset.UnsupportedCharsetException if the JDK lacks the
+     * charset
      */
     public Charset charset() {
         return Charset.forName(charsetName);

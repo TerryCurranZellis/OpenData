@@ -25,9 +25,9 @@ import java.util.Optional;
 
 /**
  * Strict, explicit byte/text conversions and bounded Unicode BOM handling.
- * Charset selection and format-specific policy belong to the caller.
- * No host-default encoding, heuristic detection or Unicode normalisation
- * is applied. The decoder and encoder instances are never shared.
+ * Charset selection and format-specific policy belong to the caller. No
+ * host-default encoding, heuristic detection or Unicode normalisation is
+ * applied. The decoder and encoder instances are never shared.
  *
  * @author Terry Curran
  * @since 4.6.0
@@ -67,8 +67,8 @@ public final class TextEncoding {
     }
 
     /**
-     * Decodes the entire byte array using the specified charset.
-     * BOM behaviour is that of the selected charset; no extra stripping.
+     * Decodes the entire byte array using the specified charset. BOM behaviour
+     * is that of the selected charset; no extra stripping.
      *
      * @param bytes source bytes, unchanged
      * @param charset explicit source charset
@@ -80,9 +80,9 @@ public final class TextEncoding {
     }
 
     /**
-     * Encodes the entire string without substituting characters.
-     * The selected charset controls whether a signature is emitted.
-     * For BOM-free UTF-8 output use StandardCharsets.UTF_8.
+     * Encodes the entire string without substituting characters. The selected
+     * charset controls whether a signature is emitted. For BOM-free UTF-8
+     * output use StandardCharsets.UTF_8.
      *
      * @param text source text
      * @param charset explicit destination charset
@@ -110,9 +110,9 @@ public final class TextEncoding {
 
     /**
      * Creates a strict buffered writer using the selected charset's own
-     * signature behaviour. Closing the writer closes the output stream.
-     * Coding failures may surface when flushing or closing; publish output
-     * only after a successful close.
+     * signature behaviour. Closing the writer closes the output stream. Coding
+     * failures may surface when flushing or closing; publish output only after
+     * a successful close.
      *
      * @param output destination stream
      * @param charset explicit destination charset
@@ -123,15 +123,14 @@ public final class TextEncoding {
     }
 
     /**
-     * Reads and consumes only a recognised leading Unicode signature.
-     * All other inspected bytes are pushed back in their original order.
-     * The stream must have at least four bytes of free pushback capacity
-     * and be positioned at the start of the text. No stream is closed here.
-     * Use only when the format permits removing a signature. Some native
-     * decoders, notably JDK UTF-32 decoders, also consume a leading FEFF;
-     * retain the original signature for those decoders when a subsequent
-     * leading FEFF is meaningful text.
-     * After an I/O failure the caller must not assume the position is intact.
+     * Reads and consumes only a recognised leading Unicode signature. All other
+     * inspected bytes are pushed back in their original order. The stream must
+     * have at least four bytes of free pushback capacity and be positioned at
+     * the start of the text. No stream is closed here. Use only when the format
+     * permits removing a signature. Some native decoders, notably JDK UTF-32
+     * decoders, also consume a leading FEFF; retain the original signature for
+     * those decoders when a subsequent leading FEFF is meaningful text. After
+     * an I/O failure the caller must not assume the position is intact.
      *
      * @param input pushback stream with at least four bytes of free capacity
      * @return recognised mark, or empty with all inspected bytes restored
@@ -157,7 +156,8 @@ public final class TextEncoding {
      * @param declared explicitly declared charset, or null if absent
      * @param fallback authorised default, or null if absent
      * @return effective charset
-     * @throws IllegalArgumentException if the declaration conflicts or no charset can be resolved
+     * @throws IllegalArgumentException if the declaration conflicts or no
+     * charset can be resolved
      */
     public static Charset resolveCharset(Optional<ByteOrderMark> mark, Charset declared, Charset fallback) {
         Objects.requireNonNull(mark, "mark");
