@@ -463,3 +463,18 @@ Subsequent correction batches are limited to at most 50 source files,
 with smaller independently committed groups where appropriate. Core
 production (D02B) contains 332 original findings; Core tests 123,
 Plugins production 168, Plugins tests 47, Launcher one.
+
+
+### P11-D02B and P11-D02C progress
+
+Core production source corrections (332 original findings) were delivered
+in commits 914cd59, 85732fe, eca7524, bd7cdeb, 3e17fb7, 78a4958 and
+276f74a. Core test source corrections (123 original findings across 40
+files) were delivered in commits add8e34, de0c9a9, f8a0df9 and 0af3625.
+New changes were checked against their original contents with Javadoc
+removed to ensure no executable-source changes. The compiler audit
+and strict Javadoc verification remain pending. Connector operation
+limits required splitting the final Core test group into two nine-file
+commits. The next source correction batch is D02D (168 Plugins production
+findings), followed by D02E and D02F. The release acceptance gates remain
+unchanged.
