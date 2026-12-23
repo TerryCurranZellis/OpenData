@@ -1,10 +1,10 @@
 # Plugin Architecture
 
 **Document ID:** ARCH-007  
-**Version:** 4.5.1  
-**Status:** Current 4.5.1 architecture
+**Version:** 4.6.0  
+**Status:** Current 4.6.0 architecture
 **Baseline date:** 10 November 2026  
-**Minimum Java version:** 24
+**Compiler release:** 24; build JDK 27+; provisional runtime minimum 25
 
 ---
 
@@ -35,7 +35,7 @@ with API transitively. Core and Plugins depend on API only among sibling modules
 Every plugin follows the same five steps: **initialise** (configuration and
 orchestration), **extract**, **transform**, **load** and **finalise**
 (always runs; archives or deletes working files and reports statistics).
-Initialisation, configuration and finalisation classes reside in the provider root, while `extract`, `transform` and `load` are separate packages. Optional model and validation packages remain beneath `transform`. The package layout does not change the five runtime stages.
+Initialisation, configuration and finalisation classes reside in the provider root, while `extract`, `transform` and `load` are separate packages. The canonical provider layout is root, `extract`, `transform` and `load`, with shared family-specific packages where justified. The package layout does not change the five runtime stages.
 
 Every plugin also supplies a `RegisterPlugin` class (an implementation of
 `PluginRegistrar`) beside its `OpenDataPlugin`. When a plugin is registered,

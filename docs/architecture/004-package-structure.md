@@ -1,10 +1,10 @@
 # Package Structure
 
 **Document ID:** ARCH-004  
-**Version:** 4.5.1  
-**Status:** Current version 4 documentation
+**Version:** 4.6.0  
+**Status:** Current 4.6.0 package ownership
 **Baseline date:** 10 November 2026  
-**Minimum Java version:** 24
+**Compiler release:** 24; build JDK 27+; provisional runtime minimum 25
 
 ---
 
@@ -15,7 +15,8 @@
 | `opendata-api` | `config.model` | Immutable endpoint, property and configuration contracts |
 | `opendata-api` | `database` | JDBC resource contract, database exceptions and `SqlBatchParser` |
 | `opendata-api` | `exception` | Shared checked application, plugin and validation exceptions |
-| `opendata-api` | `foundation` | Validation, date/time and duration formatting, file operations, cause messages and discovery normalisation |
+| `opendata-api` | `foundation` | Validation, date/time, duration, number and currency formatting, exact monetary precision, strict charset/BOM handling, Unicode validation, HTTP helpers, file operations and discovery normalisation |
+| `opendata-api` | `domain.energy`, `domain.weather` | Shared energy classifications and WMO weather codes |
 | `opendata-api` | `parsing`, `transport`, `validation` | Typed parser, HTTP/discovery and validation contracts |
 | `opendata-api` | `plugin` | `OpenDataPlugin`, `PluginRegistrar`, descriptor, metrics, context and log scope |
 | `opendata-core` | `app`, `cli`, root entry point | Application entry and CLI policy |
@@ -37,7 +38,10 @@
 Every Java production package, including provider implementation and sample
 packages, has a `package-info.java` describing its compiled classes,
 interfaces, enums and records with Javadoc `{@link Type}` references.
-A Maven regression test checks author/version tags and package file coverage.
+Maven regression tests check author/version tags, package coverage, unique
+production ownership and module boundaries. The standalone source audit
+checks declarations, including fields and constructors. Strict aggregate
+Javadoc checks tags, references and markup; see ARCH-018.
 
 Do not relocate a class across a module boundary without updating its Javadoc,
 POM and module descriptor, package inventory, and corresponding tests.

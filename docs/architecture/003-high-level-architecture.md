@@ -1,8 +1,8 @@
 # High-Level Architecture
 
 **Document ID:** ARCH-003  
-**Version:** 4.5.1  
-**Status:** Current module boundaries as refactored for 4.1.0  
+**Version:** 4.6.0  
+**Status:** Current four-module architecture (ADR-0071 and ADR-0075)  
 **Baseline date:** 10 November 2026  
 **Compiler target:** Java 24  
 **Build JDK:** 27+  
@@ -17,8 +17,8 @@ one consolidated provider JAR and explicit compile-time dependency boundaries.
 
 | Module | Responsibility | Internal dependencies |
 |---|---|---|
-| `opendata-api` | Plugin, configuration and database interfaces; shared exception contracts and dependency-free helpers | None |
-| `opendata-core` | JavaFX/CLI, first-run setup, plugin registry, execution coordination, SQL Server resources and logging | API only |
+| `opendata-api` | Plugin, configuration, database, parsing and transport contracts; JDK-only foundation and JDBC helpers | None |
+| `opendata-core` | JavaFX/CLI, first-run setup, plugin registry, execution coordination, SQL Server resources, logging and library-backed parsing/transport services | API only |
 | `opendata-plugins` | One JAR for six providers and electricity/Octopus support packages | API only |
 | `opendata-launcher` | Executable launcher JAR and application classpath only | Core, provider implementations (API transitively) |
 
@@ -37,7 +37,8 @@ No Core compilation or Maven runtime dependency points to any provider plugin. T
 | `PluginExecutionCoordinator` | Bounded concurrency, audit, run context and results |
 | `ReflectionPluginFactory` | Instantiates plugins named in registered metadata |
 | `SQLServerResource` | Database pooling and SQL Server access |
-| `opendata-launcher` | Supplies all six provider classes, SQL resources and catalogue entries |
+| `PluginExecutionContext` | Supplies API-typed parser, HTTP, HTML discovery, PDF, database and run services to providers |
+| `opendata-launcher` | Assembles all six provider classes, SQL resources and catalogue entries at runtime |
 
 ## Deployment and testing
 

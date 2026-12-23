@@ -1,10 +1,10 @@
 # System Overview
 
 **Document ID:** ARCH-002  
-**Version:** 4.5.1  
-**Status:** Current architecture after P7-C09B; full regression pending  
+**Version:** 4.6.0  
+**Status:** Current 4.6.0 architecture; full release acceptance pending  
 **Baseline date:** 10 November 2026  
-**Minimum Java version:** 24
+**Compiler release:** 24; build JDK 27+; provisional runtime minimum 25
 
 ---
 
@@ -18,7 +18,8 @@ run-audit information. Filesystem resources hold logs, downloads, working
 files, archives and the external AES key.
 
 With `init=true`, the JavaFX first-run wizard takes precedence over ordinary
-CLI/GUI operation. It provisions SQL Server, registers discovered plugins
+CLI/GUI operation. Explicit configuration-management commands are routed
+separately and must not trigger setup writes. It provisions SQL Server, registers discovered plugins
 **disabled**, stores AES-encrypted application credentials and changes `init`
 to `false` only on successful completion.
 

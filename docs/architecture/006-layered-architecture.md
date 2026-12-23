@@ -1,10 +1,10 @@
 # Layered Architecture
 
 **Document ID:** ARCH-006  
-**Version:** 4.5.1  
+**Version:** 4.6.0  
 **Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
-**Minimum Java version:** 24
+**Compiler release:** 24; build JDK 27+; provisional runtime minimum 25
 
 ---
 
@@ -16,12 +16,14 @@
    all owned by Core.
 3. **Application services:** registration, configuration, plugin selection,
    execution coordination and SQL Server provisioning, owned by Core.
-4. **Contracts:** API plugin, persistence, exception and configuration types.
+4. **Contracts and foundation:** API plugin, persistence, parsing, transport,
+   exception and configuration types, plus reusable JDK-only helpers.
    This layer never depends on implementation modules.
-5. **Provider execution:** six independent ETL implementations and provider
-   support modules, which depend on API but never Core.
-6. **Infrastructure:** SQL Server, HTTP, filesystem, encrypted bootstrap and
-   JUL logging, accessed through bounded execution/resource boundaries.
+5. **Provider execution:** six independent ETL implementations and family-specific
+   support packages within Plugins. Production dependencies use API, not Core.
+6. **Infrastructure:** Core implements SQL Server, HTTP, HTML, CSV, JSON,
+   Excel and PDF services. API owns reusable JDBC and JDK-only foundation
+   mechanics; provider-specific validation and SQL stay in Plugins.
 
 A provider receives `PluginExecutionContext` and required configuration, not
 the Core application instance. It must not call the CLI, JavaFX or setup
