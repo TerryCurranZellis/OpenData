@@ -1,7 +1,7 @@
 # Operational Failure and Recovery
 
 **Document ID:** ARCH-023  
-**Version:** 4.0.0  
+**Version:** 4.6.0  
 **Status:** Implemented foundation  
 **Baseline date:** 15 August 2026  
 
@@ -14,7 +14,7 @@
 | configuration | missing password, invalid pool limits | fail before network/database work |
 | discovery | no matching link, changed page or overly broad match rules | preserve run error; no load |
 | download | timeout, non-success status or partial file | remove partial file; retry safely |
-| parsing | invalid workbook, missing labels | retain source metadata; no replace |
+| parsing | invalid workbook, missing labels, malformed encoding or Unicode | retain source metadata; no replace |
 | validation | unexpected dimensions or counts | reject load before transaction |
 | persistence | constraint, timeout, lost connection | rollback period replacement |
 | shutdown | pool close or log flush problem | retain original run outcome |
@@ -22,7 +22,10 @@
 ## Retry model
 
 Discovery, download, parse and validation are repeatable when the source file is
-unchanged. SHA-256 helps identify the exact source used. Ofgem period replacement
+unchanged. Shared `HttpRequests` retries eligible GET failures within the
+configured attempt and delay policy; a started file transfer, malformed
+source content, authentication/TLS failures and database transactions are not
+retried by that HTTP mechanism. SHA-256 helps identify the exact source used. Ofgem period replacement
 is idempotent with respect to its natural period key: rerunning the same period
 replaces its facts rather than appending duplicates.
 

@@ -1,15 +1,15 @@
 # Deployment and Environments
 
 **Document ID:** ARCH-022  
-**Version:** 4.0.0  
-**Status:** Local source-tree execution implemented; deployable packaging unresolved  
+**Version:** 4.6.0  
+**Status:** Launcher and Windows packaging source implemented; target acceptance pending  
 **Baseline date:** 15 August 2026  
 
 ---
 
 ## Current topology
 
-OpenData is a Java 24 modular monolith with command-line and JavaFX desktop entry points. One process loads the persistent SQL Server plugin registry, resolves
+OpenData targets Java 24 bytecode (build JDK 27+, provisional runtime Java 25+) as a modular monolith with command-line and JavaFX desktop entry points. One process loads the persistent SQL Server plugin registry, resolves
 classpath registration sources or database-backed runtime configuration,
 uses outbound HTTPS or local source files, writes work/archive/log files and
 connects to SQL Server through a bounded JDBC pool.
@@ -38,11 +38,14 @@ SQL Server locking.
 
 ## Filesystem locations
 
-The current implementation resolves bootstrap and certificate files relative to
-`user.dir` below `src/main/resources`. Provider defaults are also relative or
-machine-specific. That is acceptable only for repository-local development.
-A deployable package must externalise bootstrap, key-store, input, working,
-archive and log locations.
+The writable bootstrap defaults to `config/application.properties` relative
+to the process working directory, with packaged defaults as a first-run
+fallback. The AES key-file path comes from bootstrap settings. Provider input,
+work/archive and log locations are configuration-controlled; deployment must
+supply appropriate writable paths and permissions. The executable Launcher
+assembles Core and Plugins with API transitively. The Windows packaging script
+must be verified on the intended target runtime; source availability is not
+proof of successful deployment.
 
 Octopus statement input and archive directories contain customer billing data
 and require stricter access and retention controls than ordinary public-source

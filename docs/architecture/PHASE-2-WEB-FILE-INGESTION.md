@@ -60,8 +60,7 @@ Workbook extraction is plugin-specific: `OfgemPriceCapWorkbookExtractor`
 locates the `1a Levelised DTC` worksheet and interprets its structural labels.
 Shared discovery and parser classes remain source-agnostic.
 
-The current Ofgem runtime uses `HtmlLinkDiscoveryStrategy` and
-`HtmlLinkResolver`, applying the configured CSS selector and regular
-expressions before choosing the first or last match. The separate
-`JsoupHtmlLinkDiscoverer` and `HighestScoringLinkSelector` remain reusable
-contracts but are not the Ofgem execution path.
+Those earlier strategy classes were superseded. The current Ofgem runtime
+uses the API `HtmlDiscoveryService` implemented by Core's
+`JsoupHtmlLinkDiscoverer` and the shared `HttpTransport`. See
+[ARCH-016](016-download-and-parsing.md) for the active design.

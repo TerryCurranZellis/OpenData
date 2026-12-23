@@ -70,10 +70,13 @@ A failure at any point rolls back all seven operations.
 `OfgemPriceCapLevel` stores one annual GBP amount by region, payment method,
 tariff type, consumption basis and VAT flag, with worksheet/cell lineage.
 
-Extract exact source decimal values through the shared Excel service; retain
-provider-specific precision and display-difference diagnostics rather than
-reconstructing amounts from a formatted cell. Validate GBP monetary values and
-SQL capacity before binding, with Unicode capacity checks on text fields.
+Retain the published displayed amount as the current authoritative Ofgem
+value, parsed directly as an exact GBP decimal. The unformatted numeric
+cell representation is used for display-difference diagnostics; Excel may
+already represent numbers using binary floating point. Blank/dash displays
+are omitted, even if a hidden numeric value is present, with a diagnostic.
+Validate the retained amount at SQL scale six without silently rounding;
+validate Unicode storage capacity on text fields.
 
 A new period reports inserted level rows. Re-importing an existing period
 reports the level set as updated after replacing it transactionally. The shared

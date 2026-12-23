@@ -1,9 +1,28 @@
-# Documentation Audit — OpenData 4.0.0
+# Documentation Audit — OpenData 4.6.0
 
 **Document ID:** REVIEW-DOC-AUDIT-001  
 **Application baseline:** 4.0.0  
-**Review target:** 4.1.0  
-**Updated:** 10 November 2026
+**Review target:** 4.6.0  
+**Updated:** 23 December 2026
+
+## Current 4.6.0 review — ADR-0075 P11
+
+The original declaration audit reported 772 missing comments; the owner
+subsequently reported zero findings across 527 source files and 3,738
+explicit declarations. Following the next 47-warning correction batch,
+the owner reported a successful strict root aggregate invocation.
+Fresh generation and final source-audit confirmation remain release checks.
+The canonical architecture is API, Core, Plugins and Launcher (no Common).
+P11-D03 updates active architecture pages and canonical PlantUML sources;
+SVG regeneration and visual/link validation are deferred to P11-D06.
+P11-D04 aligns the developer standards and build workflow with the approved
+zero-warning source and aggregate checks. Full guide and target acceptance
+remain outstanding.
+
+The original 4.0/4.1 audit below is retained as historical evidence; its
+module names, runtime baseline and open findings are not current guidance.
+
+## Historical 4.0/4.1 review
 
 ## Current source of truth
 

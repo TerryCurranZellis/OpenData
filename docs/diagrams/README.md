@@ -1,8 +1,8 @@
 # PlantUML Diagram Index
 
 **Document ID:** DIAG-INDEX-001
-**Version:** 4.0.0  
-**Status:** Current version 4 documentation
+**Version:** 4.6.0  
+**Status:** Current 4.6.0 source index; rendered output verification pending
 **Baseline date:** 15 August 2026  
 
 ---
@@ -68,6 +68,7 @@ All current diagrams share the local presentation include
 [source/_opendata-style.iuml](source/_opendata-style.iuml). Preserve diagram-specific
 notation where it conveys meaning. Current architecture views include the six
 provider plugins, the executable launcher and AES bootstrap configuration.
+Current source updates under ADR-0075 require a fresh render before publication.
 Historical evidence is not a claim of current release readiness. Proposed changes
 must be labelled as such.
 
