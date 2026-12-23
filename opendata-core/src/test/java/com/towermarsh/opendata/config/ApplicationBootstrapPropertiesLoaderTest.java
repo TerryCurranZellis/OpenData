@@ -19,7 +19,7 @@ import org.junit.jupiter.api.io.TempDir;
  * Tests bootstrap property loading and encrypted password persistence.
  *
  * @author Terry Curran
- * @version 2.1
+ * @version 4.6.0
  */
 class ApplicationBootstrapPropertiesLoaderTest {
 
