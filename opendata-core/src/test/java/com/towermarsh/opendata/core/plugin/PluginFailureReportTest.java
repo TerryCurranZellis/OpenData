@@ -49,11 +49,19 @@ class PluginFailureReportTest {
     /** The failure path never emits an isolated surrogate even at its SQL capacity boundary. */
     @Test
     void boundsSupplementaryDiagnosticText() {
-        var prefix = PluginFailureReport.describe(new RuntimeException("x"));
-        var remaining = PluginFailureReport.MAX_LENGTH - prefix.length();
-        var result = PluginFailureReport.describe(new RuntimeException("x".repeat(remaining) + "\uD83D\uDE80"));
+        var prefix = "Error: java.lang.RuntimeException: ";
+        var remaining = PluginFailureReport.MAX_LENGTH - prefix.length() - 1;
+        var message = "x".repeat(remaining);
+        var failure = new RuntimeException(message + "\uD83D\uDE80");
+        failure.setStackTrace(new StackTraceElement[0]);
+        var result = PluginFailureReport.describe(failure);
         assertEquals(PluginFailureReport.MAX_LENGTH - 1, result.length());
-        assertTrue(result.endsWith("x"));
+        assertEquals(prefix + message, result);
+
+        var exactFit = new RuntimeException(message.substring(1) + "\uD83D\uDE80");
+        exactFit.setStackTrace(new StackTraceElement[0]);
+        assertEquals(prefix + message.substring(1) + "\uD83D\uDE80",
+                PluginFailureReport.describe(exactFit));
         assertTrue(PluginFailureReport.describe(new RuntimeException("invalid\uD800")).contains("\uFFFD"));
     }
 }
