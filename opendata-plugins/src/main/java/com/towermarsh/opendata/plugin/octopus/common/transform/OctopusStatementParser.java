@@ -126,7 +126,7 @@ public final class OctopusStatementParser {
             = Pattern.compile("Energy Charges for Meter\\s+(\\S+)");
 
     /** Primary rate label; fallback is permitted only if this label is absent. */
-    private static final Pattern UNIT_RATE_LABEL = Pattern.compile("\\bUnit Rate\\s+");
+    private static final Pattern UNIT_RATE_LABEL = Pattern.compile("\\bUnit\\s+Rate\\b\\s*", Pattern.CASE_INSENSITIVE);
 
     /** Explicit GBP minor-unit rate, without any currency or unit conversion. */
     private static final Pattern UNIT_RATE = Pattern.compile("([\\d.,]+)p/kWh(?=\\s|$)");

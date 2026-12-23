@@ -269,6 +269,20 @@ class OctopusStatementParserTest {
         assertTrue(rateFailure.getMessage().contains("unitRatePKwh"));
     }
 
+    /** Checks that variations of an explicit rate label cannot bypass unit validation. */
+    @Test
+    void validatesPrimaryRateLabelVariants() {
+        for (var label : java.util.List.of("Unit rate", "UNIT RATE", "Unit  Rate")) {
+            var valid = electricitySection().replace("Unit Rate", label);
+            var record = OctopusStatementParser.newElectricityRecord(valid, "2022-01-05", "2021-12-07", "2022-01-05");
+            assertEquals(new BigDecimal("15.123456"), record.unitRatePKwh());
+            var invalid = valid.replace(label + " 15.123456p/kWh", label + " USD 15.123456/kWh");
+            var failure = assertThrows(IllegalArgumentException.class,
+                    () -> OctopusStatementParser.newElectricityRecord(invalid, "2022-01-05", "2021-12-07", "2022-01-05"));
+            assertTrue(failure.getMessage().contains("unitRatePKwh"));
+        }
+    }
+
     /**
      * Returns a representative signed statement section with grouped numbers.
      *

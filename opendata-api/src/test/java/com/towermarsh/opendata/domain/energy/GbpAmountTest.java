@@ -13,7 +13,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.towermarsh.opendata.foundation.CurrencyResolution;
+import com.towermarsh.opendata.foundation.CurrencyFormatter;
+import com.towermarsh.opendata.foundation.DataValues;
+import com.towermarsh.opendata.foundation.MonetaryPrecision;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
@@ -85,5 +89,41 @@ class GbpAmountTest {
             assertTrue(matcher.find());
             assertEquals(token, matcher.group(1));
         }
+    }
+
+    /**
+     * Checks that display rounding and unit conversion never change a parsed
+     * source amount or its exact SQL storage value.
+     */
+    @Test
+    void preservesSourcePrecisionAcrossCurrencyUtilities() {
+        var parsed = GbpAmount.parse("-GBP 1,234.567891", false);
+        var stored = DataValues.requirePrecisionAndScale(parsed.amount(), 19, 6, "amountGbp");
+        assertEquals(new BigDecimal("-1234.567891"), stored);
+        assertEquals("-£1,234.57", CurrencyFormatter.formatAmount(stored, GBP, RoundingMode.HALF_EVEN));
+        assertEquals("-GBP 1,234.57",
+                CurrencyFormatter.formatAmountWithCode(stored, GBP, RoundingMode.HALF_EVEN));
+        var minor = MonetaryPrecision.majorToMinor(stored, GBP);
+        assertEquals(new BigDecimal("-123456.7891"), minor);
+        assertEquals(stored, MonetaryPrecision.minorToMajor(minor, GBP));
+        assertEquals(stored, parsed.amount());
+        assertFalse(parsed.resolution().defaulted());
+    }
+
+    /**
+     * Checks exact display round trips and rejection of an inexact display.
+     */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void roundTripsExactGbpDisplays() {
+        for (var amount : List.of(new BigDecimal("-1234.50"), new BigDecimal("0.00"),
+                new BigDecimal("9999999999999.99"))) {
+            var symbol = CurrencyFormatter.formatAmount(amount, GBP, RoundingMode.UNNECESSARY);
+            var code = CurrencyFormatter.formatAmountWithCode(amount, GBP, RoundingMode.UNNECESSARY);
+            assertEquals(amount, GbpAmount.parse(symbol, false).amount());
+            assertEquals(amount, GbpAmount.parse(code, false).amount());
+        }
+        assertThrows(ArithmeticException.class, () -> CurrencyFormatter.formatAmount(
+                new BigDecimal("1.123456"), GBP, RoundingMode.UNNECESSARY));
     }
 }
