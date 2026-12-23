@@ -8,7 +8,7 @@ package com.towermarsh.opendata.foundation;
 import java.util.regex.Pattern;
 
 /**
- * Shared SQL Server identifier validation used by Core and Common.
+ * Shared SQL Server identifier validation shared by Core and provider implementations.
  *
  * <p>
  * Only unquoted, simple identifiers are accepted. Values are never interpolated
@@ -16,10 +16,11 @@ import java.util.regex.Pattern;
  *
  * @author Terry Curran
  * @since 4.3.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class SqlNames {
 
+    /** Pattern accepting simple ASCII SQL identifiers of at most 128 characters. */
     private static final Pattern SAFE_IDENTIFIER = Pattern.compile("[A-Za-z_][A-Za-z0-9_]{0,127}");
 
     /**
