@@ -23,6 +23,7 @@ import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TableColumn;
@@ -87,6 +88,14 @@ public final class OpenDataMainController {
 
     @FXML
     private Label selectedLabel;
+
+    /** Current logging mode, independent of plugin execution status. */
+    @FXML
+    private Label verboseStatusLabel;
+
+    /** Session-wide verbose logging toggle. */
+    @FXML
+    private CheckMenuItem verboseLoggingMenuItem;
 
     @FXML
     private Label tablePlaceholderLabel;
@@ -225,6 +234,7 @@ public final class OpenDataMainController {
     @FXML
     private void initialize() {
         configureAccelerators();
+        refreshVerboseLoggingStatus();
         pluginTable.setEditable(true);
         pluginTable.setColumnResizePolicy(
         TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
@@ -238,6 +248,28 @@ public final class OpenDataMainController {
         lastRunDateColumn.setCellValueFactory(data -> data.getValue().lastRunDateProperty());
 
         refreshPluginTable();
+    }
+
+    /**
+     * Applies the selected session logging level without restarting the GUI
+     * or replacing the currently open log files.
+     */
+    @FXML
+    private void onVerboseLogging() {
+        LoggingManager.setVerbose(verboseLoggingMenuItem.isSelected());
+        refreshVerboseLoggingStatus();
+        LOGGER.log(Level.INFO, "Verbose logging {0}",
+                LoggingManager.isVerbose() ? "enabled (FINE)" : "disabled (INFO)");
+    }
+
+    /**
+     * Reflects the actual logging mode in both the menu and the persistent
+     * status-bar indicator, including a verbose command-line launch.
+     */
+    private void refreshVerboseLoggingStatus() {
+        var verbose = LoggingManager.isVerbose();
+        verboseLoggingMenuItem.setSelected(verbose);
+        verboseStatusLabel.setText(verbose ? "Verbose logging: ON (FINE)" : "Verbose logging: OFF (INFO)");
     }
 
     /**

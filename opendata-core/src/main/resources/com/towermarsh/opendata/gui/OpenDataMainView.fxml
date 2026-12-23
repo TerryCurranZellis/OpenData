@@ -2,6 +2,7 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckMenuItem?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Menu?>
 <?import javafx.scene.control.MenuBar?>
@@ -74,6 +75,9 @@
                             <items>
                                 <MenuItem fx:id="pluginDetailMenuItem" mnemonicParsing="false" onAction="#onPluginDetail" text="Plugin Detail" />
                                 <MenuItem fx:id="logsMenuItem" mnemonicParsing="false" onAction="#onLogs" text="Logs" />
+                                <SeparatorMenuItem />
+                                <CheckMenuItem fx:id="verboseLoggingMenuItem" mnemonicParsing="false"
+                                               onAction="#onVerboseLogging" selected="false" text="Verbose Logging (FINE)" />
                             </items>
                         </Menu>
 
@@ -174,6 +178,10 @@
             <children>
                 <Label fx:id="stateLabel" text="Loading plugin details..." />
                 <Region HBox.hgrow="ALWAYS" />
+                <Label fx:id="verboseStatusLabel" text="Verbose logging: OFF (INFO)">
+                    <tooltip><Tooltip text="Use Details &gt; Verbose Logging (FINE) to change the session logging level." /></tooltip>
+                </Label>
+                <Separator orientation="VERTICAL" />
                 <Label fx:id="selectedLabel" text="0 items selected" />
             </children>
         </HBox>

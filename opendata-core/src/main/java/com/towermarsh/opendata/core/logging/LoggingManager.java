@@ -111,6 +111,33 @@ public class LoggingManager {
     }
 
     /**
+     * Reconfigures logging destinations without resetting the session's
+     * current verbosity. The read and reconfiguration share the same lock
+     * so a concurrent toggle cannot be lost.
+     *
+     * @param configuration logging configuration
+     * @throws IOException if a file handler cannot be created
+     * @since 4.6.0
+     */
+    public static void configure(LoggingConfiguration configuration) throws IOException {
+        synchronized (LOCK) {
+            configure(configuration, isVerbose());
+        }
+    }
+
+    /**
+     * Returns whether verbose FINE logging is currently enabled.
+     *
+     * @return true when the application logger is set to FINE
+     * @since 4.6.0
+     */
+    public static boolean isVerbose() {
+        synchronized (LOCK) {
+            return Level.FINE.equals(LOGGER.getLevel());
+        }
+    }
+
+    /**
      * Configures third-party logging filters to suppress known non-critical
      * warnings while retaining other diagnostic messages.
      *

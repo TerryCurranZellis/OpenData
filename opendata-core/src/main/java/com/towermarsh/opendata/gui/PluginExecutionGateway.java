@@ -90,7 +90,7 @@ public final class PluginExecutionGateway {
                     ? new JdbcConfigurationPropertiesSource(configurationDatabase)
                     : new ClasspathConfigurationPropertiesSource();
             runtime = ApplicationRuntimeConfiguration.load(propertiesSource, Map.of());
-            LoggingManager.configure(runtime.logging(), false);
+            LoggingManager.configure(runtime.logging());
             if (!dryRun && runtime.database().password().isBlank()) {
                 throw new ConfigurationException(
                         "application.database.password must be supplied for a database-writing run.");
