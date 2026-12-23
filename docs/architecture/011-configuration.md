@@ -1,17 +1,17 @@
 # Configuration Architecture
 
-> **OpenData 4.0.0:** This document contains legacy version 3 examples.
+> **OpenData 4.6.0:** Current bootstrap and configuration management.
 > For the current first-run workflow, read
 > [First-run configuration wizard](../guides/first-run-initialisation.md)
 > and [First-run architecture](../architecture/030-first-run-initialisation.md).
-> With `init=true`, the GUI wizard runs before ordinary CLI commands. Release-default export is independent of setup.
+> With `init=true`, the GUI wizard runs before ordinary CLI commands. Explicit configuration-management commands bypass setup; release-default export is independent of the installed database.
 
 
 **Document ID:** ARCH-011  
-**Version:** 4.0.0  
+**Version:** 4.6.0  
 **Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
-**Minimum Java version:** 24
+**Compiler release:** 24; build JDK 27+; provisional runtime minimum 25
 
 ---
 
@@ -65,6 +65,16 @@ properties file. The external `plugin.id` must match the selected id. `--file`
 is not an invocation override.
 
 Registration is insert-only. Matching existing implementations retain all stored settings, metadata, version and enabled state; a conflict is rejected. New registration uses `plugin.enabled`, except during setup. Use synchronisation, editing or compatible restore for installed configuration.
+
+## Configuration maintenance and encoding
+
+CLI and Settings workflows share Core services for inspection, default export,
+encrypted backup, synchronisation, validated edits, restore and operational
+reset (ADR-0070). Preview operations do not write. Confirmed changes compare
+captured state and publish a verified pre-change backup as required by their
+workflow. Configuration files are read with strict UTF-8 decoding and written
+as UTF-8. Preserve secrets and raw property values; do not apply general Unicode
+normalisation or numeric display formatting to persisted configuration.
 
 ## Failure boundary
 

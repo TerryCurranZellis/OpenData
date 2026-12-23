@@ -1,10 +1,10 @@
 # Pipeline Engine
 
 **Document ID:** ARCH-008  
-**Version:** 4.5.1  
+**Version:** 4.6.0  
 **Status:** Implemented coordinator and provider-owned pipelines  
 **Baseline date:** 15 August 2026  
-**Minimum Java version:** 24
+**Compiler release:** 24; build JDK 27+; provisional runtime minimum 25
 
 ---
 
@@ -40,9 +40,10 @@ write execution:
 5. finalise by reporting metrics and, where configured, archiving successful
    source files.
 
-Ofgem and OpenMeteo archive or clean up provider work as part of finalisation.
+Ofgem optionally archives its workbook after a successful write; NESO demand
+and supply clean up downloaded working files. OpenMeteo reports final metrics.
 Both Octopus plugins archive successfully loaded PDF statements only after the database
-transaction completes. Its extract, load and finalise stages avoid database and archive side effects
+transaction completes. Their extract, load and finalise stages avoid provider database and archive side effects
 during dry run. A plugin failure stops that task but does not cancel other
 selected plugins automatically.
 
@@ -51,7 +52,7 @@ text extraction, HTTP transport and HTML link discovery via the execution contex
 The plugins own the source and business interpretation; reusable JDBC execution
 and validation live in API.
 
-`ExtractService`, `TransformService` and `LoadService` remain reusable contracts.
+`ExtractService`, `TransformService` and `LoadService` remain reusable Core services.
 There is no generic `PipelineEngine` composing them in the active runtime.
 
 ::: {.landscape}

@@ -1,10 +1,10 @@
 # Shared Validation and JDBC Infrastructure
 
 **Document ID:** ARCH-028
-**Version:** 4.5.1  
+**Version:** 4.6.0  
 **Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
-**Minimum Java version:** 24
+**Compiler release:** 24; build JDK 27+; provisional runtime minimum 25
 
 ---
 
@@ -35,7 +35,7 @@ persistence strategy.
 
 API owns dependency-free validation and typed property access for Core and providers.
 The `com.towermarsh.opendata.validation` package is exported by API in 4.5.0.
-Core remains independent of Common.
+The former Common module is retired.
 
 | Component | Responsibility |
 |---|---|
@@ -43,6 +43,23 @@ Core remains independent of Common.
 | `com.towermarsh.opendata.foundation.DataValues` (API) | Reusable text, range, duration and date-order rules for Core and plugins |
 | `SqlNames` (API) | Validation and SQL Server bracket quoting of configured identifiers |
 | `DataValues.Parser<T>` (API) | Extension point for a plugin-specific value type |
+
+### ADR-0075 foundation services
+
+| Concern | API foundation components | Contract |
+|---|---|---|
+| Elapsed time | `DurationConstants`, `DurationFormatter`, `DurationFormat` | Shared fixed intervals and explicit display formats; native ISO-8601 for machine values |
+| Numeric presentation | `NumberFormatter` | UK grouping and decimal presentation, not persistence or identifier formatting |
+| Monetary values | `CurrencyConstants`, `CurrencyResolution`, `CurrencyFormatter`, `MonetaryPrecision` | Explicit currency identity, rounding and exact major/minor conversion; no implicit foreign-exchange conversion |
+| Text boundaries | `ByteOrderMark`, `TextEncoding`, `UnicodeText` | Strict charset decoding, well-formed UTF-16 and explicit storage capacity checks |
+| Discovery matching | `DiscoveryTextNormalizer` | Derived comparison text; preserve original data |
+
+Use `BigDecimal` for exact source measurements and monetary amounts; do not
+pass through binary floating point or display-formatted strings before JDBC
+binding. Provider-specific scale, units, validation and rounding policy remain
+in Plugins. Normalisation is explicit and comparison-only, never applied
+indiscriminately to source values, secrets or keys. Core owns Jackson token
+validation through `UnicodeJsonParser`. See [ADR-0075](../decisions/ADR-0075-shared-constants-formatting-and-foundation-utility-enhancements.md).
 
 API also owns the JDK-only `JdbcQueries` helper, which scopes prepared
 statements and result sets without assuming connection or transaction ownership.
@@ -58,7 +75,7 @@ method and applying domain constraints after conversion.
 
 ## Shared JDBC package
 
-All generic JDBC transaction, query, batch, upsert and persistence-result infrastructure now resides in API's `com.towermarsh.opendata.database` package. The former Common JDBC package has been retired. Core remains independent of Common.
+All generic JDBC transaction, query, batch, upsert and persistence-result infrastructure now resides in API's `com.towermarsh.opendata.database` package. The former Common JDBC package has been retired. The former Common module is retired.
 
 | Component | Responsibility |
 |---|---|
@@ -139,9 +156,8 @@ staging table and set-based update/insert strategy. A transaction cleanup hook
 removes the temporary table and resets `XACT_ABORT` before the pooled session is
 returned.
 
-The former public `OpenMeteoConfiguration.sqlIdentifier` method remains as a
-deprecated delegating compatibility method. New code calls
-`SqlIdentifiers.requireSafe` or `SqlIdentifiers.qualify` directly.
+The former `OpenMeteoConfiguration.sqlIdentifier` compatibility method has
+been removed. Current code uses `SqlNames.requireSafe` and `SqlNames.qualify`.
 
 ### Octopus
 
@@ -164,14 +180,14 @@ the same `JdbcTransactionTemplate` transaction.
 ## API lifecycle rules
 
 Public APIs originally introduced in Version 2.0.0 retain their historical
-`@since 2.0.0` tags. Types materially changed for 4.1.0 must also include
-`@version 4.1.0` and `@author Terry Curran`.
+`@since 2.0.0` tags. Types materially changed for 4.6.0 must include `@version 4.6.0` and
+`@author Terry Curran`; preserve original `@since` tags.
 
 When an obsolete public method remains for source compatibility, it must
 carry `@Deprecated(since = "<deprecation release>")` and a Javadoc
 `@deprecated` tag naming its replacement.
 
-and a Javadoc `@deprecated` tag that names the replacement. Private helpers with
+Private helpers with
 no external callers should normally be removed rather than retained as dead
 deprecated wrappers.
 
