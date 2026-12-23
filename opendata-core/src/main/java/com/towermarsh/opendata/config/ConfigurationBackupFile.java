@@ -4,6 +4,7 @@
  */
 package com.towermarsh.opendata.config;
 
+import com.towermarsh.opendata.foundation.TextEncoding;
 import com.towermarsh.opendata.foundation.FileOperations;
 import com.towermarsh.opendata.foundation.DateTimeParsers;
 import com.towermarsh.opendata.exception.ConfigurationException;
@@ -25,7 +26,7 @@ import java.util.Properties;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 final class ConfigurationBackupFile {
 
@@ -116,7 +117,7 @@ final class ConfigurationBackupFile {
      */
     DecodedBackup read(Path directory) throws IOException {
         var outer = new Properties();
-        try (var reader = Files.newBufferedReader(directory.resolve(FILE_NAME), StandardCharsets.UTF_8)) {
+        try (var input = Files.newInputStream(directory.resolve(FILE_NAME)); var reader = TextEncoding.utf8Reader(input)) {
             outer.load(reader);
         }
         var encrypted = outer.getProperty("backup.payload", "");

@@ -5,20 +5,20 @@
  */
 package com.towermarsh.opendata.database;
 
+import com.towermarsh.opendata.foundation.TextEncoding;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Objects;
 
 /**
- * Loads UTF-8 SQL resources and executes SQL Server GO-delimited batches. The
+ * Loads strict UTF-8 SQL resources (optional initial UTF-8 BOM) and executes SQL Server GO-delimited batches. The
  * caller determines the connection and transaction policy.
  *
  * @author Terry Curran
  * @since 3.1.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class SqlScriptExecutor {
 
@@ -46,7 +46,7 @@ public final class SqlScriptExecutor {
             if (source == null) {
                 throw new FileNotFoundException("SQL script resource was not found: " + resource);
             }
-            return new String(source.readAllBytes(), StandardCharsets.UTF_8);
+            return TextEncoding.decodeUtf8(source.readAllBytes());
         }
     }
 

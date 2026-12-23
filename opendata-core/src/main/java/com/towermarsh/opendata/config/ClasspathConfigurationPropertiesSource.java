@@ -5,10 +5,9 @@
  */
 package com.towermarsh.opendata.config;
 
+import com.towermarsh.opendata.foundation.TextEncoding;
 import com.towermarsh.opendata.exception.ConfigurationException;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Objects;
 
@@ -17,7 +16,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class ClasspathConfigurationPropertiesSource
         implements ConfigurationPropertiesSource {
@@ -82,7 +81,7 @@ public final class ClasspathConfigurationPropertiesSource
                 throw new ConfigurationException(
                         "Plugin properties resource was not found: " + resourceName);
             }
-            try (var reader = new InputStreamReader(input, StandardCharsets.UTF_8)) {
+            try (var reader = TextEncoding.utf8Reader(input)) {
                 return ConfigurationPropertyReader.read(reader);
             }
         } catch (IOException exception) {

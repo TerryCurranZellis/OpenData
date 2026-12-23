@@ -5,9 +5,10 @@
  */
 package com.towermarsh.opendata.config;
 
+import java.nio.charset.CharacterCodingException;
+import com.towermarsh.opendata.foundation.TextEncoding;
 import com.towermarsh.opendata.exception.ConfigurationException;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -35,7 +36,7 @@ import javax.crypto.spec.SecretKeySpec;
  *
  * @author Terry Curran
  * @since 4.0.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 public class AesConfigurationPasswordCipher implements ConfigurationPasswordCipher {
 
@@ -84,12 +85,14 @@ public class AesConfigurationPasswordCipher implements ConfigurationPasswordCiph
             var cipher = Cipher.getInstance("AES/GCM/NoPadding");
             cipher.init(Cipher.ENCRYPT_MODE, loadKey(),
                     new GCMParameterSpec(TAG_LENGTH_BITS, nonce));
-            var encrypted = cipher.doFinal(plainText.getBytes(StandardCharsets.UTF_8));
+            var encrypted = cipher.doFinal(TextEncoding.encode(plainText, StandardCharsets.UTF_8));
             var combined = new byte[nonce.length + encrypted.length];
             System.arraycopy(nonce, 0, combined, 0, nonce.length);
             System.arraycopy(encrypted, 0, combined, nonce.length, encrypted.length);
             return ENCRYPTED_PREFIX + Base64.getUrlEncoder().withoutPadding()
                     .encodeToString(combined);
+        } catch (CharacterCodingException exception) {
+            throw new ConfigurationException("Password text is not valid Unicode.", exception);
         } catch (GeneralSecurityException exception) {
             throw new ConfigurationException("Unable to encrypt database password.", exception);
         }
@@ -119,9 +122,11 @@ public class AesConfigurationPasswordCipher implements ConfigurationPasswordCiph
             var cipher = Cipher.getInstance("AES/GCM/NoPadding");
             cipher.init(Cipher.DECRYPT_MODE, loadKey(),
                     new GCMParameterSpec(TAG_LENGTH_BITS, nonce));
-            return new String(cipher.doFinal(encrypted), StandardCharsets.UTF_8);
+            return TextEncoding.decode(cipher.doFinal(encrypted), StandardCharsets.UTF_8);
         } catch (IllegalArgumentException exception) {
             throw new ConfigurationException("Invalid Base64 in encrypted database password.", exception);
+        } catch (CharacterCodingException exception) {
+            throw new ConfigurationException("Decrypted password is not valid UTF-8.", exception);
         } catch (GeneralSecurityException exception) {
             throw new ConfigurationException(
                     "Unable to decrypt database password (wrong key or changed data).", exception);
@@ -193,7 +198,7 @@ public class AesConfigurationPasswordCipher implements ConfigurationPasswordCiph
         }
         try (var input
                 = Files.newInputStream(file); var reader
-                = new InputStreamReader(input, StandardCharsets.UTF_8)) {
+                = TextEncoding.utf8Reader(input)) {
             var values = new java.util.Properties();
             values.load(reader);
             var value = values.getProperty(KEY_FILE_SETTING, "").trim();
@@ -215,7 +220,7 @@ public class AesConfigurationPasswordCipher implements ConfigurationPasswordCiph
                 return null;
             }
             var values = new java.util.Properties();
-            try (var reader = new InputStreamReader(input, StandardCharsets.UTF_8)) {
+            try (var reader = TextEncoding.utf8Reader(input)) {
                 values.load(reader);
             }
             var value = values.getProperty(KEY_FILE_SETTING, "").trim();

@@ -20,6 +20,7 @@ import java.nio.charset.Charset;
 import java.nio.charset.CharsetDecoder;
 import java.nio.charset.CharsetEncoder;
 import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -120,6 +121,52 @@ public final class TextEncoding {
      */
     public static BufferedWriter writer(OutputStream output, Charset charset) {
         return new BufferedWriter(new OutputStreamWriter(Objects.requireNonNull(output, "output"), encoder(charset)));
+    }
+
+    /**
+     * Decodes a UTF-8 document, accepting one optional initial UTF-8 BOM.
+     * Conflicting Unicode signatures and malformed input fail. The input
+     * bytes are unchanged and an embedded FEFF is preserved.
+     *
+     * @param bytes complete document bytes
+     * @return decoded document text
+     * @throws IOException if the signature conflicts or the input is malformed
+     * @since 4.6.0
+     */
+    public static String decodeUtf8(byte[] bytes) throws IOException {
+        Objects.requireNonNull(bytes, "bytes");
+        var mark = ByteOrderMark.detect(bytes);
+        requireUtf8Bom(mark);
+        var offset = mark.map(ByteOrderMark::length).orElse(0);
+        return decoder(StandardCharsets.UTF_8).decode(ByteBuffer.wrap(bytes, offset, bytes.length - offset)).toString();
+    }
+
+    /**
+     * Opens a strict UTF-8 document reader, accepting one optional initial
+     * UTF-8 BOM. A conflicting signature fails. Closing a returned reader
+     * closes the source. If opening fails, the caller owns source cleanup.
+     *
+     * @param input source positioned at the start of the document
+     * @return buffered UTF-8 reader
+     * @throws IOException if signature inspection or validation fails
+     * @since 4.6.0
+     */
+    public static BufferedReader utf8Reader(InputStream input) throws IOException {
+        var source = new PushbackInputStream(Objects.requireNonNull(input, "input"), ByteOrderMark.MAX_LENGTH);
+        requireUtf8Bom(consumeBom(source));
+        return reader(source, StandardCharsets.UTF_8);
+    }
+
+    /**
+     * Rejects Unicode signatures inconsistent with a fixed UTF-8 contract.
+     *
+     * @param mark observed signature, or empty
+     * @throws IOException if a non-UTF-8 signature is present
+     */
+    private static void requireUtf8Bom(Optional<ByteOrderMark> mark) throws IOException {
+        if (mark.isPresent() && mark.orElseThrow() != ByteOrderMark.UTF_8) {
+            throw new IOException("Unicode BOM conflicts with required UTF-8 encoding: " + mark.orElseThrow().name());
+        }
     }
 
     /**

@@ -4,6 +4,9 @@
  */
 package com.towermarsh.opendata.foundation;
 
+import java.util.regex.Pattern;
+import java.nio.charset.StandardCharsets;
+import java.nio.charset.Charset;
 import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import java.io.EOFException;
 import java.io.IOException;
@@ -44,6 +47,78 @@ public final class HttpRequests {
     private static final Logger LOGGER = Logger.getLogger(HttpRequests.class.getName());
 
     private HttpRequests() {
+    }
+
+    /**
+     * HTTP parameter grammar, including quoted values containing semicolons.
+     * Parse parameters consecutively rather than matching charset text inside
+     * an unrelated quoted parameter.
+     */
+    private static final Pattern CONTENT_PARAMETER = Pattern.compile(
+            ";\\s*([!#$%&'*+.^_\u0060|~0-9A-Za-z-]+)\\s*=\\s*(\"(?:[^\"\\\\\\r\\n]|\\\\.)*\"|[^;\\s\"]+)\\s*(?=;|$)");
+
+    /**
+     * Decodes an accepted network JSON response under its fixed UTF-8 contract.
+     * An optional UTF-8 BOM is accepted for interoperability. Contradictory or
+     * invalid HTTP charset declarations fail; no host fallback or replacement
+     * decoding is used. Media-type validation and JSON syntax belong to the
+     * caller. Failure is outside the HTTP retry boundary.
+     *
+     * @param response accepted byte response
+     * @return strictly decoded JSON text
+     * @throws IOException if the charset declaration or body is invalid
+     * @since 4.6.0
+     */
+    public static String decodeJsonUtf8(HttpResponse<byte[]> response) throws IOException {
+        Objects.requireNonNull(response, "response");
+        var host = destination(response.uri());
+        var declared = false;
+        for (var contentType : response.headers().allValues("Content-Type")) {
+            declared |= requireUtf8Parameters(contentType, host);
+        }
+        LOGGER.log(Level.FINE, "JSON from {0}: UTF-8 ({1})",
+                new Object[]{host, declared ? "HTTP declaration" : "JSON interchange contract"});
+        try {
+            return TextEncoding.decodeUtf8(response.body());
+        } catch (IOException exception) {
+            throw new IOException("Invalid UTF-8 JSON encoding from " + host, exception);
+        }
+    }
+
+    /**
+     * Validates every charset parameter in a Content-Type field. Does not
+     * include untrusted header values in diagnostic messages.
+     *
+     * @param contentType response Content-Type field
+     * @param host safe destination for diagnostics
+     * @return true if UTF-8 was explicitly declared
+     * @throws IOException if a parameter is malformed or the charset is not UTF-8
+     */
+    private static boolean requireUtf8Parameters(String contentType, String host) throws IOException {
+        var position = contentType.indexOf(';');
+        var declared = false;
+        while (position >= 0 && position < contentType.length()) {
+            var parameter = CONTENT_PARAMETER.matcher(contentType).region(position, contentType.length());
+            if (!parameter.lookingAt()) {
+                throw new IOException("Malformed Content-Type parameter for JSON from " + host);
+            }
+            if ("charset".equalsIgnoreCase(parameter.group(1))) {
+                var value = parameter.group(2);
+                if (value.startsWith("\"")) {
+                    value = value.substring(1, value.length() - 1);
+                }
+                try {
+                    if (!StandardCharsets.UTF_8.equals(Charset.forName(value))) {
+                        throw new IOException("Non-UTF-8 charset declared for JSON from " + host);
+                    }
+                } catch (IllegalArgumentException exception) {
+                    throw new IOException("Invalid charset declaration for JSON from " + host);
+                }
+                declared = true;
+            }
+            position = parameter.end();
+        }
+        return declared;
     }
 
     /**

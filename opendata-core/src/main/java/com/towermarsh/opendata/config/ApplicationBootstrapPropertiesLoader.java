@@ -4,12 +4,12 @@
  */
 package com.towermarsh.opendata.config;
 
+import com.towermarsh.opendata.foundation.TextEncoding;
 import com.towermarsh.opendata.foundation.FileOperations;
 import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.foundation.ApplicationIdentity;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -27,7 +27,7 @@ import java.util.Properties;
  * successful wizard run is the only operation that changes it to false.</p>
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class ApplicationBootstrapPropertiesLoader {
 
@@ -201,7 +201,7 @@ public final class ApplicationBootstrapPropertiesLoader {
         if (Files.isRegularFile(filePath)) {
             try (var input
                     = Files.newInputStream(filePath); var reader
-                    = new InputStreamReader(input, StandardCharsets.UTF_8)) {
+                    = TextEncoding.utf8Reader(input)) {
                 return ConfigurationPropertyReader.read(reader);
             } catch (IOException exception) {
                 throw new ConfigurationException("Unable to read bootstrap file: " + filePath, exception);
@@ -211,7 +211,9 @@ public final class ApplicationBootstrapPropertiesLoader {
             if (input == null) {
                 throw new ConfigurationException("Application bootstrap resource was not found.");
             }
-            return ConfigurationPropertyReader.read(new InputStreamReader(input, StandardCharsets.UTF_8));
+            try (var reader = TextEncoding.utf8Reader(input)) {
+                return ConfigurationPropertyReader.read(reader);
+            }
         } catch (IOException exception) {
             throw new ConfigurationException("Unable to read bootstrap defaults.", exception);
         }

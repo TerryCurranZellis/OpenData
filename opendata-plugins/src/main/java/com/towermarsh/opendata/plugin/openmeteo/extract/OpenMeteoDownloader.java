@@ -97,14 +97,14 @@ public final class OpenMeteoDownloader {
         LOGGER.log(Level.INFO, () -> "Downloading Open-Meteo history for %s from %s to %s"
                 .formatted(configuration.locationName(), DateTimeParsers.formatDate(startDate),
                         DateTimeParsers.formatDate(endDate)));
-        HttpResponse<String> response;
+        HttpResponse<byte[]> response;
         try {
-            response = transport.getText(request, transportOptions, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            response = transport.getBytes(request, transportOptions);
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
             throw new IOException("Open-Meteo request interrupted for " + HttpRequests.destination(request.uri()), exception);
         }
-        return response.body();
+        return HttpRequests.decodeJsonUtf8(response);
     }
 
     /**

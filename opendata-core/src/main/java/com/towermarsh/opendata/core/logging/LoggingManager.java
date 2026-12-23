@@ -6,6 +6,7 @@
  */
 package com.towermarsh.opendata.core.logging;
 
+import java.nio.charset.StandardCharsets;
 import com.towermarsh.opendata.foundation.DateTimeParsers;
 import com.towermarsh.opendata.config.LoggingConfiguration;
 import java.io.IOException;
@@ -22,7 +23,7 @@ import java.util.logging.Logger;
  * Central java util logging configuration.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 @SuppressWarnings("ClassWithMultipleLoggers")
 public class LoggingManager {
@@ -66,7 +67,8 @@ public class LoggingManager {
     }
 
     /**
-     * Configures console and file logging handlers.
+     * Configures console and UTF-8 file logging handlers. Console encoding
+     * retains the runtime/terminal policy.
      *
      * @param configuration logging configuration
      * @param verbose whether FINE logging should be enabled
@@ -99,6 +101,7 @@ public class LoggingManager {
                     configuration.fileLimitBytes(),
                     configuration.fileCount(),
                     configuration.append());
+            file.setEncoding(StandardCharsets.UTF_8.name());
             file.setLevel(level);
             file.setFormatter(formatter);
             ROOT.addHandler(file);
