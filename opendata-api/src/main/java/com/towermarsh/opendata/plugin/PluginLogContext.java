@@ -15,10 +15,11 @@ import java.util.UUID;
  *
  * @author Terry Curran
  * @since 4.1.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 public final class PluginLogContext {
 
+    /** Logging context associated with the current thread. */
     private static final ThreadLocal<Entry> CURRENT = new ThreadLocal<>();
 
     /**

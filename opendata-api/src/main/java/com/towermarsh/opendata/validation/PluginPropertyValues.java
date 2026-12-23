@@ -29,10 +29,11 @@ import java.util.Optional;
  * property value so that sensitive configuration is not accidentally logged.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class PluginPropertyValues {
 
+    /** Resolved plugin definition providing configuration values. */
     private final PluginDefinition definition;
 
     /**

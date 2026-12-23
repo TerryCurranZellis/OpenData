@@ -18,13 +18,14 @@ import java.util.Properties;
  * @param projectUrl project URL, or empty when metadata is unavailable
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public record ApplicationIdentity(
         String productName,
         String version,
         String projectUrl) {
 
+    /** Immutable application identity resolved once from runtime metadata. */
     private static final ApplicationIdentity CURRENT = load();
 
     /**

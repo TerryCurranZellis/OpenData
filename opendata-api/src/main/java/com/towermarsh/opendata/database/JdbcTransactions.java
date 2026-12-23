@@ -14,10 +14,11 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class JdbcTransactions {
 
+    /** No-op callback used when no connection-scoped cleanup is required. */
     private static final JdbcConnectionCleanup NO_CLEANUP = connection -> {
     };
 

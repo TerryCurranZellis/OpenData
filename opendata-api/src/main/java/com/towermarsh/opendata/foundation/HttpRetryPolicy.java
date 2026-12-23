@@ -33,6 +33,7 @@ public record HttpRetryPolicy(int maxAttempts, Duration initialDelay) {
     /** Configuration key for the initial backoff duration. */
     public static final String INITIAL_DELAY_KEY = "http.retry.initial-delay";
 
+    /** Shared default policy of six total attempts and a one-second initial delay. */
     private static final HttpRetryPolicy DEFAULT = new HttpRetryPolicy(6, ONE_SECOND);
 
     /** Validates bounded retry settings. */

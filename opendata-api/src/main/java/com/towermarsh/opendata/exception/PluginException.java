@@ -21,12 +21,14 @@ package com.towermarsh.opendata.exception;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 public class PluginException extends OpenDataException {
 
+    /** Serialization version identifier. */
     private static final long serialVersionUID = 1L;
 
+    /** Stable identifier of the plugin reporting the failure. */
     private final String pluginName;
 
     /**

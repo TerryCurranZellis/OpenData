@@ -14,7 +14,7 @@ package com.towermarsh.opendata.plugin;
  * @param skipped number of rows skipped
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 public record PluginMetrics(
         long read,
@@ -22,6 +22,7 @@ public record PluginMetrics(
         long updated,
         long skipped) {
 
+    /** Shared metrics value representing zero records in every count. */
     public static final PluginMetrics ZERO = new PluginMetrics(0, 0, 0, 0);
 
     /**
