@@ -45,31 +45,56 @@ import javafx.stage.Stage;
  */
 public final class InitialisationWizard {
 
+    /** Primary JavaFX stage hosting first-run setup. */
     private Stage stage;
+    /** Callback opening the main application after successful setup. */
     private Runnable completed;
+    /** Setup service performing the initialization work. */
     private InitialisationService service;
+    /** Root layout containing the active wizard page and navigation. */
     private final BorderPane root = new BorderPane();
+    /** Label displaying the current wizard heading. */
     private final Label heading = new Label();
+    /** Label providing instructions for the current wizard step. */
     private final Label guidance = new Label();
+    /** Button returning to the preceding setup page. */
     private final Button back = new Button("Back");
+    /** Button advancing the wizard or starting setup. */
     private final Button next = new Button("Next");
+    /** Button cancelling the wizard before setup completes. */
     private final Button cancel = new Button("Cancel");
+    /** Text area displaying initialization progress. */
     private final TextArea log = new TextArea();
+    /** Label displaying the setup review summary. */
     private final Label reviewContent = new Label();
+    /** Input for the SQL Server host name. */
     private final TextField host = new TextField("localhost");
+    /** Input for the SQL Server TCP port. */
     private final TextField port = new TextField("1433");
+    /** Input for the OpenData database name. */
     private final TextField database = new TextField("OpenData");
+    /** Input for the SQL Server administrative login. */
     private final TextField adminLogin = new TextField("sa");
+    /** Masked input for the administrative password. */
     private final PasswordField adminPassword = new PasswordField();
+    /** Input for the application database login. */
     private final TextField applicationLogin = new TextField("OpenData");
+    /** Masked input for the application database password. */
     private final PasswordField applicationPassword = new PasswordField();
+    /** Masked input for confirmation of the application password. */
     private final PasswordField confirmPassword = new PasswordField();
+    /** Input for the external AES key file location. */
     private final TextField keyPath = new TextField(
             Path.of(System.getProperty("user.home"), ".opendata", "opendata-aes.key").toAbsolutePath().toString());
+    /** Explicit opt-in to trusting the SQL Server certificate without normal validation. */
     private final CheckBox trustCertificate = new CheckBox("Trust a self-signed SQL Server certificate (local installations only)");
+    /** Atomic flag indicating setup work is in progress. */
     private final AtomicBoolean busy = new AtomicBoolean();
+    /** Ordered wizard pages, including the setup progress page. */
     private final List<Node> pages;
+    /** Index of the currently displayed wizard page. */
     private int page;
+    /** Whether initialization has completed successfully. */
     private boolean successful;
 
     /**

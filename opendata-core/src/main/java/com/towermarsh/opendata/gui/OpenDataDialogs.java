@@ -20,10 +20,11 @@ import javafx.stage.Window;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 final class OpenDataDialogs {
 
+    /** Default application title used by shared dialogs. */
     private static final String APPLICATION_TITLE = "OpenData";
 
     /**

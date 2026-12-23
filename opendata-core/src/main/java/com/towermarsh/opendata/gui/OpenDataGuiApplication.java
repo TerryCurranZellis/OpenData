@@ -25,16 +25,22 @@ import javafx.stage.Stage;
  * startup logic.</p>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 public final class OpenDataGuiApplication extends Application {
 
+    /** FXML resource defining the main application view. */
     private static final String VIEW_RESOURCE = "OpenDataMainView.fxml";
+    /** Classpath resource for the application window icon. */
     private static final String APPLICATION_ICON = "/opendata-icon-32.png";
 
+    /** Initial main-window width in JavaFX logical pixels. */
     private static final double INITIAL_WIDTH = 1280.0;
+    /** Initial main-window height in JavaFX logical pixels. */
     private static final double INITIAL_HEIGHT = 800.0;
+    /** Minimum main-window width in JavaFX logical pixels. */
     private static final double MIN_WIDTH = 960.0;
+    /** Minimum main-window height in JavaFX logical pixels. */
     private static final double MIN_HEIGHT = 620.0;
 
     /**

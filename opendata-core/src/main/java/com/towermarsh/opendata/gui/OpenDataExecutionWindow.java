@@ -35,10 +35,15 @@ import javafx.stage.Window;
  */
 final class OpenDataExecutionWindow {
 
+    /** Modal stage displaying plugin execution progress. */
     private final Stage stage = new Stage();
+    /** Scrollable text area receiving formatted execution logs. */
     private final TextArea logArea = new TextArea();
+    /** Label displaying the current execution state. */
     private final Label statusLabel = new Label("Executing...");
+    /** Close action enabled after the execution task finishes. */
     private final Button closeButton = new Button("Close");
+    /** Whether execution remains active and window closure must be prevented. */
     private boolean running = true;
 
     /**

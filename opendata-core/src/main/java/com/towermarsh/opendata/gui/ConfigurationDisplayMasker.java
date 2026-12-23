@@ -20,10 +20,11 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 final class ConfigurationDisplayMasker {
 
+    /** Replacement display text for protected configuration values. */
     static final String MASKED_VALUE = "********";
 
     /**

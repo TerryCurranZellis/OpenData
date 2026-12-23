@@ -19,10 +19,11 @@ import java.util.Optional;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class LogViewerService {
 
+    /** Fallback filename for the current rotating log. */
     private static final String CURRENT_LOG_NAME = "opendata-0.log";
 
     /**

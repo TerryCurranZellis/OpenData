@@ -17,10 +17,11 @@ import java.util.TreeSet;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 final class ConfigurationManagementComparison {
 
+    /** Application keys whose non-protected values may be shown in comparisons. */
     private static final Set<String> SAFE_APPLICATION_KEYS = Set.of(
             "application.version", "application.use-database-properties",
             "database.driver-class", "database.user", "database.pool.name",
