@@ -33,6 +33,7 @@ import org.apache.commons.csv.CSVFormat;
  */
 public final class CsvDataParser implements DataParser<Map<String, String>>, CsvParserService {
 
+    /** Default source dialect and decoding options for the framework parser. */
     private final CsvParserOptions options;
 
     /**

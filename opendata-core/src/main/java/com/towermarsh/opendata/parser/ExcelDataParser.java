@@ -43,6 +43,7 @@ import org.apache.poi.ss.util.CellReference;
  */
 public final class ExcelDataParser implements DataParser<Map<String, String>>, ExcelParserService {
 
+    /** Default workbook and formula handling options for the framework parser. */
     private final ExcelParserOptions options;
 
     /**
@@ -208,37 +209,52 @@ public final class ExcelDataParser implements DataParser<Map<String, String>>, E
      */
     private static final class PoiSheet implements ExcelSheet {
 
+        /** POI worksheet owned by the open workbook. */
         private final Sheet sheet;
+        /** Formatter used to render cell values as displayed text. */
         private final DataFormatter formatter;
+        /** Optional formula evaluator; absent when formula evaluation is disabled. */
         private final FormulaEvaluator evaluator;
 
+        /**
+         * Creates a worksheet adapter scoped to the open workbook.
+         *
+         * @param sheet underlying worksheet
+         * @param formatter formatter for displayed values
+         * @param evaluator formula evaluator, or null when disabled
+         */
         private PoiSheet(Sheet sheet, DataFormatter formatter, FormulaEvaluator evaluator) {
             this.sheet = sheet;
             this.formatter = formatter;
             this.evaluator = evaluator;
         }
 
+        /** {@inheritDoc} */
         @Override
         public String name() {
             return sheet.getSheetName();
         }
 
+        /** {@inheritDoc} */
         @Override
         public int lastRowIndex() {
             return sheet.getLastRowNum();
         }
 
+        /** {@inheritDoc} */
         @Override
         public boolean hasRow(int rowIndex) {
             return sheet.getRow(rowIndex) != null;
         }
 
+        /** {@inheritDoc} */
         @Override
         public int columnCount(int rowIndex) {
             var row = sheet.getRow(rowIndex);
             return row == null ? 0 : Math.max(0, row.getLastCellNum());
         }
 
+        /** {@inheritDoc} */
         @Override
         public String text(int rowIndex, int columnIndex) {
             var row = sheet.getRow(rowIndex);
@@ -278,6 +294,7 @@ public final class ExcelDataParser implements DataParser<Map<String, String>>, E
             return Double.isFinite(number) ? Optional.of(BigDecimal.valueOf(number)) : Optional.empty();
         }
 
+        /** {@inheritDoc} */
         @Override
         public String cellAddress(int rowIndex, int columnIndex) {
             return new CellReference(rowIndex, columnIndex).formatAsString();

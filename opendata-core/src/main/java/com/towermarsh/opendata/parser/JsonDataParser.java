@@ -33,6 +33,7 @@ import java.util.Objects;
  */
 public final class JsonDataParser implements DataParser<Map<String, String>>, JsonParserService {
 
+    /** Configured Jackson mapper shared across parsing operations. */
     private final ObjectMapper mapper = new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
 
     /**
@@ -136,27 +137,37 @@ public final class JsonDataParser implements DataParser<Map<String, String>>, Js
      */
     private static final class JacksonValue implements JsonValue {
 
+        /** Encapsulated Jackson node backing this detached JSON value. */
         private final JsonNode node;
 
+        /**
+         * Creates a framework value wrapping a Jackson node.
+         *
+         * @param node underlying JSON node
+         */
         private JacksonValue(JsonNode node) {
             this.node = node;
         }
 
+        /** {@inheritDoc} */
         @Override
         public JsonValue field(String name) {
             return new JacksonValue(node.path(name));
         }
 
+        /** {@inheritDoc} */
         @Override
         public String text(String fallback) {
             return node.asText(fallback);
         }
 
+        /** {@inheritDoc} */
         @Override
         public boolean booleanValue(boolean fallback) {
             return node.asBoolean(fallback);
         }
 
+        /** {@inheritDoc} */
         @Override
         public List<JsonValue> elements() {
             var values = new ArrayList<JsonValue>();
@@ -166,6 +177,7 @@ public final class JsonDataParser implements DataParser<Map<String, String>>, Js
             return List.copyOf(values);
         }
 
+        /** {@inheritDoc} */
         @Override
         public String json() {
             return node.toString();

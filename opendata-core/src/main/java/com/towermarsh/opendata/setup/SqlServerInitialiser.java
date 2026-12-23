@@ -119,6 +119,7 @@ public final class SqlServerInitialiser {
      */
     private static final class AdministratorDatabase implements DatabaseResourceManager {
 
+        /** First-run request containing connection settings and temporary administrator credentials. */
         private final InitialisationRequest request;
 
         /**

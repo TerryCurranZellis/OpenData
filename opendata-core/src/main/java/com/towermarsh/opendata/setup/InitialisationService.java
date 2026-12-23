@@ -38,15 +38,20 @@ import java.util.function.Consumer;
  * initial backup.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class InitialisationService {
 
+    /** Cryptographically secure random source for generating an installation AES key. */
     private static final SecureRandom KEY_RANDOM = new SecureRandom();
 
+    /** Loader and writer for installation bootstrap properties. */
     private final ApplicationBootstrapPropertiesLoader loader;
+    /** Resolver of plugin definitions for initial registration. */
     private final PluginRegistrationResolver resolver;
+    /** Scanner locating external plugin configuration files. */
     private final PluginConfigurationDirectoryScanner scanner;
+    /** Service provisioning the database and installing SQL resources. */
     private final SqlServerInitialiser sqlInitialiser;
 
     /**
