@@ -44,8 +44,10 @@ import java.util.logging.Logger;
  */
 public final class HttpRequests {
 
+    /** Class logger for shared HTTP retry diagnostics. */
     private static final Logger LOGGER = Logger.getLogger(HttpRequests.class.getName());
 
+    /** Prevents instantiation of this utility class. */
     private HttpRequests() {
     }
 
@@ -241,6 +243,11 @@ public final class HttpRequests {
         return uri.getPort() < 0 ? host : host + ":" + uri.getPort();
     }
 
+    /**
+     * Determines whether an HTTP response status permits another attempt.
+     * @param status HTTP response status code
+     * @return true for a recognised transient failure status
+     */
     private static boolean retryableStatus(int status) {
         return switch (status) {
             case 408, 429, 500, 502, 503, 504 -> true;
@@ -248,6 +255,11 @@ public final class HttpRequests {
         };
     }
 
+    /**
+     * Interprets Retry-After as seconds or an HTTP date.
+     * @param response response supplying the optional header
+     * @return non-negative delay, or empty if absent or invalid
+     */
     private static Optional<Duration> retryAfter(HttpResponse<?> response) {
         return response.headers().firstValue("Retry-After").flatMap(value -> {
             try {
@@ -265,6 +277,15 @@ public final class HttpRequests {
         });
     }
 
+    /**
+     * Logs a retry and waits for the selected delay.
+     * @param host diagnostic destination
+     * @param reason failure description
+     * @param attempt completed attempt number
+     * @param policy retry policy
+     * @param delay interval before the next attempt
+     * @throws InterruptedException if the wait is interrupted
+     */
     private static void pause(String host, String reason, int attempt, HttpRetryPolicy policy,
             Duration delay) throws InterruptedException {
         LOGGER.log(Level.WARNING,
@@ -274,6 +295,11 @@ public final class HttpRequests {
         Thread.sleep(delay);
     }
 
+    /**
+     * Classifies a failure by inspecting its cause chain without following cycles.
+     * @param exception failure to classify
+     * @return diagnostic category and associated retry eligibility
+     */
     private static Failure classify(Throwable exception) {
         var visited = Collections.newSetFromMap(new IdentityHashMap<Throwable, Boolean>());
         var result = Failure.IO;
@@ -306,18 +332,33 @@ public final class HttpRequests {
         return result;
     }
 
+    /** Network failure categories and associated retry eligibility. */
     private enum Failure {
+        /** DNS or proxy address resolution failure. */
         DNS("Unable to resolve network address (DNS or proxy resolution failure)", true),
+        /** Connection establishment timed out. */
         CONNECT_TIMEOUT("HTTP connection timed out", true),
+        /** HTTP request or socket read timed out. */
         REQUEST_TIMEOUT("HTTP request timed out", true),
+        /** Network connection failed or was interrupted. */
         CONNECTION("Network connection failed or was interrupted", true),
+        /** TLS or certificate validation failure; not retryable. */
         TLS("TLS or certificate validation failed", false),
+        /** Interrupted operation; not retryable. */
         INTERRUPTED("HTTP operation interrupted", false),
+        /** Other I/O failure; not retryable by default. */
         IO("HTTP I/O failure", false);
 
+        /** Safe diagnostic description of this failure category. */
         private final String description;
+        /** Whether this category permits another attempt under the retry policy. */
         private final boolean retryable;
 
+        /**
+         * Creates a failure category with its diagnostic and retry policy.
+         * @param description diagnostic description
+         * @param retryable whether another attempt is permitted
+         */
         Failure(String description, boolean retryable) {
             this.description = description;
             this.retryable = retryable;
