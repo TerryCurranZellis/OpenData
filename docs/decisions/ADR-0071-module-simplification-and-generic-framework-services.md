@@ -2,7 +2,7 @@
 
 | Attribute | Value |
 |---|---|
-| Status | Accepted; implementation and architecture follow-up delivered; final documentation and acceptance open |
+| Status | Completed (owner accepted 23 December 2026); shared release acceptance tracked under ADR-0075 |
 | Date | 2026-12-19 |
 | Project | OpenData |
 | Baseline | 4.5.0 |
@@ -141,15 +141,25 @@ discovery engines. Provider interpretation and persistence policy remain local.
 P7-C11 consolidates remaining identified text and uniqueness checks while
 preserving distinct configuration and secret policies.
 
-Phase 7.11 remains open. All 55 production package descriptors were inspected;
+At the original 20 December review, Phase 7.11 remained open. All 55 production package descriptors were inspected;
 selected incomplete Javadoc and obsolete guidance were corrected. Complete
 repository-wide member Javadoc coverage, tag/link correctness, regenerated
 Javadoc, diagrams and manuals, local strict Maven build and the owner's
-post-merge end-to-end SQL Server test are not yet verified. Do not mark the
-ADR complete or merge solely on the basis of this source review. See
+post-merge end-to-end SQL Server test are not yet verified. That source review alone did not authorise closure or merge. See
 [closure evidence and outstanding gates](../development/phase-7-p7-c11-validation-and-closure.md).
 ADR-0072 is a separate future proposal brought into this branch without
 implementing any new formats.
+
+## Final decision and handover — 23 December 2026
+
+The owner accepted the architecture follow-up R71-01–04 and authorised
+finalisation of ADR-0071. The architectural implementation is completed and
+accepted. The combined repository-wide documentation, strict build and
+packaged/live SQL Server release acceptance gates are carried forward into
+ADR-0075 P11, without claiming that those checks have already been executed.
+This handover does not authorise merging or tagging the 4.6.0 release, or
+commencing ADR-0072 before the remaining shared acceptance gates pass.
+See [closure evidence](../development/phase-7-p7-c11-validation-and-closure.md).
 
 ## 6. Acceptance criteria
 
