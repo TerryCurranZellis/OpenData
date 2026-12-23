@@ -4,7 +4,7 @@
 @argfile
 --no-fonts
 -classpath
-'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/target/opendata-api-4.5.0.jar;C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-core/target/opendata-core-4.5.0.jar;C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/target/opendata-plugins-4.5.0.jar;C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-launcher/target/opendata-launcher-4.5.0.jar;C:/Users/terry/.m2/repository/org/apache/pdfbox/pdfbox/3.0.8/pdfbox-3.0.8.jar;C:/Users/terry/.m2/repository/org/apache/pdfbox/pdfbox-io/3.0.8/pdfbox-io-3.0.8.jar;C:/Users/terry/.m2/repository/org/apache/pdfbox/fontbox/3.0.8/fontbox-3.0.8.jar;C:/Users/terry/.m2/repository/commons-logging/commons-logging/1.4.0/commons-logging-1.4.0.jar;C:/Users/terry/.m2/repository/org/apache/commons/commons-pool2/2.13.1/commons-pool2-2.13.1.jar;C:/Users/terry/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.23.0/jackson-core-2.23.0.jar;C:/Users/terry/.m2/repository/org/apache/poi/poi/6.0.0/poi-6.0.0.jar;C:/Users/terry/.m2/repository/commons-codec/commons-codec/1.23.0/commons-codec-1.23.0.jar;C:/Users/terry/.m2/repository/org/apache/commons/commons-collections4/4.6.0/commons-collections4-4.6.0.jar;C:/Users/terry/.m2/repository/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar;C:/Users/terry/.m2/repository/commons-io/commons-io/2.22.0/commons-io-2.22.0.jar;C:/Users/terry/.m2/repository/com/zaxxer/SparseBitSet/1.3/SparseBitSet-1.3.jar;C:/Users/terry/.m2/repository/org/apache/logging/log4j/log4j-api/2.26.1/log4j-api-2.26.1.jar;C:/Users/terry/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.23.0/jackson-databind-2.23.0.jar;C:/Users/terry/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.23/jackson-annotations-2.23.jar;C:/Users/terry/.m2/repository/org/apache/poi/poi-ooxml/6.0.0/poi-ooxml-6.0.0.jar;C:/Users/terry/.m2/repository/org/apache/poi/poi-ooxml-lite/6.0.0/poi-ooxml-lite-6.0.0.jar;C:/Users/terry/.m2/repository/org/apache/xmlbeans/xmlbeans/5.4.1/xmlbeans-5.4.1.jar;C:/Users/terry/.m2/repository/org/apache/commons/commons-compress/1.28.0/commons-compress-1.28.0.jar;C:/Users/terry/.m2/repository/org/apache/commons/commons-lang3/3.18.0/commons-lang3-3.18.0.jar;C:/Users/terry/.m2/repository/com/github/virtuald/curvesapi/1.08/curvesapi-1.08.jar;C:/Users/terry/.m2/repository/org/openjfx/javafx-controls/27.0.1.1/javafx-controls-27.0.1.1.jar;C:/Users/terry/.m2/repository/org/openjfx/javafx-controls/27.0.1.1/javafx-controls-27.0.1.1-win.jar;C:/Users/terry/.m2/repository/org/openjfx/javafx-graphics/27.0.1.1/javafx-graphics-27.0.1.1.jar;C:/Users/terry/.m2/repository/org/openjfx/javafx-graphics/27.0.1.1/javafx-graphics-27.0.1.1-win.jar;C:/Users/terry/.m2/repository/org/openjfx/javafx-base/27.0.1.1/javafx-base-27.0.1.1.jar;C:/Users/terry/.m2/repository/org/openjfx/javafx-base/27.0.1.1/javafx-base-27.0.1.1-win.jar;C:/Users/terry/.m2/repository/org/openjfx/javafx-fxml/27.0.1.1/javafx-fxml-27.0.1.1.jar;C:/Users/terry/.m2/repository/org/openjfx/javafx-fxml/27.0.1.1/javafx-fxml-27.0.1.1-win.jar;C:/Users/terry/.m2/repository/org/apache/commons/commons-csv/1.14.1/commons-csv-1.14.1.jar;C:/Users/terry/.m2/repository/commons-cli/commons-cli/1.11.0/commons-cli-1.11.0.jar;C:/Users/terry/.m2/repository/org/apache/commons/commons-dbcp2/2.14.0/commons-dbcp2-2.14.0.jar;C:/Users/terry/.m2/repository/jakarta/transaction/jakarta.transaction-api/1.3.3/jakarta.transaction-api-1.3.3.jar;C:/Users/terry/.m2/repository/org/jsoup/jsoup/1.24.1/jsoup-1.24.1.jar;C:/Users/terry/.m2/repository/org/apache/logging/log4j/log4j-to-jul/2.26.1/log4j-to-jul-2.26.1.jar;C:/Users/terry/.m2/repository/com/microsoft/sqlserver/mssql-jdbc/14.1.0.jre11-preview/mssql-jdbc-14.1.0.jre11-preview.jar;C:/Users/terry/.m2/repository/com/github/spotbugs/spotbugs-annotations/4.10.5/spotbugs-annotations-4.10.5.jar;C:/Users/terry/.m2/repository/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar'
+'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/target/opendata-api-4.6.0.jar;C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-core/target/opendata-core-4.6.0.jar;C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/target/opendata-plugins-4.6.0.jar;C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-launcher/target/opendata-launcher-4.6.0.jar;C:/Users/terry/.m2/repository/org/apache/pdfbox/pdfbox/3.0.8/pdfbox-3.0.8.jar;C:/Users/terry/.m2/repository/org/apache/pdfbox/pdfbox-io/3.0.8/pdfbox-io-3.0.8.jar;C:/Users/terry/.m2/repository/org/apache/pdfbox/fontbox/3.0.8/fontbox-3.0.8.jar;C:/Users/terry/.m2/repository/commons-logging/commons-logging/1.4.0/commons-logging-1.4.0.jar;C:/Users/terry/.m2/repository/org/apache/commons/commons-pool2/2.13.1/commons-pool2-2.13.1.jar;C:/Users/terry/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.23.0/jackson-core-2.23.0.jar;C:/Users/terry/.m2/repository/org/apache/poi/poi/6.0.0/poi-6.0.0.jar;C:/Users/terry/.m2/repository/commons-codec/commons-codec/1.23.0/commons-codec-1.23.0.jar;C:/Users/terry/.m2/repository/org/apache/commons/commons-collections4/4.6.0/commons-collections4-4.6.0.jar;C:/Users/terry/.m2/repository/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar;C:/Users/terry/.m2/repository/commons-io/commons-io/2.22.0/commons-io-2.22.0.jar;C:/Users/terry/.m2/repository/com/zaxxer/SparseBitSet/1.3/SparseBitSet-1.3.jar;C:/Users/terry/.m2/repository/org/apache/logging/log4j/log4j-api/2.26.1/log4j-api-2.26.1.jar;C:/Users/terry/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.23.0/jackson-databind-2.23.0.jar;C:/Users/terry/.m2/repository/org/apache/poi/poi-ooxml/6.0.0/poi-ooxml-6.0.0.jar;C:/Users/terry/.m2/repository/org/apache/poi/poi-ooxml-lite/6.0.0/poi-ooxml-lite-6.0.0.jar;C:/Users/terry/.m2/repository/org/apache/xmlbeans/xmlbeans/5.4.1/xmlbeans-5.4.1.jar;C:/Users/terry/.m2/repository/org/apache/commons/commons-compress/1.28.0/commons-compress-1.28.0.jar;C:/Users/terry/.m2/repository/org/apache/commons/commons-lang3/3.18.0/commons-lang3-3.18.0.jar;C:/Users/terry/.m2/repository/com/github/virtuald/curvesapi/1.08/curvesapi-1.08.jar;C:/Users/terry/.m2/repository/org/openjfx/javafx-controls/27.0.1.1/javafx-controls-27.0.1.1.jar;C:/Users/terry/.m2/repository/org/openjfx/javafx-controls/27.0.1.1/javafx-controls-27.0.1.1-win.jar;C:/Users/terry/.m2/repository/org/openjfx/javafx-graphics/27.0.1.1/javafx-graphics-27.0.1.1.jar;C:/Users/terry/.m2/repository/org/openjfx/javafx-graphics/27.0.1.1/javafx-graphics-27.0.1.1-win.jar;C:/Users/terry/.m2/repository/org/openjfx/javafx-base/27.0.1.1/javafx-base-27.0.1.1.jar;C:/Users/terry/.m2/repository/org/openjfx/javafx-base/27.0.1.1/javafx-base-27.0.1.1-win.jar;C:/Users/terry/.m2/repository/org/openjfx/javafx-fxml/27.0.1.1/javafx-fxml-27.0.1.1.jar;C:/Users/terry/.m2/repository/org/openjfx/javafx-fxml/27.0.1.1/javafx-fxml-27.0.1.1-win.jar;C:/Users/terry/.m2/repository/org/apache/commons/commons-csv/1.14.1/commons-csv-1.14.1.jar;C:/Users/terry/.m2/repository/commons-cli/commons-cli/1.11.0/commons-cli-1.11.0.jar;C:/Users/terry/.m2/repository/org/apache/commons/commons-dbcp2/2.14.0/commons-dbcp2-2.14.0.jar;C:/Users/terry/.m2/repository/jakarta/transaction/jakarta.transaction-api/1.3.3/jakarta.transaction-api-1.3.3.jar;C:/Users/terry/.m2/repository/org/jsoup/jsoup/1.24.1/jsoup-1.24.1.jar;C:/Users/terry/.m2/repository/org/apache/logging/log4j/log4j-to-jul/2.26.1/log4j-to-jul-2.26.1.jar;C:/Users/terry/.m2/repository/com/microsoft/sqlserver/mssql-jdbc/14.1.0.jre11-preview/mssql-jdbc-14.1.0.jre11-preview.jar;C:/Users/terry/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.23/jackson-annotations-2.23.jar;C:/Users/terry/.m2/repository/com/github/spotbugs/spotbugs-annotations/4.10.5/spotbugs-annotations-4.10.5.jar;C:/Users/terry/.m2/repository/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar'
 -encoding
 'UTF-8'
 -private
@@ -21,11 +21,11 @@
 'UTF-8'
 -Xdoclint:none
 -doctitle
-'OpenData 4.5.0 API'
+'OpenData 4.6.0 API'
 -use
 -version
 -windowtitle
-'OpenData 4.5.0 API'
+'OpenData 4.6.0 API'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/config/model/AuthenticationType.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/config/model/CredentialLocation.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/config/model/CredentialReference.java'
@@ -63,6 +63,7 @@
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/database/SqlResourcePluginRegistrar.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/database/SqlScriptExecutor.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/database/UnavailableDatabaseResourceManager.java'
+'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/domain/energy/GbpAmount.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/domain/energy/package-info.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/domain/energy/PaymentMethod.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/domain/energy/TariffType.java'
@@ -76,17 +77,27 @@
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/exception/package-info.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/exception/PluginException.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/ApplicationIdentity.java'
+'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/ByteOrderMark.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/CollectionCopies.java'
+'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/CurrencyConstants.java'
+'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/CurrencyFormatter.java'
+'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/CurrencyResolution.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/DataValues.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/DateTimeParsers.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/DiscoveryTextNormalizer.java'
+'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/DurationConstants.java'
+'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/DurationFormat.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/DurationFormatter.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/ExceptionMessages.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/FileOperations.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/HttpRequests.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/HttpRetryPolicy.java'
+'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/MonetaryPrecision.java'
+'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/NumberFormatter.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/package-info.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/SqlNames.java'
+'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/TextEncoding.java'
+'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/foundation/UnicodeText.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/parsing/CsvParserOptions.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/parsing/CsvParserService.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-api/src/main/java/com/towermarsh/opendata/parsing/DataRow.java'
@@ -264,6 +275,7 @@
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-core/src/main/java/com/towermarsh/opendata/parser/JsonDataParser.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-core/src/main/java/com/towermarsh/opendata/parser/package-info.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-core/src/main/java/com/towermarsh/opendata/parser/PdfBoxTextExtractor.java'
+'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-core/src/main/java/com/towermarsh/opendata/parser/UnicodeJsonParser.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-core/src/main/java/com/towermarsh/opendata/setup/InitialisationRequest.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-core/src/main/java/com/towermarsh/opendata/setup/InitialisationService.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-core/src/main/java/com/towermarsh/opendata/setup/package-info.java'
@@ -271,6 +283,7 @@
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/electric/NesoCkanClient.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/electric/NesoCsv.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/electric/NesoExtraction.java'
+'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/electric/NesoMeasures.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/electric/NesoResource.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/electric/NesoResourceDownloader.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/electric/NesoResourceReader.java'
@@ -343,6 +356,7 @@
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/octopusadjustment/transform/OctopusAdjustmentParseResult.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/octopusadjustment/transform/OctopusAdjustmentTransform.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/octopusadjustment/transform/package-info.java'
+'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/ofgem/extract/OfgemDisplayDifference.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/ofgem/extract/OfgemOutputColumn.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/ofgem/extract/OfgemPriceCapWorkbookExtractor.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/ofgem/extract/OfgemWorkbookDownloader.java'
@@ -373,6 +387,7 @@
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/openmeteo/OpenMeteoConfiguration.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/openmeteo/OpenMeteoFinalise.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/openmeteo/OpenMeteoInitialise.java'
+'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/openmeteo/OpenMeteoNumbers.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/openmeteo/OpenMeteoPlugin.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/openmeteo/package-info.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/openmeteo/RegisterPlugin.java'
@@ -384,10 +399,10 @@
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-plugins/src/main/java/com/towermarsh/opendata/plugin/openmeteo/transform/package-info.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-launcher/src/main/java/com/towermarsh/opendata/launcher/OpenDataLauncher.java'
 'C:/Users/terry/Documents/NetBeansProjects/opendata/opendata-launcher/src/main/java/com/towermarsh/opendata/launcher/package-info.java'
-C:\Users\terry\Documents\NetBeansProjects\opendata\opendata-api\target\opendata-api-4.5.0.jar = 1797802577598
-C:\Users\terry\Documents\NetBeansProjects\opendata\opendata-core\target\opendata-core-4.5.0.jar = 1797802586385
-C:\Users\terry\Documents\NetBeansProjects\opendata\opendata-plugins\target\opendata-plugins-4.5.0.jar = 1797802589462
-C:\Users\terry\Documents\NetBeansProjects\opendata\opendata-launcher\target\opendata-launcher-4.5.0.jar = 1797802589861
+C:\Users\terry\Documents\NetBeansProjects\opendata\opendata-api\target\opendata-api-4.6.0.jar = 1798036921058
+C:\Users\terry\Documents\NetBeansProjects\opendata\opendata-core\target\opendata-core-4.6.0.jar = 1798036929925
+C:\Users\terry\Documents\NetBeansProjects\opendata\opendata-plugins\target\opendata-plugins-4.6.0.jar = 1798036933022
+C:\Users\terry\Documents\NetBeansProjects\opendata\opendata-launcher\target\opendata-launcher-4.6.0.jar = 1798036933300
 C:\Users\terry\.m2\repository\org\apache\pdfbox\pdfbox\3.0.8\pdfbox-3.0.8.jar = 1786052057391
 C:\Users\terry\.m2\repository\org\apache\pdfbox\pdfbox-io\3.0.8\pdfbox-io-3.0.8.jar = 1786052057439
 C:\Users\terry\.m2\repository\org\apache\pdfbox\fontbox\3.0.8\fontbox-3.0.8.jar = 1786052057618
@@ -402,7 +417,6 @@ C:\Users\terry\.m2\repository\commons-io\commons-io\2.22.0\commons-io-2.22.0.jar
 C:\Users\terry\.m2\repository\com\zaxxer\SparseBitSet\1.3\SparseBitSet-1.3.jar = 1729796427273
 C:\Users\terry\.m2\repository\org\apache\logging\log4j\log4j-api\2.26.1\log4j-api-2.26.1.jar = 1786052122790
 C:\Users\terry\.m2\repository\com\fasterxml\jackson\core\jackson-databind\2.23.0\jackson-databind-2.23.0.jar = 1796239485829
-C:\Users\terry\.m2\repository\com\fasterxml\jackson\core\jackson-annotations\2.23\jackson-annotations-2.23.jar = 1796239485394
 C:\Users\terry\.m2\repository\org\apache\poi\poi-ooxml\6.0.0\poi-ooxml-6.0.0.jar = 1796239485753
 C:\Users\terry\.m2\repository\org\apache\poi\poi-ooxml-lite\6.0.0\poi-ooxml-lite-6.0.0.jar = 1796239486447
 C:\Users\terry\.m2\repository\org\apache\xmlbeans\xmlbeans\5.4.1\xmlbeans-5.4.1.jar = 1796239485837
@@ -424,21 +438,22 @@ C:\Users\terry\.m2\repository\jakarta\transaction\jakarta.transaction-api\1.3.3\
 C:\Users\terry\.m2\repository\org\jsoup\jsoup\1.24.1\jsoup-1.24.1.jar = 1796239459286
 C:\Users\terry\.m2\repository\org\apache\logging\log4j\log4j-to-jul\2.26.1\log4j-to-jul-2.26.1.jar = 1784990396988
 C:\Users\terry\.m2\repository\com\microsoft\sqlserver\mssql-jdbc\14.1.0.jre11-preview\mssql-jdbc-14.1.0.jre11-preview.jar = 1793837809672
+C:\Users\terry\.m2\repository\com\fasterxml\jackson\core\jackson-annotations\2.23\jackson-annotations-2.23.jar = 1796239485394
 C:\Users\terry\.m2\repository\com\github\spotbugs\spotbugs-annotations\4.10.5\spotbugs-annotations-4.10.5.jar = 1793837809710
 C:\Users\terry\.m2\repository\com\google\code\findbugs\jsr305\3.0.2\jsr305-3.0.2.jar = 1785363573991
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\allclasses-index.html = 1797802610681
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\allpackages-index.html = 1797802610684
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\constant-values.html = 1797802607678
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\element-list = 1797802606947
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\help-doc.html = 1797802610905
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\index-all.html = 1797802610895
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\index.html = 1797802610525
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\member-search-index.js = 1797802610697
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\module-search-index.js = 1797802610686
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\overview-summary.html = 1797802610901
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\overview-tree.html = 1797802610521
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\package-search-index.js = 1797802610687
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\search.html = 1797802610898
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\serialized-form.html = 1797802607708
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\tag-search-index.js = 1797802610699
-C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\type-search-index.js = 1797802610689
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\allclasses-index.html = 1798036949863
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\allpackages-index.html = 1798036949870
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\constant-values.html = 1798036947785
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\element-list = 1798036947047
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\help-doc.html = 1798036952087
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\index-all.html = 1798036952071
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\index.html = 1798036949633
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\member-search-index.js = 1798036951356
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\module-search-index.js = 1798036950118
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\overview-summary.html = 1798036952081
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\overview-tree.html = 1798036949623
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\package-search-index.js = 1798036950606
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\search.html = 1798036952077
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\serialized-form.html = 1798036947828
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\tag-search-index.js = 1798036951704
+C:\Users\terry\Documents\NetBeansProjects\opendata\target\reports\apidocs\type-search-index.js = 1798036951066
