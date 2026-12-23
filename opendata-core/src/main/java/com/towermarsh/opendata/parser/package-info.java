@@ -25,7 +25,7 @@
  *
  * <h2>Interfaces</h2>
  * <ul>
- * <li>{@link DataParser} &mdash; Defines a common interface for data parsers.</li>
+ * <li>{@link DataParser} &mdash; Core compatibility adapter for generic map-based ingestion; provider-facing typed contracts reside in API.</li>
  * </ul>
  *
  * <h2>Enums</h2>
