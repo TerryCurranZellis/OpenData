@@ -589,3 +589,37 @@ post-correction source-audit confirmation to be included in P11-D06/D07
 release verification. No need to repeat the missing-comment correction
 batches unless further findings are reported. Proceed with P11-D03
 architecture and PlantUML reconciliation. No merge or release tag.
+
+
+### P11-D03 architecture and diagram reconciliation; P11-D04 progress
+
+The current four-module Maven/JPMS boundary and foundation, provider, runtime
+and SQL architecture were reconciled in 2733e13, 6f0b9b7 and 14766a3.
+Canonical PlantUML sources were updated in a06f087 and 4a09f7a.
+The reviewed Ofgem implementation retains the published displayed amount as
+authoritative and uses the native numeric cell value for diagnostics; the
+architecture text explicitly preserves this accepted policy. The database
+collation remains Latin1_General_CI_AS. Historical designs are labelled as
+such rather than silently presented as current code.
+
+D04 started in 9d6b93c and continued in 7d8c24e6: current documentation and
+coding standards, local build and release guidance, plugin authoring and
+format-specific guides, dependency management, shared foundation reference
+and the Developer Guide manifest now reflect ADR-0075. CI now runs the
+source audit and one strict aggregate Javadoc, rather than individual
+module reports, and checks the Launcher and new foundation pages too.
+This is a workflow source change; no successful execution of the changed
+workflow is claimed. The updated Developer Guide manifest parses as JSON
+and all explicitly listed source paths exist in the candidate tree.
+
+The comparison from bd33650 through 4a09f7a confirms 68 distinct changed
+files (27 architecture files, 20 canonical PUML sources and 21 other
+documentation/workflow files), across seven commits. Only the build workflow
+is outside docs; no Java, POM, SQL or dependency changes in these batches.
+D03 source reconciliation is delivered; SVG regeneration, syntax/render
+and visual/link validation remain pending in D06 because PlantUML and the
+Windows PowerShell documentation toolchain are unavailable here. D04
+remaining guide/reference/release reconciliation is open; D05 technical
+user guide review, D06 document generation, D07 strict reactor and package
+verification and D08 approved merge/live acceptance remain open.
+No merge or release tag performed.
