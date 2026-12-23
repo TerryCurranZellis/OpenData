@@ -197,4 +197,24 @@ class LoggingManagerScopedHandlerTest {
         assertTrue(message.contains("FormatterProbe - Plugin electric-demand: records=298,032; it's a warning"));
         assertTrue(message.contains("java.lang.IllegalStateException: formatter probe failure"));
     }
+
+    /**
+     * Confirms that the rotating file handler and its output use UTF-8.
+     *
+     * @throws Exception if logging or file reading fails
+     */
+    @Test
+    void writesUnicodeLogsAsUtf8() throws Exception {
+        LoggingManager.configure(new LoggingConfiguration(temporaryDirectory, 1024 * 1024, 3, false), false);
+        var text = "Llŷn café 中文 \uD83D\uDE80 £€";
+        LoggingManager.getLogger().log(Level.INFO, text);
+        LoggingManager.flush();
+        var handler = Arrays.stream(Logger.getLogger("").getHandlers())
+                .filter(java.util.logging.FileHandler.class::isInstance).findFirst().orElseThrow();
+        assertEquals("UTF-8", handler.getEncoding());
+        try (var files = Files.list(temporaryDirectory)) {
+            var log = files.filter(path -> path.getFileName().toString().endsWith(".log")).findFirst().orElseThrow();
+            assertTrue(Files.readString(log, java.nio.charset.StandardCharsets.UTF_8).contains(text));
+        }
+    }
 }

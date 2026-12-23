@@ -230,4 +230,35 @@ class TextEncodingTest {
     private static byte[] bytes(String hex) {
         return HexFormat.of().parseHex(hex);
     }
+
+    /**
+     * Fixed UTF-8 document policy accepts a single optional signature only.
+     *
+     * @throws IOException if valid input cannot be read
+     */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void validatesFixedUtf8Documents() throws IOException {
+        for (var hex : List.of("61efbbbf62", "efbbbf61efbbbf62")) {
+            var input = bytes(hex);
+            assertEquals("a\uFEFFb", TextEncoding.decodeUtf8(input));
+            try (var reader = TextEncoding.utf8Reader(new ByteArrayInputStream(input))) {
+                var result = new StringWriter();
+                reader.transferTo(result);
+                assertEquals("a\uFEFFb", result.toString());
+            }
+            assertArrayEquals(bytes(hex), input);
+        }
+        assertEquals("", TextEncoding.decodeUtf8(bytes("efbbbf")));
+        assertEquals("", TextEncoding.decodeUtf8(bytes("")));
+        assertEquals("\uFEFFa", TextEncoding.decodeUtf8(bytes("efbbbfefbbbf61")));
+        for (var hex : List.of("fffe6100", "feff0061", "fffe0000", "0000feff", "e282", "efbbbfff")) {
+            assertThrows(IOException.class, () -> TextEncoding.decodeUtf8(bytes(hex)));
+            assertThrows(IOException.class, () -> {
+                try (var reader = TextEncoding.utf8Reader(new ByteArrayInputStream(bytes(hex)))) {
+                    reader.transferTo(new StringWriter());
+                }
+            });
+        }
+    }
 }

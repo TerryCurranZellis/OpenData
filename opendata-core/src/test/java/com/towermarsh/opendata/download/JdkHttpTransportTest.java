@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import com.sun.net.httpserver.HttpServer;
 import com.towermarsh.opendata.foundation.HttpRetryPolicy;
+import com.towermarsh.opendata.foundation.HttpRequests;
 import com.towermarsh.opendata.transport.HttpTransport;
 import com.towermarsh.opendata.transport.HttpTransportOptions;
 import java.io.IOException;
@@ -31,7 +32,7 @@ import org.junit.jupiter.api.io.TempDir;
  * Local HTTP fixtures for the shared transport.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 class JdkHttpTransportTest {
 
@@ -170,5 +171,56 @@ class JdkHttpTransportTest {
         try (var files = Files.list(parent)) {
             assertFalse(files.anyMatch(path -> path.getFileName().toString().endsWith(".part")));
         }
+    }
+
+    /**
+     * Validates the network JSON charset policy with actual loopback responses.
+     *
+     * @throws Exception if the HTTP fixture or transport fails
+     */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void decodesJsonBytesStrictlyAfterTransport() throws Exception {
+        var attempts = new AtomicInteger();
+        var cases = java.util.List.of(
+                "application/json",
+                "application/json; charset=\"UTF-8\"",
+                "application/json; note=\"a;charset=latin1\"; charset=utf8",
+                "application/json; charset=windows-1252",
+                "application/json; charset=unknown-charset",
+                "application/json; charset=UTF-8; charset=UTF-16",
+                "application/json; charset=\"\"");
+        for (var index = 0; index < cases.size(); index++) {
+            var header = cases.get(index);
+            var path = "/json-" + index;
+            server.createContext(path, exchange -> {
+                try (exchange) {
+                    attempts.incrementAndGet();
+                    exchange.getResponseHeaders().set("Content-Type", header);
+                    var body = "\uFEFF{\"name\":\"Llŷn 中文 £€\"}".getBytes(StandardCharsets.UTF_8);
+                    exchange.sendResponseHeaders(200, body.length);
+                    exchange.getResponseBody().write(body);
+                }
+            });
+            var response = transport.getBytes(request(path), standard());
+            if (index < 3) {
+                assertEquals("{\"name\":\"Llŷn 中文 £€\"}", HttpRequests.decodeJsonUtf8(response));
+            }
+            else {
+                assertThrows(IOException.class, () -> HttpRequests.decodeJsonUtf8(response));
+            }
+        }
+        server.createContext("/malformed-json", exchange -> {
+            try (exchange) {
+                attempts.incrementAndGet();
+                exchange.getResponseHeaders().set("Content-Type", "application/json");
+                var body = java.util.HexFormat.of().parseHex("efbbbfff");
+                exchange.sendResponseHeaders(200, body.length);
+                exchange.getResponseBody().write(body);
+            }
+        });
+        var invalid = transport.getBytes(request("/malformed-json"), standard());
+        assertThrows(IOException.class, () -> HttpRequests.decodeJsonUtf8(invalid));
+        assertEquals(cases.size() + 1, attempts.get());
     }
 }

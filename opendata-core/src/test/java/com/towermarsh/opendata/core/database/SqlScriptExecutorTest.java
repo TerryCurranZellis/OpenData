@@ -35,7 +35,7 @@ import static org.mockito.Mockito.when;
  * Verifies shared SQL script loading and JDBC execution.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 class SqlScriptExecutorTest {
 
@@ -218,5 +218,24 @@ class SqlScriptExecutorTest {
                 return source;
             }
         };
+    }
+
+    /**
+     * SQL resources accept an optional UTF-8 signature and reject malformed
+     * bytes or a conflicting signature before borrowing any connection.
+     *
+     * @throws Exception if test resource loading or mocking fails
+     */
+    @Test
+    void validatesUtf8ResourcesBeforeExecution() throws Exception {
+        var valid = new ByteArrayInputStream("\uFEFFSELECT N'Llŷn 中文';".getBytes(StandardCharsets.UTF_8));
+        assertEquals("SELECT N'Llŷn 中文';", SqlScriptExecutor.readResource(loader(valid), "unicode.sql"));
+        var database = mock(DatabaseResourceManager.class);
+        for (var hex : java.util.List.of("efbbbfff", "fffe6100", "e282")) {
+            var invalid = new ByteArrayInputStream(java.util.HexFormat.of().parseHex(hex));
+            assertThrows(DatabaseAccessException.class,
+                    () -> SqlScriptExecutor.executeResource(database, loader(invalid), "invalid.sql"));
+        }
+        verify(database, never()).getConnection();
     }
 }
