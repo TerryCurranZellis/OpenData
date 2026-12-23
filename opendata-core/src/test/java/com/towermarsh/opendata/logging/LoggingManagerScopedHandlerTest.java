@@ -6,6 +6,8 @@
 package com.towermarsh.opendata.core.logging;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.towermarsh.opendata.config.LoggingConfiguration;
@@ -215,6 +217,72 @@ class LoggingManagerScopedHandlerTest {
         try (var files = Files.list(temporaryDirectory)) {
             var log = files.filter(path -> path.getFileName().toString().endsWith(".log")).findFirst().orElseThrow();
             assertTrue(Files.readString(log, java.nio.charset.StandardCharsets.UTF_8).contains(text));
+        }
+    }
+
+    /**
+     * Verifies that toggling affects the application and root handlers, and
+     * runtime reconfiguration preserves the selected session level.
+     *
+     * @throws Exception if logging configuration or file access fails
+     */
+    @Test
+    void retainsSessionVerbosityAcrossRuntimeReconfiguration() throws Exception {
+        var configuration = new LoggingConfiguration(temporaryDirectory, 1024 * 1024, 3, true);
+        LoggingManager.initialise(temporaryDirectory);
+        assertFalse(LoggingManager.isVerbose());
+        var root = Logger.getLogger("");
+        var original = root.getHandlers();
+        var child = Logger.getLogger("com.towermarsh.opendata.test.verbose");
+        try {
+            LoggingManager.setVerbose(true);
+            assertTrue(LoggingManager.isVerbose());
+            assertTrue(child.isLoggable(Level.FINE));
+            assertEquals(Level.FINE, root.getLevel());
+            for (var index = 0; index < original.length; index++) {
+                assertSame(original[index], root.getHandlers()[index]);
+                assertEquals(Level.FINE, original[index].getLevel());
+            }
+            LoggingManager.configure(configuration);
+            assertTrue(LoggingManager.isVerbose());
+            assertTrue(Arrays.stream(root.getHandlers()).allMatch(handler -> Level.FINE.equals(handler.getLevel())));
+            child.log(Level.FINE, "verbose-probe-enabled");
+            LoggingManager.setVerbose(false);
+            assertFalse(LoggingManager.isVerbose());
+            assertFalse(child.isLoggable(Level.FINE));
+            assertEquals(Level.INFO, root.getLevel());
+            child.log(Level.FINE, "verbose-probe-disabled");
+            LoggingManager.configure(configuration);
+            assertFalse(LoggingManager.isVerbose());
+            assertTrue(Arrays.stream(root.getHandlers()).allMatch(handler -> Level.INFO.equals(handler.getLevel())));
+            LoggingManager.flush();
+            try (var files = Files.list(temporaryDirectory)) {
+                var log = files.filter(path -> path.getFileName().toString().endsWith(".log"))
+                        .findFirst().orElseThrow();
+                var text = Files.readString(log);
+                assertTrue(text.contains("verbose-probe-enabled"));
+                assertFalse(text.contains("verbose-probe-disabled"));
+            }
+        } finally {
+            LoggingManager.setVerbose(false);
+        }
+    }
+
+    /**
+     * Verifies that explicit verbose startup is also preserved by GUI runs.
+     *
+     * @throws Exception if logging cannot be configured
+     */
+    @Test
+    void retainsExplicitVerboseStartup() throws Exception {
+        var configuration = new LoggingConfiguration(temporaryDirectory, 1024 * 1024, 3, true);
+        try {
+            LoggingManager.configure(configuration, true);
+            assertTrue(LoggingManager.isVerbose());
+            LoggingManager.configure(configuration);
+            assertTrue(LoggingManager.isVerbose());
+        } finally {
+            LoggingManager.setVerbose(false);
         }
     }
 }
