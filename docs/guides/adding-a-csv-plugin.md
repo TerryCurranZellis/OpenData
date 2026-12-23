@@ -1,8 +1,8 @@
 # Adding a CSV Plugin
 
 **Document ID:** GUIDE-CSV-001  
-**Version:** 4.5.1  
-**Status:** Current 4.5.1 architecture
+**Version:** 4.6.0  
+**Status:** Current 4.6.0 architecture
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24
 
@@ -22,7 +22,10 @@ provider integration contract. Defaults are:
 - empty physical lines ignored.
 
 Use `CsvParserOptions` for a different character set, delimiter, trimming or
-empty-line behaviour.
+empty-line behaviour. The optional fifth constructor argument controls
+spaces around unquoted fields. The configured charset is explicit; a
+conflicting BOM or malformed byte sequence fails rather than silently
+replacing characters. Preserve provider-specific whitespace policy.
 
 ```java
 var options = new CsvParserOptions(
@@ -50,6 +53,7 @@ numbers in provider records when they are needed for audit or error reporting.
 
 Cover quoted delimiters, embedded line breaks, escaped quotes, duplicate or
 blank headings, missing required headings, empty datasets, malformed records,
-the configured character set and large-file behaviour.
+the configured character set, compatible/conflicting BOMs, malformed byte
+sequences, exact numeric parsing and large-file behaviour.
 
 Do not use `String.split` as a substitute for a CSV parser.

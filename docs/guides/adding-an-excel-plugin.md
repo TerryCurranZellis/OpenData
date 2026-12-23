@@ -1,8 +1,8 @@
 # Adding an Excel Plugin
 
 **Document ID:** GUIDE-EXCEL-001  
-**Version:** 4.5.1  
-**Status:** Current 4.5.1 architecture
+**Version:** 4.6.0  
+**Status:** Current 4.6.0 architecture
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24
 
@@ -31,7 +31,10 @@ var rows = context.excelParser().read(file, options, row ->
 A non-blank sheet name takes precedence over sheet index. With formula evaluation
 disabled, cached values are used when available. Cell values are
 formatted as display text using the UK locale. Blank headings become
-`COLUMN_<n>` and duplicate headings gain a numeric suffix.
+`COLUMN_<n>` and duplicate headings gain a numeric suffix. Formatted text is
+not universally an exact numeric source; decide and document the provider's
+authoritative representation. The existing Ofgem contract retains published
+displayed amounts and diagnoses differences from the numeric cell value.
 
 ## When to write a provider extractor
 
@@ -48,6 +51,9 @@ var heading = context.excelParser().readSheet(file, "Data", 0, true,
 ```
 
 The callback must return detached data; the sheet view is invalid after return.
+`ExcelSheet.numericValue(row, column)` exposes an optional unformatted decimal
+representation for diagnostics. It does not coerce text or guarantee precision
+beyond Excel's numeric storage. Native Excel files are not decoded as text.
 
 ## Tests
 

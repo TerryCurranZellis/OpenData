@@ -1,7 +1,7 @@
 # Dependency Management
 
 **Document ID:** DEV-DEPENDENCY-001  
-**Version:** 4.5.1  
+**Version:** 4.6.0  
 **Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
 **Java compiler target:** 24  
@@ -19,8 +19,8 @@ notices when the dependency set changes.
 
 ## Module dependency rules
 
-- `opendata-api` must not depend on sibling OpenData modules.
-- Provider projects depend on `opendata-api` and only the external libraries they use.
+- `opendata-api` must have JDK-only production dependencies and no sibling OpenData module dependencies.
+- Plugins depends on API and provider-specific libraries in production; Core is permitted only in test scope.
 - `opendata-core` depends on `opendata-api` only; it may not declare a
   runtime or compile dependency on provider implementations or Launcher.
 - `opendata-launcher` assembles Core, API and the consolidated Plugins runtime JAR.
@@ -33,7 +33,7 @@ Keep shared contracts and JDK-only utilities in `opendata-api`, provider code in
 |---|---|---|
 | Apache Commons CLI | `opendata-core` | Command-line parsing |
 | Jackson Databind | `opendata-core` | Generic JSON parsing |
-| Jackson Annotations | `opendata-plugins` | Provider response model mapping |
+| Jackson Annotations | Core and Plugins | Required Core module-path dependency and provider response model mapping |
 | Apache Commons CSV | `opendata-core` | Standards-compliant CSV parsing |
 | Jsoup | `opendata-core` | Static HTML link discovery support |
 | Apache POI OOXML | `opendata-core` | XLS and XLSX workbook parsing |

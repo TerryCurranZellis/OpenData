@@ -1,7 +1,7 @@
 # Shared Validation and JDBC Reference
 
 **Document ID:** REF-SHARED-VALIDATION-JDBC-001
-**Version:** 4.5.1  
+**Version:** 4.6.0  
 **Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
 **Minimum Java version:** 24
@@ -49,6 +49,28 @@ var batchSize = DataValues.requireRange(
 ```
 
 Both `com.towermarsh.opendata.validation.PluginPropertyValues` and `com.towermarsh.opendata.foundation.DataValues` are owned by API and available to Core and plugins without a dependency on Common.
+
+## ADR-0075 foundation helpers
+
+All these types belong to the exported JDK-only API `foundation` package.
+
+| Component | Public operations and use |
+|---|---|
+| `DurationConstants`, `DurationFormat`, `DurationFormatter` | Fixed intervals and predefined elapsed-duration formats; `formatElapsed` preserves the historical contract |
+| `NumberFormatter` | `formatInteger(long)`, `formatDecimal(BigDecimal)` and explicit scale/rounding overload |
+| `CurrencyFormatter` | `formatAmount` / `formatAmountWithCode` with explicit `Currency` and `RoundingMode` |
+| `CurrencyConstants`, `CurrencyResolution` | Resolve explicit currency identity and record default provenance |
+| `MonetaryPrecision` | `roundAmount`, `minorToMajor` and `majorToMinor`; no currency conversion |
+| `TextEncoding`, `ByteOrderMark` | Strict readers, writers, charset resolution and BOM handling |
+| `UnicodeText` | `requireWellFormed`, `requireUtf16Capacity`, `requireEncodedCapacity`, `nfcForComparison`, `diagnosticPrefix` |
+
+Human-facing formatting is not a storage representation. Parse source decimal
+text directly, validate SQL precision and scale, bind exact `BigDecimal` and
+preserve SQL NULL. For text, distinguish UTF-16 units from encoded bytes;
+use national JDBC bindings for national columns and check legacy capacities
+before binding. Keep the existing database collation and never silently
+normalise keys, payloads or credentials. See [ARCH-028](../architecture/028-shared-validation-and-jdbc-infrastructure.md)
+and [ADR-0075](../decisions/ADR-0075-shared-constants-formatting-and-foundation-utility-enhancements.md).
 
 ## `JdbcQueries`
 

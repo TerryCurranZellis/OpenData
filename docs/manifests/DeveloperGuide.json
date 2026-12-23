@@ -6,12 +6,12 @@
   "metadata": {
     "documentType": "Developer guide",
     "audience": "OpenData maintainers and plugin developers",
-    "revisionSummary": "4.5.1 architecture: four modules, shared services and ADR-0071 consolidation; final acceptance pending"
+    "revisionSummary": "4.6.0 candidate: four-module architecture, ADR-0075 foundation and strict aggregate Javadoc; release acceptance pending"
   },
   "sections": [
     "shared/introduction.md",
     "architecture/030-first-run-initialisation.md",
-    "architecture/031-module-boundaries-4.1-review.md",
+    "architecture/003-high-level-architecture.md",
     "development/README.md",
     "development/repository-structure.md",
     "development/local-build-test-run.md",
@@ -58,6 +58,7 @@
     "decisions/ADR-0072-extended-data-format-parsing-and-structured-data-acquisition.md",
     "decisions/ADR-0073-uk-data-centre-electricity-data-and-deferred-analysis.md",
     "decisions/ADR-0074-centralised-maven-dependency-and-build-plugin-version-management.md",
+    "decisions/ADR-0075-shared-constants-formatting-and-foundation-utility-enhancements.md",
     "decisions/ADR-0077-bounded-asynchronous-resource-acquisition-and-concurrent-etl.md",
     "development/adr-0074-phase-1-dependency-inventory.md",
     "development/adr-0074-phase-2-version-properties.md",

@@ -1,8 +1,8 @@
 # Adding a Plugin
 
 **Document ID:** GUIDE-PLUGIN-001
-**Version:** 4.5.1  
-**Status:** Current 4.5.1 architecture
+**Version:** 4.6.0  
+**Status:** Current 4.6.0 architecture
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24
 
@@ -52,8 +52,8 @@ before falling back to a no-argument constructor.
 | `load` | Own provider SQL, idempotency and accurate load counts |
 | `finalise` | Cleanup/archive/report without hiding primary failures |
 
-Dry run must stop before load and before archive or other persistent side
-effects.
+Dry run may call the load stage to calculate metrics but must return before
+provider database access, audit writes or archive movement.
 
 ## 4. Use shared typed configuration
 
@@ -75,6 +75,13 @@ Use:
 
 Conversion error messages must not expose property values. Apply domain
 validation after conversion.
+
+Use `DurationConstants` for genuinely shared fixed intervals, `DurationFormatter`
+and `NumberFormatter` for human-facing diagnostics, and `CurrencyFormatter` /
+`MonetaryPrecision` for explicitly identified monetary values. Preserve exact
+`BigDecimal` input, native configuration formats and raw source values.
+Use `TextEncoding` and `UnicodeText` for strict text decoding, well-formedness
+and destination capacity, not global source normalisation.
 
 ## 4a. Use the injected shared services
 
@@ -123,9 +130,10 @@ The default registration method runs the idempotent SQL script at
 Do not write
 `USE [OpenData]`, `SET` options or `schema_version` inserts in the script.
 Separate batches with `GO` lines and guard every object with
-`IF ... IS NULL`. The application runs the hook every time the plugin is
-registered, from the CLI, the GUI **Register** and **Register from File**
-actions, so no separate installation script is needed. Grant the
+`IF ... IS NULL`. The registration service installs schemas for new registrations through CLI,
+GUI **Register**, **Register from File** or first-run setup. Existing matching
+registrations are preserved; do not rely on re-registration as a schema
+migration mechanism. Grant the
 `opendata_app` role on the plugin schema in the script when that role exists.
 
 Implement initialisation, typed configuration, orchestration and finalisation in the `plugin.<id>` root alongside the entry point and registrar. Use `extract`, `transform` and `load` for their respective stages; keep models and validators directly in `transform`. The five-stage runtime lifecycle is unchanged.
@@ -166,15 +174,15 @@ identifiers before composing schema or table names.
 
 ## 8. Apply API lifecycle metadata
 
-Every new or materially changed public API for this release uses:
-
-```java
-@since 4.4.0
-```
-
+New types use `@since 4.6.0`; existing types retain their original introduction
+version. Changed types use `@version 4.6.0`. Document all explicit declarations,
+including fields, private methods and constructors; document record components
+and generic parameters. Declare and document default constructors where
+appropriate, preserving accessibility. Follow the
+[documentation standard](../standards/documentation-standard.md).
 When an obsolete public procedure must remain temporarily, add both Java
-`@Deprecated` and Javadoc `@deprecated`, and name the replacement. For this refactor, retain superseded methods as delegating wrappers marked
-`@Deprecated(since = "4.3.0", forRemoval = true)`.
+`@Deprecated` and Javadoc `@deprecated`, with its actual deprecation version
+and named replacement. Do not restore already removed compatibility methods.
 
 ## 9. Test
 
@@ -210,6 +218,6 @@ Add:
 
 Update the relevant generated-document manifests so new material is included in
 the delivered manuals. Run documentation validation, diagram rendering,
-`mvn clean verify`, strict quality review and the release acceptance matrix.
+`mvn clean verify`, the source audit, strict aggregate Javadoc, quality review and the release acceptance matrix.
 
 See [Shared Validation and JDBC Reference](../reference/shared-validation-and-jdbc-reference.md).
