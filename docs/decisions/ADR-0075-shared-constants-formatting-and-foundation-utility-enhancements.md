@@ -446,3 +446,20 @@ claim D01 passed or begin bulk corrections based on guessed findings.
 The existing SQL/JDBC and packaged-runtime acceptance evidence remains
 required. Database default collation remains Latin1_General_CI_AS.
 No merge or tag performed.
+
+
+### P11-D01 and P11-D02A progress
+
+The owner's compiler audit reported 527 sources, 3,709 declarations and 772
+missing Javadoc comments (671 fields/constants, 92 methods/constructors and
+9 named types), across 209 files. No parse errors or missing production
+package descriptors were reported. D01 is completed. D02A covers 96 production
+and five test findings across 31 API files. Source corrections have been
+delivered, with the final seven findings addressed by commit 6f5dee3.
+The source-level reconciliation is complete; confirmation by rerunning
+the compiler-based audit and strict Javadoc generation is pending.
+The owner's pre-change aggregated Javadoc is retained unchanged as a baseline.
+Subsequent correction batches are limited to at most 50 source files,
+with smaller independently committed groups where appropriate. Core
+production (D02B) contains 332 original findings; Core tests 123,
+Plugins production 168, Plugins tests 47, Launcher one.
