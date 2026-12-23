@@ -357,3 +357,46 @@ Commits `31bd7f70e26d8ef564a10a37e8c0eeed083b1646` (foundation and initial bound
 Four exact production sources compiled with JDK 21.0.12.1, javac -encoding UTF-8 -Xlint:all -sourcepath empty, after Git blob verification: UnicodeText `674145224192d21e0258c74aa8eac26c15fcda97`, TextEncoding `7b1180f39a500daf064f98d4b47e8031e2ea8a04`, ByteOrderMark `5040efba8f712ae11a447c552c180fc07e30290f`, DiscoveryTextNormalizer `8e6984ad855eadeb669cfba2286852e65dc593ba`. Standalone Smoke harness rerun after last code commit: PASS 13,615 assertions (9,000 generated checks over 1,000 valid Unicode strings; 4,096 checks for all 2,048 isolated surrogate units and diagnostic replacement; 507 checks over all 256 Windows-1252 byte values; 12 additional fixed cases). This executes only the four foundation types, not the full application. Static comparison: 30 Java files changed/added, 14 new JUnit methods, no removed since tags or added overlength Java lines. Maven, required Jackson dependencies, full reactor JUnit, Checkstyle and SpotBugs not available here; the committed parser, configuration, audit and provider fixtures remain local validation requirements. Actual optional real-driver Unicode round trip and fresh-install acceptance from U05 still pending unless separately confirmed. Main remains unchanged. No SQL, POM, dependency or final-documentation edits.
 
 U06 implementation delivered for owner validation. U07 remains the consolidated functional review and regression closure, including the outstanding boundary coverage and integration risks noted above. After U07, perform the deferred comprehensive documentation/Javadoc and ADR-register update, final release review, merge only with owner approval, then owner blank-database end-to-end acceptance and release tagging as agreed.
+
+
+## 11. P10-U07 — consolidated functional review (initial closure changes)
+
+Owner confirmed successful local validation/testing on 23 December 2026 after
+the deterministic diagnostic-boundary test fix (07fd2e12) and Jackson
+dependency scope correction (72e9df7). The explicit Jackson annotations
+compile dependency is required by Databind's production JPMS resolution;
+the narrowly documented ignoredNonTestScopedDependency entry reflects
+test-only direct annotation references. No general quality gate was disabled.
+The confirmation applies to the preceding baseline, not the new U07 commits.
+
+- Generic SqlServerRepository now validates every non-null record value for
+  well-formed UTF-16 during its existing pre-connection validation pass.
+  ImportException identifies the failure without exposing source content.
+  Valid strings, nulls, ordering and setString bindings are preserved.
+  Destination type, capacity and code-page fidelity cannot be inferred from
+  the generic map contract; no blanket setNString or charset conversion.
+  Production f141db3; regression tests 323680a (invalid high/low surrogate
+  in a later record, no connection acquisition, valid Unicode and null binding).
+- Reviewed shared JSON parser and validating delegate: the existing shared
+  document/list/map/tree entry points use the validating wrapper, including
+  skipChildren and convenience advancement. This is a source inspection,
+  not a repository-wide proof of absence of direct Jackson users.
+- Reviewed shared CSV reader (explicit dialect charset and strict document
+  reader), NESO CSV helper (numeric/date semantics), configuration property
+  reader and release defaults export (explicit UTF-8 writer), JUL file
+  configuration and GUI log viewer/handler. Existing native Excel/PDF
+  acceptance fixtures remain applicable. Console encoding deliberately
+  follows the terminal policy; GUI live handler passes Java strings.
+- Extended existing LogViewerServiceTest to exercise parameterised JUL
+  logging through the real UTF-8 file handler and log viewer with Welsh,
+  composed/decomposed accents, Greek, CJK, supplementary characters,
+  currency symbols and embedded FEFF (5da0c59). This does not exercise
+  actual JavaFX glyph rendering or terminal output.
+
+New tests require local Maven verification. Remaining U07 work: complete
+direct library entry-point and remaining storage/encoding boundary inventory;
+review additional provider and configuration paths, generated legacy codes,
+native format output, CLI/GUI rendering and actual provider compatibility.
+Real-driver opt-in JDBC and fresh-install acceptance remain unconfirmed.
+No persistent schema, collation, dependency version or main changes.
+Do not mark U07 or ADR completed on this initial review evidence.
