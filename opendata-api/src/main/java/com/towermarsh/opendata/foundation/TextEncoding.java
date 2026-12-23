@@ -127,6 +127,10 @@ public final class TextEncoding {
      * All other inspected bytes are pushed back in their original order.
      * The stream must have at least four bytes of free pushback capacity
      * and be positioned at the start of the text. No stream is closed here.
+     * Use only when the format permits removing a signature. Some native
+     * decoders, notably JDK UTF-32 decoders, also consume a leading FEFF;
+     * retain the original signature for those decoders when a subsequent
+     * leading FEFF is meaningful text.
      * After an I/O failure the caller must not assume the position is intact.
      *
      * @param input pushback stream with at least four bytes of free capacity

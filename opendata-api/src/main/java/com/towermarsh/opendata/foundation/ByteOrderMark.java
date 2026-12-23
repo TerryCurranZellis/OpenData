@@ -37,7 +37,10 @@ public enum ByteOrderMark {
     /** Maximum number of bytes required for signature recognition. */
     public static final int MAX_LENGTH = 4;
 
+    /** Lowercase hexadecimal signature, stored without mutable byte arrays. */
     private final String signature;
+
+    /** Canonical charset name, resolved only when needed. */
     private final String charsetName;
 
     /**

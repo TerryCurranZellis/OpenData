@@ -171,6 +171,27 @@ class TextEncodingTest {
         }
     }
 
+    /** Tests BOM resolution with a source that returns just one byte per read. */
+    @Test
+    void preservesEmbeddedFeffAcrossSplitReads() throws IOException {
+        var source = new ByteArrayInputStream(bytes("efbbbf61efbbbf62")) {
+            @Override
+            public synchronized int read(byte[] buffer, int offset, int length) {
+                return super.read(buffer, offset, Math.min(length, 1));
+            }
+        };
+        try (var input = new PushbackInputStream(source, ByteOrderMark.MAX_LENGTH)) {
+            var mark = TextEncoding.consumeBom(input);
+            assertEquals(Optional.of(ByteOrderMark.UTF_8), mark);
+            var charset = TextEncoding.resolveCharset(mark, UTF_8, null);
+            try (var reader = TextEncoding.reader(input, charset)) {
+                var text = new StringWriter();
+                reader.transferTo(text);
+                assertEquals("a\uFEFFb", text.toString());
+            }
+        }
+    }
+
     /** Coding errors remain visible in streaming reads and final writer close. */
     @Test
     @SuppressWarnings("ThrowableResultIgnored")
@@ -190,12 +211,22 @@ class TextEncodingTest {
         });
     }
 
-    /** Creates the bounded pushback stream required by consumeBom. */
+    /**
+     * Creates the bounded pushback stream required by consumeBom.
+     *
+     * @param value fixture bytes
+     * @return pushback stream owned by the test
+     */
     private static PushbackInputStream pushback(byte[] value) {
         return new PushbackInputStream(new ByteArrayInputStream(value), ByteOrderMark.MAX_LENGTH);
     }
 
-    /** Converts fixture hexadecimal bytes without a text decoder. */
+    /**
+     * Converts fixture hexadecimal bytes without a text decoder.
+     *
+     * @param hex hexadecimal fixture
+     * @return corresponding bytes
+     */
     private static byte[] bytes(String hex) {
         return HexFormat.of().parseHex(hex);
     }
