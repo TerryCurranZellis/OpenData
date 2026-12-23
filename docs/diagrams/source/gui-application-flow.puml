@@ -8,7 +8,12 @@ start
 if (No arguments?) then (yes)
   :Default to --gui;
 endif
-:Parse arguments and load bootstrap;
+:Parse arguments;
+if (Configuration management command?) then (yes)
+  :Dispatch through shared CLI configuration services;
+  stop
+endif
+:Read bootstrap init flag;
 if (init=true?) then (yes)
   if (Desktop session available?) then (yes)
     :Launch first-run configuration wizard;

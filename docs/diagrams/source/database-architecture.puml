@@ -10,7 +10,8 @@ package "Application Services" {
   [JdbcPluginRunAudit] as Audit
   [Ofgem Repository] as OfgemRepo
   [OpenMeteo Repository] as MeteoRepo
-  [Octopus Repository] as OctopusRepo
+  [Octopus / Adjustment repositories] as OctopusRepo
+  [Electric Demand / Supply loaders] as NesoRepo
 }
 
 package "JDBC Infrastructure" {
@@ -21,7 +22,9 @@ package "JDBC Infrastructure" {
 database "core\nconfiguration, PluginRun, provenance" as Core
 database "ofgem\nperiods, facts, lineage" as Ofgem
 database "openmeteo\nlocations, daily weather" as Meteo
-database "octopus\nfile ledger, electricity, gas" as Octopus
+database "octopus\nstatement and adjustment ledgers / facts" as Octopus
+database "electricdemand\nDemand" as Demand
+database "electricsupply\nGenerationMix" as Supply
 
 Config --> Resource
 Coordinator --> Audit
@@ -29,9 +32,16 @@ Audit --> Resource
 OfgemRepo --> Resource
 MeteoRepo --> Resource
 OctopusRepo --> Resource
+NesoRepo --> Resource
 Resource --> Pool
 Pool --> Core
 Pool --> Ofgem
 Pool --> Meteo
 Pool --> Octopus
+Pool --> Demand
+Pool --> Supply
+note bottom of Pool
+Database default: Latin1_General_CI_AS.
+National text bindings and exact decimals.
+end note
 @enduml

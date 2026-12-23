@@ -12,4 +12,9 @@ Launcher --> Core : assembly
 Launcher --> Plugins : runtime
 Core --> Api : compile
 Plugins --> Api : compile
+Plugins ..> Core : test scope only
+note bottom of Api
+JDK-only production dependencies.
+No Common module.
+end note
 @enduml

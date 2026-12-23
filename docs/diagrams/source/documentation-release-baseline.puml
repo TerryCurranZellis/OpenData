@@ -12,8 +12,8 @@ Current -down-> Guides : current guidance
 Guides -down-> ADR : design context
 ADR -down-> History : historical context
 note right of Source
-Documentation programme complete.
-Production release still requires
-source remediation and target tests.
+4.6.0 candidate: source audit and aggregate invocation passed.
+Fresh documentation build, strict reactor checks
+and target acceptance remain required.
 end note
 @enduml

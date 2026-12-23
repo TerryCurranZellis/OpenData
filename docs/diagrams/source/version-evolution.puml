@@ -9,11 +9,13 @@ rectangle "3.x\nJavaFX interface and Octopus adjustment processing" as V3
 rectangle "4.0.0\nFirst-run initialisation wizard" as V4
 rectangle "4.1–4.3\nModule ownership, dependency and provider consolidation reviews" as V43
 rectangle "4.4.0\nExecutable launcher (ADR-0067)" as V44
-rectangle "4.5.0 proposed\nShared functionality and generic utilities (ADR-0065)" as V45
+rectangle "4.5.x\nShared services, Common retirement, Maven governance" as V45
+rectangle "4.6.0 candidate\nFoundation formatting, Unicode and documentation (ADR-0075)" as V46
 V1 --> V2
 V2 --> V3
 V3 --> V4
 V4 --> V43
 V43 --> V44
-V44 ..> V45 : proposed, not released
+V44 --> V45
+V45 --> V46 : release acceptance pending
 @enduml

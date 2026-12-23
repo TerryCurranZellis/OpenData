@@ -6,16 +6,16 @@ title OpenMeteo Staged Persistence and Pooled-Session Cleanup
 participant OpenMeteoRepository
 participant JdbcTransactionTemplate
 participant JdbcBatchExecutor
-participant SqlIdentifiers
+participant SqlNames
 database "SQL Server pooled session" as DB
 
 OpenMeteoRepository -> JdbcTransactionTemplate : execute(work, cleanup)
 JdbcTransactionTemplate -> DB : borrow / autoCommit=false
 JdbcTransactionTemplate -> OpenMeteoRepository : transaction connection
 OpenMeteoRepository -> DB : XACT_ABORT ON + application lock
-OpenMeteoRepository -> SqlIdentifiers : qualify(schema, tables)
-SqlIdentifiers --> OpenMeteoRepository : safe bracketed names
-OpenMeteoRepository -> DB : upsert location + create #OpenMeteoDaily
+OpenMeteoRepository -> SqlNames : qualify(schema, tables)
+SqlNames --> OpenMeteoRepository : safe bracketed names
+OpenMeteoRepository -> DB : upsert location + create #OpenMeteoDaily\ntext COLLATE DATABASE_DEFAULT
 OpenMeteoRepository -> JdbcBatchExecutor : stage(records, configured size)
 JdbcBatchExecutor -> DB : parameterised batches
 OpenMeteoRepository -> DB : set-based UPDATE changed
