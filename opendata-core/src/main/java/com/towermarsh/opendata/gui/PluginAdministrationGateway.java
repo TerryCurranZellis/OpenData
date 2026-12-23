@@ -41,11 +41,13 @@ import java.util.function.Function;
  * remains unchanged.</p>
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class PluginAdministrationGateway {
 
+    /** Shared resolver loading and validating plugin registrations. */
     private final PluginRegistrationResolver registrationResolver;
+    /** Scanner discovering external plugin definition files. */
     private final PluginConfigurationDirectoryScanner configurationScanner;
 
     /**
@@ -273,6 +275,7 @@ public final class PluginAdministrationGateway {
             JdbcPluginRegistry registry) {
     }
 
+    /** Callback applying an administration change to a registered plugin. */
     @FunctionalInterface
     private interface RegistryMutation {
         /**

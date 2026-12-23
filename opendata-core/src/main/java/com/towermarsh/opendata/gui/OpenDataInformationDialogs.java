@@ -37,24 +37,36 @@ import javafx.stage.Window;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 final class OpenDataInformationDialogs {
 
+    /** Classpath stylesheet shared by information dialogs. */
     private static final String STYLESHEET = "opendata-light.css";
+    /** Application splash image resource used in the About dialog. */
     private static final String SPLASH_IMAGE = "opendata-splash.png";
+    /** Shared dialog close button definition. */
     private static final ButtonType CLOSE = new ButtonType(
             "Close", ButtonBar.ButtonData.OK_DONE);
 
     //
+    /** Preferred width of the information table. */
     private static final int TABLE_WIDTH = 920;
+    /** Preferred height of the information table. */
     private static final int TABLE_HEIGHT = 560;
+    /** Preferred width of the property-name column. */
     private static final int COLUMN_PREFERRED_WIDTH = 300;
+    /** Minimum supported information column width. */
     private static final int COLUMN_MIN_WIDTH = 190;
+    /** Preferred width of the property-value column. */
     private static final int VALUE_COLUMN_PREFERED_WIDTH = 600;
+    /** Preferred information dialog width. */
     private static final int DIALOG_WIDTH = 960;
+    /** Preferred information dialog height. */
     private static final int DIALOG_HEIGHT = 600;
+    /** Requested width of the dialog image. */
     private static final int IMAGE_WIDTH = 760;
+    /** Requested height of the dialog image. */
     private static final int IMAGE_HEIGHT = 400;
 
     /**
@@ -262,6 +274,7 @@ final class OpenDataInformationDialogs {
     private static TableCell<ConfigurationDisplayEntry, String> wrappingCell(
             TableColumn<ConfigurationDisplayEntry, String> column) {
         return new TableCell<>() {
+            /** Wrapping text node bound to the cell item and column width. */
             private final Text text = new Text();
 
             {

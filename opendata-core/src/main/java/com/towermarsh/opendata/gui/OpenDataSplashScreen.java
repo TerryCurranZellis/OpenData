@@ -25,18 +25,22 @@ import javafx.util.Duration;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 final class OpenDataSplashScreen {
 
     /** Minimum time for which the splash remains visible. */
     static final Duration MINIMUM_DISPLAY_DURATION = Duration.seconds(5);
 
+    /** Classpath path of the startup splash image. */
     private static final String SPLASH_RESOURCE
             = "/com/towermarsh/opendata/gui/opendata-splash.png";
+    /** Maximum requested splash image width in logical pixels. */
     private static final double MAXIMUM_IMAGE_WIDTH = 600.0;
 
+    /** Splash window displayed during application startup. */
     private Stage stage;
+    /** Monotonic time at which the splash was shown, in nanoseconds. */
     private long shownAtNanos;
 
     /**

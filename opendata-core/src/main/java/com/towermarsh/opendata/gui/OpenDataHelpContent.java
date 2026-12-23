@@ -13,10 +13,11 @@ import java.nio.charset.StandardCharsets;
  * Loads the built-in JavaFX help overview when compiled Windows Help is unavailable.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 final class OpenDataHelpContent {
 
+    /** Classpath resource containing the built-in Help overview. */
     private static final String RESOURCE = "OpenDataHelp.txt";
 
     /**

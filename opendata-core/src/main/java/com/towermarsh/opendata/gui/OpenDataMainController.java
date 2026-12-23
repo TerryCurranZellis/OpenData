@@ -47,45 +47,67 @@ import javafx.stage.Window;
  */
 public final class OpenDataMainController {
 
+    /** Class logger for main-window operations. */
     private static final Logger LOGGER = Logger.getLogger(OpenDataMainController.class.getName());
 
+    /** Service loading registered plugins and their latest run status. */
     private final PluginTableDataLoader pluginDataLoader;
+    /** Gateway for registering, unregistering, enabling and disabling plugins. */
     private final PluginAdministrationGateway pluginAdministration;
+    /** Gateway loading details for a selected plugin. */
     private final PluginDetailGateway pluginDetailGateway;
+    /** Gateway to configuration management operations. */
     private final ConfigurationManagementGateway settingsGateway;
+    /** Service reading the current application log. */
     private final LogViewerService logViewerService;
+    /** Gateway executing selected plugins in normal or dry-run mode. */
     private final PluginExecutionGateway pluginExecutionGateway;
+    /** Table header checkbox controlling row selection. */
     private final CheckBox selectAllCheckBox = new CheckBox();
+    /** Background task refreshing plugin table entries. */
     private Task<List<PluginTableEntry>> pluginLoadTask;
+    /** Background task performing plugin administration. */
     private Task<?> administrationTask;
+    /** Background task loading information for presentation. */
     private Task<?> informationTask;
+    /** Background task executing selected plugins. */
     private Task<PluginExecutionSummary> executionTask;
+    /** Guard against recursive selection updates. */
     private boolean updatingSelectAllState;
 
+    /** FXML table displaying registered plugins. */
     @FXML
     private TableView<PluginRow> pluginTable;
 
+    /** Table column containing selection checkboxes. */
     @FXML
     private TableColumn<PluginRow, Boolean> selectedColumn;
 
+    /** Table column displaying plugin identifiers. */
     @FXML
     private TableColumn<PluginRow, String> pluginIdColumn;
 
+    /** Table column displaying plugin descriptions. */
     @FXML
     private TableColumn<PluginRow, String> descriptionColumn;
 
+    /** Table column displaying enabled or disabled state. */
     @FXML
     private TableColumn<PluginRow, String> enabledColumn;
 
+    /** Table column displaying the most recent run status. */
     @FXML
     private TableColumn<PluginRow, String> lastRunStatusColumn;
 
+    /** Table column displaying the most recent run timestamp. */
     @FXML
     private TableColumn<PluginRow, String> lastRunDateColumn;
 
+    /** Label displaying application operation status. */
     @FXML
     private Label stateLabel;
 
+    /** Label displaying the number of selected plugins. */
     @FXML
     private Label selectedLabel;
 
@@ -97,57 +119,75 @@ public final class OpenDataMainController {
     @FXML
     private CheckMenuItem verboseLoggingMenuItem;
 
+    /** Placeholder label shown when the plugin table has no rows. */
     @FXML
     private Label tablePlaceholderLabel;
 
+    /** Menu action opening Settings. */
     @FXML
     private MenuItem settingsMenuItem;
 
+    /** Menu action exiting the application. */
     @FXML
     private MenuItem exitMenuItem;
 
+    /** Menu action selecting all plugin rows. */
     @FXML
     private MenuItem selectAllMenuItem;
 
+    /** Menu action discovering and registering available plugins. */
     @FXML
     private MenuItem registerMenuItem;
 
+    /** Menu action registering a plugin from an explicitly selected file. */
     @FXML
     private MenuItem registerFromFileMenuItem;
 
+    /** Menu action removing selected plugin registrations. */
     @FXML
     private MenuItem unregisterMenuItem;
 
+    /** Menu action enabling selected plugins. */
     @FXML
     private MenuItem enableMenuItem;
 
+    /** Menu action disabling selected plugins. */
     @FXML
     private MenuItem disableMenuItem;
 
+    /** Menu action executing selected plugins. */
     @FXML
     private MenuItem executeMenuItem;
 
+    /** Menu action executing selected plugins without persistence. */
     @FXML
     private MenuItem dryRunMenuItem;
 
+    /** Menu action opening the user guide. */
     @FXML
     private MenuItem helpMenuItem;
 
+    /** Toolbar button registering available plugins. */
     @FXML
     private Button registerButton;
 
+    /** Toolbar button removing selected plugin registrations. */
     @FXML
     private Button unregisterButton;
 
+    /** Toolbar button enabling selected plugins. */
     @FXML
     private Button enableButton;
 
+    /** Toolbar button disabling selected plugins. */
     @FXML
     private Button disableButton;
 
+    /** Toolbar button executing selected plugins. */
     @FXML
     private Button executeButton;
 
+    /** Toolbar button executing selected plugins in dry-run mode. */
     @FXML
     private Button dryRunButton;
 

@@ -29,12 +29,14 @@ import javafx.stage.Window;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 final class OpenDataHelpLauncher {
 
+    /** Class logger for Help launch diagnostics. */
     private static final Logger LOGGER = Logger.getLogger(OpenDataHelpLauncher.class.getName());
 
+    /** Filename of the compiled Windows user guide. */
     static final String HELP_FILE_NAME = "OpenData-User-Guide.chm";
 
     /**

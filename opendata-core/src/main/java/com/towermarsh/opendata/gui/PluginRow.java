@@ -25,15 +25,21 @@ import javafx.beans.property.StringProperty;
  *
  * @author Terry Curran
  * @since 3.3.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class PluginRow {
 
+    /** Observable selection state used by the table checkbox. */
     private final BooleanProperty selected;
+    /** Observable plugin identifier. */
     private final StringProperty pluginId;
+    /** Observable plugin description. */
     private final StringProperty description;
+    /** Observable display text for enabled or disabled state. */
     private final StringProperty enabledState;
+    /** Observable last-run status, blank when no run exists. */
     private final StringProperty lastRunStatus;
+    /** Observable formatted last-run timestamp, blank when no run exists. */
     private final StringProperty lastRunDate;
 
     /**
