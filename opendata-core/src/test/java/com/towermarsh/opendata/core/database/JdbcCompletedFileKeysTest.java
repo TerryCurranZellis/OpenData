@@ -28,7 +28,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Terry Curran
  * @since 4.2.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 class JdbcCompletedFileKeysTest {
 
@@ -58,7 +58,7 @@ class JdbcCompletedFileKeysTest {
                 .thenReturn(statement);
         when(statement.executeQuery()).thenReturn(results);
         when(results.next()).thenReturn(true, false);
-        when(results.getString(1)).thenReturn("Statement.PDF");
+        when(results.getNString(1)).thenReturn("Statement.PDF");
         when(results.getString(2)).thenReturn("ABCD");
 
         var keys = JdbcCompletedFileKeys.read(

@@ -88,6 +88,11 @@ class OpenMeteoRepositoryTest {
         verify(fixture.connection, times(2)).commit();
         verify(fixture.connection).setAutoCommit(true);
         verify(fixture.connection, never()).rollback();
+        verify(fixture.updateLocationStatement).setNString(1, fixture.configuration.locationName());
+        verify(fixture.updateLocationStatement).setNString(4, fixture.configuration.timezone().getId());
+        verify(fixture.updateLocationStatement).setNString(5, fixture.configuration.locationKey());
+        verify(fixture.selectLocationStatement).setNString(1, fixture.configuration.locationKey());
+        verify(fixture.stageStatement).setNString(9, record(1).weatherDescription());
         verify(fixture.updateLocationStatement).setBigDecimal(2, new BigDecimal("51.674304"));
         verify(fixture.updateLocationStatement).setBigDecimal(3, new BigDecimal("-0.785602"));
         verify(fixture.stageStatement).setBigDecimal(2, new BigDecimal("10.00"));

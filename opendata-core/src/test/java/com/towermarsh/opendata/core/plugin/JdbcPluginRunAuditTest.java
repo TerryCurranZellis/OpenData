@@ -31,7 +31,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
  *
  * @author Terry Curran
  * @since 4.1.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 @ExtendWith(MockitoExtension.class)
 class JdbcPluginRunAuditTest {
@@ -69,9 +69,9 @@ class JdbcPluginRunAuditTest {
         new JdbcPluginRunAudit(database).started(id, "ofgem", "worker-1", started);
 
         verify(statement).setObject(1, id);
-        verify(statement).setString(2, "ofgem");
+        verify(statement).setNString(2, "ofgem");
         verify(statement).setObject(3, LocalDateTime.of(2026, 11, 10, 9, 8, 7));
-        verify(statement).setString(4, "worker-1");
+        verify(statement).setNString(4, "worker-1");
     }
 
     /**
@@ -109,7 +109,7 @@ class JdbcPluginRunAuditTest {
         verify(statement).setLong(5, 1);
         verify(statement).setLong(6, 1);
         var message = ArgumentCaptor.forClass(String.class);
-        verify(statement).setString(org.mockito.ArgumentMatchers.eq(7), message.capture());
+        verify(statement).setNString(org.mockito.ArgumentMatchers.eq(7), message.capture());
         assertEquals(PluginFailureReport.MAX_LENGTH, message.getValue().length());
         verify(statement).setObject(8, id);
     }

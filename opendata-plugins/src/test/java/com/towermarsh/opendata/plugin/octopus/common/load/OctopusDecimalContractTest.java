@@ -113,6 +113,20 @@ class OctopusDecimalContractTest {
             electricityAdapter.bindUpdate(electricityUpdate, electricity, runId);
             gasAdapter.bindInsert(gasInsert, gas, runId);
             gasAdapter.bindUpdate(gasUpdate, gas, runId);
+            verify(electricityInsert).setNString(4, electricity.tariffName());
+            verify(electricityInsert).setString(7, electricity.mpan());
+            verify(electricityInsert).setString(8, electricity.meterId());
+            verify(electricityInsert).setNString(11, electricity.startReadingType());
+            verify(electricityInsert).setNString(14, electricity.endReadingType());
+            verify(electricityUpdate).setNString(4, electricity.startReadingType());
+            verify(electricityUpdate).setNString(6, electricity.endReadingType());
+            verify(gasInsert).setNString(4, gas.tariffName());
+            verify(gasInsert).setString(7, gas.mprn());
+            verify(gasInsert).setString(8, gas.meterId());
+            verify(gasInsert).setNString(11, gas.startReadingType());
+            verify(gasInsert).setNString(14, gas.endReadingType());
+            verify(gasUpdate).setNString(4, gas.startReadingType());
+            verify(gasUpdate).setNString(6, gas.endReadingType());
             verifyDecimals(electricityInsert, new int[]{10, 13, 15, 16, 17, 18, 19}, electricityValues());
             verifyDecimals(electricityUpdate, new int[]{3, 5, 7, 8, 9, 10, 11}, electricityValues());
             verifyDecimals(gasInsert, new int[]{10, 13, 15, 16, 17, 18, 19, 20}, gasValues());
@@ -167,8 +181,8 @@ class OctopusDecimalContractTest {
     private static ElectricityRecord electricity(List<BigDecimal> values) {
         var start = LocalDate.of(2025, 1, 1);
         var end = LocalDate.of(2025, 1, 31);
-        return new ElectricityRecord(end, start, end, "Test tariff", start, end, "2000012845052", "Meter",
-                start, values.get(0), "Actual reading", end, values.get(1), "Actual reading",
+        return new ElectricityRecord(end, start, end, "Llŷn café 中文 tariff", start, end, "2000012845052", "Meter",
+                start, values.get(0), "Café reading", end, values.get(1), "中文 reading",
                 values.get(2), values.get(3), values.get(4), values.get(5), values.get(6));
     }
 
