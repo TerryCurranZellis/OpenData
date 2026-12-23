@@ -18,6 +18,7 @@ entity "openmeteo.Location" as location {
   LocationName : nvarchar(200)
   Latitude : decimal(9,6)
   Longitude : decimal(9,6)
+  TimeZone : nvarchar(100)
 }
 entity "openmeteo.DailyWeather" as daily {
   * LocationId : bigint <<FK>>
@@ -26,6 +27,11 @@ entity "openmeteo.DailyWeather" as daily {
   MinimumTemperatureC : decimal(6,2)
   MaximumTemperatureC : decimal(6,2)
   MeanTemperatureC : decimal(6,2)
+  Sunrise : time(0)
+  Sunset : time(0)
+  DaylightMinutes : smallint
+  WeatherCode : smallint
+  WeatherDescription : nvarchar(200)
   LastRunId : uniqueidentifier <<FK>>
 }
 location ||--o{ daily

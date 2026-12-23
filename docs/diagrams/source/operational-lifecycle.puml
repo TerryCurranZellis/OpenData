@@ -4,7 +4,7 @@
 title OpenData Operational Lifecycle
 start
 :Deploy compatible source/package, SQL schema and documentation;
-:Use Java 24 or later;
+:Use verified compatible runtime\n(Java 25+ provisional minimum);
 :Configure bootstrap credentials and AES key;
 :Verify registry migration, grants, directories and backup;
 if (Required plugins registered?) then (no)
