@@ -23,6 +23,7 @@ public class PluginThreadFactory implements ThreadFactory {
     protected static final Logger LOGGER =
             Logger.getLogger(PluginThreadFactory.class.getName());
 
+    /** Atomic sequence assigning distinct worker thread names within this factory. */
     private final AtomicInteger sequence = new AtomicInteger();
 
     /**

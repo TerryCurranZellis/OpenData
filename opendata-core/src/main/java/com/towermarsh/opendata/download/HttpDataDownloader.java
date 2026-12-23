@@ -30,10 +30,14 @@ import java.util.logging.Logger;
  */
 public final class HttpDataDownloader implements DataDownloader {
 
+    /** Class logger for download diagnostics. */
     private static final Logger LOGGER = Logger.getLogger(HttpDataDownloader.class.getName());
 
+    /** HTTP transport performing the actual download. */
     private final HttpTransport transport;
+    /** Configured download policy. */
     private final HttpDownloadOptions options;
+    /** Transport options derived from the download and retry policies. */
     private final HttpTransportOptions transportOptions;
 
     /**

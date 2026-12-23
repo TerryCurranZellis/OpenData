@@ -27,12 +27,14 @@ import java.util.UUID;
  */
 public final class JdbcPluginRunAudit implements PluginRunAudit {
 
+    /** Inserts a running plugin execution audit entry. */
     private static final String INSERT_SQL
             = """
             INSERT INTO [core].[PluginRun]
                 ([RunId], [PluginId], [Status], [StartedAt], [ThreadName], [HostName])
             VALUES (?, ?, 'RUNNING', ?, ?, ?)
             """;
+    /** Records completion status, row metrics and any failure diagnostic for a run. */
     private static final String UPDATE_SQL
             = """
             UPDATE [core].[PluginRun]
@@ -46,7 +48,9 @@ public final class JdbcPluginRunAudit implements PluginRunAudit {
              WHERE [RunId] = ?
             """;
 
+    /** Resource manager supplying connections for execution audit writes. */
     private final DatabaseResourceManager database;
+    /** Resolved host name recorded on new execution audit entries. */
     private final String hostName;
 
     /**

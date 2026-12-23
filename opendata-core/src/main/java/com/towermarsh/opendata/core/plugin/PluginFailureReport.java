@@ -36,10 +36,14 @@ public final class PluginFailureReport {
      */
     public static final int MAX_LENGTH = 4000;
 
+    /** Recognised pipeline method names used to identify the failed step. */
     private static final Set<String> STEPS
             = Set.of("initialise", "extract", "transform", "load", "finalise");
+    /** Package prefix used to identify provider stack frames. */
     private static final String PLUGIN_PACKAGE = "com.towermarsh.opendata.plugin.";
+    /** Maximum number of selected stack frames in a diagnostic. */
     private static final int MAX_FRAMES = 6;
+    /** Maximum number of causes inspected in a failure chain. */
     private static final int MAX_CAUSES = 8;
 
     /**

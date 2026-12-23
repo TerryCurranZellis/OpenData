@@ -25,11 +25,13 @@ import java.util.Objects;
  *
  * @param <T> extracted record type
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 public final class ExtractService<T> {
 
+    /** Downloader retrieving the remote dataset to a local file. */
     private final DataDownloader downloader;
+    /** Generic parser converting the downloaded file to typed records. */
     private final DataParser<T> parser;
 
     /**

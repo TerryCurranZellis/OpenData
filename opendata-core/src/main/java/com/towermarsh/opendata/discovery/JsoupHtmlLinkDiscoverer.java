@@ -50,10 +50,14 @@ import org.jsoup.nodes.Document;
  */
 public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer, HtmlDiscoveryService {
 
+    /** Class logger for HTML link discovery diagnostics. */
     private static final Logger LOGGER = Logger.getLogger(JsoupHtmlLinkDiscoverer.class.getName());
 
+    /** Configured request timeout for discovery. */
     private final Duration timeout;
+    /** Configured HTTP user-agent value. */
     private final String userAgent;
+    /** HTTP transport used to retrieve discovery documents. */
     private final HttpTransport transport;
 
     /**
@@ -341,12 +345,24 @@ public final class JsoupHtmlLinkDiscoverer implements HtmlLinkDiscoverer, HtmlDi
         return definition.selectLastMatchingLink() ? matches.get(matches.size() - 1) : matches.get(0);
     }
 
+    /**
+     * Extracts the final path segment from a URI.
+     *
+     * @param uri source URI
+     * @return Final path segment, or an empty string when absent.
+     */
     private static String fileName(URI uri) {
         var path = Objects.requireNonNullElse(uri.getPath(), "");
         var slash = path.lastIndexOf('/');
         return slash >= 0 ? path.substring(slash + 1) : path;
     }
 
+    /**
+     * Extracts a lower-case filename extension.
+     *
+     * @param fileName filename to inspect
+     * @return Extension without the dot, or an empty string when absent.
+     */
     private static String extension(String fileName) {
         var dot = fileName.lastIndexOf('.');
         return dot < 0 || dot == fileName.length() - 1 ? "" : fileName.substring(dot + 1).toLowerCase(Locale.ROOT);

@@ -16,10 +16,11 @@ import java.util.Objects;
  *
  * @param <T> persisted record type
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 public final class LoadService<T> {
 
+    /** Typed repository responsible for persisting records. */
     private final DatabaseRepository<T> repository;
 
     /**

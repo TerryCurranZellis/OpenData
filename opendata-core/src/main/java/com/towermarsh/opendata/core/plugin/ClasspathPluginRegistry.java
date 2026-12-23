@@ -32,15 +32,18 @@ import java.util.Properties;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class ClasspathPluginRegistry implements PluginRegistry {
 
+    /** Classpath index listing packaged plugin definitions. */
     private static final String INDEX_RESOURCE
             = "config/plugins/index.properties";
+    /** Classpath resource path template for an individual plugin definition. */
     private static final String PLUGIN_RESOURCE_PATTERN
             = "config/plugins/%s.properties";
 
+    /** Packaged plugin descriptors indexed by plugin identifier. */
     private final Map<String, PluginDescriptor> plugins;
 
     /**

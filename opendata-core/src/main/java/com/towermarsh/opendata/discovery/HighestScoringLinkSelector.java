@@ -21,10 +21,11 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 3.3.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 public class HighestScoringLinkSelector implements DiscoveredLinkSelector {
 
+    /** Whether candidates sharing the highest score must be rejected. */
     private final boolean failOnTie;
 
     /**

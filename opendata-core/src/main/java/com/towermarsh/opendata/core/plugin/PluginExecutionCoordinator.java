@@ -45,19 +45,32 @@ import java.util.logging.Logger;
  */
 public final class PluginExecutionCoordinator {
 
+    /** Class logger for plugin execution diagnostics. */
     private static final Logger LOGGER = Logger.getLogger(PluginExecutionCoordinator.class.getName());
 
+    /** Factory creating configured plugin instances. */
     private final PluginFactory pluginFactory;
+    /** Service recording plugin execution results. */
     private final PluginRunAudit audit;
+    /** Database resources supplied to plugin execution contexts. */
     private final DatabaseResourceManager database;
+    /** Clock supplying execution timestamps. */
     private final Clock clock;
+    /** Maximum wait for executor shutdown. */
     private final Duration shutdownTimeout;
+    /** Handler responsible for reporting plugin execution failures. */
     private final PluginExceptionHandler exceptionHandler;
+    /** Shared typed CSV parsing service. */
     private final CsvParserService csvParser = new CsvDataParser();
+    /** Shared typed Excel parsing service. */
     private final ExcelParserService excelParser = new ExcelDataParser();
+    /** Shared typed JSON parsing service. */
     private final JsonParserService jsonParser = new JsonDataParser();
+    /** Shared HTTP transport implementation supplied to plugins. */
     private final HttpTransport httpTransport = new JdkHttpTransport();
+    /** HTML discovery service using the shared transport. */
     private final HtmlDiscoveryService htmlDiscovery = new JsoupHtmlLinkDiscoverer(httpTransport);
+    /** Shared PDF text extraction service. */
     private final PdfTextExtractorService pdfTextExtractor = new PdfBoxTextExtractor();
 
     /**

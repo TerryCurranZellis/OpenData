@@ -24,8 +24,10 @@ import java.util.logging.Logger;
  */
 public final class PluginRegistrarLocator {
 
+    /** Class logger for plugin registrar diagnostics. */
     private static final Logger LOGGER = Logger.getLogger(PluginRegistrarLocator.class.getName());
 
+    /** Class loader used to locate plugin registrar implementations. */
     private final ClassLoader classLoader;
 
     /**
