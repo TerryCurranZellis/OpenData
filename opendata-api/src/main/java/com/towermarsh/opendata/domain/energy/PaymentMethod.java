@@ -11,11 +11,14 @@ package com.towermarsh.opendata.domain.energy;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public enum PaymentMethod {
+    /** Residual payment category; not a synonym for direct debit. */
     OTHER,
+    /** Standard credit payment category. */
     STANDARD_CREDIT,
+    /** Prepayment meter payment category. */
     PPM;
 
     /**
