@@ -6,6 +6,8 @@
 package com.towermarsh.opendata.plugin.ofgem.transform;
 
 import com.towermarsh.opendata.foundation.DataValues;
+import com.towermarsh.opendata.foundation.UnicodeText;
+import java.nio.charset.StandardCharsets;
 import java.math.BigDecimal;
 import java.util.Objects;
 
@@ -46,14 +48,13 @@ public record OfgemPriceCapLevel(
      */
 
     public OfgemPriceCapLevel {
-        regionCode = requireText(regionCode, "regionCode");
-        paymentMethodCode = requireText(paymentMethodCode, "paymentMethodCode");
-        tariffTypeCode = requireText(tariffTypeCode, "tariffTypeCode");
-        consumptionBasisCode = requireText(
-                consumptionBasisCode, "consumptionBasisCode");
+        regionCode = requireCode(regionCode, "regionCode", 40);
+        paymentMethodCode = requireCode(paymentMethodCode, "paymentMethodCode", 30);
+        tariffTypeCode = requireCode(tariffTypeCode, "tariffTypeCode", 40);
+        consumptionBasisCode = requireCode(consumptionBasisCode, "consumptionBasisCode", 20);
         amountGbp = validateAmount(amountGbp);
-        sourceSheet = requireText(sourceSheet, "sourceSheet");
-        sourceCell = requireText(sourceCell, "sourceCell");
+        sourceSheet = DataValues.requireText(sourceSheet, "sourceSheet", 128);
+        sourceCell = requireCode(sourceCell, "sourceCell", 20);
     }
 
     /**
@@ -77,13 +78,15 @@ public record OfgemPriceCapLevel(
     }
 
     /**
-     * Validates text.
+     * Validates fixed provider codes and generated cell references as ASCII.
      *
      * @param value value of value
      * @param name requested name
-     * @return result of require text
+     * @param maximumBytes destination VARCHAR capacity
+     * @return validated code
      */
-    private static String requireText( String value, String name) {
-        return DataValues.requireTrimmedNonBlank(value, name + " cannot be blank");
+    private static String requireCode(String value, String name, int maximumBytes) {
+        return UnicodeText.requireEncodedCapacity(DataValues.requireTrimmedNonBlank(value, name + " cannot be blank"),
+                StandardCharsets.US_ASCII, maximumBytes, name);
     }
 }

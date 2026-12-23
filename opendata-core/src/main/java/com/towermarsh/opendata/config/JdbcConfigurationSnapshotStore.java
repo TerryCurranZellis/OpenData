@@ -110,10 +110,11 @@ final class JdbcConfigurationSnapshotStore {
                     (plugin_id, display_name, description, implementation_class, is_enabled, configuration_version)
                 VALUES (?, ?, ?, ?, ?, ?)
                 """, statement -> {
-            statement.setString(1, descriptor.id());
-            statement.setNString(2, descriptor.displayName());
-            statement.setNString(3, descriptor.description());
-            statement.setString(4, descriptor.implementationClass());
+            statement.setString(1, ConfigurationValidation.storedPluginId(descriptor.id()));
+            statement.setNString(2, ConfigurationValidation.storedText(descriptor.displayName(), 200, "display name"));
+            statement.setNString(3, ConfigurationValidation.storedText(descriptor.description(), 1000, "description"));
+            statement.setString(4, ConfigurationValidation.storedCode(
+                    descriptor.implementationClass(), 500, "implementation class"));
             statement.setBoolean(5, descriptor.enabled());
             statement.setInt(6, descriptor.configurationVersion());
         });
@@ -230,21 +231,21 @@ final class JdbcConfigurationSnapshotStore {
                 """)) {
             for (var key : before.keySet().stream().sorted().toList()) {
                 if (!after.containsKey(key)) {
-                    remove.setString(1, key);
+                    remove.setString(1, ConfigurationValidation.storedKey(key));
                     requireOne(remove.executeUpdate());
                 }
             }
             for (var key : after.keySet().stream().sorted().toList()) {
                 var value = after.get(key);
                 if (!before.containsKey(key)) {
-                    insert.setString(1, key);
-                    insert.setNString(2, value.value());
+                    insert.setString(1, ConfigurationValidation.storedKey(key));
+                    insert.setNString(2, ConfigurationPropertyReader.validateUnicode(value.value()));
                     insert.setBoolean(3, value.encrypted());
                     requireOne(insert.executeUpdate());
                 } else if (!Objects.equals(before.get(key), value)) {
-                    update.setNString(1, value.value());
+                    update.setNString(1, ConfigurationPropertyReader.validateUnicode(value.value()));
                     update.setBoolean(2, value.encrypted());
-                    update.setString(3, key);
+                    update.setString(3, ConfigurationValidation.storedKey(key));
                     requireOne(update.executeUpdate());
                 }
             }
@@ -265,10 +266,10 @@ final class JdbcConfigurationSnapshotStore {
                     updated_at = SYSUTCDATETIME()
                 WHERE plugin_id = ? AND configuration_version = ?
                 """, statement -> {
-            statement.setNString(1, descriptor.displayName());
-            statement.setNString(2, descriptor.description());
+            statement.setNString(1, ConfigurationValidation.storedText(descriptor.displayName(), 200, "display name"));
+            statement.setNString(2, ConfigurationValidation.storedText(descriptor.description(), 1000, "description"));
             statement.setBoolean(3, descriptor.enabled());
-            statement.setString(4, descriptor.id());
+            statement.setString(4, ConfigurationValidation.storedPluginId(descriptor.id()));
             statement.setInt(5, descriptor.configurationVersion());
         });
         requireOne(count);
@@ -336,10 +337,10 @@ final class JdbcConfigurationSnapshotStore {
                 """;
         try (var statement = connection.prepareStatement(sql)) {
             for (var key : changes.keySet().stream().sorted().toList()) {
-                statement.setNString(1, changes.get(key));
-                statement.setString(2, key);
+                statement.setNString(1, ConfigurationPropertyReader.validateUnicode(changes.get(key)));
+                statement.setString(2, ConfigurationValidation.storedKey(key));
                 if (!application) {
-                    statement.setString(3, scope.substring(7));
+                    statement.setString(3, ConfigurationValidation.storedPluginId(scope.substring(7)));
                 }
                 if (statement.executeUpdate() != 1) {
                     throw new SQLException("Expected editable property was not updated.");
@@ -370,8 +371,8 @@ final class JdbcConfigurationSnapshotStore {
             var additions = new LinkedHashMap<String, String>();
             for (var key : before.properties().keySet().stream().sorted().toList()) {
                 if (!after.properties().containsKey(key)) {
-                    remove.setString(1, id);
-                    remove.setString(2, key);
+                    remove.setString(1, ConfigurationValidation.storedPluginId(id));
+                    remove.setString(2, ConfigurationValidation.storedKey(key));
                     if (remove.executeUpdate() != 1) {
                         throw new SQLException("Expected legacy configuration row was not removed.");
                     }
@@ -382,9 +383,9 @@ final class JdbcConfigurationSnapshotStore {
                 if (!before.properties().containsKey(key)) {
                     additions.put(key, value);
                 } else if (!Objects.equals(value, before.properties().get(key))) {
-                    update.setNString(1, value);
-                    update.setString(2, id);
-                    update.setString(3, key);
+                    update.setNString(1, ConfigurationPropertyReader.validateUnicode(value));
+                    update.setString(2, ConfigurationValidation.storedPluginId(id));
+                    update.setString(3, ConfigurationValidation.storedKey(key));
                     if (update.executeUpdate() != 1) {
                         throw new SQLException("Expected configuration row was not updated.");
                     }
@@ -402,7 +403,7 @@ final class JdbcConfigurationSnapshotStore {
                 WHERE plugin_id = ? AND configuration_version = ?
                 """, statement -> {
             statement.setInt(1, after.descriptor().configurationVersion());
-            statement.setString(2, id);
+            statement.setString(2, ConfigurationValidation.storedPluginId(id));
             statement.setInt(3, before.descriptor().configurationVersion());
         });
         if (count != 1) {
@@ -465,7 +466,8 @@ final class JdbcConfigurationSnapshotStore {
                         SELECT property_key, property_value
                         FROM core.plugin_property WITH (UPDLOCK, HOLDLOCK)
                         WHERE plugin_id = ? ORDER BY property_key
-                        """, statement -> statement.setString(1, descriptor.id()), rows -> {
+                        """, statement -> statement.setString(1,
+                            ConfigurationValidation.storedPluginId(descriptor.id())), rows -> {
                     var values = new LinkedHashMap<String, String>();
                     while (rows.next()) {
                         values.put(rows.getString(1), rows.getNString(2));
@@ -499,8 +501,8 @@ final class JdbcConfigurationSnapshotStore {
                 """;
         JdbcBatchExecutor.executeLong(connection, sql, additions.entrySet(), additions.size(),
                 (statement, entry) -> {
-                    statement.setString(1, entry.getKey());
-                    statement.setNString(2, entry.getValue());
+                    statement.setString(1, ConfigurationValidation.storedKey(entry.getKey()));
+                    statement.setNString(2, ConfigurationPropertyReader.validateUnicode(entry.getValue()));
                 });
     }
 
@@ -527,9 +529,9 @@ final class JdbcConfigurationSnapshotStore {
         }
         JdbcBatchExecutor.executeLong(connection, sql, rows, Math.max(1, rows.size()),
                 (statement, row) -> {
-                    statement.setString(1, row.pluginId());
-                    statement.setString(2, row.key());
-                    statement.setNString(3, row.value());
+                    statement.setString(1, ConfigurationValidation.storedPluginId(row.pluginId()));
+                    statement.setString(2, ConfigurationValidation.storedKey(row.key()));
+                    statement.setNString(3, ConfigurationPropertyReader.validateUnicode(row.value()));
                 });
     }
 

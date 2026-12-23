@@ -126,8 +126,8 @@ public final class JdbcConfigurationPropertiesSource
                 var updatedAt = LocalDateTime.now();
                 JdbcBatchExecutor.executeLong(connection, UPSERT_APPLICATION_SQL, values.entrySet(),
                         Math.max(1, values.size()), (statement, entry) -> {
-                    statement.setString(1, entry.getKey());
-                    statement.setNString(2, entry.getValue());
+                    statement.setString(1, ConfigurationValidation.storedKey(entry.getKey()));
+                    statement.setNString(2, ConfigurationPropertyReader.validateUnicode(entry.getValue()));
                     statement.setBoolean(3, encryptedLookup.contains(entry.getKey()));
                     statement.setObject(4, updatedAt);
                 });
@@ -148,13 +148,14 @@ public final class JdbcConfigurationPropertiesSource
         Objects.requireNonNull(values, "values");
         try (var connection = database.getConnection()) {
             inTransaction(connection, () -> {
-                JdbcQueries.update(connection, DELETE_PLUGIN_SQL, statement -> statement.setString(1, pluginId));
+                JdbcQueries.update(connection, DELETE_PLUGIN_SQL,
+                        statement -> statement.setString(1, ConfigurationValidation.storedPluginId(pluginId)));
                 var updatedAt = LocalDateTime.now();
                 JdbcBatchExecutor.executeLong(connection, UPSERT_PLUGIN_SQL, values.entrySet(),
                         Math.max(1, values.size()), (statement, entry) -> {
-                    statement.setString(1, pluginId);
-                    statement.setString(2, entry.getKey());
-                    statement.setNString(3, entry.getValue());
+                    statement.setString(1, ConfigurationValidation.storedPluginId(pluginId));
+                    statement.setString(2, ConfigurationValidation.storedKey(entry.getKey()));
+                    statement.setNString(3, ConfigurationPropertyReader.validateUnicode(entry.getValue()));
                     statement.setObject(4, updatedAt);
                 });
             });
@@ -203,7 +204,7 @@ public final class JdbcConfigurationPropertiesSource
     private Map<String, String> readPluginProperties(String pluginId) {
         try (var connection = database.getConnection()) {
             return JdbcQueries.query(connection, SELECT_PLUGIN_SQL,
-                    statement -> statement.setString(1, pluginId), resultSet -> {
+                    statement -> statement.setString(1, ConfigurationValidation.storedPluginId(pluginId)), resultSet -> {
                         Map<String, String> values = new LinkedHashMap<>();
                         while (resultSet.next()) {
                             values.put(resultSet.getString(1), resultSet.getNString(2));
