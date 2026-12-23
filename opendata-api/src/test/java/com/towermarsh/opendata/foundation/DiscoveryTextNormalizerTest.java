@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
  * Tests shared discovery-text normalization helpers.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 class DiscoveryTextNormalizerTest {
 
@@ -30,5 +30,14 @@ class DiscoveryTextNormalizerTest {
                 DiscoveryTextNormalizer.normalizeTerms(List.of(" Energy Cap ", "2026", "energy-cap")));
         assertEquals("octopus energy statement 2026",
                 DiscoveryTextNormalizer.normalizeFreeText(" Octopus_Energy Statement: 2026 "));
+    }
+
+    /** Canonical equivalents match without removing accents or non-Latin letters. */
+    @Test
+    void normalizesUnicodeComparisonTerms() {
+        assertEquals("café 中文 ٢٠٢٦", DiscoveryTextNormalizer.normalizeFreeText(" CAFÉ—中文 ٢٠٢٦ "));
+        assertEquals(List.of("café", "cafe"), DiscoveryTextNormalizer.normalizeTerms(
+                List.of("CAFE\u0301", "café", "cafe")));
+        assertEquals("octopus energy", DiscoveryTextNormalizer.normalizeFreeText("Octopus_Energy"));
     }
 }

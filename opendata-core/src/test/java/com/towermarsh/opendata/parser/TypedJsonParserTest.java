@@ -131,4 +131,50 @@ class TypedJsonParserTest {
         assertThrows(IOException.class, () -> parser.readTree("{} {}"));
         assertThrows(IOException.class, () -> parser.readList("[] []", Sample.class));
     }
+
+    /**
+     * Rejects escaped surrogate errors in field names and values for all binding paths.
+     *
+     * @throws IOException if the fixture cannot be written
+     */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void rejectsMalformedDecodedUnicode() throws IOException {
+        var file = directory.resolve("invalid-escape.json");
+        for (var json : List.of("{\"name\":\"\\uD800\",\"value\":1}",
+                "{\"name\":\"\\uDC00\",\"value\":1}", "{\"\\uD800\":\"value\"}",
+                "{\"name\":\"\uD800\",\"value\":1}")) {
+            assertThrows(IOException.class, () -> parser.readTree(json));
+            assertThrows(IOException.class, () -> parser.readDocument(json, Sample.class));
+            assertThrows(IOException.class, () -> parser.readList("[" + json + "]", Sample.class));
+        }
+        Files.writeString(file, "[{\"name\":\"\\uD800\",\"value\":1}]");
+        assertThrows(IOException.class, () -> parser.readList(file, Sample.class));
+        Files.writeString(file, "{\"name\":\"\\uDC00\",\"value\":1}");
+        assertThrows(IOException.class, () -> parser.readDocument(file, Sample.class));
+        assertThrows(com.towermarsh.opendata.exception.ImportException.class,
+                () -> new JsonDataParser().parse(file));
+    }
+
+    /** Unknown nested values must still be validated when typed binding skips them. */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void validatesSkippedNestedJsonAndExactNumbers() throws IOException {
+        var malformed = "{\"name\":\"ok\",\"value\":1,\"ignored\":{\"nested\":[\"\\uD800\"]}}";
+        assertThrows(IOException.class, () -> parser.readDocument(malformed, IgnoredFields.class));
+        var valid = "{\"name\":\"cafe\\u0301 \\uD83D\\uDE80\",\"value\":1}";
+        assertEquals(new Sample("cafe\u0301 \uD83D\uDE80", 1), parser.readDocument(valid, Sample.class));
+        var numeric = "{\"amount\":1234567890123.123456}";
+        assertEquals(new java.math.BigDecimal("1234567890123.123456"),
+                parser.readDocument(numeric, ExactAmount.class).amount());
+    }
+
+    /** Typed fixture with deliberately ignored unknown fields. */
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
+    public record IgnoredFields(String name, int value) {
+    }
+
+    /** Typed fixture whose precision must survive validation. */
+    public record ExactAmount(java.math.BigDecimal amount) {
+    }
 }

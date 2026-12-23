@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * Verifies consistent decoding and case-insensitive property keys.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 class ConfigurationPropertyReaderTest {
 
@@ -54,5 +54,29 @@ class ConfigurationPropertyReaderTest {
     void rejectsBlankKeys() {
         assertThrows(ConfigurationException.class,
                 () -> ConfigurationPropertyReader.read(new StringReader("=value\n")));
+    }
+
+    /** Decoded property escapes must form valid pairs; valid accents remain decomposed. */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void validatesDecodedUnicodeEscapes() throws Exception {
+        var values = ConfigurationPropertyReader.read(new StringReader("sample=cafe\\u0301 \\uD83D\\uDE80\n"));
+        assertEquals("cafe\u0301 \uD83D\uDE80", values.get("sample"));
+        for (var text : List.of("sample=secret\\uD800\n", "sample=\\uDC00\n", "bad\\uD800=value\n")) {
+            var failure = assertThrows(ConfigurationException.class,
+                    () -> ConfigurationPropertyReader.read(new StringReader(text)));
+            assertFalse(failure.getMessage().contains("secret"));
+        }
+    }
+
+    /** Storage validation preserves legacy representable keys and national values. */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void checksAuditedConfigurationWidths() {
+        assertEquals("café", ConfigurationValidation.storedKey("café"));
+        assertEquals("cafe\u0301 ", ConfigurationValidation.storedText("cafe\u0301 ", 6, "value"));
+        assertThrows(ConfigurationException.class, () -> ConfigurationValidation.storedKey("Llŷn"));
+        assertThrows(ConfigurationException.class, () -> ConfigurationValidation.storedKey("a".repeat(201)));
+        assertThrows(ConfigurationException.class, () -> ConfigurationValidation.storedText("\uD83D\uDE80", 1, "value"));
     }
 }

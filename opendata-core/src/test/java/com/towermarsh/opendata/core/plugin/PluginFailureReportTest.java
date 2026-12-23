@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
  * Regression tests for PluginFailureReport behaviour.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 class PluginFailureReportTest {
 
@@ -44,5 +44,16 @@ class PluginFailureReportTest {
         failure.setStackTrace(new StackTraceElement[]{new StackTraceElement(
             "com.towermarsh.opendata.plugin.octopus.load.OctopusLoad", "load", "OctopusLoad.java", 10)});
         assertTrue(PluginFailureReport.describe(failure).startsWith("Step: load"));
+    }
+
+    /** The failure path never emits an isolated surrogate even at its SQL capacity boundary. */
+    @Test
+    void boundsSupplementaryDiagnosticText() {
+        var prefix = PluginFailureReport.describe(new RuntimeException("x"));
+        var remaining = PluginFailureReport.MAX_LENGTH - prefix.length();
+        var result = PluginFailureReport.describe(new RuntimeException("x".repeat(remaining) + "\uD83D\uDE80"));
+        assertEquals(PluginFailureReport.MAX_LENGTH - 1, result.length());
+        assertTrue(result.endsWith("x"));
+        assertTrue(PluginFailureReport.describe(new RuntimeException("invalid\uD800")).contains("\uFFFD"));
     }
 }
