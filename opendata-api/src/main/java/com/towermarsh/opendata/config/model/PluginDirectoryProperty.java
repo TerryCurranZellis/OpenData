@@ -9,7 +9,7 @@ package com.towermarsh.opendata.config.model;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public enum PluginDirectoryProperty {
 
@@ -26,6 +26,7 @@ public enum PluginDirectoryProperty {
      */
     ARCHIVE("archive.directory");
 
+    /** Configuration property name associated with this directory role. */
     private final String key;
 
     /**
