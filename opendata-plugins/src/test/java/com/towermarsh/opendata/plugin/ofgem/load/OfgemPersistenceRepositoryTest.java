@@ -45,6 +45,7 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class OfgemPersistenceRepositoryTest {
 
+    /** Temporary directory for workbook persistence fixtures. */
     @TempDir
     Path temporaryDirectory;
 

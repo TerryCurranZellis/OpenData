@@ -35,6 +35,7 @@ import org.junit.jupiter.api.Test;
  */
 class OpenMeteoHttpIntegrationTest {
 
+    /** Loopback HTTP server supplying controlled weather API responses. */
     private HttpServer server;
 
     /** Starts a loopback HTTP server for an isolated integration test.

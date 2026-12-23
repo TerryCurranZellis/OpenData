@@ -16,9 +16,10 @@ import org.junit.jupiter.api.Test;
 
 /**
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 class OfgemWorkbookDataValidatorTest {
+    /** Workbook data validator exercised by the tests. */
     private final OfgemWorkbookDataValidator validator = new OfgemWorkbookDataValidator();
 
     /**

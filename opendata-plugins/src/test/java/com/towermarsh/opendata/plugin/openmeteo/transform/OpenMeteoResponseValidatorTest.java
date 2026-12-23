@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
  * @version 4.6.0
  */
 class OpenMeteoResponseValidatorTest {
+    /** Weather API response validator exercised by the tests. */
     private final OpenMeteoResponseValidator validator = new OpenMeteoResponseValidator();
 
     /**

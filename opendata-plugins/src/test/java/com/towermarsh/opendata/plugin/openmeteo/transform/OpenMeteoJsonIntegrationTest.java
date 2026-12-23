@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test;
  */
 class OpenMeteoJsonIntegrationTest {
 
+    /** Framework JSON parser used to exercise weather response mapping. */
     private final JsonParserService parser = new JsonDataParser();
 
     /** Verifies Open-Meteo parallel arrays are converted to daily records. */

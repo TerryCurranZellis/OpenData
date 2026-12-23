@@ -32,6 +32,7 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class OfgemExcelIntegrationTest {
 
+    /** Temporary directory for generated Annex 9 workbook fixtures. */
     @TempDir
     Path tempDirectory;
 
@@ -357,16 +358,19 @@ class OfgemExcelIntegrationTest {
         });
         var messages = new java.util.ArrayList<java.util.logging.LogRecord>();
         var handler = new java.util.logging.Handler() {
+            /** {@inheritDoc} */
             @Override
             public void publish(java.util.logging.LogRecord record) {
                 messages.add(record);
             }
 
+            /** {@inheritDoc} */
             @Override
             public void flush() {
                 // No buffered output.
             }
 
+            /** {@inheritDoc} */
             @Override
             public void close() {
                 // No owned resources.

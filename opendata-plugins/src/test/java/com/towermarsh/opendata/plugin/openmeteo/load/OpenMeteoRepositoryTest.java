@@ -202,27 +202,41 @@ class OpenMeteoRepositoryTest {
                 "Clear");
     }
 
+    /** JDBC test fixture providing controlled weather persistence operations and assertions. */
     private static final class Fixture {
 
+        /** Mock database resource manager supplying the transaction connection. */
         private final DatabaseResourceManager database
                 = mock(DatabaseResourceManager.class);
+        /** Mock JDBC connection used by the repository. */
         private final Connection connection = mock(Connection.class);
+        /** Mock statement for staging table lifecycle SQL. */
         private final Statement sqlStatement = mock(Statement.class);
+        /** Mock prepared statement acquiring the application lock. */
         private final PreparedStatement lockStatement
                 = mock(PreparedStatement.class);
+        /** Mock prepared statement updating location metadata. */
         private final PreparedStatement updateLocationStatement
                 = mock(PreparedStatement.class);
+        /** Mock prepared statement selecting the persisted location identifier. */
         private final PreparedStatement selectLocationStatement
                 = mock(PreparedStatement.class);
+        /** Mock prepared statement staging daily weather observations. */
         private final PreparedStatement stageStatement
                 = mock(PreparedStatement.class);
+        /** Mock prepared statement updating existing daily observations. */
         private final PreparedStatement updateDailyStatement
                 = mock(PreparedStatement.class);
+        /** Mock prepared statement inserting new daily observations. */
         private final PreparedStatement insertDailyStatement
                 = mock(PreparedStatement.class);
+        /** Mock result set returning the application lock result. */
         private final ResultSet lockResult = mock(ResultSet.class);
+        /** Mock result set returning the persisted location identifier. */
         private final ResultSet locationResult = mock(ResultSet.class);
+        /** Weather plugin configuration used by the fixture. */
         private final OpenMeteoConfiguration configuration;
+        /** Weather persistence repository under test. */
         private final OpenMeteoRepository repository;
 
         /**
