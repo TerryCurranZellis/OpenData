@@ -35,14 +35,19 @@ import org.mockito.quality.Strictness;
 @MockitoSettings(strictness = Strictness.LENIENT)
 class SqlServerIngestionAuditRepositoryTest {
 
+    /** Mock connection manager supplying the audit connection. */
     @Mock
     DatabaseConnectionManager manager;
+    /** Mock JDBC connection used by repository operations. */
     @Mock(strictness = Mock.Strictness.LENIENT)
     Connection connection;
+    /** Mock prepared statement for audit persistence. */
     @Mock
     PreparedStatement statement;
+    /** Mock result set supplying generated audit identifiers. */
     @Mock
     ResultSet keys;
+    /** Ingestion audit repository under test. */
     SqlServerIngestionAuditRepository repo;
 
     /**

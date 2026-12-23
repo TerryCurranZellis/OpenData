@@ -32,18 +32,25 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class JdbcPluginRegistryTest {
 
+    /** Mock resource manager supplying registry connections. */
     @Mock
     private DatabaseResourceManager database;
+    /** Mock connection used by registry operations. */
     @Mock
     private Connection connection;
+    /** Mock prepared statement used for registry queries. */
     @Mock
     private PreparedStatement statement;
+    /** Mock statement operating on plugin properties. */
     @Mock
     private PreparedStatement propertyStatement;
+    /** Mock statement operating on plugin registry rows. */
     @Mock
     private PreparedStatement registryStatement;
+    /** Mock prepared statement for deletion operations. */
     @Mock
     private PreparedStatement deleteStatement;
+    /** Mock result set returning plugin metadata. */
     @Mock
     private ResultSet resultSet;
 

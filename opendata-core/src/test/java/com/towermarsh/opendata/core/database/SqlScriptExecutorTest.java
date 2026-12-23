@@ -119,6 +119,7 @@ class SqlScriptExecutorTest {
     void readsResourceBeforeBorrowingConnection() throws SQLException {
         var closed = new AtomicBoolean();
         var source = new ByteArrayInputStream("SELECT N'café';\nGO\n".getBytes(StandardCharsets.UTF_8)) {
+            /** {@inheritDoc} */
             @Override
             public void close() {
                 closed.set(true);
@@ -163,11 +164,13 @@ class SqlScriptExecutorTest {
         var closed = new AtomicBoolean();
         var cause = new IOException("read failure");
         var source = new InputStream() {
+            /** {@inheritDoc} */
             @Override
             public int read() throws IOException {
                 throw cause;
             }
 
+            /** {@inheritDoc} */
             @Override
             public void close() {
                 closed.set(true);
@@ -213,6 +216,7 @@ class SqlScriptExecutorTest {
      */
     private static ClassLoader loader(InputStream source) {
         return new ClassLoader(null) {
+            /** {@inheritDoc} */
             @Override
             public InputStream getResourceAsStream(String name) {
                 return source;

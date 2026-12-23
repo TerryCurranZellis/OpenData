@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 class JdbcUpsertExecutorTest {
 
@@ -39,6 +39,7 @@ class JdbcUpsertExecutorTest {
         var connection = mock(Connection.class);
         var operations = new ArrayList<String>();
         JdbcUpsertAdapter<String, String> adapter = new JdbcUpsertAdapter<>() {
+            /** {@inheritDoc} */
             @Override
             public boolean exists(
                     Connection current,
@@ -47,6 +48,7 @@ class JdbcUpsertExecutorTest {
                 return record.startsWith("existing");
             }
 
+            /** {@inheritDoc} */
             @Override
             public void insert(
                     Connection current,
@@ -55,6 +57,7 @@ class JdbcUpsertExecutorTest {
                 operations.add("insert:" + record + ':' + context);
             }
 
+            /** {@inheritDoc} */
             @Override
             public void update(
                     Connection current,
@@ -89,16 +92,19 @@ class JdbcUpsertExecutorTest {
         var connection = mock(Connection.class);
         var seen = new ArrayList<Integer>();
         JdbcUpsertAdapter<Number, String> adapter = new JdbcUpsertAdapter<>() {
+            /** {@inheritDoc} */
             @Override
             public boolean exists(Connection current, Number record, String context) {
                 return record.intValue() == 2;
             }
 
+            /** {@inheritDoc} */
             @Override
             public void insert(Connection current, Number record, String context) {
                 seen.add(record.intValue());
             }
 
+            /** {@inheritDoc} */
             @Override
             public void update(Connection current, Number record, String context) {
                 seen.add(record.intValue());

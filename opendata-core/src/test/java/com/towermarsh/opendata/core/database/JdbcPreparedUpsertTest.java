@@ -43,6 +43,7 @@ import static org.mockito.Mockito.when;
  */
 class JdbcPreparedUpsertTest {
 
+    /** Logger supplied to the prepared upsert test operations. */
     private static final Logger LOGGER = Logger.getLogger(JdbcPreparedUpsertTest.class.getName());
 
     /**

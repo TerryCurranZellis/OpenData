@@ -27,9 +27,11 @@ import org.junit.jupiter.api.Test;
  */
 class ModuleBoundariesTest {
 
+    /** Pattern locating declared dependencies on OpenData reactor modules. */
     private static final Pattern DEPENDENCY = Pattern.compile(
             "(?s)<dependency>\\s*<groupId>\\s*(?:com\\.towermarsh|\\$\\{project\\.groupId\\})"
             + "\\s*</groupId>\\s*<artifactId>\\s*(opendata-[^<]+)\\s*</artifactId>(.*?)</dependency>");
+    /** Pattern identifying explicitly test-scoped Maven dependencies. */
     private static final Pattern TEST_SCOPE = Pattern.compile("<scope>\\s*test\\s*</scope>");
 
     /**

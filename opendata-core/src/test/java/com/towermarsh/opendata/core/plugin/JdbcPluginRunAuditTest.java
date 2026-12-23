@@ -36,12 +36,15 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class JdbcPluginRunAuditTest {
 
+    /** Mock resource manager supplying the audit connection. */
     @Mock
     private DatabaseResourceManager database;
 
+    /** Mock JDBC connection used by audit operations. */
     @Mock
     private Connection connection;
 
+    /** Mock prepared statement recording audit SQL operations. */
     @Mock
     private PreparedStatement statement;
 

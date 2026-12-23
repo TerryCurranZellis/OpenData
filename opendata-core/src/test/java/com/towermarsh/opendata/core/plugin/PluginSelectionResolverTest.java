@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
  * Regression tests for PluginSelectionResolver behaviour.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 class PluginSelectionResolverTest {
 
@@ -30,16 +30,19 @@ class PluginSelectionResolverTest {
         var enabled = descriptor("openmeteo", true);
         var disabled = descriptor("future", false);
         PluginRegistry registry = new PluginRegistry() {
+            /** {@inheritDoc} */
             @Override
             public List<PluginDescriptor> list() {
                 return List.of(enabled, disabled);
             }
 
+            /** {@inheritDoc} */
             @Override
             public Optional<PluginDescriptor> find(String pluginId) {
                 return list().stream().filter(item -> item.id().equals(pluginId)).findFirst();
             }
 
+            /** {@inheritDoc} */
             @Override
             public PluginDescriptor requireEnabled(String pluginId) {
                 return find(pluginId).filter(PluginDescriptor::enabled).orElseThrow();
@@ -124,16 +127,19 @@ class PluginSelectionResolverTest {
     private static PluginRegistry registry(PluginDescriptor... descriptors) {
         List<PluginDescriptor> plugins = List.of(descriptors);
         return new PluginRegistry() {
+            /** {@inheritDoc} */
             @Override
             public List<PluginDescriptor> list() {
                 return plugins;
             }
 
+            /** {@inheritDoc} */
             @Override
             public Optional<PluginDescriptor> find(String pluginId) {
                 return plugins.stream().filter(item -> item.id().equals(pluginId)).findFirst();
             }
 
+            /** {@inheritDoc} */
             @Override
             public PluginDescriptor requireEnabled(String pluginId) {
                 return find(pluginId).filter(PluginDescriptor::enabled).orElseThrow();

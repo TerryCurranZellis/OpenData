@@ -44,7 +44,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Terry Curran
  * @since 2.1.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 class PluginExecutionCoordinatorTest {
 
@@ -71,12 +71,14 @@ class PluginExecutionCoordinatorTest {
             }
         };
         DatabaseResourceManager database = new DatabaseResourceManager() {
+            /** {@inheritDoc} */
             @Override
 
             public Connection getConnection() throws SQLException {
                 throw new SQLException("not used");
             }
 
+            /** {@inheritDoc} */
             @Override
             public void close() {
             }
@@ -113,11 +115,13 @@ class PluginExecutionCoordinatorTest {
             return new PluginMetrics(1, 1, 0, 0);
         };
         DatabaseResourceManager database = new DatabaseResourceManager() {
+            /** {@inheritDoc} */
             @Override
             public Connection getConnection() throws SQLException {
                 throw new SQLException("not used");
             }
 
+            /** {@inheritDoc} */
             @Override
             public void close() {
             }
