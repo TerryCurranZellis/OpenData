@@ -20,18 +20,24 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 4.0.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public record ApplicationRuntimeConfiguration(
         DatabasePoolConfiguration database,
         ExecutionConfiguration execution,
         LoggingConfiguration logging) {
 
+    /** Fallback maximum number of concurrently executing plugins. */
     private static final int DEFAULT_MAX_PARALLEL_PLUGINS = 4;
+    /** Fallback shutdown timeout, in seconds. */
     private static final int DEFAULT_SHUTDOWN_TIMEOUT_SECONDS = 30;
+    /** Fallback log directory relative to the working directory. */
     private static final String DEFAULT_LOG_DIRECTORY = "logs";
+    /** Fallback log file rotation size, in bytes. */
     private static final int DEFAULT_LOG_FILE_LIMIT_BYTES = 10_485_760;
+    /** Fallback number of log files retained by the file handler. */
     private static final int DEFAULT_LOG_FILE_COUNT = 10;
+    /** Fallback policy for appending to an existing log file. */
     private static final boolean DEFAULT_LOG_APPEND = true;
 
     /**

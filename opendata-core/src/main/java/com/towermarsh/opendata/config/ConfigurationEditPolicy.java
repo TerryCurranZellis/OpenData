@@ -17,16 +17,18 @@ import java.util.Set;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 final class ConfigurationEditPolicy {
 
+    /** Allowlist of application property keys eligible for ordinary editing. */
     private static final Set<String> APPLICATION = Set.of(
             "database.pool.max-total", "database.pool.max-idle", "database.pool.min-idle",
             "database.pool.max-wait-seconds", "execution.max-parallel-plugins",
             "execution.shutdown-timeout-seconds", "logging.directory",
             "logging.file-limit-bytes", "logging.file-count", "logging.append");
 
+    /** Allowlist of plugin property names eligible for ordinary editing. */
     private static final Set<String> PLUGIN = Set.of(
             "start-date", "end-date", HttpTimeoutProperty.CONNECT_TIMEOUT.key(),
             HttpTimeoutProperty.REQUEST_TIMEOUT.key(),
@@ -38,7 +40,9 @@ final class ConfigurationEditPolicy {
             PluginDirectoryProperty.INPUT.key(), PluginDirectoryProperty.WORKING.key(),
             PluginDirectoryProperty.ARCHIVE.key());
 
+    /** Captured installation configuration against which edits are evaluated. */
     private final ConfigurationDatabaseSnapshot baseline;
+    /** Immutable packaged definitions for plugin scopes present in the baseline. */
     private final Map<String, PluginRegistration> releases;
 
     /**

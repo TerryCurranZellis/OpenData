@@ -14,10 +14,11 @@ import java.util.Map;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class ConfigurationCatalogue {
 
+    /** Resolver of packaged plugin descriptors and release definitions. */
     private final PluginRegistrationResolver resolver = new PluginRegistrationResolver();
 
     /**

@@ -26,8 +26,10 @@ public final class ClasspathConfigurationPropertiesSource
      */
     public static final String APPLICATION_RESOURCE = "config/application.properties";
 
+    /** Classpath resource path template parameterized by the normalized plugin identifier. */
     private static final String PLUGIN_RESOURCE_PATTERN = "config/plugins/%s.properties";
 
+    /** Class loader used to locate packaged configuration properties. */
     private final ClassLoader classLoader;
 
     /**

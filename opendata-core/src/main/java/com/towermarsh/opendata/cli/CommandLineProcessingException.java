@@ -9,10 +9,11 @@ package com.towermarsh.opendata.cli;
  * Raised when command-line arguments are invalid.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 public class CommandLineProcessingException extends RuntimeException {
 
+    /** Serialization version identifier. */
     private static final long serialVersionUID = 1L;
 
     /**

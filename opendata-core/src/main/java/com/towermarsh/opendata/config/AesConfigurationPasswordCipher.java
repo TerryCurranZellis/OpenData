@@ -40,13 +40,20 @@ import javax.crypto.spec.SecretKeySpec;
  */
 public class AesConfigurationPasswordCipher implements ConfigurationPasswordCipher {
 
+    /** Prefix identifying an AES-encrypted configuration value. */
     public static final String ENCRYPTED_PREFIX = "{aes}";
+    /** Bootstrap property specifying the external AES key file. */
     public static final String KEY_FILE_SETTING = "security.aes-key-file";
+    /** Length in bytes of the randomly generated GCM nonce. */
     private static final int NONCE_LENGTH = 12;
+    /** Length in bits of the GCM authentication tag. */
     private static final int TAG_LENGTH_BITS = 128;
+    /** Required length in bytes of the AES-256 key. */
     private static final int KEY_LENGTH_BYTES = 32;
+    /** Cryptographically secure random source for fresh encryption nonces. */
     private static final SecureRandom RANDOM = new SecureRandom();
 
+    /** External file containing the Base64-encoded installation key. */
     private final Path keyFile;
 
     /**

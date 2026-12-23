@@ -30,8 +30,11 @@ import java.util.Properties;
  */
 final class ConfigurationBackupFile {
 
+    /** Name of the encrypted backup container within the backup directory. */
     static final String FILE_NAME = "configuration-backup.properties";
+    /** Supported encrypted backup container format version. */
     private static final String FORMAT = "1";
+    /** Installation cipher used to encrypt and verify backup payloads. */
     private final ConfigurationPasswordCipher cipher;
 
     /**

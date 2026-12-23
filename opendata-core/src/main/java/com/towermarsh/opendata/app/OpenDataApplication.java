@@ -460,11 +460,16 @@ public class OpenDataApplication {
      * Administer plugin status
      */
     private enum AdministrationAction {
+        /** Successful plugin registration. */
         REGISTERED("Registered"),
+        /** Successful removal of a plugin registration. */
         UNREGISTER("Unregistered"),
+        /** Successful enabling of a registered plugin. */
         ENABLE("Enabled"),
+        /** Successful disabling of a registered plugin. */
         DISABLE("Disabled");
 
+        /** Past-tense action description used in administration output. */
         private final String displayText;
 
         /**

@@ -35,8 +35,11 @@ public final class ApplicationBootstrapPropertiesLoader {
      * Default writable configuration file relative to the process directory.
      */
     public static final Path DEFAULT_FILE = Path.of("config", "application.properties");
+    /** Writable deployment properties file. */
     private final Path filePath;
+    /** Loader for the packaged fallback configuration resource. */
     private final ClassLoader classLoader;
+    /** Cipher used when resolving bootstrap password values. */
     private final ConfigurationPasswordCipher passwordCipher;
 
     /**
