@@ -21,7 +21,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class SqlServerIngestionAuditRepository
         implements IngestionAuditRepository {
@@ -107,8 +107,8 @@ public final class SqlServerIngestionAuditRepository
         Objects.requireNonNull(datasetCode, "datasetCode");
         try (var connection = connectionManager.getConnection()) {
             return JdbcQueries.insertReturningKey(connection, START_RUN_SQL, statement -> {
-                statement.setString(1, sourcePageUri == null ? null : sourcePageUri.toString());
-                statement.setString(2, hostName());
+                statement.setNString(1, sourcePageUri == null ? null : sourcePageUri.toString());
+                statement.setNString(2, hostName());
                 statement.setString(3, applicationVersion);
                 statement.setString(4, datasetCode);
             }, "ingestion run", count -> {
@@ -137,9 +137,9 @@ public final class SqlServerIngestionAuditRepository
         try (var connection = connectionManager.getConnection()) {
             return JdbcQueries.insertReturningKey(connection, SOURCE_FILE_SQL, statement -> {
                 statement.setLong(1, ingestionRunId);
-                statement.setString(2, metadata.sourceUri().toString());
-                statement.setString(3, metadata.fileName());
-                statement.setString(4, metadata.contentType());
+                statement.setNString(2, metadata.sourceUri().toString());
+                statement.setNString(3, metadata.fileName());
+                statement.setNString(4, metadata.contentType());
                 statement.setLong(5, metadata.sizeBytes());
                 statement.setString(6, metadata.sha256());
                 statement.setTimestamp(7, Timestamp.from(metadata.downloadedAt()));
@@ -168,7 +168,7 @@ public final class SqlServerIngestionAuditRepository
                 statement.setLong(3, completion.rowsExtracted());
                 statement.setLong(4, completion.rowsLoaded());
                 statement.setLong(5, completion.rowsRejected());
-                statement.setString(6, completion.message());
+                statement.setNString(6, completion.message());
                 statement.setLong(7, ingestionRunId);
             });
             if (count != 1) {
@@ -209,8 +209,8 @@ public final class SqlServerIngestionAuditRepository
                 setNullableLong(statement, 3, sourceRowNumber);
                 statement.setString(4, stage);
                 statement.setString(5, errorCode);
-                statement.setString(6, message);
-                statement.setString(7, rawPayload);
+                statement.setNString(6, message);
+                statement.setNString(7, rawPayload);
             });
         } catch (SQLException ex) {
             throw new DatabaseException(ex.getMessage(), ex);

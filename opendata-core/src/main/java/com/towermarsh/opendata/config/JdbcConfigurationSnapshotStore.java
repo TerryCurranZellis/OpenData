@@ -27,7 +27,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 final class JdbcConfigurationSnapshotStore {
 
@@ -111,8 +111,8 @@ final class JdbcConfigurationSnapshotStore {
                 VALUES (?, ?, ?, ?, ?, ?)
                 """, statement -> {
             statement.setString(1, descriptor.id());
-            statement.setString(2, descriptor.displayName());
-            statement.setString(3, descriptor.description());
+            statement.setNString(2, descriptor.displayName());
+            statement.setNString(3, descriptor.description());
             statement.setString(4, descriptor.implementationClass());
             statement.setBoolean(5, descriptor.enabled());
             statement.setInt(6, descriptor.configurationVersion());
@@ -238,11 +238,11 @@ final class JdbcConfigurationSnapshotStore {
                 var value = after.get(key);
                 if (!before.containsKey(key)) {
                     insert.setString(1, key);
-                    insert.setString(2, value.value());
+                    insert.setNString(2, value.value());
                     insert.setBoolean(3, value.encrypted());
                     requireOne(insert.executeUpdate());
                 } else if (!Objects.equals(before.get(key), value)) {
-                    update.setString(1, value.value());
+                    update.setNString(1, value.value());
                     update.setBoolean(2, value.encrypted());
                     update.setString(3, key);
                     requireOne(update.executeUpdate());
@@ -265,8 +265,8 @@ final class JdbcConfigurationSnapshotStore {
                     updated_at = SYSUTCDATETIME()
                 WHERE plugin_id = ? AND configuration_version = ?
                 """, statement -> {
-            statement.setString(1, descriptor.displayName());
-            statement.setString(2, descriptor.description());
+            statement.setNString(1, descriptor.displayName());
+            statement.setNString(2, descriptor.description());
             statement.setBoolean(3, descriptor.enabled());
             statement.setString(4, descriptor.id());
             statement.setInt(5, descriptor.configurationVersion());
@@ -336,7 +336,7 @@ final class JdbcConfigurationSnapshotStore {
                 """;
         try (var statement = connection.prepareStatement(sql)) {
             for (var key : changes.keySet().stream().sorted().toList()) {
-                statement.setString(1, changes.get(key));
+                statement.setNString(1, changes.get(key));
                 statement.setString(2, key);
                 if (!application) {
                     statement.setString(3, scope.substring(7));
@@ -382,7 +382,7 @@ final class JdbcConfigurationSnapshotStore {
                 if (!before.properties().containsKey(key)) {
                     additions.put(key, value);
                 } else if (!Objects.equals(value, before.properties().get(key))) {
-                    update.setString(1, value);
+                    update.setNString(1, value);
                     update.setString(2, id);
                     update.setString(3, key);
                     if (update.executeUpdate() != 1) {
@@ -428,7 +428,7 @@ final class JdbcConfigurationSnapshotStore {
                     if (!rows.next()) {
                         throw new SQLException("Unable to resolve configuration database identity.");
                     }
-                    return new DatabaseIdentity(rows.getString(1), rows.getString(2));
+                    return new DatabaseIdentity(rows.getNString(1), rows.getNString(2));
                 });
         var settings = new LinkedHashMap<String, ConfigurationDatabaseSnapshot.StoredProperty>();
         if (application) {
@@ -439,7 +439,7 @@ final class JdbcConfigurationSnapshotStore {
                     """, rows -> {
                 while (rows.next()) {
                     settings.put(rows.getString(1),
-                            new ConfigurationDatabaseSnapshot.StoredProperty(rows.getString(2), rows.getBoolean(3)));
+                            new ConfigurationDatabaseSnapshot.StoredProperty(rows.getNString(2), rows.getBoolean(3)));
                 }
                 return null;
             });
@@ -454,8 +454,8 @@ final class JdbcConfigurationSnapshotStore {
                 var found = new ArrayList<PluginDescriptor>();
                 while (rows.next()) {
                     if (allPlugins || ids.contains(rows.getString(1))) {
-                        found.add(new PluginDescriptor(rows.getString(1), rows.getString(2),
-                                rows.getString(3), rows.getString(4), rows.getBoolean(5), rows.getInt(6)));
+                        found.add(new PluginDescriptor(rows.getString(1), rows.getNString(2),
+                                rows.getNString(3), rows.getString(4), rows.getBoolean(5), rows.getInt(6)));
                     }
                 }
                 return found;
@@ -468,7 +468,7 @@ final class JdbcConfigurationSnapshotStore {
                         """, statement -> statement.setString(1, descriptor.id()), rows -> {
                     var values = new LinkedHashMap<String, String>();
                     while (rows.next()) {
-                        values.put(rows.getString(1), rows.getString(2));
+                        values.put(rows.getString(1), rows.getNString(2));
                     }
                     return values;
                 });
@@ -500,7 +500,7 @@ final class JdbcConfigurationSnapshotStore {
         JdbcBatchExecutor.executeLong(connection, sql, additions.entrySet(), additions.size(),
                 (statement, entry) -> {
                     statement.setString(1, entry.getKey());
-                    statement.setString(2, entry.getValue());
+                    statement.setNString(2, entry.getValue());
                 });
     }
 
@@ -529,7 +529,7 @@ final class JdbcConfigurationSnapshotStore {
                 (statement, row) -> {
                     statement.setString(1, row.pluginId());
                     statement.setString(2, row.key());
-                    statement.setString(3, row.value());
+                    statement.setNString(3, row.value());
                 });
     }
 

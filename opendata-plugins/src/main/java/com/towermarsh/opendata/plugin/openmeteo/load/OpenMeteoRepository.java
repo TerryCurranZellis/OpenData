@@ -144,7 +144,7 @@ public final class OpenMeteoRepository {
                 SELECT @result;
                 """;
         JdbcQueries.query(connection, sql, statement -> {
-            statement.setString(
+            statement.setNString(
                     1, "OpenData:openmeteo:" + configuration.locationKey());
             statement.setInt(
                     2, Math.toIntExact(configuration.databaseLockTimeout().toMillis()));
@@ -176,11 +176,11 @@ public final class OpenMeteoRepository {
                 + "WHERE [LocationKey] = ?")
                 .formatted(table);
         var count = JdbcQueries.update(connection, update, statement -> {
-            statement.setString(1, configuration.locationName());
+            statement.setNString(1, configuration.locationName());
             statement.setBigDecimal(2, configuration.latitude());
             statement.setBigDecimal(3, configuration.longitude());
-            statement.setString(4, configuration.timezone().getId());
-            statement.setString(5, configuration.locationKey());
+            statement.setNString(4, configuration.timezone().getId());
+            statement.setNString(5, configuration.locationKey());
         });
         if (count == 0) {
             insertLocation(connection, configuration, table);
@@ -189,7 +189,7 @@ public final class OpenMeteoRepository {
         var select = "SELECT [LocationId] FROM %s WITH "
                 + "(UPDLOCK, HOLDLOCK) WHERE [LocationKey] = ?";
         return JdbcQueries.query(connection, select.formatted(table),
-                statement -> statement.setString(1, configuration.locationKey()), result -> {
+                statement -> statement.setNString(1, configuration.locationKey()), result -> {
                     if (!result.next()) {
                         throw new SQLException("Open-Meteo location row was not found after upsert.");
                     }
@@ -214,11 +214,11 @@ public final class OpenMeteoRepository {
                 + "VALUES (?, ?, ?, ?, ?)")
                 .formatted(table);
         JdbcQueries.update(connection, insert, statement -> {
-            statement.setString(1, configuration.locationKey());
-            statement.setString(2, configuration.locationName());
+            statement.setNString(1, configuration.locationKey());
+            statement.setNString(2, configuration.locationName());
             statement.setBigDecimal(3, configuration.latitude());
             statement.setBigDecimal(4, configuration.longitude());
-            statement.setString(5, configuration.timezone().getId());
+            statement.setNString(5, configuration.timezone().getId());
         });
     }
 
@@ -240,7 +240,7 @@ public final class OpenMeteoRepository {
                     [Sunset] time(0) NOT NULL,
                     [DaylightMinutes] smallint NOT NULL,
                     [WeatherCode] smallint NOT NULL,
-                    [WeatherDescription] nvarchar(200) NOT NULL
+                    [WeatherDescription] nvarchar(200) COLLATE DATABASE_DEFAULT NOT NULL
                 )
                 """);
     }
@@ -280,7 +280,7 @@ public final class OpenMeteoRepository {
                     statement.setTime(6, Time.valueOf(record.sunset()));
                     statement.setInt(7, record.daylightMinutes());
                     statement.setInt(8, record.weatherCode());
-                    statement.setString(9, record.weatherDescription());
+                    statement.setNString(9, record.weatherDescription());
                 });
     }
 

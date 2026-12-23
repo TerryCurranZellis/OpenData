@@ -21,7 +21,7 @@ import java.util.Set;
  *
  * @author Terry Curran
  * @since 4.2.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class JdbcCompletedFileKeys {
 
@@ -54,7 +54,7 @@ public final class JdbcCompletedFileKeys {
             return JdbcQueries.query(connection, sql, results -> {
                 var keys = new HashSet<String>();
                 while (results.next()) {
-                    keys.add(key(results.getString(1), results.getString(2)));
+                    keys.add(key(results.getNString(1), results.getString(2)));
                 }
                 return Set.copyOf(keys);
             });

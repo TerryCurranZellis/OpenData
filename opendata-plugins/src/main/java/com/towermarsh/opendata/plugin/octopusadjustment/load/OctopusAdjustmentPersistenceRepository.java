@@ -31,7 +31,7 @@ import java.util.UUID;
  * upserts and file-ledger completion share one transaction.</p>
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  * @since 3.1.0
  */
 public final class OctopusAdjustmentPersistenceRepository {
@@ -138,11 +138,11 @@ public final class OctopusAdjustmentPersistenceRepository {
                 """;
         JdbcQueries.update(connection, sql, statement -> {
             var parameter = 1;
-            statement.setString(parameter++, source.fileName());
+            statement.setNString(parameter++, source.fileName());
             statement.setString(parameter++, source.sha256());
             statement.setLong(parameter++, source.sizeBytes());
             statement.setObject(parameter++, runId, Types.VARCHAR);
-            statement.setString(parameter++, source.fileName());
+            statement.setNString(parameter++, source.fileName());
             statement.setString(parameter++, source.sha256());
             statement.setLong(parameter++, source.sizeBytes());
             statement.setObject(parameter, runId, Types.VARCHAR);

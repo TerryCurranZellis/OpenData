@@ -28,9 +28,12 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
  *
  * @author Terry Curran
  * @since 4.0.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class SqlServerInitialiser {
+
+    /** Agreed default for newly created OpenData databases. */
+    private static final String DATABASE_COLLATION = "Latin1_General_CI_AS";
 
     /**
      * Ordered core DDL resources, excluding CLI-only login creation scripts.
@@ -70,6 +73,7 @@ public final class SqlServerInitialiser {
             }
             try (var database = DriverManager.getConnection(
                     request.jdbcUrl(request.database()), request.administrator(), request.administratorPassword())) {
+                reportCollation(database, progress);
                 progress.accept("Creating OpenData core tables and schema...");
                 for (var resource : CORE_SCRIPTS) {
                     runResource(database, resource, request.database());
@@ -164,7 +168,24 @@ public final class SqlServerInitialiser {
             return;
         }
         try (var sql = master.createStatement()) {
-            sql.execute("CREATE DATABASE " + SqlNames.quote(db, "database"));
+            sql.execute("CREATE DATABASE " + SqlNames.quote(db, "database") + " COLLATE " + DATABASE_COLLATION);
+        }
+    }
+
+    /**
+     * Reports an existing database collation without changing it.
+     *
+     * @param connection target database connection
+     * @param progress setup status callback
+     * @throws SQLException if metadata cannot be read
+     */
+    private static void reportCollation(Connection connection, Consumer<String> progress) throws SQLException {
+        try (var statement = connection.createStatement();
+                var result = statement.executeQuery("SELECT CONVERT(nvarchar(128), DATABASEPROPERTYEX(DB_NAME(), 'Collation'))")) {
+            if (result.next() && !DATABASE_COLLATION.equalsIgnoreCase(result.getNString(1))) {
+                progress.accept("WARNING: Database collation differs from " + DATABASE_COLLATION
+                        + "; existing collation retained.");
+            }
         }
     }
 

@@ -22,7 +22,7 @@ import java.util.UUID;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class JdbcPluginRunAudit implements PluginRunAudit {
 
@@ -75,10 +75,10 @@ public final class JdbcPluginRunAudit implements PluginRunAudit {
         try (var connection = database.getConnection()) {
             var count = JdbcQueries.update(connection, INSERT_SQL, statement -> {
                 statement.setObject(1, runId);
-                statement.setString(2, pluginId);
+                statement.setNString(2, pluginId);
                 statement.setObject(3, utcDateTime(startedAt));
-                statement.setString(4, truncate(threadName, 128));
-                statement.setString(5, truncate(hostName, 128));
+                statement.setNString(4, truncate(threadName, 128));
+                statement.setNString(5, truncate(hostName, 128));
             });
             if (count != 1) {
                 throw new DatabaseAccessException(
@@ -104,7 +104,7 @@ public final class JdbcPluginRunAudit implements PluginRunAudit {
                 statement.setLong(4, result.metrics().inserted());
                 statement.setLong(5, result.metrics().updated());
                 statement.setLong(6, result.metrics().skipped());
-                statement.setString(7, result.errorMessage().map(value -> truncate(value, PluginFailureReport.MAX_LENGTH)).orElse(null));
+                statement.setNString(7, result.errorMessage().map(value -> truncate(value, PluginFailureReport.MAX_LENGTH)).orElse(null));
                 statement.setObject(8, result.runId());
             });
             if (count != 1) {

@@ -24,7 +24,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class JdbcConfigurationPropertiesSource
         implements ConfigurationPropertiesSource {
@@ -127,7 +127,7 @@ public final class JdbcConfigurationPropertiesSource
                 JdbcBatchExecutor.executeLong(connection, UPSERT_APPLICATION_SQL, values.entrySet(),
                         Math.max(1, values.size()), (statement, entry) -> {
                     statement.setString(1, entry.getKey());
-                    statement.setString(2, entry.getValue());
+                    statement.setNString(2, entry.getValue());
                     statement.setBoolean(3, encryptedLookup.contains(entry.getKey()));
                     statement.setObject(4, updatedAt);
                 });
@@ -154,7 +154,7 @@ public final class JdbcConfigurationPropertiesSource
                         Math.max(1, values.size()), (statement, entry) -> {
                     statement.setString(1, pluginId);
                     statement.setString(2, entry.getKey());
-                    statement.setString(3, entry.getValue());
+                    statement.setNString(3, entry.getValue());
                     statement.setObject(4, updatedAt);
                 });
             });
@@ -174,7 +174,7 @@ public final class JdbcConfigurationPropertiesSource
                 Map<String, String> values = new LinkedHashMap<>();
                 while (resultSet.next()) {
                     var key = resultSet.getString(1);
-                    var value = resultSet.getString(2);
+                    var value = resultSet.getNString(2);
                     var encrypted = resultSet.getBoolean(3);
                     // Retain the self-describing cipher prefix. Legacy unprefixed
                     // database values must be re-registered, not guessed as AES.
@@ -206,7 +206,7 @@ public final class JdbcConfigurationPropertiesSource
                     statement -> statement.setString(1, pluginId), resultSet -> {
                         Map<String, String> values = new LinkedHashMap<>();
                         while (resultSet.next()) {
-                            values.put(resultSet.getString(1), resultSet.getString(2));
+                            values.put(resultSet.getString(1), resultSet.getNString(2));
                         }
                         return values;
                     });

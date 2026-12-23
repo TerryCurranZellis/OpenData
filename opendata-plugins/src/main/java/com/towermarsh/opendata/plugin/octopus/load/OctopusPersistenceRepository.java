@@ -32,7 +32,7 @@ import java.util.UUID;
  * retaining separate typed SQL adapters for their different columns.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  * @since 2.0.0
  */
 public final class OctopusPersistenceRepository {
@@ -137,12 +137,12 @@ public final class OctopusPersistenceRepository {
                 """;
         JdbcQueries.update(connection, sql, preparedStatement -> {
             var parameter = 1;
-            preparedStatement.setString(parameter++, statement.fileName());
+            preparedStatement.setNString(parameter++, statement.fileName());
             preparedStatement.setString(parameter++, statement.sha256());
             preparedStatement.setDate(parameter++, Date.valueOf(statement.statementDate()));
             preparedStatement.setLong(parameter++, statement.sizeBytes());
             preparedStatement.setObject(parameter++, runId, Types.VARCHAR);
-            preparedStatement.setString(parameter++, statement.fileName());
+            preparedStatement.setNString(parameter++, statement.fileName());
             preparedStatement.setDate(parameter++, Date.valueOf(statement.statementDate()));
             preparedStatement.setString(parameter++, statement.sha256());
             preparedStatement.setLong(parameter++, statement.sizeBytes());

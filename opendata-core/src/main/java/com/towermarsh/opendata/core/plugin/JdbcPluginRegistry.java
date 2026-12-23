@@ -31,7 +31,7 @@ import java.util.Optional;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class JdbcPluginRegistry implements PluginRegistry {
 
@@ -210,8 +210,8 @@ public final class JdbcPluginRegistry implements PluginRegistry {
             throws SQLException {
         return new PluginDescriptor(
                 resultSet.getString("plugin_id"),
-                resultSet.getString("display_name"),
-                resultSet.getString("description"),
+                resultSet.getNString("display_name"),
+                resultSet.getNString("description"),
                 resultSet.getString("implementation_class"),
                 resultSet.getBoolean("is_enabled"),
                 resultSet.getInt("configuration_version"));
@@ -233,7 +233,7 @@ public final class JdbcPluginRegistry implements PluginRegistry {
             LocalDateTime updatedAt) throws SQLException {
         JdbcQueries.update(connection, UPSERT_ENABLED_PROPERTY_SQL, statement -> {
             statement.setString(1, pluginId);
-            statement.setString(2, Boolean.toString(enabled));
+            statement.setNString(2, Boolean.toString(enabled));
             statement.setObject(3, updatedAt);
         });
     }
