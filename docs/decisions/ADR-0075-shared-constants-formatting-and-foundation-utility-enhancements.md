@@ -572,3 +572,20 @@ The compiler also reports the known filename-based commons-math3
 automatic-module warning, separate from Javadoc. No dependency change
 was made. Repeat the source audit, strict aggregate and Maven tests on the
 updated checkout before recording the expanded documentation gate as passed.
+
+
+### P11-D02G aggregate success — 23 December 2026
+
+The owner reported BUILD SUCCESS for the parent javadoc:3.12.0:aggregate
+goal at 19:33:03 UTC, with no Javadoc warnings in the supplied output.
+The remaining reactor projects were skipped as expected for a successful
+root aggregate invocation. This follows the 47-warning correction batch.
+The original source audit has independently passed (527 files, 3,738
+declarations, zero findings) before the final constructor corrections.
+The supplied successful aggregate run took 4.124 seconds in total; the
+excerpt does not establish whether generation reused existing output.
+Record the successful invocation, with final fresh generation and
+post-correction source-audit confirmation to be included in P11-D06/D07
+release verification. No need to repeat the missing-comment correction
+batches unless further findings are reported. Proceed with P11-D03
+architecture and PlantUML reconciliation. No merge or release tag.
