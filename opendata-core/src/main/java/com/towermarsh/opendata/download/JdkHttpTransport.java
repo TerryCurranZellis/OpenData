@@ -34,6 +34,12 @@ import java.util.Objects;
 public final class JdkHttpTransport implements HttpTransport {
 
     /**
+     * Creates the shared HTTP transport; individual operations own their HTTP clients.
+     */
+    public JdkHttpTransport() {
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override

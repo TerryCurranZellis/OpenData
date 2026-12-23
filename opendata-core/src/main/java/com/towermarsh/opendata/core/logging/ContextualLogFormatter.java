@@ -23,6 +23,12 @@ import java.util.logging.LogRecord;
  */
 public class ContextualLogFormatter extends Formatter {
 
+    /**
+     * Creates a formatter for timestamped log records and plugin execution context.
+     */
+    public ContextualLogFormatter() {
+    }
+
     /** System default time zone used to present log timestamps. */
     private static final ZoneId DISPLAY_ZONE = ZoneId.systemDefault();
 

@@ -38,9 +38,15 @@ import java.util.Map;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class ConfigurationManagementGateway {
+
+    /**
+     * Creates the gateway delegating configuration operations to Core services.
+     */
+    public ConfigurationManagementGateway() {
+    }
 
     /**
      * Loads application configuration and all registered plugins off the FX

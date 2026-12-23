@@ -25,9 +25,15 @@ import java.util.Properties;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class ConfigurationDefaultsExporter {
+
+    /**
+     * Creates the exporter for packaged release defaults.
+     */
+    public ConfigurationDefaultsExporter() {
+    }
 
     /**
      * Exports selected packaged configuration without reading SQL Server.

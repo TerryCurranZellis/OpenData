@@ -18,6 +18,12 @@ import java.util.Map;
  */
 public final class ConfigurationCatalogue {
 
+    /**
+     * Creates a catalogue backed by the packaged release definitions.
+     */
+    public ConfigurationCatalogue() {
+    }
+
     /** Resolver of packaged plugin descriptors and release definitions. */
     private final PluginRegistrationResolver resolver = new PluginRegistrationResolver();
 

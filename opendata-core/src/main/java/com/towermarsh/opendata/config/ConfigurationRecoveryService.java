@@ -17,9 +17,15 @@ import java.util.Optional;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class ConfigurationRecoveryService {
+
+    /**
+     * Creates the service for previewing and applying configuration recovery operations.
+     */
+    public ConfigurationRecoveryService() {
+    }
 
     /**
      * Authenticates a backup and previews restoration of selected scopes.

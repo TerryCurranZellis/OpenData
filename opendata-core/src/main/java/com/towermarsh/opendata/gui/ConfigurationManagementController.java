@@ -61,6 +61,12 @@ import javafx.stage.Window;
  */
 public final class ConfigurationManagementController {
 
+    /**
+     * Creates the controller for FXML loading; view dependencies are assigned when the Settings window is opened.
+     */
+    public ConfigurationManagementController() {
+    }
+
     /** Class logger for configuration management diagnostics. */
     private static final Logger LOGGER = Logger.getLogger(ConfigurationManagementController.class.getName());
     /** Gateway to the shared Core configuration management operations. */

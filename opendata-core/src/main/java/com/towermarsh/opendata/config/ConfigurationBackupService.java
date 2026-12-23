@@ -16,9 +16,15 @@ import java.util.List;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class ConfigurationBackupService {
+
+    /**
+     * Creates the service for exporting authenticated configuration backups.
+     */
+    public ConfigurationBackupService() {
+    }
 
     /**
      * Exports selected installed configuration, including disabled plugins.
