@@ -263,4 +263,48 @@ class OfgemExcelIntegrationTest {
                 () -> new OfgemPriceCapWorkbookExtractor().extract(new ExcelDataParser(), file));
         assertTrue(failure.getMessage().contains("Numeric and displayed column references differ"));
     }
+
+    /**
+     * Checks explicitly labelled GBP and dataset-default amounts retain exact values.
+     *
+     * @throws Exception if the workbook cannot be created or extracted
+     */
+    @Test
+    void acceptsExplicitAndDefaultedGbpAmounts() throws Exception {
+        var file = tempDirectory.resolve("gbp-annex-9.xlsx");
+        createWorkbook(file, sheet -> {
+            var row = sheet.getRow(12);
+            var tokens = java.util.List.of("GBP 1,234.567891", "£1,234.567891", "1234.567891");
+            for (var index = 0; index < tokens.size(); index++) {
+                var cell = row.getCell(index + 2);
+                cell.setBlank();
+                cell.setCellValue(tokens.get(index));
+            }
+        });
+        var data = new OfgemPriceCapWorkbookExtractor().extract(new ExcelDataParser(), file);
+        for (var index = 0; index < 3; index++) {
+            assertEquals(new BigDecimal("1234.567891"), data.levels().get(index).amountGbp());
+        }
+    }
+
+    /**
+     * Rejects foreign currency, ambiguous symbols and contradictory cell text.
+     *
+     * @throws Exception if the fixture cannot be created
+     */
+    @Test
+    void rejectsConflictingCurrenciesWithCellContext() throws Exception {
+        for (var token : java.util.List.of("USD 12.34", "EUR 12.34", "US$12.34", "€12.34",
+                "$12.34", "ZZZ 12.34", "£12.34 USD", "GBP €12.34")) {
+            var file = tempDirectory.resolve("foreign-currency-annex-9.xlsx");
+            createWorkbook(file, sheet -> {
+                var cell = sheet.getRow(12).getCell(2);
+                cell.setBlank();
+                cell.setCellValue(token);
+            });
+            var failure = assertThrows(ImportException.class,
+                    () -> new OfgemPriceCapWorkbookExtractor().extract(new ExcelDataParser(), file));
+            assertTrue(failure.getMessage().contains("1a Levelised DTC!C13"));
+        }
+    }
 }

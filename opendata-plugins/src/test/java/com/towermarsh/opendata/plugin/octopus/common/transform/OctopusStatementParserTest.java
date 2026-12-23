@@ -157,6 +157,67 @@ class OctopusStatementParserTest {
         assertEquals(new BigDecimal("-66.610000"), record.totalCostGbp());
     }
 
+    /** Checks explicit GBP codes, signed amounts and section boundary preservation. */
+    @Test
+    void acceptsExplicitGbpCodes() {
+        var text = electricitySection().replace("-£5.96", "GBP -5.96")
+                .replace("-£1,234.567891", "-GBP 1,234.567891");
+        var sections = OctopusStatementParser.getElectricitySections(text);
+        assertEquals(1, sections.size());
+        var record = OctopusStatementParser.newElectricityRecord(sections.get(0),
+                "2022-01-05", "2021-12-07", "2022-01-05");
+        assertEquals(new BigDecimal("-5.960000"), record.standingChargeTotalGbp());
+        assertEquals(new BigDecimal("-1234.567891"), record.totalCostGbp());
+        assertEquals(new BigDecimal("15.123456"), record.unitRatePKwh());
+    }
+
+    /** Rejects foreign or ambiguous prefixes in either charge, even after section extraction. */
+    @Test
+    void rejectsConflictingChargeCurrencies() {
+        for (var prefix : java.util.List.of("USD ", "EUR ", "JPY ", "ZZZ ", "US$", "$", "€")) {
+            var text = electricitySection().replace("-£1,234.567891", "-" + prefix + "1,234.567891");
+            var section = OctopusStatementParser.getElectricitySections(text).get(0);
+            var failure = assertThrows(IllegalArgumentException.class,
+                    () -> OctopusStatementParser.newElectricityRecord(section,
+                            "2022-01-05", "2021-12-07", "2022-01-05"));
+            assertTrue(failure.getMessage().contains("totalCostGbp"));
+            assertTrue(failure.getMessage().contains("currency") || failure.getMessage().contains("Currency"));
+            var standing = electricitySection().replace("-£5.96", "-" + prefix + "5.96");
+            var standingFailure = assertThrows(IllegalArgumentException.class,
+                    () -> OctopusStatementParser.newElectricityRecord(standing,
+                            "2022-01-05", "2021-12-07", "2022-01-05"));
+            assertTrue(standingFailure.getMessage().contains("standingChargeTotalGbp"));
+        }
+    }
+
+    /** A missing primary rate may fall back, but an invalid explicit rate may not. */
+    @Test
+    void rejectsIncorrectPrimaryTariffUnits() {
+        var fallback = OctopusStatementParser.newElectricityRecord(
+                electricitySection().replace("Unit Rate 15.123456p/kWh", ""),
+                "2022-01-05", "2021-12-07", "2022-01-05");
+        assertEquals(new BigDecimal("15.123456"), fallback.unitRatePKwh());
+        for (var rate : java.util.List.of("USD 15.123456/kWh", "15.123456c/kWh", "£0.15123456/kWh", "15.123456")) {
+            var text = electricitySection().replace("Unit Rate 15.123456p/kWh", "Unit Rate " + rate);
+            var failure = assertThrows(IllegalArgumentException.class,
+                    () -> OctopusStatementParser.newElectricityRecord(text,
+                            "2022-01-05", "2021-12-07", "2022-01-05"));
+            assertTrue(failure.getMessage().contains("unitRatePKwh"));
+        }
+    }
+
+    /** Octopus totals must have explicit currency prefixes; duplicate signs are invalid. */
+    @Test
+    void rejectsUnlabelledAndDoubleSignedTotals() {
+        for (var value : java.util.List.of("1234.567891", "-£-1234.567891")) {
+            var text = electricitySection().replace("-£1,234.567891", value);
+            var failure = assertThrows(IllegalArgumentException.class,
+                    () -> OctopusStatementParser.newElectricityRecord(text,
+                            "2022-01-05", "2021-12-07", "2022-01-05"));
+            assertTrue(failure.getMessage().contains("totalCostGbp"));
+        }
+    }
+
     /**
      * Returns a representative signed statement section with grouped numbers.
      *
