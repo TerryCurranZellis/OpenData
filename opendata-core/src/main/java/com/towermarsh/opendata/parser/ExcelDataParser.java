@@ -34,7 +34,9 @@ import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.apache.poi.ss.util.CellReference;
 
 /**
- * Single Excel parsing engine for tabular and structured XLS/XLSX sources.
+ * Single native Excel parsing engine for tabular and structured XLS/XLSX
+ * sources. Workbook text is decoded by POI; no external charset or Unicode
+ * normalisation is imposed.
  *
  * @author Terry Curran
  * @version 4.6.0

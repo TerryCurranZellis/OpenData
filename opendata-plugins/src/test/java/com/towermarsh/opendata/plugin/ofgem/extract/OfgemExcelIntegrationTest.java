@@ -327,4 +327,75 @@ class OfgemExcelIntegrationTest {
                 () -> new OfgemPriceCapWorkbookExtractor().extract(new ExcelDataParser(), file));
         assertTrue(failure.getMessage().contains("1a Levelised DTC!C13"));
     }
+
+    /**
+     * Exercises the classified diagnostic summary and verifies that even a
+     * significant difference never substitutes the underlying numeric value.
+     *
+     * @throws Exception if the fixture cannot be written or parsed
+     */
+    @Test
+    void classifiesWorkbookDiagnosticsWithoutChangingImportedAmounts() throws Exception {
+        var file = tempDirectory.resolve("diagnostics.xlsx");
+        createWorkbook(file, sheet -> {
+            var workbook = sheet.getWorkbook();
+            var row = sheet.getRow(12);
+            var pennies = workbook.createCellStyle();
+            pennies.setDataFormat(workbook.createDataFormat().getFormat("0.00"));
+            var wholePounds = workbook.createCellStyle();
+            wholePounds.setDataFormat(workbook.createDataFormat().getFormat("0"));
+            var hidden = workbook.createCellStyle();
+            hidden.setDataFormat(workbook.createDataFormat().getFormat("0.00;-0.00;\"-\""));
+            row.getCell(2).setCellFormula("2198.0200000000004");
+            row.getCell(2).setCellStyle(pennies);
+            row.getCell(3).setCellFormula("199.89928571428572");
+            row.getCell(3).setCellStyle(pennies);
+            row.getCell(4).setCellFormula("0");
+            row.getCell(4).setCellStyle(hidden);
+            row.getCell(5).setCellFormula("1234.25");
+            row.getCell(5).setCellStyle(wholePounds);
+        });
+        var messages = new java.util.ArrayList<java.util.logging.LogRecord>();
+        var handler = new java.util.logging.Handler() {
+            @Override
+            public void publish(java.util.logging.LogRecord record) {
+                messages.add(record);
+            }
+
+            @Override
+            public void flush() {
+                // No buffered output.
+            }
+
+            @Override
+            public void close() {
+                // No owned resources.
+            }
+        };
+        var logger = OfgemPriceCapWorkbookExtractor.LOGGER;
+        var previous = logger.getLevel();
+        logger.addHandler(handler);
+        logger.setLevel(java.util.logging.Level.ALL);
+        try {
+            var result = new OfgemPriceCapWorkbookExtractor().extract(new ExcelDataParser(), file);
+            assertEquals(47, result.levels().size());
+            assertEquals(new BigDecimal("2198.020000"), result.levels().get(0).amountGbp());
+            assertEquals(new BigDecimal("199.900000"), result.levels().get(1).amountGbp());
+            assertEquals(new BigDecimal("1234.000000"), result.levels().get(2).amountGbp());
+            var summary = messages.stream()
+                    .filter(record -> record.getMessage().startsWith("Ofgem workbook: floating-point artefacts="))
+                    .findFirst().orElseThrow();
+            // POI versions may resolve the tiny floating-point literal exactly
+            // at display precision; the substantive categories are invariant.
+            assertEquals("1", summary.getParameters()[1]);
+            assertEquals("1", summary.getParameters()[2]);
+            assertEquals("1", summary.getParameters()[3]);
+            assertEquals(java.util.logging.Level.INFO, summary.getLevel());
+            assertTrue(messages.stream().anyMatch(record -> record.getLevel() == java.util.logging.Level.WARNING
+                    && record.getMessage().contains("blank or dash display")));
+        } finally {
+            logger.removeHandler(handler);
+            logger.setLevel(previous);
+        }
+    }
 }

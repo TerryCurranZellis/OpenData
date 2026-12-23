@@ -29,10 +29,10 @@
  * <li>{@link MonetaryPrecision} &mdash; explicit monetary rounding and exact major/minor unit conversion.</li>
  * <li>{@link NumberFormatter} &mdash; UK integer and exact decimal presentation.</li>
  * <li>{@link ByteOrderMark} &mdash; recognised leading Unicode byte signatures.</li>
- * <li>{@link TextEncoding} &mdash; strict explicit charset conversion, streaming and BOM resolution.</li>
+ * <li>{@link TextEncoding} &mdash; strict explicit charset conversion, document readers and BOM resolution.</li>
  * <li>{@link com.towermarsh.opendata.foundation.ExceptionMessages}
  * &mdash; obtains stable exception cause messages.</li>
- * <li>{@link HttpRequests} &mdash; Shared HTTP GET retries, strict network JSON decoding and safe diagnostics.</li>
+ * <li>{@link HttpRequests} &mdash; Shared HTTP GET retries, strict network JSON decoding, charset declarations and safe diagnostics.</li>
  * <li>{@link DateTimeParsers} &mdash; Shared temporal parsing and formatting.</li>
  * <li>{@link FileOperations} &mdash; Shared file listing, hashing, publication and cleanup.</li>
  * <li>{@link DataValues} &mdash; parses, normalises and validates values, including exact SQL decimals and numeric ranges.</li>

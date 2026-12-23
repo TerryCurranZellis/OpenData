@@ -261,4 +261,34 @@ class TextEncodingTest {
             });
         }
     }
+
+    /**
+     * Checks explicit Unicode document readers, including generic endian
+     * resolution and preservation of a second FEFF as meaningful text.
+     *
+     * @throws IOException if valid encoded input cannot be read
+     */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void readsExplicitDocumentCharsets() throws IOException {
+        for (var name : List.of("UTF-8", "UTF-16LE", "UTF-16BE", "UTF-32LE", "UTF-32BE")) {
+            if (!Charset.isSupported(name)) {
+                continue;
+            }
+            var charset = Charset.forName(name);
+            var input = TextEncoding.encode("\uFEFF\uFEFF" + MULTILINGUAL, charset);
+            try (var source = new ByteArrayInputStream(input); var reader = TextEncoding.documentReader(source, charset)) {
+                var text = new StringWriter();
+                reader.transferTo(text);
+                assertEquals("\uFEFF" + MULTILINGUAL, text.toString());
+            }
+        }
+        try (var source = new ByteArrayInputStream(bytes("fffe6100"));
+                var reader = TextEncoding.documentReader(source, UTF_16)) {
+            assertEquals("a", reader.readLine());
+        }
+        try (var source = new ByteArrayInputStream(bytes("efbbbf61"))) {
+            assertThrows(IOException.class, () -> TextEncoding.documentReader(source, ISO_8859_1));
+        }
+    }
 }

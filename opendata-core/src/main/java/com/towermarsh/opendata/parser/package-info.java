@@ -4,14 +4,15 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 /**
- * Framework data parsers and parser configuration options.
+ * Framework data parsers and parser configuration options. Text sources use
+ * strict charset decoding; Excel and PDF remain native binary formats.
  *
  * <h2>Classes</h2>
  * <ul>
  * <li>{@link CsvDataParser} &mdash; Apache Commons CSV implementation of {@link DataParser} using both typed service and map-based contracts.</li>
  * <li>{@link DataParserFactory} &mdash; Creates the framework parser appropriate to a downloaded file.</li>
  * <li>{@link ExcelDataParser} &mdash; Excel workbook parser with formatted text and unformatted numeric access.</li>
- * <li>{@link JsonDataParser} &mdash; Parser for JSON datasets.</li>
+ * <li>{@link JsonDataParser} &mdash; Strict UTF-8 parser for JSON datasets.</li>
  * <li>{@link PdfBoxTextExtractor} &mdash; Generic PDF text extraction.</li>
  * </ul>
  *
