@@ -1,10 +1,10 @@
 # Coding Standard
 
 **Document ID:** STD-CODE-001  
-**Version:** 4.0.0  
+**Version:** 4.6.0  
 **Status:** Current version 4 documentation
 **Baseline date:** 15 August 2026  
-**Minimum Java version:** 24
+**Compiler release:** 24; build JDK 27+; provisional runtime minimum 25
 
 ---
 
@@ -68,14 +68,18 @@ resource.
 
 ## Source documentation
 
-Every production package containing classes MUST include `package-info.java`.
-Public contracts and non-obvious concurrency, transaction, security or
-filesystem behaviour require useful Javadoc. Do not copy obsolete version text
-into new class comments.
+Every production package MUST include `package-info.java`. All named types,
+fields, constants, methods and constructors, including non-public and test
+source declarations, MUST follow the [documentation standard](documentation-standard.md).
+Explicit documented constructors preserve the existing accessibility and
+construction behaviour. Record components and generic parameters require
+applicable tags. Do not copy obsolete version text into new class comments.
 
 ## Formatting and automated checks
 
 Use UTF-8, four spaces and no tab characters. Keep methods focused, use
 descriptive names and prefer explicit control flow over hidden side effects.
-Checkstyle, SpotBugs and PMD are configured in Maven; their findings are
-advisory by default but must still be reviewed.
+Checkstyle, SpotBugs and dependency analysis are strict Maven verification
+gates. PMD rules exist but are not bound to the active verify lifecycle.
+The source documentation audit and strict aggregate Javadoc are separate
+mandatory documentation gates.

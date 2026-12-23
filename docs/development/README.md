@@ -1,7 +1,7 @@
 # Developer Documentation
 
 **Document ID:** DEV-INDEX-001  
-**Version:** 4.5.1  
+**Version:** 4.6.0  
 **Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
 **Minimum Java version:** 24
@@ -71,5 +71,6 @@ from that module.
 Run `mvn clean verify` with JDK 27 or later. Checkstyle and SpotBugs are
 configured to fail on detected violations; the CI equivalent explicitly sets
 `-Dquality.failOnViolation=true`. Tests requiring all six providers in the Plugins JAR
-run in `opendata-launcher`, not in the API-only Core dependency tree.
-Run the Java documentation audit and strict aggregate Javadoc described in the local build guide before ADR-0071 closure.
+run in `opendata-plugins` with a test-scoped Core dependency; Launcher has no tests.
+Run the Java documentation audit and strict aggregate Javadoc described in the
+local build guide for ADR-0075 acceptance.

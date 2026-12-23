@@ -43,6 +43,14 @@ Shared front matter is stored in `docs/shared`. Templates use double-brace token
 
 The DOCX `template` setting is a Pandoc reference DOCX. Its content is ignored by Pandoc, while styles, page settings, headers and footers are inherited.
 
+## Java source documentation
+
+The mandatory source-documentation and strict aggregate Javadoc requirements
+are defined in [the documentation standard](standards/documentation-standard.md).
+Keep private declarations documented and generate the unified production
+Javadoc at the parent Maven project. Do not generate separate module reports
+as a release requirement.
+
 ## Validation
 
 Validation must detect invalid manifest JSON, duplicate ids or outputs, missing front matter, unmatched section paths, missing Word templates, broken relative links, PlantUML sources outside the canonical source directory and malformed TOC options.

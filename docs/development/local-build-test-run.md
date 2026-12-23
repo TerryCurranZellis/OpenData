@@ -1,7 +1,7 @@
 # Local Build, Test and Run
 
 **Document ID:** DEV-BUILD-001  
-**Version:** 4.5.0  
+**Version:** 4.6.0  
 **Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
 **Compiler target:** Java 24  
@@ -39,7 +39,7 @@ mvn -Dquality.failOnViolation=true clean verify
 ```
 
 Each module executes the same build-environment, Surefire, Checkstyle,
-SpotBugs, JaCoCo, Javadoc, and dependency-analysis configuration. Checkstyle, SpotBugs and dependency analysis are strict on this branch;
+SpotBugs, JaCoCo and dependency-analysis configuration. Javadoc is a separate root aggregate gate. Checkstyle, SpotBugs and dependency analysis are strict on this branch;
 review the reports and resolve every finding before merge.
 
 Build the consolidated Plugins project together with its required reactor dependencies:
@@ -90,7 +90,7 @@ No arguments starts the JavaFX GUI. Example explicit arguments are:
 10. validate documentation and render diagrams; and
 11. run the SQL Server acceptance matrix for persistence/configuration changes.
 
-## Java documentation completeness gate (ADR-0071)
+## Java documentation completeness gate (ADR-0075)
 
 Run from the repository root after updating the refactoring branch:
 
@@ -99,15 +99,18 @@ java .\scripts\JavaDocumentationAudit.java
 mvn -DskipTests -Dopendata.javadoc.doclint=all -Dopendata.javadoc.failOnWarnings=true javadoc:aggregate
 ```
 
-The compiler-based audit examines named source types, all explicit methods and
-constructors (including private, package-private, anonymous-class methods and tests),
-module descriptors and all production package descriptors. It reports file/line and
-exits nonzero for absent or empty comments or parse errors. Implicit constructors,
-record accessors and generated methods are not explicit source declarations. The
-strict Javadoc run additionally checks link/markup and documentation tags. Neither
-check establishes semantic accuracy by itself: review the descriptions and examples.
-Resolve every finding before closing Phase 7.11. Normal build defaults remain unchanged
-until the historical documentation baseline has been made clean.
+The compiler-based audit examines named source types, explicit fields and enum
+constants, methods and constructors (including private, package-private,
+anonymous-class methods and tests), module descriptors and production package
+descriptors. It exits nonzero for absent or empty comments or parse errors.
+Record components are documented on their record. The strict aggregate additionally
+checks implicit constructors, tags, links and markup. Declare and document default
+constructors where appropriate without changing accessibility. Both checks must
+report zero findings/warnings/errors; review semantic accuracy separately.
+Generate only the unified root production Javadoc, not individual module reports.
+For final release evidence use a clean checkout/build so previous generated output
+cannot mask the need for regeneration. The root POM reports up to 1000 warnings
+without weakening DocLint.
 
 ## Documentation build
 

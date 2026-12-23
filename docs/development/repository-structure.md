@@ -1,7 +1,7 @@
 # Repository Structure
 
 **Document ID:** DEV-REPOSITORY-001  
-**Version:** 4.5.1  
+**Version:** 4.6.0  
 **Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026
 
@@ -26,7 +26,7 @@
 
 ## Module layout
 
-Each Maven module uses the standard layout:
+API, Core and Plugins use the standard layout (Launcher contains production startup source only):
 
 ```text
 src/main/java
@@ -42,8 +42,8 @@ Plugins owns all provider implementation and packaged-catalogue integration test
 The split source tree keeps one logical package namespace below
 `com.towermarsh.opendata`, but package ownership is now module-specific:
 
-- `opendata-api`: `config.model`, `database`, `exception`, `foundation`, `parsing`, `transport`, `validation`, `plugin`
-- `opendata-core`: root/app entry points, runtime `config`, `database.audit`, `discovery`, `download`, `etl`, `gui`, `logging`, `model`, `parser`, and provider-neutral plugin-registry/orchestration classes
+- `opendata-api`: `config.model`, `database`, `exception`, `foundation`, `domain.energy`, `domain.weather`, `parsing`, `transport`, `validation`, `plugin`
+- `opendata-core`: root/app entry points, runtime `config`, `core.database`, `core.database.audit`, `discovery`, `download`, `etl`, `gui`, `core.logging`, `model`, `parser`, `setup` and `core.plugin`
 - `opendata-plugins`: provider packages below `plugin.<plugin-id>`, each with a root containing the entry point, `RegisterPlugin`, configuration, initialisation and finalisation, plus `extract`, `transform` and `load` subpackages
 - shared NESO/electricity and Octopus implementation helpers live in shared Java packages `plugin.electric` and `plugin.octopus.common` in `opendata-plugins`
 
