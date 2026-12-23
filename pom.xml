@@ -415,6 +415,10 @@
                         <failOnWarnings>${opendata.javadoc.failOnWarnings}</failOnWarnings>
                         <encoding>UTF-8</encoding>
                         <show>private</show>
+                        <additionalOptions>
+                            <additionalOption>-Xmaxwarns</additionalOption>
+                            <additionalOption>1000</additionalOption>
+                        </additionalOptions>
                     </configuration>
                 </plugin>
                 <!-- ADR-0074: pin audited tool and lifecycle versions without activating plugins. -->
@@ -545,6 +549,10 @@
                     <failOnWarnings>${opendata.javadoc.failOnWarnings}</failOnWarnings>
                     <encoding>UTF-8</encoding>
                     <show>private</show>
+                    <additionalOptions>
+                        <additionalOption>-Xmaxwarns</additionalOption>
+                        <additionalOption>1000</additionalOption>
+                    </additionalOptions>
                 </configuration>
                 <reportSets>
                     <reportSet>

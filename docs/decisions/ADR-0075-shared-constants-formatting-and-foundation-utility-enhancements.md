@@ -478,3 +478,48 @@ limits required splitting the final Core test group into two nine-file
 commits. The next source correction batch is D02D (168 Plugins production
 findings), followed by D02E and D02F. The release acceptance gates remain
 unchanged.
+
+
+### P11 documentation acceptance standard (owner approved)
+
+The following requirements apply to the entire reactor (API, Core, Plugins
+and Launcher), including explicit source declarations in production and test
+code where applicable:
+
+- Document every named class, interface, record and enumeration, including
+  nested and non-public types.
+- Document every explicitly declared field and enum constant, regardless of
+  visibility. Record components are documented on the enclosing record.
+- Document every method and constructor, including private methods and
+  overrides; use inheritDoc where the inherited contract is accurate.
+- Declare and document otherwise implicit default constructors where
+  appropriate. Preserve the existing accessibility and construction
+  behaviour: public, protected or package-private as appropriate to the
+  existing class contract. Non-instantiable utilities retain their private
+  constructors. Do not change API accessibility merely to silence DocLint.
+- Include meaningful main descriptions and all applicable parameter
+  (including generic type parameters and record components), return and
+  exception tags.
+- Maintain production package-info.java files and valid Javadoc links and
+  HTML. Preserve original since tags and set version 4.6.0 on changed types.
+- Run the source audit across production and test sources, then generate
+  one aggregate production Javadoc with private visibility and DocLint all.
+  Both must report zero findings/warnings/errors. Do not suppress warnings
+  or weaken documentation visibility to pass the gate.
+- Review generated aggregate output and regenerate the documentation from
+  the Java source; do not hand-edit generated HTML.
+
+Use the root Maven invocation, not individual module reports:
+
+```powershell
+java .\scripts\JavaDocumentationAudit.java
+mvn -DskipTests "-Dopendata.javadoc.doclint=all" "-Dopendata.javadoc.failOnWarnings=true" javadoc:aggregate
+```
+
+The initial strict aggregate run reported 100 warnings (the standard
+reporting limit). Core tags/descriptions/HTML were corrected in 7e4796c,
+eleven Core implicit constructors in 82edae1, and NESO demand/supply
+and Octopus adapter documentation (including eight equivalent explicit
+constructors) in 9d60e41. These are source corrections, not a successful
+rerun of Javadoc. The warning display limit is raised to 1000 for subsequent
+runs; strictness remains unchanged. D02D and later gates remain open.
