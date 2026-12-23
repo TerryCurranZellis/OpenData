@@ -45,6 +45,7 @@ docs/diagrams/generated/*
 
 # ssms artifacts
 sql/.vs/
+sql/*/.vs/
 
 # Optional local tools and templates
 tools/plantuml.jar
