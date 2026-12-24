@@ -494,6 +494,7 @@
                 <configuration>
                     <legacyMode>true</legacyMode>
                     <disableSourcepathUsage>true</disableSourcepathUsage>
+                    <overview>${project.basedir}/src/main/javadoc/overview.html</overview>
                     <sourceFileExcludes>
                         <sourceFileExclude>**/module-info.java</sourceFileExclude>
                     </sourceFileExcludes>
@@ -562,6 +563,7 @@
                         <configuration>
                             <legacyMode>true</legacyMode>
                             <disableSourcepathUsage>true</disableSourcepathUsage>
+                            <overview>${project.basedir}/src/main/javadoc/overview.html</overview>
                             <sourceFileExcludes>
                                 <sourceFileExclude>**/module-info.java</sourceFileExclude>
                             </sourceFileExcludes>
