@@ -66,7 +66,10 @@ public final class JsonDataParser implements DataParser<Map<String, String>>, Js
      */
     @Override
     public List<Map<String, String>> parse(Path file) throws ImportException {
-        try (var input = Files.newInputStream(file); var reader = TextEncoding.utf8Reader(input); var parser = new UnicodeJsonParser(mapper.getFactory().createParser(reader))) {
+        try (var input
+                = Files.newInputStream(file); var reader
+                = TextEncoding.utf8Reader(input); var parser
+                = new UnicodeJsonParser(mapper.getFactory().createParser(reader))) {
             return mapper.readValue(parser, new TypeReference<List<Map<String, String>>>() {
             });
         } catch (IOException exception) {
@@ -79,7 +82,10 @@ public final class JsonDataParser implements DataParser<Map<String, String>>, Js
      */
     @Override
     public <T> T readDocument(Path file, Class<T> type) throws IOException {
-        try (var input = Files.newInputStream(Objects.requireNonNull(file, "file")); var reader = TextEncoding.utf8Reader(input); var parser = new UnicodeJsonParser(mapper.getFactory().createParser(reader))) {
+        try (var input
+                = Files.newInputStream(Objects.requireNonNull(file, "file")); var reader
+                = TextEncoding.utf8Reader(input); var parser
+                = new UnicodeJsonParser(mapper.getFactory().createParser(reader))) {
             return mapper.readValue(parser, type);
         }
     }
@@ -99,7 +105,10 @@ public final class JsonDataParser implements DataParser<Map<String, String>>, Js
      */
     @Override
     public <T> List<T> readList(Path file, Class<T> type) throws IOException {
-        try (var input = Files.newInputStream(Objects.requireNonNull(file, "file")); var reader = TextEncoding.utf8Reader(input); var parser = new UnicodeJsonParser(mapper.getFactory().createParser(reader))) {
+        try (var input
+                = Files.newInputStream(Objects.requireNonNull(file, "file")); var reader
+                = TextEncoding.utf8Reader(input); var parser
+                = new UnicodeJsonParser(mapper.getFactory().createParser(reader))) {
             List<T> records = mapper.readValue(parser, mapper.getTypeFactory().constructCollectionType(List.class, type));
             return immutableRecords(records);
         }

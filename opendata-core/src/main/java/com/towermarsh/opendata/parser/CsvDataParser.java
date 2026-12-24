@@ -98,7 +98,10 @@ public final class CsvDataParser implements DataParser<Map<String, String>>, Csv
                 .get();
 
         long rowNumber = 0;
-        try (var input = Files.newInputStream(file); var reader = TextEncoding.documentReader(input, dialect.charset()); var parser = format.parse(reader)) {
+        try (var input
+                = Files.newInputStream(file); var reader
+                = TextEncoding.documentReader(input, dialect.charset()); var parser
+                = format.parse(reader)) {
             var headers = List.copyOf(parser.getHeaderNames());
             var records = new ArrayList<T>();
             for (var csvRecord : parser) {

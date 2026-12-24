@@ -76,7 +76,9 @@ public final class SqlServerInitialiser {
      * @throws SQLException if metadata cannot be read
      */
     private static void reportCollation(Connection connection, Consumer<String> progress) throws SQLException {
-        try (var statement = connection.createStatement(); var result = statement.executeQuery("SELECT CONVERT(nvarchar(128), DATABASEPROPERTYEX(DB_NAME(), 'Collation'))")) {
+        try (var statement
+                = connection.createStatement(); var result
+                = statement.executeQuery("SELECT CONVERT(nvarchar(128), DATABASEPROPERTYEX(DB_NAME(), 'Collation'))")) {
             if (result.next() && !DATABASE_COLLATION.equalsIgnoreCase(result.getNString(1))) {
                 progress.accept("WARNING: Database collation differs from " + DATABASE_COLLATION
                         + "; existing collation retained.");
