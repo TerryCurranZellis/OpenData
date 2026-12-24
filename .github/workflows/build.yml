@@ -2,7 +2,7 @@ name: Build and quality
 
 on:
   push:
-    branches: [ main, 'refactor/v4.1.0-review', 'refactor/plugin-package-structure' ]
+    branches: [ main, 'feature/4.6.0-adr-0075-foundation' ]
   pull_request:
   workflow_dispatch:
 
