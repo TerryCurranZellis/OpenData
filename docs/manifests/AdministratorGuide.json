@@ -6,7 +6,7 @@
   "metadata": {
     "documentType": "Administrator guide",
     "audience": "Database, platform and operations administrators",
-    "revisionSummary": "Version 4.5.0: shared utilities, configuration catalogue and six-provider architecture"
+    "revisionSummary": "4.6.0 candidate: six-provider operations, AES configuration recovery, exact decimals and Unicode; acceptance pending"
   },
   "sections": [
     "shared/introduction.md",

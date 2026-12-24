@@ -1,7 +1,7 @@
 # Initialising OpenData for the first time
 
 **Document ID:** USER-END-003  
-**Version:** 4.0.0 (documentation); applies to OpenData 4.5.0  
+**Version:** 4.6.0 candidate  
 **Status:** Release candidate — screenshots and walkthrough acceptance pending  
 **Baseline date:** 7 December 2026
 
@@ -66,7 +66,7 @@ This page defines the account OpenData will use after setup. It is separate from
 3. Read the notice explaining that new registrations will be disabled and existing registrations retained.
 4. Select **Initialise** only when you are satisfied.
 
-OpenData uses the temporary administrator account to create or reuse the database and login, prepare its configuration and audit tables, install available plugin database objects, register new plugins and seed missing release defaults without overwriting existing settings. Setup verifies an encrypted initial backup before saving the bootstrap. Database objects and existing settings are retained on retry; DDL and the bootstrap are outside the configuration transaction.
+OpenData uses the temporary administrator account to create or reuse the database and login, prepare its configuration and audit tables, install available plugin database objects, register new plugins and seed missing release defaults without overwriting existing settings. Setup verifies an encrypted initial backup before saving the bootstrap. Fresh database creation retains the existing OpenData comparison policy (`Latin1_General_CI_AS`). Database objects and existing settings are retained on retry; DDL and the bootstrap are outside the configuration transaction.
 
 ## Follow the installation progress
 

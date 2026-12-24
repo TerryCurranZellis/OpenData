@@ -1,7 +1,7 @@
 # Welcome to OpenData
 
 **Document ID:** USER-END-001  
-**Version:** 4.0.0 (documentation); applies to OpenData 4.5.0  
+**Version:** 4.6.0 candidate  
 **Status:** Release candidate — screenshots and walkthrough acceptance pending  
 **Baseline date:** 7 December 2026
 
@@ -9,7 +9,7 @@ OpenData helps you collect information from different sources and keep it togeth
 
 This guide is for a new Windows user working with an administrator who can provide a SQL Server connection and approve the required plugins. It takes you from an unconfigured installation to your first successful data collection. It also explains routine operations and what to do when a task fails.
 
-**Illustrations:** the referenced PNGs are labelled placeholders until approved captures from the running 4.5.0 application replace them. The instructions are based on the current interface and source, not fabricated screens.
+**Illustrations:** the referenced PNGs are labelled placeholders until approved captures from the running 4.6.0 application replace them. The instructions are based on the current interface and source, not fabricated screens.
 
 ## What OpenData does
 
