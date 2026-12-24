@@ -666,3 +666,35 @@ The comparison against owner commit 1d1ad69 shows no changes to reactor
 Java code, SQL or Maven POMs. Owner-generated aggregate and SVG assets
 remain intact. The next source task is P11-D05 (Technical User Guide).
 No merge, release tag or release acceptance declared.
+
+
+### P11-D05 Technical User Guide source completion — 24 December 2026
+
+The technical operator manual has been reconciled with the 4.6.0 candidate:
+- 0c60701 — installation, first-run setup, current CLI, insert-only
+  registration, configuration maintenance and retained SQL collation.
+- 1268b4e — provider-specific operating instructions, explicit enable/dry-run/
+  execute sequence, current Octopus Adjustment registration, synthetic example
+  account and location values, exact decimals, Unicode-safe diagnostics,
+  UTF-8 logs and AES backup/recovery guidance.
+- b6f0377 — GUI Settings recovery instructions, Help packaging filename,
+  screenshot source paths and capture baseline, quick-start and backup
+  guidance, glossary and Technical User Guide manifest metadata.
+
+Static repository validation covered every one of the 23 TechnicalUserGuide
+manifest sections: valid JSON, no duplicate entries, no missing section
+sources. All 65 matched relative Markdown link/image occurrences (22 image
+occurrences) resolve to paths in the candidate Git tree. This path check does
+not prove fragment targets, external links, rendered layout, screenshot
+authenticity or functional operation. All 25 existing PNG placeholder paths
+are retained; 15 further ADR-0070 capture names remain reserved until real
+reviewed images are supplied. No new screenshots were fabricated.
+
+The three source commits change 25 distinct documentation files only.
+No production code, SQL, POM, dependency, CI workflow or generated assets
+were changed in D05. D05 source reconciliation is delivered; actual manual
+generation and inspection (D06), example compilation and strict build/package
+checks (D07), and approved merge/live acceptance (D08) remain open. The
+novice User Guide and Administrator Guide have shared source corrections but
+were not exhaustively reviewed as independent manuals in D05; include them
+in D06 consistency and generation checks. No merge or release tag.
