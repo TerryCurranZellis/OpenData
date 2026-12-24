@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.towermarsh.opendata.config.ApplicationBootstrapPropertiesLoader;
+import com.towermarsh.opendata.config.ConfiguredDatabaseIdentity;
 import com.towermarsh.opendata.core.logging.LoggingManager;
 import com.towermarsh.opendata.foundation.ApplicationIdentity;
 import java.nio.charset.Charset;
@@ -63,7 +64,8 @@ class ApplicationInfoTest {
 
         assertEquals(List.of("Product version", "Java", "Runtime", "JavaFX",
                 "System", "Default encoding", "Locale", "Time zone", "Java home",
-                "Working directory", "Default bootstrap file", "Log directory"),
+                "Working directory", "Database vendor", "Database name",
+                "Default bootstrap file", "Log directory"),
                 List.copyOf(details.keySet()));
         assertEquals(information.productName() + " " + information.version(),
                 details.get("Product version"));
@@ -80,6 +82,9 @@ class ApplicationInfoTest {
         assertEquals(ZoneId.systemDefault().getId(), details.get("Time zone"));
         assertEquals(System.getProperty("java.home", "unknown"), details.get("Java home"));
         assertEquals(information.workingDirectory(), details.get("Working directory"));
+        var database = ConfiguredDatabaseIdentity.current();
+        assertEquals(database.vendor(), details.get("Database vendor"));
+        assertEquals(database.name(), details.get("Database name"));
         assertEquals(ApplicationBootstrapPropertiesLoader.DEFAULT_FILE
                 .toAbsolutePath().normalize().toString(), details.get("Default bootstrap file"));
         assertEquals(LoggingManager.activeLogDirectory().map(Path::toString)
