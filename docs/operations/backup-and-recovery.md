@@ -1,7 +1,7 @@
 # Backup and Recovery
 
 **Document ID:** OPS-RECOVERY-001  
-**Version:** 4.0.0  
+**Version:** 4.6.0  
 **Status:** Current AES configuration recovery guidance  
 **Baseline date:** 15 August 2026  
 
@@ -20,8 +20,18 @@ key when restoring existing `{aes}` ciphertext. Test the application SQL
 principal and SQL Server TLS certificate trust settings.
 
 Unregister removes metadata/configuration, not provider data or historical audit.
-After accidental unregister, re-register the correct definition and restore the
-intended enabled status.
+After accidental unregister, re-register the correct definition with approved
+schema access and restore the intended enabled status. Matching existing
+registrations retain their settings and are not a repair mechanism.
+
+## Configuration versus database backup
+
+ADR-0070 installed configuration backups are authenticated encrypted snapshots,
+not SQL Server database backups. Preview import/reset before committing, verify
+the source database and implementation identities, retain the original key and
+verified pre-change backup. Restore the full database separately when provider
+data or schema recovery is required. Maintain the existing database collation
+and validate exact decimal values and Unicode round trips after recovery.
 
 ## Recovery verification
 

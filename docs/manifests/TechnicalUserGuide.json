@@ -6,7 +6,7 @@
   "metadata": {
     "documentType": "Technical user guide",
     "audience": "Operators and technical users",
-    "revisionSummary": "4.5.1 architecture: four-module runtime and six providers; final acceptance pending"
+    "revisionSummary": "4.6.0 candidate: installation, six-provider operation, configuration maintenance, exact decimals and Unicode; release acceptance pending"
   },
   "sections": [
     "shared/introduction.md",

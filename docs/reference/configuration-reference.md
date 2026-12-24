@@ -7,7 +7,7 @@
 
 
 **Document ID:** REF-CONFIG-001  
-**Version:** 4.0.0  
+**Version:** 4.6.0  
 **Status:** Updated bootstrap reference; original registration semantics retained  
 **Baseline date:** 15 August 2026  
 
@@ -37,7 +37,7 @@ After a successful first-run wizard, it contains values similar to:
 
 ```properties
 init=false
-application.version=4.0.0
+application.version=4.6.0
 application.use-database-properties=true
 database.url=jdbc:sqlserver://localhost:1433;databaseName=OpenData;encrypt=true;trustServerCertificate=false
 database.user=OpenData

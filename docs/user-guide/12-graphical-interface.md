@@ -1,6 +1,6 @@
 # Graphical Interface User Guide
 
-> **OpenData 4.0.0:** New installations run the
+> **OpenData 4.6.0:** New installations run the
 > [first-run GUI wizard](../guides/first-run-initialisation.md) before the
 > normal JavaFX desktop opens. Existing installations with `init=false` use
 > the ordinary GUI or CLI. See also the [complete screenshot plan](../development/gui-screenshot-plan.md).
@@ -11,16 +11,16 @@ captures before publishing the final manual.
 
 
 **Document ID:** USER-GUI-001  
-**Version:** 4.5.1  
-**Status:** 4.5.1 main-window changes; local visual acceptance pending
+**Version:** 4.6.0  
+**Status:** Current 4.6.0 interface guidance; local visual acceptance pending
 **Baseline date:** 10 November 2026  
-**Minimum Java version:** 24
+**Compiler release:** 24; build JDK 27+; provisional runtime minimum 25
 
 ---
 
 ## 1. Overview
 
-OpenData 4.0.0 provides a JavaFX desktop interface for routine plugin operation
+OpenData provides a JavaFX desktop interface for routine plugin operation
 and administration. The command-line interface remains available for scripting,
 automation and advanced use.
 
@@ -32,16 +32,17 @@ opendata --gui
 opendata -g
 ```
 
-The full reactor and JavaFX runtime use JDK 27 or later; the compiler release
-target is 24. The development IDE is Apache NetBeans 31.
+The full reactor build requires JDK 27 or later; compiler release is 24.
+Java 25 is the provisional minimum application runtime, subject to packaged
+runtime acceptance. The development IDE is Apache NetBeans 31.
 
 ## 2. Starting OpenData
 
 If `init=true`, the first-run wizard appears before ordinary application use.
 It has a database-server page, application credentials/AES key page, confirmation
 page, and asynchronous progress/completion view. It registers new plugins disabled, preserves existing registrations and verifies an encrypted initial backup
-and sets `init=false` only on successful setup. Capture the seven mandatory
-wizard images from the [screenshot plan](../development/gui-screenshot-plan.md).
+and sets `init=false` only on successful setup. Capture the eight base wizard states and the reserved initial-backup capture
+listed in the [screenshot plan](../development/gui-screenshot-plan.md).
 
 After setup, the normal GUI opens and shows the registered plugins.
 
@@ -255,7 +256,9 @@ processes during maintenance.
 
 Select Application or an individual synchronised bundled plugin. Double-click
 an eligible installed property or select Edit > Edit selected property (F2).
-Enter a non-sensitive value of the indicated type. The Current column retains
+Enter a non-sensitive value of the indicated type. Use ISO dates and durations,
+plain ungrouped decimals, and the actual Unicode text; do not paste formatted
+currency or grouped counts into numeric properties. The Current column retains
 the stored value; Pending value and Status show staged edits. Edit several
 properties in the same scope if they must be changed together.
 
@@ -283,6 +286,27 @@ rows, including database/execution/logging entries, the new enabled Backup
 command and masked sensitive values. Capture the additional configuration states
 listed in the [GUI screenshot plan](../development/gui-screenshot-plan.md) using
 an isolated test installation; pending features must not be depicted as working.
+
+### Restoring configuration and resetting operational values
+
+Select Application, the Plugins folder or one registered plugin. Choose File >
+Restore configuration (Ctrl+O), or the Restore toolbar icon. Select the
+directory containing `configuration-backup.properties`. OpenData authenticates
+the backup and displays a key-only preview with its creation time, source
+application version and proposed configuration-version changes. Review the
+scope, then select Restore configuration to commit or Cancel to leave settings
+unchanged. The original key and matching database identity are required.
+Selected saved properties and registry state may be replaced or removed;
+unregistered plugins are not recreated.
+
+Configuration > Reset selected operational values to defaults previews replacement
+of supported existing non-sensitive settings. It is deliberately menu-only.
+Protected settings, account details and registry state remain unchanged.
+Review paths, location and dates before confirming the reset. Synchronise
+older plugin versions first. Apply or Discard pending edits before either
+operation. A separate verified pre-change backup is created before each
+non-empty write; successful recovery refreshes the display. Restart OpenData
+for application-level changes.
 
 ## 9. Executing plugins
 
@@ -344,6 +368,8 @@ Choose **Details > Logs** or the Logfile toolbar button. OpenData flushes active
 JUL handlers and reads the current rotating application log without shutting the
 logger down. The source path is shown above a non-editable scrollable text area.
 
+The active log is UTF-8. If characters are not displayed correctly, check the
+source file encoding and viewer/runtime fonts before changing stored values.
 This is different from the live execution window: the Log viewer displays the
 existing current log file, while Execute/Dry-run streams new scoped log output.
 
@@ -378,7 +404,7 @@ The standalone command-line `--about` route uses the same JavaFX presentation.
 ![OpenData about dialog — screenshot placeholder](../screenshots/gui-about-dialog.png)
 
 **Screenshot to replace:** `gui-about-dialog.png` — complete About dialog showing
-OpenData version 3.0.0 and the current Java runtime.
+OpenData version 4.6.0 and the current Java runtime.
 
 ## 15. Closing OpenData
 
@@ -391,26 +417,7 @@ duration are logged, and the logging system is shut down cleanly.
 The authoritative capture filenames, content requirements and publication rules
 are maintained in the
 [GUI screenshot plan](../development/gui-screenshot-plan.md). Screenshots are
-stored as PNG source assets under `docs/diagrams/source` and copied to the
-publication/generated area only after review.
-
-### Restoring configuration and resetting operational values
-
-Select Application, the Plugins folder or one registered plugin. Choose File >
-Restore configuration (Ctrl+O), or the Restore toolbar icon. Select the
-directory containing `configuration-backup.properties`. OpenData authenticates
-the backup and displays a key-only preview with its creation time, source
-application version and proposed configuration-version changes. Review the
-scope, then select Restore configuration to commit or Cancel to leave settings
-unchanged. The original key and matching database identity are required.
-Selected saved properties and registry state may be replaced or removed;
-unregistered plugins are not recreated.
-
-Configuration > Reset selected operational values to defaults previews replacement
-of supported existing non-sensitive settings. It is deliberately menu-only.
-Protected settings, account details and registry state remain unchanged.
-Review paths, location and dates before confirming the reset. Synchronise
-older plugin versions first. Apply or Discard pending edits before either
-operation. A separate verified pre-change backup is created before each
-non-empty write; successful recovery refreshes the display. Restart OpenData
-for application-level changes.
+stored under `docs/screenshots`, separate from PlantUML sources and generated
+SVGs. Replace the 25 existing placeholders with real reviewed captures. The
+15 additional ADR-0070 capture filenames are reserved until real files exist;
+do not add broken image links or fabricate screen images.

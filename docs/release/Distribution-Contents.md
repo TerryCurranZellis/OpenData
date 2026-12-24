@@ -15,7 +15,7 @@ private deployment keys.
 
 Include generated manuals and required project notices. Generated outputs must
 match the release source manifests and diagrams. When the Windows Help build is
-part of the release, retain the compiled Technical User Guide CHM with the
+part of the release, retain the compiled everyday User Guide CHM with the
 packaged application.
 
 ## Windows runtime distribution
@@ -27,7 +27,7 @@ Its default `app-image` output creates:
 - an additional console launcher named `OpenData-CLI` using the same main class;
 - the Launcher, Core, API and consolidated Plugins JARs plus the required
   third-party runtime dependencies (no retired Common JAR); and
-- compiled `OpenData-Technical-User-Guide.chm` under `help` when the CHM exists.
+- compiled `OpenData-User-Guide.chm` under `help` when the CHM exists.
 
 If compiled Help is absent, the packaged GUI continues to use the built-in
 JavaFX Help fallback. Installer types `exe` and `msi` are also supported by the

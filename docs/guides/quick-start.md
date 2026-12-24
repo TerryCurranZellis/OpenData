@@ -1,7 +1,7 @@
 # OpenData Quick Start (current Maven reactor)
 
 **Document ID:** GUIDE-QUICKSTART-001  
-**Documentation version:** 4.0.0  
+**Documentation version:** 4.6.0  
 **Historical feature baseline:** 4.0.0 JavaFX first-run wizard  
 **Build requirements:** Maven 3.9+ and JDK 27+ (compiler target 24)  
 **Provisional application runtime minimum:** Java 25 (JavaFX 27)
@@ -11,8 +11,7 @@
 From the repository root:
 
 ```powershell
-mvn -Dquality.failOnViolation=true clean verify
-mvn clean install
+mvn -Dquality.failOnViolation=true clean install
 mvn -pl opendata-launcher exec:java
 ```
 
@@ -22,7 +21,9 @@ The launcher assembles Core, API and the consolidated Plugins JAR; do not run Co
 
 Copy `config/application.properties.example` to `config/application.properties` or use the packaged first-run defaults. Keep `init=true`. Launch OpenData and complete the three-step [first-run wizard](first-run-initialisation.md), followed by its progress/finish page.
 
-Provide a reachable SQL Server, temporary SQL administrator credentials, a separate application SQL login and an external AES key-file path. The wizard creates/reuses the database and account, installs core and available plugin schemas, stores the encrypted application password and registers all discovered providers **disabled**. It sets `init=false` only when installation succeeds.
+Provide a reachable SQL Server, temporary SQL administrator credentials, a separate application SQL login and an external AES key-file path. The wizard creates/reuses the database and account, installs core and available plugin schemas, stores the encrypted application password and registers all discovered providers **disabled**. It verifies the encrypted initial backup before setting `init=false`.
+Fresh databases retain `Latin1_General_CI_AS`; no existing collation migration
+is required.
 
 For an existing installation, **migrate the current bootstrap properties and AES key** rather than reinitialising production data. The [database configuration guide](database-configuration-and-security.md) explains the property `security.aes-key-file`.
 

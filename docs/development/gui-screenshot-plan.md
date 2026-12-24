@@ -103,13 +103,13 @@ filenames are unchanged; do not replace placeholders with invented UI captures.
 
 ## Capture checklist
 
-1. Use the same approved 4.5.1 build for all images; note its Git commit in the release evidence.
+1. Use the same approved 4.6.0 build for all images; note its Git commit in the release evidence.
 2. Capture at native Windows scale where possible; keep captions outside the image.
 3. Remove personal paths, account numbers, passwords, SQL administrator credentials, AES key material and statement content. Do not retouch a genuinely unmasked secret: treat it as a defect.
 4. Use real application states and a disposable SQL Server database for initialisation. Do not claim completion when setup fails.
 5. Verify plugin status after setup, including that newly registered plugins are disabled.
 6. Review image legibility at 100%. Replace all 25 placeholders before a release build; the placeholder files are only for interim documentation previews.
-7. Keep historical screenshots only in historical release evidence; do not silently reuse a 3.x image for current 4.5.0 behaviour.
+7. Keep historical screenshots only in historical release evidence; do not silently reuse a 3.x image for current 4.6.0 behaviour.
 
 ## Screenshots and diagrams are different assets
 
