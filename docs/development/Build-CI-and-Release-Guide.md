@@ -39,7 +39,9 @@ mvn -DskipTests "-Dopendata.javadoc.doclint=all" "-Dopendata.javadoc.failOnWarni
 ```
 
 Both checks must pass with zero findings and warnings. Generate a single root
-aggregate rather than individual module Javadocs. Then build the manuals:
+aggregate rather than individual module Javadocs. Compile both maintained
+Java examples separately using the [local build guide](local-build-test-run.md)
+against API only. Then build the manuals:
 
 ```powershell
 . .\scripts\Invoke-Documentation.ps1

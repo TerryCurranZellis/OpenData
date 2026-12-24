@@ -17,11 +17,14 @@ in 38.607 seconds and regenerated Javadoc/SVG output. The known filename-based
 commons-math3 compiler warning is distinct from Javadoc. Final candidate
 verification and visual manual inspection remain release checks.
 The canonical architecture is API, Core, Plugins and Launcher (no Common).
-P11-D03 updates active architecture pages and canonical PlantUML sources;
-SVG regeneration and visual/link validation are deferred to P11-D06.
-P11-D04 aligns the developer standards and build workflow with the approved
-zero-warning source and aggregate checks. Full guide and target acceptance
-remain outstanding.
+P11-D03 reconciled active architecture pages and canonical PlantUML sources;
+the owner committed all 20 refreshed SVGs in `1d1ad69`. Visual/link validation
+remains part of P11-D06. P11-D04 delivers Developer Guide source reconciliation,
+API reference and release gates, updated example/template code and separate
+API-only compilation/DocLint instructions in CI and local documentation.
+The updated examples have passed static import/metadata/package-path checks,
+but compilation on JDK 27 and generation of the complete manuals remain
+outstanding. P11-D05 covers the Technical User Guide.
 
 The original 4.0/4.1 audit below is retained as historical evidence; its
 module names, runtime baseline and open findings are not current guidance.

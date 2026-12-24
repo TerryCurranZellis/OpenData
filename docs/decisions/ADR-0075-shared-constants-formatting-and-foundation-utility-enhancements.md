@@ -623,3 +623,46 @@ remaining guide/reference/release reconciliation is open; D05 technical
 user guide review, D06 document generation, D07 strict reactor and package
 verification and D08 approved merge/live acceptance remain open.
 No merge or release tag performed.
+
+
+### P11-D04 Developer Guide source completion — 24 December 2026
+
+Owner commit 1d1ad69 retains the final post-constructor audit (527 source
+files, 3,760 explicit declarations, zero findings), aggregate Javadoc
+BUILD SUCCESS (23 December 2026 21:12:37 UTC; total 38.607 seconds) and
+updated aggregate HTML and all 20 modified diagram SVGs. The only warning
+in that supplied build report is the known commons-math3 filename-based
+automatic-module compiler warning; no Javadoc warnings were reported.
+These are recorded validation results for the earlier code candidate,
+not proof of final packaged or live SQL acceptance.
+
+D04 source batches:
+- d8ad6f1 — API references and current release checklist/evidence.
+- 4e9ff58 — structural plugin template updated to injected API HTTP services,
+  strict UTF-8, national JDBC binding with illustrative NVARCHAR(200)
+  capacity, shared numeric formatting, and root/extract/transform/load packages.
+- 404833e — compact documentation-only example uses injected transport and
+  explicit UTF-8 decoding; both example readmes state placeholder limits.
+- d62b2e7 — Developer Guide integration, current GUI/configuration and NESO
+  guidance, strict API-only example compilation and DocLint CI/local commands;
+  final field immutability retained.
+
+The two example trees contain 23 Java files including package descriptors.
+Static inspection verified package paths, author/version metadata, package
+descriptors and that imports resolve to API-owned or same-example source
+classes (no Core or Common imports). Developer Guide (77 sections) and API
+Reference (45 sections) manifests parse and all listed paths exist, with
+no duplicate section entries. The examples are not compiled by Maven and
+share class names deliberately; check them separately on the installed
+JDK 27+ API classpath with release 24, all compiler warnings and private
+DocLint enabled. No claim of an executed example compile or updated CI run:
+the available local environment has JDK 21 and no Maven. The source checks
+are not equivalent to compilation. New example compilation is a separate
+documentation acceptance requirement, not separate per-module Javadoc.
+
+D04 source reconciliation is delivered; D06/D07 must verify the examples,
+full documentation build, links, visual output and strict release build.
+The comparison against owner commit 1d1ad69 shows no changes to reactor
+Java code, SQL or Maven POMs. Owner-generated aggregate and SVG assets
+remain intact. The next source task is P11-D05 (Technical User Guide).
+No merge, release tag or release acceptance declared.

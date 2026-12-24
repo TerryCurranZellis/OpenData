@@ -23,8 +23,10 @@ The Version 4.6.0 release candidate requires:
 - separate API-only compilation of the two documentation examples;
 - documentation validation and successful diagram rendering;
 - clean/repeat SQL Server installation;
-- successful `--plugin all --register` from a plain bootstrap password;
-- successful restart using the encrypted bootstrap password;
+- successful first-run wizard on a disposable clean database, with six
+  disabled registrations, verified encrypted initial backup and `init=false`;
+- successful restart using the encrypted bootstrap password, followed by
+  registration lifecycle and repeat-setup checks;
 - least-privilege verification for the application principal;
 - successful individual dry runs for all six providers and `all`;
 - completed JavaFX GUI acceptance, Help verification and the 25 release screenshots listed in the [capture plan](gui-screenshot-plan.md);

@@ -236,8 +236,8 @@ existence query per record inappropriate.
 
 ## API metadata
 
-Public APIs introduced or materially changed for Version 2.0.0 use Javadoc
-`@since 2.0.0`. A retained obsolete public method uses both Java `@Deprecated`
+Preserve the original introduction version in `@since`. New APIs introduced
+in 4.6.0 use `@since 4.6.0`; changed types use `@version 4.6.0`. A retained obsolete public method uses both Java `@Deprecated`
 and Javadoc `@deprecated`, including the supported replacement.
 
 ## Consolidated provider shared helpers
@@ -257,8 +257,9 @@ formatters for source-specific inputs. `DataValues.requireValue`
 validates non-null typed values; `requireUnique` accepts a caller-provided key
 set and checked exception factory. `JdbcUpsertExecutor.executePrepared` preserves
 update-then-insert semantics, one transaction and dry-run isolation;
-`bindNullableDecimals` binds numeric measures without converting missing values
-to zero. Provider-specific SQL and date/business-key mappings remain local.
+The historical `bindNullableDecimals` helper retains its compatibility contract.
+Use `bindNullableExactDecimals` for exact `BigDecimal` measures and preserve
+SQL NULL rather than converting missing values to zero. Provider-specific SQL and date/business-key mappings remain local.
 
 ### Shared transaction lifecycle (4.5.1)
 

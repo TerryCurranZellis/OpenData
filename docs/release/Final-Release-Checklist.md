@@ -73,8 +73,9 @@ only on expectation or documentation review.
 - [ ] Least-privilege application login/role is verified.
 - [ ] SQL Server uses validated certificate trust with
       `trustServerCertificate=false` for the release environment.
-- [ ] `--plugin all --register` encrypts the bootstrap password and restart loads
-      database properties.
+- [ ] First-run wizard provisions a disposable database, registers all six
+      providers disabled, publishes the verified encrypted initial backup and
+      clears `init` only on success; encrypted restart loads database properties.
 - [ ] Registry list, named/repeated/all selection and enable/disable/unregister/
       re-register are accepted against SQL Server.
 - [ ] External one-plugin registration file rules are accepted and invalid
