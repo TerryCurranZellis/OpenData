@@ -26,6 +26,17 @@ jobs:
         run: mvn --batch-mode --no-transfer-progress -DskipTests -Dquality.failOnViolation=true install
       - name: Audit Java source documentation
         run: java scripts/JavaDocumentationAudit.java
+      - name: Compile documentation examples against API only
+        shell: bash
+        run: |
+          for project in examples/example-plugin templates/plugin-java; do
+            output="target/documentation-examples/$project"
+            mkdir -p "$output"
+            mapfile -d '' -t sources < <(find "docs/$project/src/main/java" -name '*.java' -print0)
+            test "${#sources[@]}" -gt 0
+            javac --release 24 -encoding UTF-8 -Xlint:all -Xdoclint:all/private -Werror \
+              -classpath opendata-api/target/classes -d "$output" "${sources[@]}"
+          done
       - name: Generate strict unified reactor Javadocs
         run: mvn --batch-mode --no-transfer-progress -DskipTests -Dopendata.javadoc.doclint=all -Dopendata.javadoc.failOnWarnings=true javadoc:aggregate
       - name: Verify unified Javadoc coverage

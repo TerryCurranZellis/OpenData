@@ -7,7 +7,7 @@
 
 ---
 
-This directory is a compact example of the Version 3.0.0 plugin API,
+This directory is a compact example of the 4.6.0 plugin API,
 registration properties and safe dry-run behaviour. It deliberately keeps helper
 classes in one package so the reflection/configuration contract is easy to see.
 

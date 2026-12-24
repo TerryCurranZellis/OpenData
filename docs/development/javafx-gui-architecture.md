@@ -1,8 +1,8 @@
 # JavaFX GUI Architecture
 
 **Document ID:** DEV-GUI-001  
-**Version:** 4.5.1  
-**Status:** Implemented Version 3.0.0 baseline  
+**Version:** 4.6.0  
+**Status:** Current 4.6.0 GUI architecture; target acceptance pending  
 **Baseline date:** 15 August 2026  
 **Compiler target:** Java 24  
 **Build JDK:** 27+  
@@ -71,8 +71,8 @@ source tree.
 | `OpenDataGuiApplication` | JavaFX lifecycle, FXML loading, main stage and application icon |
 | `OpenDataMainView.fxml` | Declarative main-window menus, toolbar, plugin table and status bar |
 | `ConfigurationManagementView.fxml` | Modal resizable settings window; menu, toolbar, navigation and comparison table |
-| `ConfigurationManagementController` | Background Check task and safe snapshot presentation |
-| `ConfigurationManagementGateway` | Read-only installed/default configuration and effective runtime snapshot |
+| `ConfigurationManagementController` | Background Check, export, backup, synchronisation, editing and recovery; busy/dirty control |
+| `ConfigurationManagementGateway` | Safe snapshots and delegation to Core configuration maintenance services |
 | `OpenDataMainController` | Presentation event wiring, selection snapshots, task lifecycle and view updates |
 | `PluginRow` | JavaFX table presentation model |
 | `OpenDataDialogs` | Reusable confirmations/warnings used by main-window actions |
@@ -258,6 +258,13 @@ with the checked-in Maven Enforcer rule and JavaFX dependency. GUI acceptance co
 
 Use [GUI 3.0 final acceptance checklist](gui-v3.0-final-acceptance-checklist.md)
 and the [GUI screenshot plan](gui-screenshot-plan.md) for release evidence.
+
+## Configuration management implementation history (ADR-0070)
+
+All Phase 3A–F operations described below are implemented in the current
+candidate; statements about disabled commands refer to intermediate phases,
+not the current Settings window. Current access depends on the selected scope,
+validation, permissions and busy/dirty state. Preview actions remain non-writing.
 
 ADR-0070 phase 2 uses local original SVGPath graphics for six toolbar actions and existing Save/Exit PNGs. No external icon dependency or attribution is required for the new original paths. Check is functional and read-only; all configuration mutation and export commands are disabled pending phase 3. Raw comparison is intentionally not a migration plan. The window is modal and is not opened during an active main-window task.
 

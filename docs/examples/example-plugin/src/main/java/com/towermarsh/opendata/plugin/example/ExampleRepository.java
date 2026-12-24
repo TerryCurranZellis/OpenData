@@ -19,12 +19,12 @@ import java.util.UUID;
 public final class ExampleRepository {
 
     /** Resource manager reserved for the future provider-owned transaction. */
-    private DatabaseResourceManager database;
+    private final DatabaseResourceManager database;
 
     /**
-     * Creates a example repository instance.
+     * Creates the safe placeholder for a future transactional repository.
      *
-     * @param database database
+     * @param database execution-scoped resource manager
      */
     public ExampleRepository(
             DatabaseResourceManager database) {

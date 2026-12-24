@@ -112,6 +112,32 @@ For final release evidence use a clean checkout/build so previous generated outp
 cannot mask the need for regeneration. The root POM reports up to 1000 warnings
 without weakening DocLint.
 
+## Verify the copyable Java examples
+
+After a successful reactor build, compile each documentation example separately
+against the API classes only. No Core, Common or provider classpath is needed.
+This detects obsolete imports, missing API methods and source Javadoc defects
+without registering either example or generating separate module Javadocs.
+
+```powershell
+$api = (Resolve-Path .\opendata-api\target\classes).Path
+foreach ($name in 'examples/example-plugin', 'templates/plugin-java') {
+    $src = @(Get-ChildItem "docs/$name/src/main/java" -Recurse -Filter '*.java' -File |
+        ForEach-Object FullName)
+    if ($src.Count -eq 0) { throw "No example sources: $name" }
+    $out = Join-Path $PWD "target/documentation-examples/$name"
+    New-Item -ItemType Directory -Force -Path $out | Out-Null
+    javac --release 24 -encoding UTF-8 -Xlint:all "-Xdoclint:all/private" `
+        -Werror -classpath $api -d $out @src
+    if ($LASTEXITCODE -ne 0) { throw "Example compilation failed: $name" }
+}
+```
+
+The two examples intentionally have overlapping class names, so never compile
+them into one output directory. Compilation is a separate documentation gate,
+not a substitute for provider integration tests. CI checks the same API-only
+boundary.
+
 ## Documentation build
 
 ```powershell

@@ -11,7 +11,11 @@ The original declaration audit reported 772 missing comments; the owner
 subsequently reported zero findings across 527 source files and 3,738
 explicit declarations. Following the next 47-warning correction batch,
 the owner reported a successful strict root aggregate invocation.
-Fresh generation and final source-audit confirmation remain release checks.
+The subsequent owner commit `1d1ad69` contains a fresh source audit of
+527 files and 3,760 declarations with zero findings, an aggregate BUILD SUCCESS
+in 38.607 seconds and regenerated Javadoc/SVG output. The known filename-based
+commons-math3 compiler warning is distinct from Javadoc. Final candidate
+verification and visual manual inspection remain release checks.
 The canonical architecture is API, Core, Plugins and Launcher (no Common).
 P11-D03 updates active architecture pages and canonical PlantUML sources;
 SVG regeneration and visual/link validation are deferred to P11-D06.

@@ -58,7 +58,8 @@ change can span multiple modules, registration properties, SQL, tests,
 documentation, and ADRs when it creates a durable architectural decision.
 
 Every production package containing Java types must have `package-info.java` in
-its owning module. Package pages must describe only the types actually compiled
+its owning module. Compile the example and template separately against API
+only using the [local build instructions](local-build-test-run.md). Package pages must describe only the types actually compiled
 from that module.
 
 ## Phase 7 completion

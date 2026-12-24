@@ -20,13 +20,14 @@ The Version 4.6.0 release candidate requires:
 - clean `mvn clean verify` output on JDK 27 with compiler release 24;
 - zero findings from the source documentation audit and zero warnings/errors
   from fresh strict aggregate Javadoc;
+- separate API-only compilation of the two documentation examples;
 - documentation validation and successful diagram rendering;
 - clean/repeat SQL Server installation;
 - successful `--plugin all --register` from a plain bootstrap password;
 - successful restart using the encrypted bootstrap password;
 - least-privilege verification for the application principal;
 - successful individual dry runs for all six providers and `all`;
-- completed JavaFX GUI acceptance, Help verification and the required 13 release screenshots;
+- completed JavaFX GUI acceptance, Help verification and the 25 release screenshots listed in the [capture plan](gui-screenshot-plan.md);
 - register/list/enable/disable/unregister lifecycle acceptance;
 - representative write-mode, rollback and idempotency tests;
 - duplicate and changed-file tests for Octopus statements;

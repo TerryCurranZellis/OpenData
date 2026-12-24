@@ -24,11 +24,11 @@ public final class ExamplePlugin implements OpenDataPlugin {
     public static final String PLUGIN_ID = "example";
 
     /** Validated source settings. */
-    private ExamplePluginConfiguration configuration;
+    private final ExamplePluginConfiguration configuration;
     /** Acquisition stage using injected transport. */
-    private ExampleSourceClient sourceClient;
+    private final ExampleSourceClient sourceClient;
     /** Synthetic record mapping stage. */
-    private ExampleTransformer transformer;
+    private final ExampleTransformer transformer;
 
     /**
      * Creates a plugin using its registered definition.
@@ -63,8 +63,8 @@ public final class ExamplePlugin implements OpenDataPlugin {
     /**
      * {@inheritDoc}
      *
-     * @param context input context
-     * @return result of execute
+     * @param context execution context supplying shared services and dry-run policy
+     * @return actual read, inserted, updated and skipped counts
      * @throws Exception if execute fails
      */
     @Override
