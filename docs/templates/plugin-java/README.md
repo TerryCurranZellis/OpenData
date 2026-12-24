@@ -1,8 +1,8 @@
 # Java Plugin Template
 
 **Document ID:** TEMPLATE-PLUGIN-JAVA-001
-**Version:** 4.0.0  
-**Status:** Current version 4 documentation
+**Version:** 4.6.0  
+**Status:** Current 4.6.0 documentation
 **Baseline date:** 15 August 2026  
 
 ---
@@ -13,7 +13,7 @@ replace every `Example` symbol.
 
 ## Required framework use
 
-New plugins must begin with the shared Version 3.0.0 infrastructure:
+New plugins must begin with the shared 4.6.0 infrastructure:
 
 - `PluginPropertyValues` for typed registered properties;
 - `DataValues` for domain-independent rules;
@@ -43,8 +43,9 @@ upsert is correct for the provider.
 
 ## API documentation rule
 
-Every new or amended public Version 3.0.0 API must include Javadoc
-`@since 2.0.0`. A retained obsolete public API must also include Java
+Document all types, fields, constructors, methods and package descriptors;
+preserve `@since`, use the introduction release for new APIs and `@version 4.6.0`
+for changed code. A retained obsolete public API must also include Java
 `@Deprecated` and Javadoc `@deprecated`. Do not retain unused private methods as
 deprecated wrappers.
 
@@ -60,3 +61,19 @@ deprecated wrappers.
 
 See [Adding a plugin](../../guides/adding-a-plugin.md) and the
 [shared validation/JDBC reference](../../reference/shared-validation-and-jdbc-reference.md).
+
+## Compilation and scope
+
+This is documentation-only source, not a registered production provider.
+Compile it separately against the API module alone using the commands in
+[Local Build, Test and Run](../../development/local-build-test-run.md).
+Do not compile the compact example and structural template together: they
+intentionally share the example package and class names. The structural
+template uses the provider root plus extract, transform and load packages.
+Supply a documented `RegisterPlugin`, complete properties and actual SQL
+schema before registration; the placeholder endpoint and SQL are not a live
+installation. The template illustrates an NVARCHAR(200) Value column and
+national JDBC binding; adapt validation to the real provider schema. The
+compact in-memory text example is for small synthetic responses only. Use
+bounded staged downloads for larger sources. No new provider is installed by
+copying or compiling these documentation examples.

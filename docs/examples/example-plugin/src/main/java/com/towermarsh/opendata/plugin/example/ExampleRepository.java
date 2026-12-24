@@ -14,11 +14,12 @@ import java.util.UUID;
  * Safe placeholder for provider-owned transactional persistence.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 public final class ExampleRepository {
 
-    private final DatabaseResourceManager database;
+    /** Resource manager reserved for the future provider-owned transaction. */
+    private DatabaseResourceManager database;
 
     /**
      * Creates a example repository instance.
@@ -26,21 +27,22 @@ public final class ExampleRepository {
      * @param database database
      */
     public ExampleRepository(
-            final DatabaseResourceManager database) {
+            DatabaseResourceManager database) {
         this.database = Objects.requireNonNull(
                 database, "database");
     }
 
     /**
-     * Save.
+     * Rejects writes until a real transactional repository has been implemented.
      *
      * @param records input records
      * @param runId requested run id
-     * @return result of save
+     * @return persistence counts (not returned by this placeholder)
+     * @throws UnsupportedOperationException until persistence is implemented
      */
     public SaveResult save(
-            final List<ExampleRecord> records,
-            final UUID runId) {
+            List<ExampleRecord> records,
+            UUID runId) {
         Objects.requireNonNull(records, "records");
         Objects.requireNonNull(runId, "runId");
 
@@ -51,7 +53,7 @@ public final class ExampleRepository {
     }
 
     /**
-     * Creates a save result instance.
+     * Counts returned by the future persistence implementation.
      *
      * @param inserted input inserted
      * @param updated input updated

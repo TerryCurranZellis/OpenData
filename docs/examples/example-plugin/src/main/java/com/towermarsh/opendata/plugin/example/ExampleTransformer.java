@@ -11,17 +11,21 @@ import java.util.List;
  * Placeholder transformation; replace with real parsing and validation.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 public final class ExampleTransformer {
 
+    /** Creates the synthetic source mapper. */
+    public ExampleTransformer() {
+    }
+
     /**
-     * Transform.
+     * Maps a non-blank example payload to one placeholder record.
      *
      * @param payload input payload
      * @return result of transform
      */
-    public List<ExampleRecord> transform( String payload) {
+    public List<ExampleRecord> transform(String payload) {
         if (payload == null || payload.isBlank()) {
             throw new IllegalArgumentException(
                     "Example source returned no data");
