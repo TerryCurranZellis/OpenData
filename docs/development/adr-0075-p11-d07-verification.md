@@ -50,9 +50,12 @@ SkipBuild requires the just-installed reactor. SkipHelpBuild reuses the
 D06 compiled CHM; check its presence and freshness before packaging.
 The expected sibling JARs are opendata-api, opendata-core, opendata-plugins
 and opendata-launcher, all version 4.6.0; there must be no Common JAR.
-Both Windows launchers must exist; the runtime must be bundled. If a previous
-app image exists, retain/move it before rebuilding. Packaging does not
-prove runtime success.
+Both Windows launchers must exist; the runtime must be bundled. An app-image
+build automatically removes the previous `target/jpackage/OpenData` image
+immediately before invoking jpackage, even with `-SkipBuild`. Close running
+instances first and retain any configuration, logs or prior image needed for
+evidence outside that generated directory. Other installer files in
+`target/jpackage` are preserved. Packaging does not prove runtime success.
 
 ## G: package smoke tests
 

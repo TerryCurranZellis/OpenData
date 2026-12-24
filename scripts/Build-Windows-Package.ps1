@@ -194,6 +194,24 @@ try {
         $arguments += @('--win-menu', '--win-shortcut')
     }
 
+    # jpackage will not overwrite an existing application image. Remove only
+    # the generated image, not other installer files in the destination.
+    # Delay cleanup until build inputs and Help have been prepared successfully.
+    if ($Type -eq 'app-image') {
+        $image = Join-Path $destination 'OpenData'
+        if (Test-Path -LiteralPath $image) {
+            Write-Host "Removing previous application image: $image"
+            try {
+                Remove-Item -LiteralPath $image -Recurse -Force -ErrorAction Stop
+            } catch {
+                throw "Cannot remove previous application image '$image'. Close OpenData and any processes using it, then retry. $($_.Exception.Message)"
+            }
+            if (Test-Path -LiteralPath $image) {
+                throw "Previous application image still exists: $image"
+            }
+        }
+    }
+
     Write-Host "Running jpackage --type $Type"
     & $jpackage.Path @arguments
     if ($LASTEXITCODE -ne 0) {

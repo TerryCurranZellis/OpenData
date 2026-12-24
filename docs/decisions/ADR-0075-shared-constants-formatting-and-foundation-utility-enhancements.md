@@ -804,3 +804,14 @@ run here. D07A source preparation is delivered. Follow the
 [D07 verification procedure](../development/adr-0075-p11-d07-verification.md)
 for B–G; D07 remains open pending owner results. The preview JDBC and
 commons-math3 warning remain review items. No merge or tag.
+
+### P11-D07F repeatable application-image generation
+
+The owner requested automatic removal of the previous jpackage output to
+avoid an existing-image error. For app-image builds, the packaging script
+now removes `target/jpackage/OpenData` after staging and immediately before
+jpackage, including when `-SkipBuild` is selected. The enclosing destination
+and other installer outputs are preserved. Cleanup errors terminate the
+script with a diagnostic; the owner should close running launchers and
+retain any required files outside the generated image before rebuilding.
+Windows execution and consecutive image-build verification remain pending.
