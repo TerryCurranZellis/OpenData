@@ -30,7 +30,7 @@
 | JUL bridges, UTF-8 log readback and presentation | `<path-or-link>` | Not run | |
 | All-plugin dry-run and Octopus isolation | `<path-or-link>` | Not run | |
 | Novice User Guide walkthrough (first-run to successful public-data Execute) | `<path-or-link>` | Not run | |
-| Documentation validation/manual build | `<path-or-link>` | Not run | |
+| Documentation validation/manual build | [D06 owner evidence](../development/adr-0075-p11-d06-validation-evidence.md) | Passed (owner report) | All 20 outputs; zero validation errors/warnings; five DOCX files, 220 table grids, five code styles; final visual review pending |
 | PlantUML render/visual inspection | `<path-or-link>` | Not run | |
 | Archive secret/privacy review | `<path-or-link>` | Not run | |
 | Checksums/publication verification | `<path-or-link>` | Not run | |

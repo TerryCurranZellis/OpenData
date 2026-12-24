@@ -765,3 +765,20 @@ D06 remains open pending actual generation and validation. D07 retains
 strict Maven clean install, API-only example compilation, fresh source audit
 and strict aggregate Javadoc, packaging/runtime checks, and D08 retains
 approved merge and disposable-database live acceptance. No release tag.
+
+
+### P11-D06 owner automated validation accepted — 24 December 2026
+
+The owner reported a successful all-format build of five manifests, strict
+documentation validation with zero errors and warnings, all 20 output checks
+passing, and DOCX presentation validation of five files, 220 table grids and
+five code styles. The reported file sizes and SHA-256 values are preserved
+in [D06 validation evidence](../development/adr-0075-p11-d06-validation-evidence.md).
+D06 automated generation and validation are accepted. Final manual visual
+inspection, CHM navigation and genuine screenshot captures remain release
+gates, not implied by structural tests. Proceed to D07 strict build, API-only
+example verification, final source audit and aggregate Javadoc, dependency
+evidence and packaged runtime. D08 merge and live acceptance remain pending.
+The reviewed packaging script currently reads the literal root POM version
+rather than resolving the Maven revision; review this in D07 before packaging.
+No merge or release tag.
