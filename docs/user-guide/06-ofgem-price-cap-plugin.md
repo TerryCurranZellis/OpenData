@@ -1,7 +1,7 @@
 # 6. Ofgem Price-Cap Plugin
 
 **Document ID:** USER-006  
-**Version:** 4.0.0  
+**Version:** 4.6.0  
 **Status:** Runtime implemented; acceptance required  
 **Baseline date:** 15 August 2026  
 
@@ -15,15 +15,23 @@ Register and test:
 
 ```text
 opendata --plugin ofgem --register
+opendata --plugin ofgem --enable
 opendata --plugin ofgem --dry-run
 opendata --plugin ofgem --execute
 ```
 
 Normal execution requires `--execute` or `-x`; dry-run uses `--dry-run` or `-n` as its own execution authorisation.
 
-To change configuration, copy the complete packaged
-`config/plugins/ofgem.properties` definition, amend it and re-register it with
-`--plugin ofgem --register --file <filename>`. A run does not accept `--file`.
+For an installed provider, review and synchronise its release configuration
+in Settings, then edit supported operational properties and Apply. For a new
+registration only, use a complete definition with `--register --file`.
+Re-registration does not replace installed settings; `--file` is not a run option.
+
+The published displayed workbook amounts remain authoritative. OpenData parses
+them as exact GBP decimals, compares against numeric cell representations for
+precision diagnostics, and validates the destination precision and scale.
+A blank or dash display is omitted, not treated as a zero amount. Formatting
+in logs does not alter the amount stored in SQL Server.
 
 Dry run proves discovery, download, parsing and validation only. A write run can
 archive the workbook, record source URI/size/SHA-256, upsert the effective period

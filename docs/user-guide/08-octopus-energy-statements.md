@@ -1,7 +1,7 @@
 # 8. Octopus Energy Statements
 
 **Document ID:** USER-008-OCTOPUS  
-**Version:** 4.0.0  
+**Version:** 4.6.0  
 **Status:** Runtime and dry-run implemented; live acceptance required  
 **Baseline date:** 15 August 2026  
 
@@ -23,24 +23,29 @@ in date/name order.
 
 ## Configuration
 
-Copy the complete packaged Octopus definition and set explicit paths:
+For an existing synchronised installation, use Settings to edit eligible
+paths, then Apply. For a new registration, copy the complete packaged Octopus
+definition and set explicit paths (Java properties require escaped backslashes,
+or use forward slashes):
 
 ```properties
-property.input.directory.value=C:\Attachments\octopus\incoming
-property.working.directory.value=C:\Attachments\octopus\working
-property.archive.directory.value=C:\Attachments\octopus\archive
+property.input.directory.value=C:/OpenDataTest/octopus/incoming
+property.working.directory.value=C:/OpenDataTest/octopus/working
+property.archive.directory.value=C:/OpenDataTest/octopus/archive
 ```
 
 ```text
 opendata --plugin octopus --register --file C:\OpenData\octopus.properties
 ```
 
-`working.directory` is currently unused. Do not leave `archive.directory` blank
+The registration example applies only to a new definition; repeat registration
+preserves existing configuration. `working.directory` is currently unused. Do not leave `archive.directory` blank
 for a write run because a blank path resolves to the process working directory.
 
 ## Controlled acceptance
 
 ```text
+opendata --plugin octopus --enable
 opendata --plugin octopus --dry-run
 opendata --plugin octopus --execute
 ```
@@ -56,4 +61,8 @@ commits the complete batch and ledger transactionally, then moves committed file
 to the archive directory. If archiving fails, the database commit remains
 successful and a warning is logged.
 
-Protect statement files, logs and backups as personal financial data.
+Billing amounts and unit rates retain their exact decimal values and defined
+SQL precision. Text is validated before storage, including Unicode and legacy
+identifier capacity. Protect statement files, logs and backups as personal
+financial data. Use synthetic or redacted fixtures for acceptance and keep
+ordinary and adjustment input/archive folders distinct where practical.
