@@ -119,7 +119,7 @@ public final class OpenData {
         LOGGER.log(Level.INFO, "OS: {0} {1}", new Object[]{
             System.getProperty("os.name", "unknown"),
             System.getProperty("os.version", "unknown")});
-        LOGGER.log(Level.INFO, "Working Directory: {0}", Path.of("").toAbsolutePath().normalize());
+        LOGGER.log(Level.INFO, "Working Directory: {0}", information.workingDirectory());
         if (!arguments.guiRequested()) {
             LOGGER.log(Level.INFO,
                     "Invocation: command={0}; dryRun={1}; verbose={2}",

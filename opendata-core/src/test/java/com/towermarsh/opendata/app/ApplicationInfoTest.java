@@ -8,12 +8,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.towermarsh.opendata.foundation.ApplicationIdentity;
+import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests packaged application identity metadata. @version 4.5.0
+ * Tests packaged application identity and runtime metadata.
  *
  * @author Terry Curran
+ * @version 4.6.0
  */
 class ApplicationInfoTest {
 
@@ -29,5 +31,16 @@ class ApplicationInfoTest {
         assertEquals(ApplicationIdentity.current().version(), information.version());
         assertEquals(ApplicationIdentity.current().productName(), information.productName());
         assertEquals("Java " + System.getProperty("java.version", "unknown"), information.runtime());
+    }
+
+    /**
+     * Verifies that the reported working directory is absolute, normalised
+     * and matches the JVM working directory.
+     */
+    @Test
+    void suppliesAbsoluteNormalisedWorkingDirectory() {
+        var information = ApplicationInfo.current();
+        var expected = Path.of(System.getProperty("user.dir")).toAbsolutePath().normalize();
+        assertEquals(expected.toString(), information.workingDirectory());
     }
 }

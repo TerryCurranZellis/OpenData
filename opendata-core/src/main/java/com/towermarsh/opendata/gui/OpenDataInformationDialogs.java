@@ -1,5 +1,5 @@
 /*
- * Copyright Â© 2026 Terry Curran
+ * Copyright © 2026 Terry Curran
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -185,19 +185,21 @@ final class OpenDataInformationDialogs {
         var details = new TextArea(String.join(System.lineSeparator(),
                 information.description(),
                 "",
-                information.runtime() + "(c)" + information.licence(),
-                information.copyright()));
+                information.runtime() + " (c) " + information.licence(),
+                information.copyright(),
+                "",
+                "Working Directory: " + information.workingDirectory()));
         details.setEditable(false);
         details.setWrapText(true);
         details.setFocusTraversable(false);
-        details.setPrefRowCount(5);
+        details.setPrefRowCount(8);
         details.setMaxWidth(Double.MAX_VALUE);
         details.getStyleClass().add("about-details");
 
         content.getChildren().addAll(product, slogan, details);
         VBox.setVgrow(details, Priority.ALWAYS);
         dialog.getDialogPane().setContent(content);
-        dialog.getDialogPane().setPrefSize(840, 660);
+        dialog.getDialogPane().setPrefSize(840, 720);
         dialog.showAndWait();
     }
 

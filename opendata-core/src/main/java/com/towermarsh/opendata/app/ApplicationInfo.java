@@ -6,6 +6,7 @@
 package com.towermarsh.opendata.app;
 
 import com.towermarsh.opendata.foundation.ApplicationIdentity;
+import java.nio.file.Path;
 
 /**
  * Supplies application identity and run-time metadata shared by CLI and GUI
@@ -23,7 +24,7 @@ import com.towermarsh.opendata.foundation.ApplicationIdentity;
  * @param copyright copyright info
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 public record ApplicationInfo(
         String productName,
@@ -52,6 +53,16 @@ public record ApplicationInfo(
                 "Java " + javaVersion,
                 "Apache License 2.0",
                 "Copyright © 2026 Terry Curran");
+    }
+
+    /**
+     * Returns the current working directory of the OpenData application.
+     *
+     * @return the absolute, normalised working directory
+     * @since 4.6.0
+     */
+    public String workingDirectory() {
+        return Path.of("").toAbsolutePath().normalize().toString();
     }
 
 }
