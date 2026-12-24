@@ -17,8 +17,11 @@ package com.towermarsh.opendata.plugin.example.load;
 public record ExampleLoadResult(long inserted, long updated, long skipped) {
 
     /**
-     * Creates a example load result instance.
+     * Validates the non-negative persistence counts.
      *
+     * @param inserted inserted rows
+     * @param updated updated rows
+     * @param skipped skipped rows
      */
     public ExampleLoadResult {
         if (inserted < 0 || updated < 0 || skipped < 0) {

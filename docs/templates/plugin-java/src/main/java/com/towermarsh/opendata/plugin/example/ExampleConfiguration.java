@@ -34,7 +34,12 @@ public record ExampleConfiguration(
         long maximumBytes) {
 
     /**
-     * Validates record components.
+     * Validates record components and normalises the download path.
+     *
+     * @param sourceUri provider source URI
+     * @param downloadPath local destination path
+     * @param requestTimeout positive request timeout
+     * @param maximumBytes maximum permitted response size
      *
      * @since 2.0.0
      */

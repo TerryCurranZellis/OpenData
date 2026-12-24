@@ -18,8 +18,10 @@ import com.towermarsh.opendata.foundation.DataValues;
 public record ExampleRecord(long sourceRow, String value) {
 
     /**
-     * Creates a example record instance.
+     * Creates a validated source observation.
      *
+     * @param sourceRow positive one-based line number
+     * @param value non-blank source value
      */
     public ExampleRecord {
         if (sourceRow < 1) {

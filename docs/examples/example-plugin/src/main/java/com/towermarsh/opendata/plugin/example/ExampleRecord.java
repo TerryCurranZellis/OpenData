@@ -19,8 +19,10 @@ import com.towermarsh.opendata.foundation.DataValues;
 public record ExampleRecord(String sourceKey, String value) {
 
     /**
-     * Creates a example record instance.
+     * Creates a validated example observation.
      *
+     * @param sourceKey non-blank source identifier
+     * @param value non-blank source value
      */
     public ExampleRecord {
         sourceKey = DataValues.requireText(sourceKey, "sourceKey");

@@ -27,8 +27,10 @@ public record ExamplePluginConfiguration(
         Duration requestTimeout) {
 
     /**
-     * Creates a example plugin configuration instance.
+     * Creates the validated acquisition settings.
      *
+     * @param endpoint source API endpoint
+     * @param requestTimeout positive request timeout
      */
     public ExamplePluginConfiguration {
         Objects.requireNonNull(endpoint, "endpoint");

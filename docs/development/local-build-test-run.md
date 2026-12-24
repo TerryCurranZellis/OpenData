@@ -96,7 +96,7 @@ Run from the repository root after updating the refactoring branch:
 
 ```powershell
 java .\scripts\JavaDocumentationAudit.java
-mvn -DskipTests -Dopendata.javadoc.doclint=all -Dopendata.javadoc.failOnWarnings=true javadoc:aggregate
+mvn -DskipTests "-Dopendata.javadoc.doclint=all" "-Dopendata.javadoc.failOnWarnings=true" javadoc:aggregate
 ```
 
 The compiler-based audit examines named source types, explicit fields and enum
@@ -120,17 +120,7 @@ This detects obsolete imports, missing API methods and source Javadoc defects
 without registering either example or generating separate module Javadocs.
 
 ```powershell
-$api = (Resolve-Path .\opendata-api\target\classes).Path
-foreach ($name in 'examples/example-plugin', 'templates/plugin-java') {
-    $src = @(Get-ChildItem "docs/$name/src/main/java" -Recurse -Filter '*.java' -File |
-        ForEach-Object FullName)
-    if ($src.Count -eq 0) { throw "No example sources: $name" }
-    $out = Join-Path $PWD "target/documentation-examples/$name"
-    New-Item -ItemType Directory -Force -Path $out | Out-Null
-    javac --release 24 -encoding UTF-8 -Xlint:all "-Xdoclint:all/private" `
-        -Werror -classpath $api -d $out @src
-    if ($LASTEXITCODE -ne 0) { throw "Example compilation failed: $name" }
-}
+.\scripts\Test-DocumentationExamples.ps1
 ```
 
 The two examples intentionally have overlapping class names, so never compile
