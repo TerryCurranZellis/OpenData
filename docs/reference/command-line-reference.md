@@ -7,10 +7,10 @@
 
 
 **Document ID:** REF-CLI-001  
-**Version:** 4.0.0  
+**Version:** 4.6.0  
 **Status:** Current CLI reference; first-run wizard introduced in 4.0.0  
 **Baseline date:** 15 August 2026  
-**Minimum Java version:** 24
+**Compiler release:** 24; build JDK 27+; provisional runtime minimum 25
 
 ---
 
@@ -21,7 +21,7 @@ opendata --plugin <id|all> [--plugin <id>] --execute [run options]
 opendata --plugin <id|all> [--plugin <id>] --dry-run [run options]
 opendata --plugin <id> --detail
 opendata --plugin <id|all> [--plugin <id>] <administration operation> [options]
-opendata --help | --about | --list-plugins
+opendata --help | --about | --list-plugins | --gui
 ```
 
 Plugin execution is deliberately explicit. Selecting a plugin does **not** run it by itself. Normal write-mode execution requires `--execute` or `-x`; non-writing execution uses `--dry-run` or `-n` as the execution authorisation.
@@ -49,6 +49,7 @@ one named plugin because it displays the stored configuration for one plugin.
 | `-h` | `--help` | Display command help |
 | `-a` | `--about` | Display the graphical About/version window |
 | `-l` | `--list-plugins` | List registered plugins and enabled/disabled status |
+| `-g` | `--gui` | Launch the JavaFX interface (also the default without arguments) |
 
 ### Execution gate
 
@@ -227,7 +228,7 @@ file ledger and validates every matching input statement without archiving it.
 
 ## Informational commands
 
-`--help`, `--about` and `--list-plugins` are mutually exclusive and do not
+`--help`, `--about`, `--list-plugins` and `--gui` are mutually exclusive and do not
 require `--plugin` or `--execute`. They cannot be combined with plugin selection
 or operational options. `--list-plugins` reads `core.plugin_registry`, so SQL
 Server bootstrap credentials and the plugin-registry migration must be available.

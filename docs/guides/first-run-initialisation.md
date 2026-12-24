@@ -1,9 +1,9 @@
 # OpenData: first-run configuration wizard
 
 **Document ID:** GUIDE-INIT-040  
-**Release:** 4.5.0  
+**Release:** 4.6.0  
 **Applies to:** SQL Server installations running the JavaFX desktop application  
-**Documentation version:** 4.0.0. Core selects JavaFX 27.0.1.1; full builds require JDK 27+, with a provisional Java 25 runtime minimum.
+**Documentation version:** 4.6.0. Core selects JavaFX 27.0.1.1; full builds require JDK 27+, with a provisional Java 25 runtime minimum.
 
 ## When the wizard runs
 
@@ -11,7 +11,7 @@ A new installation has a writable `config/application.properties` containing:
 
 ```properties
 init=true
-application.version=4.0.0
+application.version=4.6.0
 application.use-database-properties=false
 ```
 
@@ -43,13 +43,14 @@ repository root). The wizard runs before ordinary GUI or CLI requests. Configura
    generates a cryptographically random 256-bit AES key. An existing valid key
    is reused without overwriting it.
 3. **Review / initialise:** confirm the database name, user and key location.
-   Setup creates the database (if absent), core schema, configuration tables,
+   Setup creates the database (if absent, with `Latin1_General_CI_AS` collation),
+   core schema, configuration tables,
    registry, run-audit table, and `opendata_app` role. It grants the application
    login database access, installs schemas for new definitions using the temporary administrator connection,
    seeds missing release defaults and inserts new plugin definitions with
    both `core.plugin_registry.is_enabled=0` and
    `core.plugin_property.plugin.enabled=false`.
-4. **Finish:** setup verifies an encrypted initial configuration backup under
+**Progress and Finish (after the three input steps):** setup verifies an encrypted initial configuration backup under
    `config/backups/opendata-initial-<timestamp>-<uuid>/`. Only then does the wizard
    write the encrypted database password and key file location to the deployment properties file, changes `init=false`, and opens
    the ordinary OpenData GUI. **No plugin runs automatically.** Enable plugins
@@ -67,7 +68,7 @@ The writable file (not the JAR resource) contains keys similar to:
 
 ```properties
 init=false
-application.version=4.0.0
+application.version=4.6.0
 application.use-database-properties=true
 database.url=jdbc:sqlserver://localhost:1433;databaseName=OpenData;encrypt=true;trustServerCertificate=false;loginTimeout=15
 database.user=OpenData
@@ -75,7 +76,7 @@ database.password={aes}<encrypted-payload>
 security.aes-key-file=C:/OpenDataSecrets/opendata-aes.key
 ```
 
-The exact output is Java `Properties`-escaped; it must be read through the normal
+The file is UTF-8 and Java `Properties`-escaped; it must be read through the normal
 property loader rather than parsed as simple unescaped text. Passwords use
 AES-256-GCM with a new random nonce for every encrypted value. The AES key file
 is **not encrypted** and must be protected with NTFS permissions. Administrator
@@ -87,7 +88,7 @@ written to `core.application_property` with `is_encrypted=1`.
 If setup fails while creating SQL tables or registering plugins, the wizard
 reports the failed operation, **does not set `init=false`**, and does not launch
 the main GUI. SQL Server DDL and registration cannot be rolled back as a single
-cross-database transaction. Schema scripts and insert-only configuration registration are intended to be safe to retry. Existing settings are retained; conflicting credentials or implementation identities are rejected. inspect partial database objects, correct the problem, and
+cross-database transaction. Schema scripts and insert-only configuration registration are intended to be safe to retry. Existing settings are retained; conflicting credentials or implementation identities are rejected. Inspect partial database objects, correct the problem, and
 start the wizard again. Existing SQL logins and valid AES key files are not
 recreated or overwritten. An existing database is not deleted.
 
