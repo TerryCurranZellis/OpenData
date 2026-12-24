@@ -31,71 +31,6 @@ import java.util.Objects;
  */
 final class JdbcConfigurationSnapshotStore {
 
-    /** Resource manager supplying connections for transactional configuration operations. */
-    private final DatabaseResourceManager database;
-
-    /**
-     * Creates a store backed by the configuration connection pool.
-     *
-     * @param database database resource manager
-     */
-    JdbcConfigurationSnapshotStore(DatabaseResourceManager database) {
-        this.database = Objects.requireNonNull(database, "database");
-    }
-
-    /**
-     * Captures all selected scopes consistently in one transaction.
-     *
-     * @param application include application properties
-     * @param ids named registered plugins
-     * @param allPlugins include every registered plugin
-     * @return consistent snapshot
-     * @throws IOException if transaction work fails
-     */
-    ConfigurationDatabaseSnapshot capture(boolean application, List<String> ids,
-            boolean allPlugins) throws IOException {
-        return transaction(connection -> read(connection, application, ids, allPlugins));
-    }
-
-    /**
-     * Inserts missing installation properties and new registry definitions
-     * under the same locks as synchronisation. Rejects intervening changes and
-     * any proposal that would modify an existing value or registration.
-     *
-     * @param expected original complete installation snapshot
-     * @param proposed additive registration proposal
-     * @param backup verified backup when existing configuration is present
-     * @param codec authenticated backup codec
-     * @throws IOException on backup verification or transaction failure
-     */
-    void registerNew(ConfigurationDatabaseSnapshot expected, ConfigurationDatabaseSnapshot proposed,
-            java.util.Optional<Path> backup, ConfigurationBackupFile codec) throws IOException {
-        transaction(connection -> {
-            var current = read(connection, true, List.of(), true);
-            if (!current.equals(expected)) {
-                throw new ConfigurationException("Configuration changed during registration; retry.");
-            }
-            if (!proposed.applicationIncluded() || !proposed.allPlugins()
-                    || !current.server().equals(proposed.server()) || !current.database().equals(proposed.database())
-                    || !proposed.application().entrySet().containsAll(current.application().entrySet())
-                    || !proposed.plugins().entrySet().containsAll(current.plugins().entrySet())) {
-                throw new ConfigurationException("Registration must not replace existing configuration.");
-            }
-            var previous = ConfigurationRegistrationPlanner.backupScope(current);
-            if (previous.isPresent()) {
-                codec.verify(backup.orElseThrow(() -> new ConfigurationException(
-                        "Existing configuration requires a verified pre-registration backup.")), previous.orElseThrow());
-            }
-            recoverApplication(connection, current.application(), proposed.application());
-            for (var id : proposed.plugins().keySet().stream().sorted().toList()) {
-                if (!current.plugins().containsKey(id)) {
-                    insertRegistration(connection, proposed.plugins().get(id));
-                }
-            }
-            return null;
-        });
-    }
-
     /**
      * Inserts a previously absent registry row and its complete definition.
      *
@@ -121,89 +56,6 @@ final class JdbcConfigurationSnapshotStore {
         });
         requireOne(count);
         insertPlugins(connection, Map.of(descriptor.id(), state.properties()));
-    }
-
-    /**
-     * Applies the exact previewed synchronisation plan in one transaction.
-     * Replans the locked state and verifies the pre-change backup before
-     * changing any rows. Unchanged properties and registry metadata remain
-     * intact.
-     *
-     * @param plan confirmed plan
-     * @param backup verified pre-change backup directory
-     * @param backupFile backup codec
-     * @throws IOException on backup or transaction failure
-     */
-    void synchronise(ConfigurationSynchronisationPlan plan, Path backup,
-            ConfigurationBackupFile backupFile) throws IOException {
-        transaction(connection -> {
-            var expected = plan.expected();
-            var current = read(connection, expected.applicationIncluded(),
-                    expected.plugins().keySet().stream().sorted().toList(), expected.allPlugins());
-            if (!expected.equals(current)) {
-                throw new ConfigurationException("Configuration changed since preview; check and preview again.");
-            }
-            backupFile.verify(backup, current);
-            var validated = ConfigurationSynchronisationPlanner.plan(current);
-            if (!validated.applicationAdditions().equals(plan.applicationAdditions())
-                    || !validated.plugins().equals(plan.plugins())) {
-                throw new ConfigurationException("Release configuration changed since preview.");
-            }
-            insertApplication(connection, validated.applicationAdditions());
-            for (var id : validated.plugins().keySet().stream().sorted().toList()) {
-                updatePlugin(connection, current.plugins().get(id), validated.plugins().get(id));
-            }
-            return null;
-        });
-    }
-
-    /**
-     * Applies the confirmed recovery preview in one transaction. The source
-     * snapshot is already authenticated and held immutably in the plan.
-     * Revalidates it against the locked destination before performing writes.
-     *
-     * @param plan confirmed recovery plan
-     * @param backup verified pre-change backup
-     * @param codec backup container codec
-     * @param cipher installation cipher
-     * @throws IOException on backup or transaction failure
-     */
-    void recover(ConfigurationRecoveryPlan plan, Path backup, ConfigurationBackupFile codec,
-            ConfigurationPasswordCipher cipher) throws IOException {
-        transaction(connection -> {
-            var expected = plan.before();
-            var current = read(connection, expected.applicationIncluded(),
-                    expected.plugins().keySet().stream().sorted().toList(), expected.allPlugins());
-            if (!current.equals(expected)) {
-                throw new ConfigurationException("Configuration changed since preview; check and preview again.");
-            }
-            codec.verify(backup, current);
-            var validated = switch (plan.operation()) {
-                case "restore" ->
-                    ConfigurationRecoveryPlanner.restore(current, plan.after(), cipher);
-                case "reset" ->
-                    ConfigurationRecoveryPlanner.reset(current);
-                default ->
-                    throw new ConfigurationException("Unsupported recovery operation.");
-            };
-            if (!validated.after().equals(plan.after())) {
-                throw new ConfigurationException("Recovery plan changed since preview.");
-            }
-            if (current.applicationIncluded()) {
-                recoverApplication(connection, current.application(), validated.after().application());
-            }
-            for (var id : current.plugins().keySet().stream().sorted().toList()) {
-                var before = current.plugins().get(id);
-                var after = validated.after().plugins().get(id);
-                if (!before.equals(after)) {
-                    updatePlugin(connection, before, after);
-                    if (!before.descriptor().equals(after.descriptor())) {
-                        recoverRegistry(connection, after.descriptor());
-                    }
-                }
-            }
-            return null;
-        });
     }
 
     /**
@@ -286,35 +138,6 @@ final class JdbcConfigurationSnapshotStore {
         if (count != 1) {
             throw new SQLException("Expected configuration row was not changed.");
         }
-    }
-
-    /**
-     * Applies ordinary operational edits under the same snapshot and backup
-     * boundary as synchronisation. Revalidates the complete proposed scope.
-     *
-     * @param expected captured single-scope state
-     * @param scope selected scope
-     * @param changes changed existing values
-     * @param backup published backup directory
-     * @param codec authenticated backup codec
-     * @throws IOException on backup or transaction failure
-     */
-    void applyEdits(ConfigurationDatabaseSnapshot expected, String scope, Map<String, String> changes,
-            Path backup, ConfigurationBackupFile codec) throws IOException {
-        transaction(connection -> {
-            var current = read(connection, expected.applicationIncluded(),
-                    expected.plugins().keySet().stream().sorted().toList(), expected.allPlugins());
-            if (!expected.equals(current)) {
-                throw new ConfigurationException("Configuration changed since Check; discard pending edits and reload.");
-            }
-            codec.verify(backup, current);
-            var validated = ConfigurationEditService.validate(new ConfigurationEditSession(current), scope, changes);
-            if (!validated.equals(changes)) {
-                throw new ConfigurationException("Pending edits no longer match the validated values.");
-            }
-            updateEditedValues(connection, scope, validated);
-            return null;
-        });
     }
 
     /**
@@ -468,7 +291,7 @@ final class JdbcConfigurationSnapshotStore {
                         FROM core.plugin_property WITH (UPDLOCK, HOLDLOCK)
                         WHERE plugin_id = ? ORDER BY property_key
                         """, statement -> statement.setString(1,
-                            ConfigurationValidation.storedPluginId(descriptor.id())), rows -> {
+                        ConfigurationValidation.storedPluginId(descriptor.id())), rows -> {
                     var values = new LinkedHashMap<String, String>();
                     while (rows.next()) {
                         values.put(rows.getString(1), rows.getNString(2));
@@ -534,6 +357,185 @@ final class JdbcConfigurationSnapshotStore {
                     statement.setString(2, ConfigurationValidation.storedKey(row.key()));
                     statement.setNString(3, ConfigurationPropertyReader.validateUnicode(row.value()));
                 });
+    }
+    /**
+     * Resource manager supplying connections for transactional configuration
+     * operations.
+     */
+    private final DatabaseResourceManager database;
+
+    /**
+     * Creates a store backed by the configuration connection pool.
+     *
+     * @param database database resource manager
+     */
+    JdbcConfigurationSnapshotStore(DatabaseResourceManager database) {
+        this.database = Objects.requireNonNull(database, "database");
+    }
+
+    /**
+     * Captures all selected scopes consistently in one transaction.
+     *
+     * @param application include application properties
+     * @param ids named registered plugins
+     * @param allPlugins include every registered plugin
+     * @return consistent snapshot
+     * @throws IOException if transaction work fails
+     */
+    ConfigurationDatabaseSnapshot capture(boolean application, List<String> ids,
+            boolean allPlugins) throws IOException {
+        return transaction(connection -> read(connection, application, ids, allPlugins));
+    }
+
+    /**
+     * Inserts missing installation properties and new registry definitions
+     * under the same locks as synchronisation. Rejects intervening changes and
+     * any proposal that would modify an existing value or registration.
+     *
+     * @param expected original complete installation snapshot
+     * @param proposed additive registration proposal
+     * @param backup verified backup when existing configuration is present
+     * @param codec authenticated backup codec
+     * @throws IOException on backup verification or transaction failure
+     */
+    void registerNew(ConfigurationDatabaseSnapshot expected, ConfigurationDatabaseSnapshot proposed,
+            java.util.Optional<Path> backup, ConfigurationBackupFile codec) throws IOException {
+        transaction(connection -> {
+            var current = read(connection, true, List.of(), true);
+            if (!current.equals(expected)) {
+                throw new ConfigurationException("Configuration changed during registration; retry.");
+            }
+            if (!proposed.applicationIncluded() || !proposed.allPlugins()
+                    || !current.server().equals(proposed.server()) || !current.database().equals(proposed.database())
+                    || !proposed.application().entrySet().containsAll(current.application().entrySet())
+                    || !proposed.plugins().entrySet().containsAll(current.plugins().entrySet())) {
+                throw new ConfigurationException("Registration must not replace existing configuration.");
+            }
+            var previous = ConfigurationRegistrationPlanner.backupScope(current);
+            if (previous.isPresent()) {
+                codec.verify(backup.orElseThrow(() -> new ConfigurationException(
+                        "Existing configuration requires a verified pre-registration backup.")), previous.orElseThrow());
+            }
+            recoverApplication(connection, current.application(), proposed.application());
+            for (var id : proposed.plugins().keySet().stream().sorted().toList()) {
+                if (!current.plugins().containsKey(id)) {
+                    insertRegistration(connection, proposed.plugins().get(id));
+                }
+            }
+            return null;
+        });
+    }
+
+    /**
+     * Applies the exact previewed synchronisation plan in one transaction.
+     * Replans the locked state and verifies the pre-change backup before
+     * changing any rows. Unchanged properties and registry metadata remain
+     * intact.
+     *
+     * @param plan confirmed plan
+     * @param backup verified pre-change backup directory
+     * @param backupFile backup codec
+     * @throws IOException on backup or transaction failure
+     */
+    void synchronise(ConfigurationSynchronisationPlan plan, Path backup,
+            ConfigurationBackupFile backupFile) throws IOException {
+        transaction(connection -> {
+            var expected = plan.expected();
+            var current = read(connection, expected.applicationIncluded(),
+                    expected.plugins().keySet().stream().sorted().toList(), expected.allPlugins());
+            if (!expected.equals(current)) {
+                throw new ConfigurationException("Configuration changed since preview; check and preview again.");
+            }
+            backupFile.verify(backup, current);
+            var validated = ConfigurationSynchronisationPlanner.plan(current);
+            if (!validated.applicationAdditions().equals(plan.applicationAdditions())
+                    || !validated.plugins().equals(plan.plugins())) {
+                throw new ConfigurationException("Release configuration changed since preview.");
+            }
+            insertApplication(connection, validated.applicationAdditions());
+            for (var id : validated.plugins().keySet().stream().sorted().toList()) {
+                updatePlugin(connection, current.plugins().get(id), validated.plugins().get(id));
+            }
+            return null;
+        });
+    }
+
+    /**
+     * Applies the confirmed recovery preview in one transaction. The source
+     * snapshot is already authenticated and held immutably in the plan.
+     * Revalidates it against the locked destination before performing writes.
+     *
+     * @param plan confirmed recovery plan
+     * @param backup verified pre-change backup
+     * @param codec backup container codec
+     * @param cipher installation cipher
+     * @throws IOException on backup or transaction failure
+     */
+    void recover(ConfigurationRecoveryPlan plan, Path backup, ConfigurationBackupFile codec,
+            ConfigurationPasswordCipher cipher) throws IOException {
+        transaction(connection -> {
+            var expected = plan.before();
+            var current = read(connection, expected.applicationIncluded(),
+                    expected.plugins().keySet().stream().sorted().toList(), expected.allPlugins());
+            if (!current.equals(expected)) {
+                throw new ConfigurationException("Configuration changed since preview; check and preview again.");
+            }
+            codec.verify(backup, current);
+            var validated = switch (plan.operation()) {
+                case "restore" ->
+                    ConfigurationRecoveryPlanner.restore(current, plan.after(), cipher);
+                case "reset" ->
+                    ConfigurationRecoveryPlanner.reset(current);
+                default ->
+                    throw new ConfigurationException("Unsupported recovery operation.");
+            };
+            if (!validated.after().equals(plan.after())) {
+                throw new ConfigurationException("Recovery plan changed since preview.");
+            }
+            if (current.applicationIncluded()) {
+                recoverApplication(connection, current.application(), validated.after().application());
+            }
+            for (var id : current.plugins().keySet().stream().sorted().toList()) {
+                var before = current.plugins().get(id);
+                var after = validated.after().plugins().get(id);
+                if (!before.equals(after)) {
+                    updatePlugin(connection, before, after);
+                    if (!before.descriptor().equals(after.descriptor())) {
+                        recoverRegistry(connection, after.descriptor());
+                    }
+                }
+            }
+            return null;
+        });
+    }
+
+    /**
+     * Applies ordinary operational edits under the same snapshot and backup
+     * boundary as synchronisation. Revalidates the complete proposed scope.
+     *
+     * @param expected captured single-scope state
+     * @param scope selected scope
+     * @param changes changed existing values
+     * @param backup published backup directory
+     * @param codec authenticated backup codec
+     * @throws IOException on backup or transaction failure
+     */
+    void applyEdits(ConfigurationDatabaseSnapshot expected, String scope, Map<String, String> changes,
+            Path backup, ConfigurationBackupFile codec) throws IOException {
+        transaction(connection -> {
+            var current = read(connection, expected.applicationIncluded(),
+                    expected.plugins().keySet().stream().sorted().toList(), expected.allPlugins());
+            if (!expected.equals(current)) {
+                throw new ConfigurationException("Configuration changed since Check; discard pending edits and reload.");
+            }
+            codec.verify(backup, current);
+            var validated = ConfigurationEditService.validate(new ConfigurationEditSession(current), scope, changes);
+            if (!validated.equals(changes)) {
+                throw new ConfigurationException("Pending edits no longer match the validated values.");
+            }
+            updateEditedValues(connection, scope, validated);
+            return null;
+        });
     }
 
     /**

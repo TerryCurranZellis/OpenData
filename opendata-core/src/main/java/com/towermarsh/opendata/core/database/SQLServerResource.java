@@ -6,12 +6,12 @@
  */
 package com.towermarsh.opendata.core.database;
 
-import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
+import com.towermarsh.opendata.config.DatabasePoolConfiguration;
 import com.towermarsh.opendata.database.DatabaseAccessException;
 import com.towermarsh.opendata.database.DatabaseException;
-import com.towermarsh.opendata.config.DatabasePoolConfiguration;
 import com.towermarsh.opendata.database.DatabasePoolSnapshot;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -43,25 +43,86 @@ import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
  */
 public final class SQLServerResource implements DatabaseResourceManager {
 
-    /** Class logger for connection pool lifecycle diagnostics. */
+    /**
+     * Class logger for connection pool lifecycle diagnostics.
+     */
     private static final Logger LOGGER = Logger.getLogger(SQLServerResource.class.getName());
 
     /**
      * pool settings
      */
     private static final String POOL_URL_PREFIX = "jdbc:apache:commons:dbcp:";
-    /** Monitor guarding singleton pool lifecycle operations. */
+    /**
+     * Monitor guarding singleton pool lifecycle operations.
+     */
     private static final Object LOCK = new Object();
-    /** Currently initialized singleton database resource. */
+    /**
+     * Currently initialized singleton database resource.
+     */
     private static SQLServerResource instance;
 
-    /** Registered name of the DBCP connection pool. */
+    /**
+     * Initialises the singleton SQL Server resource when required.
+     *
+     * @param configuration database pool configuration
+     * @return initialised singleton resource
+     */
+    public static SQLServerResource initialise(DatabasePoolConfiguration configuration) {
+        synchronized (LOCK) {
+            if (instance != null && !instance.closed.get()) {
+                return instance;
+            }
+            instance = new SQLServerResource(configuration);
+            return instance;
+        }
+    }
+
+    /**
+     * Returns the already-initialised singleton SQL Server resource.
+     *
+     * @return singleton SQL Server resource
+     */
+    public static SQLServerResource getInstance() {
+        synchronized (LOCK) {
+            if (instance == null || instance.closed.get()) {
+                throw new IllegalStateException("SQLServerResource has not been initialised.");
+            }
+            return instance;
+        }
+    }
+
+    /**
+     * Closes a JDBC resource and reports close failures consistently.
+     *
+     * @param resource resource to close
+     * @param description resource description for error reporting
+     */
+    private static void closeAndLog(AutoCloseable resource, String description) {
+        if (resource == null) {
+            return;
+        }
+        try {
+            resource.close();
+        } catch (Exception exception) {
+            throw new DatabaseException("Unable to close JDBC " + description + '.', exception);
+        }
+    }
+
+    /**
+     * Registered name of the DBCP connection pool.
+     */
     private final String poolName;
-    /** DBCP pooling-driver URL used to borrow connections. */
+    /**
+     * DBCP pooling-driver URL used to borrow connections.
+     */
     private final String poolUrl;
-    /** Thread-safe pool of validated SQL Server connections. */
+    /**
+     * Thread-safe pool of validated SQL Server connections.
+     */
     private final GenericObjectPool<PoolableConnection> connectionPool;
-    /** Atomic flag preventing repeated resource closure. */
+    /**
+     * Atomic flag preventing repeated resource closure.
+     */
     private final AtomicBoolean closed = new AtomicBoolean(false);
 
     /**
@@ -104,36 +165,6 @@ public final class SQLServerResource implements DatabaseResourceManager {
             throw new DatabaseAccessException("Unable to initialise SQL Server connection pool.", exception);
         } catch (Exception exception) {
             throw new DatabaseAccessException("Unable to prepare SQL Server connection pool.", exception);
-        }
-    }
-
-    /**
-     * Initialises the singleton SQL Server resource when required.
-     *
-     * @param configuration database pool configuration
-     * @return initialised singleton resource
-     */
-    public static SQLServerResource initialise(DatabasePoolConfiguration configuration) {
-        synchronized (LOCK) {
-            if (instance != null && !instance.closed.get()) {
-                return instance;
-            }
-            instance = new SQLServerResource(configuration);
-            return instance;
-        }
-    }
-
-    /**
-     * Returns the already-initialised singleton SQL Server resource.
-     *
-     * @return singleton SQL Server resource
-     */
-    public static SQLServerResource getInstance() {
-        synchronized (LOCK) {
-            if (instance == null || instance.closed.get()) {
-                throw new IllegalStateException("SQLServerResource has not been initialised.");
-            }
-            return instance;
         }
     }
 
@@ -245,20 +276,4 @@ public final class SQLServerResource implements DatabaseResourceManager {
                 closed.get());
     }
 
-    /**
-     * Closes a JDBC resource and reports close failures consistently.
-     *
-     * @param resource resource to close
-     * @param description resource description for error reporting
-     */
-    private static void closeAndLog(AutoCloseable resource, String description) {
-        if (resource == null) {
-            return;
-        }
-        try {
-            resource.close();
-        } catch (Exception exception) {
-            throw new DatabaseException("Unable to close JDBC " + description + '.', exception);
-        }
-    }
 }

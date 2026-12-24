@@ -65,6 +65,17 @@ public record ApplicationInfo(
     }
 
     /**
+     * Returns a non-null JVM system property for diagnostic display.
+     *
+     * @param name system property name
+     * @return the property value, or unknown when unavailable
+     * @since 4.6.0
+     */
+    private static String property(String name) {
+        return System.getProperty(name, "unknown");
+    }
+
+    /**
      * Returns the current working directory of the OpenData application.
      *
      * @return the absolute, normalised working directory
@@ -75,10 +86,10 @@ public record ApplicationInfo(
     }
 
     /**
-     * Returns ordered, read-only diagnostic details for the About dialog.
-     * The values describe the running application, not the build machine.
-     * Database identity is taken from the deployment bootstrap file without
-     * opening a database connection or decrypting credentials.
+     * Returns ordered, read-only diagnostic details for the About dialog. The
+     * values describe the running application, not the build machine. Database
+     * identity is taken from the deployment bootstrap file without opening a
+     * database connection or decrypting credentials.
      *
      * @return diagnostic labels and their display values
      * @since 4.6.0
@@ -107,17 +118,6 @@ public record ApplicationInfo(
         details.put("Log directory", LoggingManager.activeLogDirectory()
                 .map(Path::toString).orElse("Not configured"));
         return Collections.unmodifiableMap(details);
-    }
-
-    /**
-     * Returns a non-null JVM system property for diagnostic display.
-     *
-     * @param name system property name
-     * @return the property value, or unknown when unavailable
-     * @since 4.6.0
-     */
-    private static String property(String name) {
-        return System.getProperty(name, "unknown");
     }
 
 }

@@ -17,13 +17,21 @@ import java.util.Map;
  */
 public final class ConfigurationSynchronisationPlan {
 
-    /** Captured original snapshot for locked conflict checking. */
+    /**
+     * Captured original snapshot for locked conflict checking.
+     */
     private final ConfigurationDatabaseSnapshot expected;
-    /** Immutable map of application defaults absent from the installation. */
+    /**
+     * Immutable map of application defaults absent from the installation.
+     */
     private final Map<String, String> applicationAdditions;
-    /** Immutable map of changed plugin states only. */
+    /**
+     * Immutable map of changed plugin states only.
+     */
     private final Map<String, ConfigurationDatabaseSnapshot.PluginState> plugins;
-    /** Immutable key-level preview without raw property values. */
+    /**
+     * Immutable key-level preview without raw property values.
+     */
     private final List<String> report;
 
     /**

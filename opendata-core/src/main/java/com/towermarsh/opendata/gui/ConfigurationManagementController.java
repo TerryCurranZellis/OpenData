@@ -5,43 +5,43 @@
  */
 package com.towermarsh.opendata.gui;
 
-import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
-import com.towermarsh.opendata.config.ConfigurationSynchronisationPlan;
-import com.towermarsh.opendata.config.ConfigurationRecoveryPlan;
 import com.towermarsh.opendata.config.ConfigurationEditSession;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import javafx.scene.control.TextInputDialog;
-import javafx.scene.control.TableRow;
-import javafx.beans.property.SimpleBooleanProperty;
+import com.towermarsh.opendata.config.ConfigurationRecoveryPlan;
+import com.towermarsh.opendata.config.ConfigurationSynchronisationPlan;
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import java.io.IOException;
-import java.util.Optional;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.TextArea;
-import javafx.beans.binding.Bindings;
 import java.nio.file.Path;
 import java.time.Instant;
-import javafx.stage.DirectoryChooser;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.ReadOnlyStringWrapper;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextInputDialog;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeView;
 import javafx.scene.image.Image;
 import javafx.scene.input.KeyCombination;
+import javafx.stage.DirectoryChooser;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
@@ -62,126 +62,9 @@ import javafx.stage.Window;
 public final class ConfigurationManagementController {
 
     /**
-     * Creates the controller for FXML loading; view dependencies are assigned when the Settings window is opened.
+     * Class logger for configuration management diagnostics.
      */
-    public ConfigurationManagementController() {
-    }
-
-    /** Class logger for configuration management diagnostics. */
     private static final Logger LOGGER = Logger.getLogger(ConfigurationManagementController.class.getName());
-    /** Gateway to the shared Core configuration management operations. */
-    private ConfigurationManagementGateway gateway;
-    /** Settings window owned by this controller. */
-    private Stage stage;
-    /** Background task loading the current configuration snapshot. */
-    private Task<ConfigurationManagementSnapshot> loadTask;
-    /** Background task exporting configuration or creating a backup. */
-    private Task<Path> exportTask;
-    /** Background task performing a configuration change or recovery operation. */
-    private Task<?> syncTask;
-    /** Captured editing baseline and eligibility policy. */
-    private ConfigurationEditSession editSession;
-    /** Staged property edits awaiting confirmation. */
-    private final Map<String, String> pending = new LinkedHashMap<>();
-    /** Observable flag indicating a background operation is active. */
-    private final SimpleBooleanProperty busy = new SimpleBooleanProperty(false);
-    /** Observable flag indicating unapplied changes. */
-    private final SimpleBooleanProperty dirty = new SimpleBooleanProperty(false);
-    /** Configuration scope associated with the current editing session. */
-    private String editScope;
-    /** Whether to close the window after successfully applying pending edits. */
-    private boolean closeAfterApply;
-
-    /** FXML tree for selecting configuration sections. */
-    @FXML
-    private TreeView<ConfigurationManagementSnapshot.Section> navigation;
-    /** FXML table presenting property comparison rows. */
-    @FXML
-    private TableView<ConfigurationManagementSnapshot.Row> properties;
-    /** Table column displaying property keys. */
-    @FXML
-    private TableColumn<ConfigurationManagementSnapshot.Row, String> propertyColumn;
-    /** Table column displaying installed values. */
-    @FXML
-    private TableColumn<ConfigurationManagementSnapshot.Row, String> currentColumn;
-    /** Table column displaying release defaults. */
-    @FXML
-    private TableColumn<ConfigurationManagementSnapshot.Row, String> defaultColumn;
-    /** Table column displaying declared property types. */
-    @FXML
-    private TableColumn<ConfigurationManagementSnapshot.Row, String> typeColumn;
-    /** Table column displaying comparison status. */
-    @FXML
-    private TableColumn<ConfigurationManagementSnapshot.Row, String> statusColumn;
-    /** Label identifying the selected configuration scope. */
-    @FXML
-    private Label scopeLabel;
-    /** Label identifying the displayed configuration source. */
-    @FXML
-    private Label sourceLabel;
-    /** Label describing the selected section or property. */
-    @FXML
-    private Label descriptionLabel;
-    /** Label displaying the current configuration operation state. */
-    @FXML
-    private Label stateLabel;
-    /** Label summarizing the displayed row count. */
-    @FXML
-    private Label countLabel;
-    /** Menu action for checking installed configuration. */
-    @FXML
-    private MenuItem checkMenu;
-    /** Button for checking installed configuration. */
-    @FXML
-    private Button checkButton;
-    /** Menu action for closing the Settings window. */
-    @FXML
-    private MenuItem closeMenu;
-    /** Menu action for exporting configuration. */
-    @FXML
-    private MenuItem exportMenu;
-    /** Button for exporting configuration. */
-    @FXML
-    private Button exportButton;
-    /** Menu action for creating an encrypted backup. */
-    @FXML
-    private MenuItem backupMenu;
-    /** Button for creating an encrypted backup. */
-    @FXML
-    private Button backupButton;
-    /** Menu action for previewing and applying synchronization. */
-    @FXML
-    private MenuItem syncMenu;
-    /** Button for initiating synchronization. */
-    @FXML
-    private Button syncButton;
-    /** Menu action for restoring configuration from a backup. */
-    @FXML
-    private MenuItem restoreMenu;
-    /** Button for initiating backup restoration. */
-    @FXML
-    private Button restoreButton;
-    /** Menu action for resetting operational configuration. */
-    @FXML
-    private MenuItem resetMenu;
-    /** Menu action for entering configuration editing. */
-    @FXML
-    private MenuItem editMenu;
-    /** Menu action for applying staged changes. */
-    @FXML
-    private MenuItem applyMenu;
-    /** Menu action for discarding staged changes. */
-    @FXML
-    private MenuItem discardMenu;
-    /** Button for applying staged changes. */
-    @FXML
-    private Button applyButton;
-    /** Button for discarding staged changes. */
-    @FXML
-    private Button discardButton;
-    /** Table column displaying proposed values before application. */
-    @FXML
-    private TableColumn<ConfigurationManagementSnapshot.Row, String> pendingColumn;
 
     /**
      * Opens the shared Settings window, owned by the main window.
@@ -224,6 +107,208 @@ public final class ConfigurationManagementController {
         window.setOnHidden(event -> controller.cancelLoad());
         controller.onCheck();
         window.showAndWait();
+    }
+    /**
+     * Gateway to the shared Core configuration management operations.
+     */
+    private ConfigurationManagementGateway gateway;
+    /**
+     * Settings window owned by this controller.
+     */
+    private Stage stage;
+    /**
+     * Background task loading the current configuration snapshot.
+     */
+    private Task<ConfigurationManagementSnapshot> loadTask;
+    /**
+     * Background task exporting configuration or creating a backup.
+     */
+    private Task<Path> exportTask;
+    /**
+     * Background task performing a configuration change or recovery operation.
+     */
+    private Task<?> syncTask;
+    /**
+     * Captured editing baseline and eligibility policy.
+     */
+    private ConfigurationEditSession editSession;
+    /**
+     * Staged property edits awaiting confirmation.
+     */
+    private final Map<String, String> pending = new LinkedHashMap<>();
+    /**
+     * Observable flag indicating a background operation is active.
+     */
+    private final SimpleBooleanProperty busy = new SimpleBooleanProperty(false);
+    /**
+     * Observable flag indicating unapplied changes.
+     */
+    private final SimpleBooleanProperty dirty = new SimpleBooleanProperty(false);
+    /**
+     * Configuration scope associated with the current editing session.
+     */
+    private String editScope;
+    /**
+     * Whether to close the window after successfully applying pending edits.
+     */
+    private boolean closeAfterApply;
+
+    /**
+     * FXML tree for selecting configuration sections.
+     */
+    @FXML
+    private TreeView<ConfigurationManagementSnapshot.Section> navigation;
+    /**
+     * FXML table presenting property comparison rows.
+     */
+    @FXML
+    private TableView<ConfigurationManagementSnapshot.Row> properties;
+    /**
+     * Table column displaying property keys.
+     */
+    @FXML
+    private TableColumn<ConfigurationManagementSnapshot.Row, String> propertyColumn;
+    /**
+     * Table column displaying installed values.
+     */
+    @FXML
+    private TableColumn<ConfigurationManagementSnapshot.Row, String> currentColumn;
+    /**
+     * Table column displaying release defaults.
+     */
+    @FXML
+    private TableColumn<ConfigurationManagementSnapshot.Row, String> defaultColumn;
+    /**
+     * Table column displaying declared property types.
+     */
+    @FXML
+    private TableColumn<ConfigurationManagementSnapshot.Row, String> typeColumn;
+    /**
+     * Table column displaying comparison status.
+     */
+    @FXML
+    private TableColumn<ConfigurationManagementSnapshot.Row, String> statusColumn;
+    /**
+     * Label identifying the selected configuration scope.
+     */
+    @FXML
+    private Label scopeLabel;
+    /**
+     * Label identifying the displayed configuration source.
+     */
+    @FXML
+    private Label sourceLabel;
+    /**
+     * Label describing the selected section or property.
+     */
+    @FXML
+    private Label descriptionLabel;
+    /**
+     * Label displaying the current configuration operation state.
+     */
+    @FXML
+    private Label stateLabel;
+    /**
+     * Label summarizing the displayed row count.
+     */
+    @FXML
+    private Label countLabel;
+    /**
+     * Menu action for checking installed configuration.
+     */
+    @FXML
+    private MenuItem checkMenu;
+    /**
+     * Button for checking installed configuration.
+     */
+    @FXML
+    private Button checkButton;
+    /**
+     * Menu action for closing the Settings window.
+     */
+    @FXML
+    private MenuItem closeMenu;
+    /**
+     * Menu action for exporting configuration.
+     */
+    @FXML
+    private MenuItem exportMenu;
+    /**
+     * Button for exporting configuration.
+     */
+    @FXML
+    private Button exportButton;
+    /**
+     * Menu action for creating an encrypted backup.
+     */
+    @FXML
+    private MenuItem backupMenu;
+    /**
+     * Button for creating an encrypted backup.
+     */
+    @FXML
+    private Button backupButton;
+    /**
+     * Menu action for previewing and applying synchronization.
+     */
+    @FXML
+    private MenuItem syncMenu;
+    /**
+     * Button for initiating synchronization.
+     */
+    @FXML
+    private Button syncButton;
+    /**
+     * Menu action for restoring configuration from a backup.
+     */
+    @FXML
+    private MenuItem restoreMenu;
+    /**
+     * Button for initiating backup restoration.
+     */
+    @FXML
+    private Button restoreButton;
+    /**
+     * Menu action for resetting operational configuration.
+     */
+    @FXML
+    private MenuItem resetMenu;
+    /**
+     * Menu action for entering configuration editing.
+     */
+    @FXML
+    private MenuItem editMenu;
+    /**
+     * Menu action for applying staged changes.
+     */
+    @FXML
+    private MenuItem applyMenu;
+    /**
+     * Menu action for discarding staged changes.
+     */
+    @FXML
+    private MenuItem discardMenu;
+    /**
+     * Button for applying staged changes.
+     */
+    @FXML
+    private Button applyButton;
+    /**
+     * Button for discarding staged changes.
+     */
+    @FXML
+    private Button discardButton;
+    /**
+     * Table column displaying proposed values before application.
+     */
+    @FXML
+    private TableColumn<ConfigurationManagementSnapshot.Row, String> pendingColumn;
+
+    /**
+     * Creates the controller for FXML loading; view dependencies are assigned
+     * when the Settings window is opened.
+     */
+    public ConfigurationManagementController() {
     }
 
     /**

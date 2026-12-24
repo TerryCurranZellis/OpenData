@@ -15,8 +15,8 @@ import java.sql.SQLException;
 import java.util.Properties;
 
 /**
- * Non-secret database identity derived from the writable bootstrap file.
- * This describes the configured target, not a verified server connection.
+ * Non-secret database identity derived from the writable bootstrap file. This
+ * describes the configured target, not a verified server connection.
  *
  * @param vendor database product family
  * @param name configured database name
@@ -24,15 +24,25 @@ import java.util.Properties;
  * @since 4.6.0
  * @version 4.6.0
  */
-public record ConfiguredDatabaseIdentity(String vendor, String name) {
+public record ConfiguredDatabaseIdentity(
+        String vendor, 
+        String name) {
 
-    /** Display value when database configuration has not been completed. */
+    /**
+     * Display value when database configuration has not been completed.
+     */
     private static final String NOT_CONFIGURED = "Not configured";
-    /** Display value when a configured value cannot be determined safely. */
+    /**
+     * Display value when a configured value cannot be determined safely.
+     */
     private static final String UNAVAILABLE = "Unavailable";
-    /** SQL Server database product family. */
+    /**
+     * SQL Server database product family.
+     */
     private static final String SQL_SERVER = "Microsoft SQL Server";
-    /** SQL Server JDBC URL prefix. */
+    /**
+     * SQL Server JDBC URL prefix.
+     */
     private static final String SQL_SERVER_PREFIX = "jdbc:sqlserver://";
 
     /**
@@ -57,8 +67,7 @@ public record ConfiguredDatabaseIdentity(String vendor, String name) {
             if (Files.notExists(file)) {
                 return new ConfiguredDatabaseIdentity(NOT_CONFIGURED, NOT_CONFIGURED);
             }
-            try (var input = Files.newInputStream(file);
-                    var reader = TextEncoding.utf8Reader(input)) {
+            try (var input = Files.newInputStream(file); var reader = TextEncoding.utf8Reader(input)) {
                 var values = ConfigurationPropertyReader.read(reader);
                 if (Boolean.parseBoolean(values.getOrDefault("init", "false"))) {
                     return new ConfiguredDatabaseIdentity(NOT_CONFIGURED, NOT_CONFIGURED);
@@ -71,8 +80,8 @@ public record ConfiguredDatabaseIdentity(String vendor, String name) {
     }
 
     /**
-     * Extracts only the product family and database name using the existing
-     * SQL Server driver's URL parser, without opening a connection.
+     * Extracts only the product family and database name using the existing SQL
+     * Server driver's URL parser, without opening a connection.
      *
      * @param jdbcUrl configured JDBC connection URL
      * @return database identity, excluding URL, host and credentials

@@ -20,12 +20,13 @@ import java.util.logging.Logger;
 import javafx.stage.Window;
 
 /**
- * Opens the compiled Windows HTML Help file when it is available and falls
- * back to the built-in JavaFX help viewer otherwise.
+ * Opens the compiled Windows HTML Help file when it is available and falls back
+ * to the built-in JavaFX help viewer otherwise.
  *
- * <p>The resolver supports both a source-tree execution and a jpackage image.
- * The packaged form expects the CHM below an {@code app/help} directory beside
- * the application JAR.</p>
+ * <p>
+ * The resolver supports both a source-tree execution and a jpackage image. The
+ * packaged form expects the CHM below an {@code app/help} directory beside the
+ * application JAR.</p>
  *
  * @author Terry Curran
  * @since 3.0.0
@@ -33,18 +34,15 @@ import javafx.stage.Window;
  */
 final class OpenDataHelpLauncher {
 
-    /** Class logger for Help launch diagnostics. */
+    /**
+     * Class logger for Help launch diagnostics.
+     */
     private static final Logger LOGGER = Logger.getLogger(OpenDataHelpLauncher.class.getName());
 
-    /** Filename of the compiled Windows user guide. */
-    static final String HELP_FILE_NAME = "OpenData-User-Guide.chm";
-
     /**
-     * Creates a open data help launcher instance.
+     * Filename of the compiled Windows user guide.
      */
-    private OpenDataHelpLauncher() {
-        // Utility class.
-    }
+    static final String HELP_FILE_NAME = "OpenData-User-Guide.chm";
 
     /**
      * Shows OpenData help using compiled Windows Help when possible.
@@ -170,5 +168,12 @@ final class OpenDataHelpLauncher {
             LOGGER.log(Level.FINE, "Unable to resolve application code location.", exception);
             return Optional.empty();
         }
+    }
+
+    /**
+     * Creates a open data help launcher instance.
+     */
+    private OpenDataHelpLauncher() {
+        // Utility class.
     }
 }

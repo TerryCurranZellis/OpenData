@@ -43,7 +43,74 @@ import org.apache.poi.ss.util.CellReference;
  */
 public final class ExcelDataParser implements DataParser<Map<String, String>>, ExcelParserService {
 
-    /** Default workbook and formula handling options for the framework parser. */
+    /**
+     * Selects a worksheet by name or index.
+     *
+     * @param workbook source workbook
+     * @param sheetName requested name
+     * @param sheetIndex fallback index
+     * @return selected worksheet
+     * @throws ImportException if the sheet cannot be resolved
+     */
+    private static Sheet selectSheet(Workbook workbook, String sheetName, int sheetIndex) throws ImportException {
+        if (!sheetName.isBlank()) {
+            var sheet = workbook.getSheet(sheetName);
+            if (sheet == null) {
+                throw new ImportException("Workbook does not contain sheet: " + sheetName);
+            }
+            return sheet;
+        }
+        if (sheetIndex >= workbook.getNumberOfSheets()) {
+            throw new ImportException("Workbook contains " + workbook.getNumberOfSheets()
+                    + " sheet(s); requested index " + sheetIndex);
+        }
+        return workbook.getSheetAt(sheetIndex);
+    }
+
+    /**
+     * Reads normalised headers using the existing blank and duplicate naming
+     * rules.
+     *
+     * @param sheet worksheet
+     * @param rowIndex header row index
+     * @return ordered column names
+     * @throws ImportException if the header is empty
+     */
+    private static List<String> readHeaders(ExcelSheet sheet, int rowIndex) throws ImportException {
+        var columnCount = sheet.columnCount(rowIndex);
+        if (columnCount == 0) {
+            throw new ImportException("Excel header row contains no cells");
+        }
+        var headers = new ArrayList<String>(columnCount);
+        var occurrences = new HashMap<String, Integer>();
+        for (var columnIndex = 0; columnIndex < columnCount; columnIndex++) {
+            var raw = sheet.text(rowIndex, columnIndex).trim();
+            var base = raw.isEmpty() ? "COLUMN_" + (columnIndex + 1) : raw;
+            var occurrence = occurrences.merge(base, 1, Integer::sum);
+            headers.add(occurrence == 1 ? base : base + "_" + occurrence);
+        }
+        return List.copyOf(headers);
+    }
+
+    /**
+     * Reads formatted cell text for a tabular row.
+     *
+     * @param sheet worksheet
+     * @param rowIndex row index
+     * @param headers ordered column names
+     * @return values keyed by header
+     */
+    private static Map<String, String> readRow(ExcelSheet sheet, int rowIndex, List<String> headers) {
+        var record = new LinkedHashMap<String, String>();
+        for (var columnIndex = 0; columnIndex < headers.size(); columnIndex++) {
+            record.put(headers.get(columnIndex), sheet.text(rowIndex, columnIndex));
+        }
+        return record;
+    }
+
+    /**
+     * Default workbook and formula handling options for the framework parser.
+     */
     private final ExcelParserOptions options;
 
     /**
@@ -140,80 +207,22 @@ public final class ExcelDataParser implements DataParser<Map<String, String>>, E
     }
 
     /**
-     * Selects a worksheet by name or index.
-     *
-     * @param workbook source workbook
-     * @param sheetName requested name
-     * @param sheetIndex fallback index
-     * @return selected worksheet
-     * @throws ImportException if the sheet cannot be resolved
-     */
-    private static Sheet selectSheet(Workbook workbook, String sheetName, int sheetIndex) throws ImportException {
-        if (!sheetName.isBlank()) {
-            var sheet = workbook.getSheet(sheetName);
-            if (sheet == null) {
-                throw new ImportException("Workbook does not contain sheet: " + sheetName);
-            }
-            return sheet;
-        }
-        if (sheetIndex >= workbook.getNumberOfSheets()) {
-            throw new ImportException("Workbook contains " + workbook.getNumberOfSheets()
-                    + " sheet(s); requested index " + sheetIndex);
-        }
-        return workbook.getSheetAt(sheetIndex);
-    }
-
-    /**
-     * Reads normalised headers using the existing blank and duplicate naming
-     * rules.
-     *
-     * @param sheet worksheet
-     * @param rowIndex header row index
-     * @return ordered column names
-     * @throws ImportException if the header is empty
-     */
-    private static List<String> readHeaders(ExcelSheet sheet, int rowIndex) throws ImportException {
-        var columnCount = sheet.columnCount(rowIndex);
-        if (columnCount == 0) {
-            throw new ImportException("Excel header row contains no cells");
-        }
-        var headers = new ArrayList<String>(columnCount);
-        var occurrences = new HashMap<String, Integer>();
-        for (var columnIndex = 0; columnIndex < columnCount; columnIndex++) {
-            var raw = sheet.text(rowIndex, columnIndex).trim();
-            var base = raw.isEmpty() ? "COLUMN_" + (columnIndex + 1) : raw;
-            var occurrence = occurrences.merge(base, 1, Integer::sum);
-            headers.add(occurrence == 1 ? base : base + "_" + occurrence);
-        }
-        return List.copyOf(headers);
-    }
-
-    /**
-     * Reads formatted cell text for a tabular row.
-     *
-     * @param sheet worksheet
-     * @param rowIndex row index
-     * @param headers ordered column names
-     * @return values keyed by header
-     */
-    private static Map<String, String> readRow(ExcelSheet sheet, int rowIndex, List<String> headers) {
-        var record = new LinkedHashMap<String, String>();
-        for (var columnIndex = 0; columnIndex < headers.size(); columnIndex++) {
-            record.put(headers.get(columnIndex), sheet.text(rowIndex, columnIndex));
-        }
-        return record;
-    }
-
-    /**
      * Internal POI adapter scoped to the open workbook.
      */
     private static final class PoiSheet implements ExcelSheet {
 
-        /** POI worksheet owned by the open workbook. */
+        /**
+         * POI worksheet owned by the open workbook.
+         */
         private final Sheet sheet;
-        /** Formatter used to render cell values as displayed text. */
+        /**
+         * Formatter used to render cell values as displayed text.
+         */
         private final DataFormatter formatter;
-        /** Optional formula evaluator; absent when formula evaluation is disabled. */
+        /**
+         * Optional formula evaluator; absent when formula evaluation is
+         * disabled.
+         */
         private final FormulaEvaluator evaluator;
 
         /**
@@ -229,32 +238,42 @@ public final class ExcelDataParser implements DataParser<Map<String, String>>, E
             this.evaluator = evaluator;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public String name() {
             return sheet.getSheetName();
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public int lastRowIndex() {
             return sheet.getLastRowNum();
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public boolean hasRow(int rowIndex) {
             return sheet.getRow(rowIndex) != null;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public int columnCount(int rowIndex) {
             var row = sheet.getRow(rowIndex);
             return row == null ? 0 : Math.max(0, row.getLastCellNum());
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public String text(int rowIndex, int columnIndex) {
             var row = sheet.getRow(rowIndex);
@@ -282,8 +301,7 @@ public final class ExcelDataParser implements DataParser<Map<String, String>>, E
                     return Optional.empty();
                 }
                 number = result.getNumberValue();
-            }
-            else {
+            } else {
                 var type = cell.getCellType() == CellType.FORMULA
                         ? cell.getCachedFormulaResultType() : cell.getCellType();
                 if (type != CellType.NUMERIC) {
@@ -294,7 +312,9 @@ public final class ExcelDataParser implements DataParser<Map<String, String>>, E
             return Double.isFinite(number) ? Optional.of(BigDecimal.valueOf(number)) : Optional.empty();
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public String cellAddress(int rowIndex, int columnIndex) {
             return new CellReference(rowIndex, columnIndex).formatAsString();

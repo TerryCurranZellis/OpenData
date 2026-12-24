@@ -22,7 +22,9 @@ import java.util.function.Function;
  */
 public final class ApplicationPropertyValues {
 
-    /** Immutable property map indexed by normalized configuration keys. */
+    /**
+     * Immutable property map indexed by normalized configuration keys.
+     */
     private final Map<String, String> values;
 
     /**

@@ -13,7 +13,9 @@ package com.towermarsh.opendata.cli;
  */
 public class CommandLineProcessingException extends RuntimeException {
 
-    /** Serialization version identifier. */
+    /**
+     * Serialization version identifier.
+     */
     private static final long serialVersionUID = 1L;
 
     /**

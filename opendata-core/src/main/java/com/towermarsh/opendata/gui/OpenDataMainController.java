@@ -5,11 +5,10 @@
  */
 package com.towermarsh.opendata.gui;
 
-import static com.towermarsh.opendata.foundation.ExceptionMessages.rootCauseMessage;
-
+import com.towermarsh.opendata.app.ApplicationInfo;
 import com.towermarsh.opendata.core.logging.LoggingManager;
 import com.towermarsh.opendata.core.plugin.PluginExecutionSummary;
-import com.towermarsh.opendata.app.ApplicationInfo;
+import static com.towermarsh.opendata.foundation.ExceptionMessages.rootCauseMessage;
 import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
@@ -36,9 +35,10 @@ import javafx.stage.Window;
 /**
  * Controller for {@code OpenDataMainView.fxml}.
  *
- * <p>Plugin reads, administration, information and execution operations run
- * behind focused service adapters on JavaFX {@link Task}s. The controller owns
- * only selection snapshots, dialogs, status feedback, live-log attachment and
+ * <p>
+ * Plugin reads, administration, information and execution operations run behind
+ * focused service adapters on JavaFX {@link Task}s. The controller owns only
+ * selection snapshots, dialogs, status feedback, live-log attachment and
  * presentation refresh.</p>
  *
  * @author Terry Curran
@@ -47,147 +47,268 @@ import javafx.stage.Window;
  */
 public final class OpenDataMainController {
 
-    /** Class logger for main-window operations. */
+    /**
+     * Class logger for main-window operations.
+     */
     private static final Logger LOGGER = Logger.getLogger(OpenDataMainController.class.getName());
 
-    /** Service loading registered plugins and their latest run status. */
+    /**
+     * Selection summary.
+     *
+     * @param pluginIds requested plugin ids
+     * @return result of selection summary
+     */
+    private static String selectionSummary(List<String> pluginIds) {
+        return "Selected plugin" + pluralSuffix(pluginIds) + ":\n"
+                + String.join(System.lineSeparator(), pluginIds);
+    }
+
+    /**
+     * Registration summary.
+     *
+     * @param candidates requested candidates
+     * @return result of registration summary
+     */
+    private static String registrationSummary(
+            List<PluginRegistrationCandidate> candidates) {
+        return candidates.stream()
+                .map(candidate -> "%s — %s (%s)".formatted(
+                        candidate.pluginId(),
+                        candidate.displayName(),
+                        candidate.file().getFileName()))
+                .collect(java.util.stream.Collectors.joining(System.lineSeparator()));
+    }
+
+    /**
+     * Plural suffix.
+     *
+     * @param values value of values
+     * @return result of plural suffix
+     */
+    private static String pluralSuffix(List<?> values) {
+        return values.size() == 1 ? "" : "s";
+    }
+
+    /**
+     * Service loading registered plugins and their latest run status.
+     */
     private final PluginTableDataLoader pluginDataLoader;
-    /** Gateway for registering, unregistering, enabling and disabling plugins. */
+    /**
+     * Gateway for registering, unregistering, enabling and disabling plugins.
+     */
     private final PluginAdministrationGateway pluginAdministration;
-    /** Gateway loading details for a selected plugin. */
+    /**
+     * Gateway loading details for a selected plugin.
+     */
     private final PluginDetailGateway pluginDetailGateway;
-    /** Gateway to configuration management operations. */
+    /**
+     * Gateway to configuration management operations.
+     */
     private final ConfigurationManagementGateway settingsGateway;
-    /** Service reading the current application log. */
+    /**
+     * Service reading the current application log.
+     */
     private final LogViewerService logViewerService;
-    /** Gateway executing selected plugins in normal or dry-run mode. */
+    /**
+     * Gateway executing selected plugins in normal or dry-run mode.
+     */
     private final PluginExecutionGateway pluginExecutionGateway;
-    /** Table header checkbox controlling row selection. */
+    /**
+     * Table header checkbox controlling row selection.
+     */
     private final CheckBox selectAllCheckBox = new CheckBox();
-    /** Background task refreshing plugin table entries. */
+    /**
+     * Background task refreshing plugin table entries.
+     */
     private Task<List<PluginTableEntry>> pluginLoadTask;
-    /** Background task performing plugin administration. */
+    /**
+     * Background task performing plugin administration.
+     */
     private Task<?> administrationTask;
-    /** Background task loading information for presentation. */
+    /**
+     * Background task loading information for presentation.
+     */
     private Task<?> informationTask;
-    /** Background task executing selected plugins. */
+    /**
+     * Background task executing selected plugins.
+     */
     private Task<PluginExecutionSummary> executionTask;
-    /** Guard against recursive selection updates. */
+    /**
+     * Guard against recursive selection updates.
+     */
     private boolean updatingSelectAllState;
 
-    /** FXML table displaying registered plugins. */
+    /**
+     * FXML table displaying registered plugins.
+     */
     @FXML
     private TableView<PluginRow> pluginTable;
 
-    /** Table column containing selection checkboxes. */
+    /**
+     * Table column containing selection checkboxes.
+     */
     @FXML
     private TableColumn<PluginRow, Boolean> selectedColumn;
 
-    /** Table column displaying plugin identifiers. */
+    /**
+     * Table column displaying plugin identifiers.
+     */
     @FXML
     private TableColumn<PluginRow, String> pluginIdColumn;
 
-    /** Table column displaying plugin descriptions. */
+    /**
+     * Table column displaying plugin descriptions.
+     */
     @FXML
     private TableColumn<PluginRow, String> descriptionColumn;
 
-    /** Table column displaying enabled or disabled state. */
+    /**
+     * Table column displaying enabled or disabled state.
+     */
     @FXML
     private TableColumn<PluginRow, String> enabledColumn;
 
-    /** Table column displaying the most recent run status. */
+    /**
+     * Table column displaying the most recent run status.
+     */
     @FXML
     private TableColumn<PluginRow, String> lastRunStatusColumn;
 
-    /** Table column displaying the most recent run timestamp. */
+    /**
+     * Table column displaying the most recent run timestamp.
+     */
     @FXML
     private TableColumn<PluginRow, String> lastRunDateColumn;
 
-    /** Label displaying application operation status. */
+    /**
+     * Label displaying application operation status.
+     */
     @FXML
     private Label stateLabel;
 
-    /** Label displaying the number of selected plugins. */
+    /**
+     * Label displaying the number of selected plugins.
+     */
     @FXML
     private Label selectedLabel;
 
-    /** Current logging mode, independent of plugin execution status. */
+    /**
+     * Current logging mode, independent of plugin execution status.
+     */
     @FXML
     private Label verboseStatusLabel;
 
-    /** Session-wide verbose logging toggle. */
+    /**
+     * Session-wide verbose logging toggle.
+     */
     @FXML
     private CheckMenuItem verboseLoggingMenuItem;
 
-    /** Placeholder label shown when the plugin table has no rows. */
+    /**
+     * Placeholder label shown when the plugin table has no rows.
+     */
     @FXML
     private Label tablePlaceholderLabel;
 
-    /** Menu action opening Settings. */
+    /**
+     * Menu action opening Settings.
+     */
     @FXML
     private MenuItem settingsMenuItem;
 
-    /** Menu action exiting the application. */
+    /**
+     * Menu action exiting the application.
+     */
     @FXML
     private MenuItem exitMenuItem;
 
-    /** Menu action selecting all plugin rows. */
+    /**
+     * Menu action selecting all plugin rows.
+     */
     @FXML
     private MenuItem selectAllMenuItem;
 
-    /** Menu action discovering and registering available plugins. */
+    /**
+     * Menu action discovering and registering available plugins.
+     */
     @FXML
     private MenuItem registerMenuItem;
 
-    /** Menu action registering a plugin from an explicitly selected file. */
+    /**
+     * Menu action registering a plugin from an explicitly selected file.
+     */
     @FXML
     private MenuItem registerFromFileMenuItem;
 
-    /** Menu action removing selected plugin registrations. */
+    /**
+     * Menu action removing selected plugin registrations.
+     */
     @FXML
     private MenuItem unregisterMenuItem;
 
-    /** Menu action enabling selected plugins. */
+    /**
+     * Menu action enabling selected plugins.
+     */
     @FXML
     private MenuItem enableMenuItem;
 
-    /** Menu action disabling selected plugins. */
+    /**
+     * Menu action disabling selected plugins.
+     */
     @FXML
     private MenuItem disableMenuItem;
 
-    /** Menu action executing selected plugins. */
+    /**
+     * Menu action executing selected plugins.
+     */
     @FXML
     private MenuItem executeMenuItem;
 
-    /** Menu action executing selected plugins without persistence. */
+    /**
+     * Menu action executing selected plugins without persistence.
+     */
     @FXML
     private MenuItem dryRunMenuItem;
 
-    /** Menu action opening the user guide. */
+    /**
+     * Menu action opening the user guide.
+     */
     @FXML
     private MenuItem helpMenuItem;
 
-    /** Toolbar button registering available plugins. */
+    /**
+     * Toolbar button registering available plugins.
+     */
     @FXML
     private Button registerButton;
 
-    /** Toolbar button removing selected plugin registrations. */
+    /**
+     * Toolbar button removing selected plugin registrations.
+     */
     @FXML
     private Button unregisterButton;
 
-    /** Toolbar button enabling selected plugins. */
+    /**
+     * Toolbar button enabling selected plugins.
+     */
     @FXML
     private Button enableButton;
 
-    /** Toolbar button disabling selected plugins. */
+    /**
+     * Toolbar button disabling selected plugins.
+     */
     @FXML
     private Button disableButton;
 
-    /** Toolbar button executing selected plugins. */
+    /**
+     * Toolbar button executing selected plugins.
+     */
     @FXML
     private Button executeButton;
 
-    /** Toolbar button executing selected plugins in dry-run mode. */
+    /**
+     * Toolbar button executing selected plugins in dry-run mode.
+     */
     @FXML
     private Button dryRunButton;
 
@@ -251,9 +372,10 @@ public final class OpenDataMainController {
     }
 
     /**
-     * Assigns main-window shortcuts to the existing menu, toolbar and selection actions.
-     * Menu item disablement prevents shortcuts from bypassing task-state guards.
-     * F1 uses the existing Help action and Windows CHM/JavaFX fallback.
+     * Assigns main-window shortcuts to the existing menu, toolbar and selection
+     * actions. Menu item disablement prevents shortcuts from bypassing
+     * task-state guards. F1 uses the existing Help action and Windows
+     * CHM/JavaFX fallback.
      */
     private void configureAccelerators() {
         exitMenuItem.setAccelerator(KeyCombination.keyCombination("Alt+X"));
@@ -277,7 +399,7 @@ public final class OpenDataMainController {
         refreshVerboseLoggingStatus();
         pluginTable.setEditable(true);
         pluginTable.setColumnResizePolicy(
-        TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+                TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         configureSelectAllCheckBox();
         selectedColumn.setCellValueFactory(data -> data.getValue().selectedProperty());
         selectedColumn.setCellFactory(CheckBoxTableCell.forTableColumn(selectedColumn));
@@ -291,8 +413,8 @@ public final class OpenDataMainController {
     }
 
     /**
-     * Applies the selected session logging level without restarting the GUI
-     * or replacing the currently open log files.
+     * Applies the selected session logging level without restarting the GUI or
+     * replacing the currently open log files.
      */
     @FXML
     private void onVerboseLogging() {
@@ -313,7 +435,8 @@ public final class OpenDataMainController {
     }
 
     /**
-     * Configures the bulk-selection checkbox shown in the Selected column header.
+     * Configures the bulk-selection checkbox shown in the Selected column
+     * header.
      */
     private void configureSelectAllCheckBox() {
         selectAllCheckBox.setAllowIndeterminate(false);
@@ -326,8 +449,8 @@ public final class OpenDataMainController {
     }
 
     /**
-     * Selects every displayed plugin without toggling an existing full selection.
-     * Used by Edit > Select All and its Alt+A accelerator.
+     * Selects every displayed plugin without toggling an existing full
+     * selection. Used by Edit > Select All and its Alt+A accelerator.
      */
     @FXML
     private void onSelectAll() {
@@ -335,8 +458,9 @@ public final class OpenDataMainController {
     }
 
     /**
-     * Applies a shared bulk selection for the header checkbox and Select All menu.
-     * Does nothing while selection is disabled or the header state is being refreshed.
+     * Applies a shared bulk selection for the header checkbox and Select All
+     * menu. Does nothing while selection is disabled or the header state is
+     * being refreshed.
      *
      * @param selected whether to select or clear all displayed plugins
      */
@@ -433,7 +557,8 @@ public final class OpenDataMainController {
     }
 
     /**
-     * Updates the header checkbox so it mirrors the current row-selection state.
+     * Updates the header checkbox so it mirrors the current row-selection
+     * state.
      */
     private void updateSelectAllCheckBox() {
         updatingSelectAllState = true;
@@ -476,7 +601,9 @@ public final class OpenDataMainController {
         Platform.exit();
     }
 
-    /** Opens Configuration Management from both existing Settings actions. */
+    /**
+     * Opens Configuration Management from both existing Settings actions.
+     */
     @FXML
     private void onSettings() {
         if (pluginLoadTask != null && pluginLoadTask.isRunning()
@@ -536,13 +663,13 @@ public final class OpenDataMainController {
         OpenDataDialogs.choosePluginDefinitionFile(
                 ownerWindow(), pluginAdministration.registrationDirectories())
                 .ifPresent(file -> runAdministrationTask(
-                "Registering plugin from " + file.getFileName() + "...",
-                () -> pluginAdministration.registerFromFile(file),
-                pluginId -> {
-                    LOGGER.log(Level.INFO, "Registered or retained plugin from file: {0}", pluginId);
-                    refreshPluginTable();
-                },
-                "Unable to register plugin from file"));
+                        "Registering plugin from " + file.getFileName() + "...",
+                        () -> pluginAdministration.registerFromFile(file),
+                        pluginId -> {
+                            LOGGER.log(Level.INFO, "Registered or retained plugin from file: {0}", pluginId);
+                            refreshPluginTable();
+                        },
+                        "Unable to register plugin from file"));
     }
 
     /**
@@ -657,7 +784,7 @@ public final class OpenDataMainController {
         setPluginTableDisabled(true);
         executionWindow.show();
 
-       var task = new Task<PluginExecutionSummary>() {
+        var task = new Task<PluginExecutionSummary>() {
             /**
              * {@inheritDoc}
              *
@@ -815,7 +942,7 @@ public final class OpenDataMainController {
                     refreshPluginTable();
                 },
                 "Unable to " + action.toLowerCase() + " selected plugin"
-                        + pluralSuffix(pluginIds));
+                + pluralSuffix(pluginIds));
     }
 
     /**
@@ -1066,40 +1193,4 @@ public final class OpenDataMainController {
         return pluginTable.getScene() == null ? null : pluginTable.getScene().getWindow();
     }
 
-    /**
-     * Selection summary.
-     *
-     * @param pluginIds requested plugin ids
-     * @return result of selection summary
-     */
-    private static String selectionSummary(List<String> pluginIds) {
-        return "Selected plugin" + pluralSuffix(pluginIds) + ":\n"
-                + String.join(System.lineSeparator(), pluginIds);
-    }
-
-    /**
-     * Registration summary.
-     *
-     * @param candidates requested candidates
-     * @return result of registration summary
-     */
-    private static String registrationSummary(
-            List<PluginRegistrationCandidate> candidates) {
-        return candidates.stream()
-                .map(candidate -> "%s — %s (%s)".formatted(
-                candidate.pluginId(),
-                candidate.displayName(),
-                candidate.file().getFileName()))
-                .collect(java.util.stream.Collectors.joining(System.lineSeparator()));
-    }
-
-    /**
-     * Plural suffix.
-     *
-     * @param values value of values
-     * @return result of plural suffix
-     */
-    private static String pluralSuffix(List<?> values) {
-        return values.size() == 1 ? "" : "s";
-    }
 }

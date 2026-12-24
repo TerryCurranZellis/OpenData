@@ -78,7 +78,45 @@ public final class SqlServerIngestionAuditRepository
             VALUES (?, ?, ?, ?, ?, ?, ?)
             """;
 
-    /** Connection manager supplying connections for ingestion audit operations. */
+    /**
+     * fix null values
+     *
+     * @param statement statement
+     * @param index index
+     * @param value value
+     * @throws DatabaseException if the operation fails
+     */
+    private static void setNullableLong(
+            PreparedStatement statement,
+            int index,
+            Long value) throws DatabaseException {
+        try {
+            if (value == null) {
+                statement.setNull(index, java.sql.Types.BIGINT);
+            } else {
+                statement.setLong(index, value);
+            }
+        } catch (SQLException ex) {
+            throw new DatabaseException(ex.getMessage(), ex);
+        }
+    }
+
+    /**
+     * get name from url
+     *
+     * @return the host name result
+     */
+    private static String hostName() {
+        try {
+            return InetAddress.getLocalHost().getHostName();
+        } catch (UnknownHostException exception) {
+            return "unknown";
+        }
+    }
+
+    /**
+     * Connection manager supplying connections for ingestion audit operations.
+     */
     private final DatabaseConnectionManager connectionManager;
 
     /**
@@ -221,39 +259,4 @@ public final class SqlServerIngestionAuditRepository
         }
     }
 
-    /**
-     * fix null values
-     *
-     * @param statement statement
-     * @param index index
-     * @param value value
-     * @throws DatabaseException if the operation fails
-     */
-    private static void setNullableLong(
-            PreparedStatement statement,
-            int index,
-            Long value) throws DatabaseException {
-        try {
-            if (value == null) {
-                statement.setNull(index, java.sql.Types.BIGINT);
-            } else {
-                statement.setLong(index, value);
-            }
-        } catch (SQLException ex) {
-            throw new DatabaseException(ex.getMessage(), ex);
-        }
-    }
-
-    /**
-     * get name from url
-     *
-     * @return the host name result
-     */
-    private static String hostName() {
-        try {
-            return InetAddress.getLocalHost().getHostName();
-        } catch (UnknownHostException exception) {
-            return "unknown";
-        }
-    }
 }

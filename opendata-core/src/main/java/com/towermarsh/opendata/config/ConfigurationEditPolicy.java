@@ -21,28 +21,49 @@ import java.util.Set;
  */
 final class ConfigurationEditPolicy {
 
-    /** Allowlist of application property keys eligible for ordinary editing. */
-    private static final Set<String> APPLICATION = Set.of(
-            "database.pool.max-total", "database.pool.max-idle", "database.pool.min-idle",
-            "database.pool.max-wait-seconds", "execution.max-parallel-plugins",
-            "execution.shutdown-timeout-seconds", "logging.directory",
-            "logging.file-limit-bytes", "logging.file-count", "logging.append");
+    /**
+     * Allowlist of application property keys eligible for ordinary editing.
+     */
+    private static final Set<String> APPLICATION
+            = Set.of(
+                    "database.pool.max-total", "database.pool.max-idle", "database.pool.min-idle",
+                    "database.pool.max-wait-seconds", "execution.max-parallel-plugins",
+                    "execution.shutdown-timeout-seconds", "logging.directory",
+                    "logging.file-limit-bytes", "logging.file-count", "logging.append");
 
-    /** Allowlist of plugin property names eligible for ordinary editing. */
-    private static final Set<String> PLUGIN = Set.of(
-            "start-date", "end-date", HttpTimeoutProperty.CONNECT_TIMEOUT.key(),
-            HttpTimeoutProperty.REQUEST_TIMEOUT.key(),
-            HttpRetryPolicy.MAX_ATTEMPTS_KEY, HttpRetryPolicy.INITIAL_DELAY_KEY, "location-key",
-            "location-name", "latitude", "longitude", "timezone", "default-start-days-ago",
-            "include-current-date", "database.batch-size", "database.lock-timeout-seconds",
-            "download.output-filename", "download.follow-redirects", "archive.original-file",
-            "excel.sheet-selection", "excel.evaluate-formulas", "download.working-directory",
-            PluginDirectoryProperty.INPUT.key(), PluginDirectoryProperty.WORKING.key(),
-            PluginDirectoryProperty.ARCHIVE.key());
+    /**
+     * Allowlist of plugin property names eligible for ordinary editing.
+     */
+    private static final Set<String> PLUGIN
+            = Set.of(
+                    "start-date", "end-date", HttpTimeoutProperty.CONNECT_TIMEOUT.key(),
+                    HttpTimeoutProperty.REQUEST_TIMEOUT.key(),
+                    HttpRetryPolicy.MAX_ATTEMPTS_KEY, HttpRetryPolicy.INITIAL_DELAY_KEY, "location-key",
+                    "location-name", "latitude", "longitude", "timezone", "default-start-days-ago",
+                    "include-current-date", "database.batch-size", "database.lock-timeout-seconds",
+                    "download.output-filename", "download.follow-redirects", "archive.original-file",
+                    "excel.sheet-selection", "excel.evaluate-formulas", "download.working-directory",
+                    PluginDirectoryProperty.INPUT.key(), PluginDirectoryProperty.WORKING.key(),
+                    PluginDirectoryProperty.ARCHIVE.key());
 
-    /** Captured installation configuration against which edits are evaluated. */
+    /**
+     * Rejects encryption markers and common embedded credential patterns.
+     * Ordinary editing is not a secure credential entry workflow.
+     *
+     * @param value candidate value
+     * @return true if no prohibited marker is present
+     */
+    static boolean safeValue(String value) {
+        return value != null && !ConfigurationValueProtection.containsSecretMarker(value);
+    }
+
+    /**
+     * Captured installation configuration against which edits are evaluated.
+     */
     private final ConfigurationDatabaseSnapshot baseline;
-    /** Immutable packaged definitions for plugin scopes present in the baseline. */
+    /**
+     * Immutable packaged definitions for plugin scopes present in the baseline.
+     */
     private final Map<String, PluginRegistration> releases;
 
     /**
@@ -147,14 +168,4 @@ final class ConfigurationEditPolicy {
         return baseline.plugins().get(scope.substring(7)).properties().get(key);
     }
 
-    /**
-     * Rejects encryption markers and common embedded credential patterns.
-     * Ordinary editing is not a secure credential entry workflow.
-     *
-     * @param value candidate value
-     * @return true if no prohibited marker is present
-     */
-    static boolean safeValue(String value) {
-        return value != null && !ConfigurationValueProtection.containsSecretMarker(value);
-    }
 }

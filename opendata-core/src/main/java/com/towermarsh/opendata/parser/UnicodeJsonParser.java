@@ -14,8 +14,8 @@ import java.io.IOException;
 
 /**
  * Validates decoded JSON string values and property names during token
- * advancement, including escaped surrogates and skipped nested values.
- * Numeric tokens are delegated unchanged, without tree conversion.
+ * advancement, including escaped surrogates and skipped nested values. Numeric
+ * tokens are delegated unchanged, without tree conversion.
  *
  * @author Terry Curran
  * @since 4.6.0
@@ -32,7 +32,9 @@ final class UnicodeJsonParser extends JsonParserDelegate {
         super(parser);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public JsonToken nextToken() throws IOException {
         var token = super.nextToken();
@@ -46,56 +48,73 @@ final class UnicodeJsonParser extends JsonParserDelegate {
         return token;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public JsonToken nextValue() throws IOException {
         var token = nextToken();
         return token == JsonToken.FIELD_NAME ? nextToken() : token;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String nextFieldName() throws IOException {
         return nextToken() == JsonToken.FIELD_NAME ? getText() : null;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean nextFieldName(SerializableString name) throws IOException {
         return nextToken() == JsonToken.FIELD_NAME && name.getValue().equals(getText());
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String nextTextValue() throws IOException {
         return nextToken() == JsonToken.VALUE_STRING ? getText() : null;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int nextIntValue(int defaultValue) throws IOException {
         return nextToken() == JsonToken.VALUE_NUMBER_INT ? getIntValue() : defaultValue;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public long nextLongValue(long defaultValue) throws IOException {
         return nextToken() == JsonToken.VALUE_NUMBER_INT ? getLongValue() : defaultValue;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Boolean nextBooleanValue() throws IOException {
         return switch (nextToken()) {
-            case VALUE_TRUE -> Boolean.TRUE;
-            case VALUE_FALSE -> Boolean.FALSE;
-            case null, default -> null;
+            case VALUE_TRUE ->
+                Boolean.TRUE;
+            case VALUE_FALSE ->
+                Boolean.FALSE;
+            case null, default ->
+                null;
         };
     }
 
     /**
-     * Skips nested tokens through the validating path rather than allowing
-     * the underlying parser to skip potentially malformed decoded strings.
+     * Skips nested tokens through the validating path rather than allowing the
+     * underlying parser to skip potentially malformed decoded strings.
      *
      * @return this parser at the matching end token, or unchanged for a scalar
      * @throws IOException if input is invalid or unexpectedly ends

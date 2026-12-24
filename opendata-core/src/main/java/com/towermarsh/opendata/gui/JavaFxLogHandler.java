@@ -33,13 +33,21 @@ import javafx.application.Platform;
  */
 public final class JavaFxLogHandler extends Handler {
 
-    /** JavaFX-thread consumer of formatted log batches. */
+    /**
+     * JavaFX-thread consumer of formatted log batches.
+     */
     private final Consumer<String> sink;
-    /** Thread-safe queue of formatted records awaiting delivery. */
+    /**
+     * Thread-safe queue of formatted records awaiting delivery.
+     */
     private final ConcurrentLinkedQueue<String> pending = new ConcurrentLinkedQueue<>();
-    /** Atomic flag ensuring at most one drain callback is scheduled. */
+    /**
+     * Atomic flag ensuring at most one drain callback is scheduled.
+     */
     private final AtomicBoolean drainScheduled = new AtomicBoolean(false);
-    /** Atomic flag preventing publication after closure. */
+    /**
+     * Atomic flag preventing publication after closure.
+     */
     private final AtomicBoolean closed = new AtomicBoolean(false);
 
     /**

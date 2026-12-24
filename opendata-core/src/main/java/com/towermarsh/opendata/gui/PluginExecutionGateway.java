@@ -5,28 +5,28 @@
  */
 package com.towermarsh.opendata.gui;
 
-import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
-import com.towermarsh.opendata.exception.ConfigurationException;
+import com.towermarsh.opendata.config.AesConfigurationPasswordCipher;
 import com.towermarsh.opendata.config.ApplicationBootstrapPropertiesLoader;
 import com.towermarsh.opendata.config.ApplicationRuntimeConfiguration;
 import com.towermarsh.opendata.config.ClasspathConfigurationPropertiesSource;
 import com.towermarsh.opendata.config.JdbcConfigurationPropertiesSource;
 import com.towermarsh.opendata.config.PropertiesPluginDefinitionLoader;
-import com.towermarsh.opendata.config.AesConfigurationPasswordCipher;
-import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.core.database.SQLServerResource;
-import com.towermarsh.opendata.database.UnavailableDatabaseResourceManager;
 import com.towermarsh.opendata.core.logging.LoggingManager;
 import com.towermarsh.opendata.core.plugin.JdbcPluginRegistry;
 import com.towermarsh.opendata.core.plugin.JdbcPluginRunAudit;
 import com.towermarsh.opendata.core.plugin.NoOpPluginRunAudit;
 import com.towermarsh.opendata.core.plugin.PluginExecutionCoordinator;
-import com.towermarsh.opendata.core.plugin.PluginExecutionSupport;
 import com.towermarsh.opendata.core.plugin.PluginExecutionSummary;
+import com.towermarsh.opendata.core.plugin.PluginExecutionSupport;
 import com.towermarsh.opendata.core.plugin.PluginRunAudit;
 import com.towermarsh.opendata.core.plugin.PluginSelectionResolver;
 import com.towermarsh.opendata.core.plugin.ReflectionPluginFactory;
 import com.towermarsh.opendata.core.plugin.ResolvedPlugin;
+import com.towermarsh.opendata.database.DatabaseResourceManager;
+import com.towermarsh.opendata.database.UnavailableDatabaseResourceManager;
+import com.towermarsh.opendata.exception.ConfigurationException;
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import java.io.IOException;
 import java.time.Clock;
 import java.util.List;
@@ -38,16 +38,18 @@ import java.util.logging.Logger;
 /**
  * Resource-owning adapter for JavaFX plugin execution and dry-run operations.
  *
- * <p>The gateway deliberately follows the same two-phase resource lifecycle as
- * the command-line runner. It first opens the bootstrap database to resolve the
+ * <p>
+ * The gateway deliberately follows the same two-phase resource lifecycle as the
+ * command-line runner. It first opens the bootstrap database to resolve the
  * persistent registry, runtime configuration and plugin definitions. That pool
  * is then closed before the runtime execution pool is opened. A dry run uses an
  * unavailable database resource and a no-op audit implementation so provider
  * writes and generic run-audit writes cannot occur.</p>
  *
- * <p>No JavaFX type crosses this boundary. The caller is responsible for
- * running {@link #execute(java.util.List, boolean)} away from the JavaFX
- * application thread.</p>
+ * <p>
+ * No JavaFX type crosses this boundary. The caller is responsible for running
+ * {@link #execute(java.util.List, boolean)} away from the JavaFX application
+ * thread.</p>
  *
  * @author Terry Curran
  * @since 3.3.0
@@ -56,13 +58,15 @@ import java.util.logging.Logger;
 public final class PluginExecutionGateway {
 
     /**
+     * Class logger for GUI-triggered plugin execution diagnostics.
+     */
+    private static final Logger LOGGER = Logger.getLogger(PluginExecutionGateway.class.getName());
+
+    /**
      * Creates the gateway for GUI-triggered plugin execution.
      */
     public PluginExecutionGateway() {
     }
-
-    /** Class logger for GUI-triggered plugin execution diagnostics. */
-    private static final Logger LOGGER = Logger.getLogger(PluginExecutionGateway.class.getName());
 
     /**
      * Executes the explicitly selected registered plugins.
@@ -107,8 +111,8 @@ public final class PluginExecutionGateway {
             var definitionLoader = new PropertiesPluginDefinitionLoader(propertiesSource);
             plugins = selected.stream()
                     .map(descriptor -> new ResolvedPlugin(
-                    descriptor,
-                    definitionLoader.load(descriptor.id(), Map.of())))
+                            descriptor,
+                            definitionLoader.load(descriptor.id(), Map.of())))
                     .toList();
         } finally {
             PluginExecutionSupport.closeDatabase(LOGGER, configurationDatabase);

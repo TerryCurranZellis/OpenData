@@ -5,8 +5,8 @@
  */
 package com.towermarsh.opendata.config;
 
-import com.towermarsh.opendata.foundation.TextEncoding;
 import com.towermarsh.opendata.exception.ConfigurationException;
+import com.towermarsh.opendata.foundation.TextEncoding;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -26,7 +26,9 @@ import java.util.Objects;
 public final class PropertiesFileConfigurationPropertiesSource
         implements ConfigurationPropertiesSource {
 
-    /** Absolute, normalized path to the external plugin definition file. */
+    /**
+     * Absolute, normalized path to the external plugin definition file.
+     */
     private final Path file;
 
     /**

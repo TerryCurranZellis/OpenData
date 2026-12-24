@@ -9,7 +9,6 @@ import com.towermarsh.opendata.download.DataDownloader;
 import com.towermarsh.opendata.exception.DownloadException;
 import com.towermarsh.opendata.exception.ImportException;
 import com.towermarsh.opendata.parser.DataParser;
-
 import java.net.URI;
 import java.nio.file.Path;
 import java.util.List;
@@ -29,9 +28,13 @@ import java.util.Objects;
  */
 public final class ExtractService<T> {
 
-    /** Downloader retrieving the remote dataset to a local file. */
+    /**
+     * Downloader retrieving the remote dataset to a local file.
+     */
     private final DataDownloader downloader;
-    /** Generic parser converting the downloaded file to typed records. */
+    /**
+     * Generic parser converting the downloaded file to typed records.
+     */
     private final DataParser<T> parser;
 
     /**

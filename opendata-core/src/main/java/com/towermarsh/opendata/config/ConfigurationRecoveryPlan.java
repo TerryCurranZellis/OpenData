@@ -16,13 +16,21 @@ import java.util.Objects;
  */
 public final class ConfigurationRecoveryPlan {
 
-    /** Captured destination snapshot used for conflict checking. */
+    /**
+     * Captured destination snapshot used for conflict checking.
+     */
     private final ConfigurationDatabaseSnapshot before;
-    /** Validated proposed destination snapshot. */
+    /**
+     * Validated proposed destination snapshot.
+     */
     private final ConfigurationDatabaseSnapshot after;
-    /** Identifier of the proposed recovery operation. */
+    /**
+     * Identifier of the proposed recovery operation.
+     */
     private final String operation;
-    /** Immutable preview containing safe report lines without property values. */
+    /**
+     * Immutable preview containing safe report lines without property values.
+     */
     private final List<String> report;
 
     /**

@@ -19,7 +19,9 @@ import java.time.Duration;
  * @since 2.1.0
  * @version 4.4.0
  */
-public record ExecutionConfiguration(int maxParallelPlugins, Duration shutdownTimeout) {
+public record ExecutionConfiguration(
+        int maxParallelPlugins,
+        Duration shutdownTimeout) {
 
     /**
      * Validates and normalises record components.

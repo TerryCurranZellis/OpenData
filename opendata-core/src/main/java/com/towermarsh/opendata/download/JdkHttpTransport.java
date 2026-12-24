@@ -34,30 +34,6 @@ import java.util.Objects;
 public final class JdkHttpTransport implements HttpTransport {
 
     /**
-     * Creates the shared HTTP transport; individual operations own their HTTP clients.
-     */
-    public JdkHttpTransport() {
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public HttpResponse<String> getText(HttpRequest request, HttpTransportOptions options,
-            HttpResponse.BodyHandler<String> handler) throws IOException, InterruptedException {
-        return getResponse(request, options, handler);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public HttpResponse<byte[]> getBytes(HttpRequest request, HttpTransportOptions options)
-            throws IOException, InterruptedException {
-        return getResponse(request, options, HttpResponse.BodyHandlers.ofByteArray());
-    }
-
-    /**
      * Executes a validated request using an operation-owned HTTP client.
      *
      * @param <T> response body type
@@ -80,61 +56,8 @@ public final class JdkHttpTransport implements HttpTransport {
     }
 
     /**
-     * {@inheritDoc}
-     */
-    @Override
-    public ResolvedDownload download(HttpRequest request, HttpTransportOptions options,
-            Path destination, boolean overwrite, long maximumBytes) throws IOException, InterruptedException {
-        validateRequest(request, options);
-        if (maximumBytes < 0) {
-            throw new IllegalArgumentException("maximumBytes must be zero or positive");
-        }
-        var target = Objects.requireNonNull(destination, "destination").toAbsolutePath().normalize();
-        var parent = target.getParent();
-        if (parent == null || target.getFileName() == null) {
-            throw new IOException("Destination must be a file: " + target);
-        }
-        Files.createDirectories(parent);
-        if (!overwrite && Files.exists(target)) {
-            throw new IOException("Destination already exists and overwrite is disabled: " + target);
-        }
-
-        Path part = null;
-        try (var client = newClient(options)) {
-            var response = HttpRequests.send(client, request,
-                    HttpResponse.BodyHandlers.ofInputStream(), options.retryPolicy());
-            long bytes;
-            try (var input = response.body()) {
-                validateResponse(response, options);
-                var length = response.headers().firstValueAsLong("Content-Length").orElse(-1L);
-                if (maximumBytes > 0 && length > maximumBytes) {
-                    throw new IOException("Remote file is larger than the configured maximum of " + maximumBytes + " bytes");
-                }
-                part = Files.createTempFile(parent, ".opendata-", ".part");
-                try (var output = Files.newOutputStream(part)) {
-                    bytes = copyWithLimit(input, output, maximumBytes);
-                }
-            }
-            FileOperations.moveCompleted(part, target, overwrite);
-            return new ResolvedDownload(request.uri(), response.uri(), target, bytes,
-                    response.headers().firstValue("Content-Type"), Instant.now());
-        } catch (IOException | RuntimeException | InterruptedException exception) {
-            if (exception instanceof InterruptedException) {
-                Thread.currentThread().interrupt();
-            }
-            if (part != null) {
-                try {
-                    Files.deleteIfExists(part);
-                } catch (IOException cleanup) {
-                    exception.addSuppressed(cleanup);
-                }
-            }
-            throw exception;
-        }
-    }
-
-    /**
-     * Creates an HTTP client with the configured connection timeout and redirect policy.
+     * Creates an HTTP client with the configured connection timeout and
+     * redirect policy.
      *
      * @param options transport policy
      * @return New client owned by the calling operation.
@@ -211,6 +134,85 @@ public final class JdkHttpTransport implements HttpTransport {
             total += read;
         }
         return total;
+    }
+
+    /**
+     * Creates the shared HTTP transport; individual operations own their HTTP
+     * clients.
+     */
+    public JdkHttpTransport() {
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public HttpResponse<String> getText(HttpRequest request, HttpTransportOptions options,
+            HttpResponse.BodyHandler<String> handler) throws IOException, InterruptedException {
+        return getResponse(request, options, handler);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public HttpResponse<byte[]> getBytes(HttpRequest request, HttpTransportOptions options)
+            throws IOException, InterruptedException {
+        return getResponse(request, options, HttpResponse.BodyHandlers.ofByteArray());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public ResolvedDownload download(HttpRequest request, HttpTransportOptions options,
+            Path destination, boolean overwrite, long maximumBytes) throws IOException, InterruptedException {
+        validateRequest(request, options);
+        if (maximumBytes < 0) {
+            throw new IllegalArgumentException("maximumBytes must be zero or positive");
+        }
+        var target = Objects.requireNonNull(destination, "destination").toAbsolutePath().normalize();
+        var parent = target.getParent();
+        if (parent == null || target.getFileName() == null) {
+            throw new IOException("Destination must be a file: " + target);
+        }
+        Files.createDirectories(parent);
+        if (!overwrite && Files.exists(target)) {
+            throw new IOException("Destination already exists and overwrite is disabled: " + target);
+        }
+
+        Path part = null;
+        try (var client = newClient(options)) {
+            var response = HttpRequests.send(client, request,
+                    HttpResponse.BodyHandlers.ofInputStream(), options.retryPolicy());
+            long bytes;
+            try (var input = response.body()) {
+                validateResponse(response, options);
+                var length = response.headers().firstValueAsLong("Content-Length").orElse(-1L);
+                if (maximumBytes > 0 && length > maximumBytes) {
+                    throw new IOException("Remote file is larger than the configured maximum of " + maximumBytes + " bytes");
+                }
+                part = Files.createTempFile(parent, ".opendata-", ".part");
+                try (var output = Files.newOutputStream(part)) {
+                    bytes = copyWithLimit(input, output, maximumBytes);
+                }
+            }
+            FileOperations.moveCompleted(part, target, overwrite);
+            return new ResolvedDownload(request.uri(), response.uri(), target, bytes,
+                    response.headers().firstValue("Content-Type"), Instant.now());
+        } catch (IOException | RuntimeException | InterruptedException exception) {
+            if (exception instanceof InterruptedException) {
+                Thread.currentThread().interrupt();
+            }
+            if (part != null) {
+                try {
+                    Files.deleteIfExists(part);
+                } catch (IOException cleanup) {
+                    exception.addSuppressed(cleanup);
+                }
+            }
+            throw exception;
+        }
     }
 
 }

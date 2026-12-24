@@ -19,11 +19,6 @@ import java.util.Map;
  */
 final class ConfigurationBackupDecoder {
 
-    /**
-     * Prevents instantiation.
-     */
-    private ConfigurationBackupDecoder() {
-    }
 
     /**
      * Reconstructs a lossless snapshot and checks its canonical representation.
@@ -133,5 +128,10 @@ final class ConfigurationBackupDecoder {
      */
     private static ConfigurationException invalid() {
         return new ConfigurationException("Invalid or incomplete authenticated configuration backup.");
+    }
+    /**
+     * Prevents instantiation.
+     */
+    private ConfigurationBackupDecoder() {
     }
 }

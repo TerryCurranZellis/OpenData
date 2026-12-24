@@ -20,7 +20,9 @@ import java.util.Objects;
  */
 public final class LoadService<T> {
 
-    /** Typed repository responsible for persisting records. */
+    /**
+     * Typed repository responsible for persisting records.
+     */
     private final DatabaseRepository<T> repository;
 
     /**

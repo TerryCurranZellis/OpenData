@@ -32,6 +32,17 @@ public record SourceFileMetadata(
         Instant downloadedAt) {
 
     /**
+     * Returns a required non-blank text value.
+     *
+     * @param value value to validate
+     * @param name field name for error reporting
+     * @return trimmed text value
+     */
+    private static String requireText(String value, String name) {
+        return DataValues.requireTrimmedNonBlank(value, name + " cannot be blank");
+    }
+
+    /**
      * Validates and normalises record components.
      *
      * @param sourceUri source URI from which the file was downloaded
@@ -51,16 +62,5 @@ public record SourceFileMetadata(
         sha256 = DataValues.requireSha256(requireText(sha256, "sha256"),
                 "sha256 must contain 64 hexadecimal characters");
         Objects.requireNonNull(downloadedAt, "downloadedAt");
-    }
-
-    /**
-     * Returns a required non-blank text value.
-     *
-     * @param value value to validate
-     * @param name field name for error reporting
-     * @return trimmed text value
-     */
-    private static String requireText(String value, String name) {
-        return DataValues.requireTrimmedNonBlank(value, name + " cannot be blank");
     }
 }

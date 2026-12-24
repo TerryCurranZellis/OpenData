@@ -4,9 +4,8 @@
  */
 package com.towermarsh.opendata.gui;
 
-import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.foundation.ApplicationIdentity;
-
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.setup.InitialisationRequest;
 import com.towermarsh.opendata.setup.InitialisationService;
 import java.nio.file.Path;
@@ -45,56 +44,137 @@ import javafx.stage.Stage;
  */
 public final class InitialisationWizard {
 
-    /** Primary JavaFX stage hosting first-run setup. */
+    /**
+     * Creates a common two-column, padded form grid.
+     *
+     * @return form grid
+     */
+    private static GridPane grid() {
+        var grid = new GridPane();
+        grid.setHgap(18);
+        grid.setVgap(14);
+        grid.setPadding(new Insets(24));
+        return grid;
+    }
+
+    /**
+     * Adds a labelled field to a form grid.
+     *
+     * @param grid target grid
+     * @param row target row number
+     * @param label field label
+     * @param input form control
+     */
+    private static void line(GridPane grid, int row, String label, Node input) {
+        grid.add(new Label(label), 0, row);
+        grid.add(input, 1, row);
+        GridPane.setHgrow(input, Priority.ALWAYS);
+        if (input instanceof TextField field) {
+            field.setMaxWidth(Double.MAX_VALUE);
+        }
+    }
+
+    /**
+     * Primary JavaFX stage hosting first-run setup.
+     */
     private Stage stage;
-    /** Callback opening the main application after successful setup. */
+    /**
+     * Callback opening the main application after successful setup.
+     */
     private Runnable completed;
-    /** Setup service performing the initialization work. */
+    /**
+     * Setup service performing the initialization work.
+     */
     private InitialisationService service;
-    /** Root layout containing the active wizard page and navigation. */
+    /**
+     * Root layout containing the active wizard page and navigation.
+     */
     private final BorderPane root = new BorderPane();
-    /** Label displaying the current wizard heading. */
+    /**
+     * Label displaying the current wizard heading.
+     */
     private final Label heading = new Label();
-    /** Label providing instructions for the current wizard step. */
+    /**
+     * Label providing instructions for the current wizard step.
+     */
     private final Label guidance = new Label();
-    /** Button returning to the preceding setup page. */
+    /**
+     * Button returning to the preceding setup page.
+     */
     private final Button back = new Button("Back");
-    /** Button advancing the wizard or starting setup. */
+    /**
+     * Button advancing the wizard or starting setup.
+     */
     private final Button next = new Button("Next");
-    /** Button cancelling the wizard before setup completes. */
+    /**
+     * Button cancelling the wizard before setup completes.
+     */
     private final Button cancel = new Button("Cancel");
-    /** Text area displaying initialization progress. */
+    /**
+     * Text area displaying initialization progress.
+     */
     private final TextArea log = new TextArea();
-    /** Label displaying the setup review summary. */
+    /**
+     * Label displaying the setup review summary.
+     */
     private final Label reviewContent = new Label();
-    /** Input for the SQL Server host name. */
+    /**
+     * Input for the SQL Server host name.
+     */
     private final TextField host = new TextField("localhost");
-    /** Input for the SQL Server TCP port. */
+    /**
+     * Input for the SQL Server TCP port.
+     */
     private final TextField port = new TextField("1433");
-    /** Input for the OpenData database name. */
+    /**
+     * Input for the OpenData database name.
+     */
     private final TextField database = new TextField("OpenData");
-    /** Input for the SQL Server administrative login. */
+    /**
+     * Input for the SQL Server administrative login.
+     */
     private final TextField adminLogin = new TextField("sa");
-    /** Masked input for the administrative password. */
+    /**
+     * Masked input for the administrative password.
+     */
     private final PasswordField adminPassword = new PasswordField();
-    /** Input for the application database login. */
+    /**
+     * Input for the application database login.
+     */
     private final TextField applicationLogin = new TextField("OpenData");
-    /** Masked input for the application database password. */
+    /**
+     * Masked input for the application database password.
+     */
     private final PasswordField applicationPassword = new PasswordField();
-    /** Masked input for confirmation of the application password. */
+    /**
+     * Masked input for confirmation of the application password.
+     */
     private final PasswordField confirmPassword = new PasswordField();
-    /** Input for the external AES key file location. */
+    /**
+     * Input for the external AES key file location.
+     */
     private final TextField keyPath = new TextField(
             Path.of(System.getProperty("user.home"), ".opendata", "opendata-aes.key").toAbsolutePath().toString());
-    /** Explicit opt-in to trusting the SQL Server certificate without normal validation. */
+    /**
+     * Explicit opt-in to trusting the SQL Server certificate without normal
+     * validation.
+     */
     private final CheckBox trustCertificate = new CheckBox("Trust a self-signed SQL Server certificate (local installations only)");
-    /** Atomic flag indicating setup work is in progress. */
+    /**
+     * Atomic flag indicating setup work is in progress.
+     */
     private final AtomicBoolean busy = new AtomicBoolean();
-    /** Ordered wizard pages, including the setup progress page. */
+    /**
+     * Ordered wizard pages, including the setup progress page.
+     */
     private final List<Node> pages;
-    /** Index of the currently displayed wizard page. */
+    /**
+     * Index of the currently displayed wizard page.
+     */
     private int page;
-    /** Whether initialization has completed successfully. */
+    /**
+     * Whether initialization has completed successfully.
+     */
     private boolean successful;
 
     /**
@@ -384,36 +464,6 @@ public final class InitialisationWizard {
         var worker = new Thread(work, "opendata-initialisation");
         worker.setDaemon(true);
         worker.start();
-    }
-
-    /**
-     * Creates a common two-column, padded form grid.
-     *
-     * @return form grid
-     */
-    private static GridPane grid() {
-        var grid = new GridPane();
-        grid.setHgap(18);
-        grid.setVgap(14);
-        grid.setPadding(new Insets(24));
-        return grid;
-    }
-
-    /**
-     * Adds a labelled field to a form grid.
-     *
-     * @param grid target grid
-     * @param row target row number
-     * @param label field label
-     * @param input form control
-     */
-    private static void line(GridPane grid, int row, String label, Node input) {
-        grid.add(new Label(label), 0, row);
-        grid.add(input, 1, row);
-        GridPane.setHgrow(input, Priority.ALWAYS);
-        if (input instanceof TextField field) {
-            field.setMaxWidth(Double.MAX_VALUE);
-        }
     }
 
     /**

@@ -5,8 +5,8 @@
  */
 package com.towermarsh.opendata.gui;
 
-import java.util.List;
 import com.towermarsh.opendata.config.ConfigurationValueProtection;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -24,14 +24,10 @@ import java.util.Objects;
  */
 final class ConfigurationDisplayMasker {
 
-    /** Replacement display text for protected configuration values. */
-    static final String MASKED_VALUE = "********";
-
     /**
-     * Creates a configuration display masker instance.
+     * Replacement display text for protected configuration values.
      */
-    private ConfigurationDisplayMasker() {
-    }
+    static final String MASKED_VALUE = "********";
 
     /**
      * Builds sorted, masked display entries.
@@ -60,5 +56,11 @@ final class ConfigurationDisplayMasker {
      */
     static boolean shouldMask(String key, Map<String, String> values) {
         return ConfigurationValueProtection.shouldMask(key, values);
+    }
+
+    /**
+     * Creates a configuration display masker instance.
+     */
+    private ConfigurationDisplayMasker() {
     }
 }

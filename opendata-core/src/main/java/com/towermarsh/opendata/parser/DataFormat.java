@@ -33,7 +33,9 @@ public enum DataFormat {
     /*
     .pdf
      */
-    /** Portable Document Format source file. */
+    /**
+     * Portable Document Format source file.
+     */
     PDF;
 
     /**

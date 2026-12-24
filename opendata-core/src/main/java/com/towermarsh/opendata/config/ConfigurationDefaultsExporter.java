@@ -4,10 +4,10 @@
  */
 package com.towermarsh.opendata.config;
 
-import com.towermarsh.opendata.foundation.FileOperations;
-import com.towermarsh.opendata.foundation.DateTimeParsers;
 import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.foundation.ApplicationIdentity;
+import com.towermarsh.opendata.foundation.DateTimeParsers;
+import com.towermarsh.opendata.foundation.FileOperations;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -28,6 +28,58 @@ import java.util.Properties;
  * @version 4.6.0
  */
 public final class ConfigurationDefaultsExporter {
+
+    /**
+     * Writes one UTF-8 catalogue properties file without overwriting existing
+     * data.
+     *
+     * @param file new file
+     * @param values release properties
+     * @throws IOException on write failure
+     */
+    private static void write(Path file, Map<String, String> values) throws IOException {
+        var properties = new Properties();
+        properties.putAll(values);
+        try (var writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8, StandardOpenOption.CREATE_NEW)) {
+            properties.store(writer, "OpenData release defaults — not an installation backup");
+        }
+    }
+
+    /**
+     * Rejects plugin identifiers that could escape the export directory.
+     *
+     * @param id packaged plugin identifier
+     */
+    private static void validateId(String id) {
+        if (!id.matches("[a-z0-9][a-z0-9_-]*")) {
+            throw new ConfigurationException("Invalid catalogue plugin identifier.");
+        }
+    }
+
+    /**
+     * Refuses nonblank credential-like defaults rather than publishing or
+     * silently substituting them. Only packaged release inputs reach here.
+     *
+     * @param values release property map
+     */
+    private static void validateReleaseValues(Map<String, String> values) {
+        values.forEach((key, value) -> {
+            var name = key.toLowerCase(Locale.ROOT);
+            var content = value.toLowerCase(Locale.ROOT);
+            var sensitive = name.endsWith(".value") && Boolean.parseBoolean(
+                    values.get(name.substring(0, name.length() - 6) + ".sensitive"));
+            var metadata = name.endsWith(".description") || name.endsWith(".type") || name.endsWith(".sensitive");
+            if (!value.isBlank() && !metadata && (sensitive || name.contains("password")
+                    || name.contains("passwd") || name.contains("secret") || name.contains("token")
+                    || name.contains("authorization") || name.contains("cookie")
+                    || name.contains("api-key") || name.contains("apikey")
+                    || content.startsWith("{enc") || content.contains("password=")
+                    || content.contains("bearer ") || content.contains("://")
+                    && (content.contains("@") || content.contains("?")))) {
+                throw new ConfigurationException("Release catalogue contains a protected nonblank default: " + key);
+            }
+        });
+    }
 
     /**
      * Creates the exporter for packaged release defaults.
@@ -95,57 +147,5 @@ public final class ConfigurationDefaultsExporter {
             }
             throw exception;
         }
-    }
-
-    /**
-     * Writes one UTF-8 catalogue properties file without overwriting existing
-     * data.
-     *
-     * @param file new file
-     * @param values release properties
-     * @throws IOException on write failure
-     */
-    private static void write(Path file, Map<String, String> values) throws IOException {
-        var properties = new Properties();
-        properties.putAll(values);
-        try (var writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8, StandardOpenOption.CREATE_NEW)) {
-            properties.store(writer, "OpenData release defaults — not an installation backup");
-        }
-    }
-
-    /**
-     * Rejects plugin identifiers that could escape the export directory.
-     *
-     * @param id packaged plugin identifier
-     */
-    private static void validateId(String id) {
-        if (!id.matches("[a-z0-9][a-z0-9_-]*")) {
-            throw new ConfigurationException("Invalid catalogue plugin identifier.");
-        }
-    }
-
-    /**
-     * Refuses nonblank credential-like defaults rather than publishing or
-     * silently substituting them. Only packaged release inputs reach here.
-     *
-     * @param values release property map
-     */
-    private static void validateReleaseValues(Map<String, String> values) {
-        values.forEach((key, value) -> {
-            var name = key.toLowerCase(Locale.ROOT);
-            var content = value.toLowerCase(Locale.ROOT);
-            var sensitive = name.endsWith(".value") && Boolean.parseBoolean(
-                    values.get(name.substring(0, name.length() - 6) + ".sensitive"));
-            var metadata = name.endsWith(".description") || name.endsWith(".type") || name.endsWith(".sensitive");
-            if (!value.isBlank() && !metadata && (sensitive || name.contains("password")
-                    || name.contains("passwd") || name.contains("secret") || name.contains("token")
-                    || name.contains("authorization") || name.contains("cookie")
-                    || name.contains("api-key") || name.contains("apikey")
-                    || content.startsWith("{enc") || content.contains("password=")
-                    || content.contains("bearer ") || content.contains("://")
-                    && (content.contains("@") || content.contains("?")))) {
-                throw new ConfigurationException("Release catalogue contains a protected nonblank default: " + key);
-            }
-        });
     }
 }

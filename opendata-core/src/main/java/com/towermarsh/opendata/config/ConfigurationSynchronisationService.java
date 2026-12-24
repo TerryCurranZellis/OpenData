@@ -22,7 +22,8 @@ import java.util.Optional;
 public final class ConfigurationSynchronisationService {
 
     /**
-     * Creates the service for previewing and applying configuration synchronisation.
+     * Creates the service for previewing and applying configuration
+     * synchronisation.
      */
     public ConfigurationSynchronisationService() {
     }

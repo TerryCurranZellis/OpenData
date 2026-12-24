@@ -5,8 +5,8 @@
  */
 package com.towermarsh.opendata.core.database;
 
-import com.towermarsh.opendata.database.DatabaseException;
 import com.towermarsh.opendata.config.DatabasePoolConfiguration;
+import com.towermarsh.opendata.database.DatabaseException;
 import com.towermarsh.opendata.database.DatabasePoolSnapshot;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
 import java.sql.Connection;
@@ -22,7 +22,9 @@ import java.util.Objects;
  */
 public final class DatabaseConnectionManager implements AutoCloseable {
 
-    /** Resource manager supplying the underlying pooled connections. */
+    /**
+     * Resource manager supplying the underlying pooled connections.
+     */
     private final DatabaseResourceManager resourceManager;
 
     /**

@@ -19,11 +19,6 @@ import java.nio.charset.Charset;
  */
 final class ConfigurationValidation {
 
-    /** Prevents instantiation of this utility class. */
-    private ConfigurationValidation() {
-        // Utility class.
-    }
-
     /**
      * Requires trimmed non-blank configuration text.
      *
@@ -40,8 +35,8 @@ final class ConfigurationValidation {
     }
 
     /**
-     * Checks an audited legacy configuration identifier for exact storage
-     * in the agreed Latin1_General_CI_AS code page (Windows-1252).
+     * Checks an audited legacy configuration identifier for exact storage in
+     * the agreed Latin1_General_CI_AS code page (Windows-1252).
      *
      * @param value identifier, unchanged
      * @param capacity destination VARCHAR byte limit
@@ -90,5 +85,12 @@ final class ConfigurationValidation {
      */
     static String storedPluginId(String id) {
         return storedCode(id, 100, "plugin id");
+    }
+
+    /**
+     * Prevents instantiation of this utility class.
+     */
+    private ConfigurationValidation() {
+        // Utility class.
     }
 }

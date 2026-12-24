@@ -4,8 +4,8 @@
  */
 package com.towermarsh.opendata.gui;
 
-import java.util.List;
 import com.towermarsh.opendata.config.ConfigurationEditSession;
+import java.util.List;
 
 /**
  * Immutable, display-only configuration snapshot. Values are masked before

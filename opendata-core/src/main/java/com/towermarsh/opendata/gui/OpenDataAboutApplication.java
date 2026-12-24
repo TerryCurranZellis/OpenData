@@ -23,6 +23,13 @@ import javafx.stage.Stage;
 public final class OpenDataAboutApplication extends Application {
 
     /**
+     * Starts the standalone JavaFX About command.
+     */
+    public static void launchAbout() {
+        Application.launch(OpenDataAboutApplication.class);
+    }
+
+    /**
      * Creates the standalone JavaFX About application.
      */
     public OpenDataAboutApplication() {
@@ -39,10 +46,4 @@ public final class OpenDataAboutApplication extends Application {
         Platform.exit();
     }
 
-    /**
-     * Starts the standalone JavaFX About command.
-     */
-    public static void launchAbout() {
-        Application.launch(OpenDataAboutApplication.class);
-    }
 }

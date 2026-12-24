@@ -5,10 +5,10 @@
  */
 package com.towermarsh.opendata.config;
 
-import java.nio.charset.CharacterCodingException;
-import com.towermarsh.opendata.foundation.TextEncoding;
 import com.towermarsh.opendata.exception.ConfigurationException;
+import com.towermarsh.opendata.foundation.TextEncoding;
 import java.io.IOException;
+import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -40,20 +40,105 @@ import javax.crypto.spec.SecretKeySpec;
  */
 public class AesConfigurationPasswordCipher implements ConfigurationPasswordCipher {
 
-    /** Prefix identifying an AES-encrypted configuration value. */
+    /**
+     * Prefix identifying an AES-encrypted configuration value.
+     */
     public static final String ENCRYPTED_PREFIX = "{aes}";
-    /** Bootstrap property specifying the external AES key file. */
+    /**
+     * Bootstrap property specifying the external AES key file.
+     */
     public static final String KEY_FILE_SETTING = "security.aes-key-file";
-    /** Length in bytes of the randomly generated GCM nonce. */
+    /**
+     * Length in bytes of the randomly generated GCM nonce.
+     */
     private static final int NONCE_LENGTH = 12;
-    /** Length in bits of the GCM authentication tag. */
+    /**
+     * Length in bits of the GCM authentication tag.
+     */
     private static final int TAG_LENGTH_BITS = 128;
-    /** Required length in bytes of the AES-256 key. */
+    /**
+     * Required length in bytes of the AES-256 key.
+     */
     private static final int KEY_LENGTH_BYTES = 32;
-    /** Cryptographically secure random source for fresh encryption nonces. */
+    /**
+     * Cryptographically secure random source for fresh encryption nonces.
+     */
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    /** External file containing the Base64-encoded installation key. */
+    /**
+     * Resolves the key location through the existing file-based configuration.
+     * No JVM properties or environment variables are consulted.
+     *
+     * @return configured key file or null
+     */
+    private static Path resolveKeyFile() {
+        var configured = keyFileFromProperties(ApplicationBootstrapPropertiesLoader.DEFAULT_FILE);
+        if (configured == null) {
+            configured = keyFileFromClasspath();
+        }
+        return configured;
+    }
+
+    /**
+     * Reads an external file without requiring password decryption.
+     *
+     * @param file properties file
+     * @return key path or null
+     */
+    private static Path keyFileFromProperties(Path file) {
+        if (!Files.isRegularFile(file)) {
+            return null;
+        }
+        try (var input
+                = Files.newInputStream(file); var reader
+                = TextEncoding.utf8Reader(input)) {
+            var values = new java.util.Properties();
+            values.load(reader);
+            var value = values.getProperty(KEY_FILE_SETTING, "").trim();
+            return value.isBlank() ? null : Path.of(value);
+        } catch (IOException exception) {
+            throw new ConfigurationException("Unable to read AES key path from " + file, exception);
+        }
+    }
+
+    /**
+     * Reads the packaged key setting only for legacy deployments.
+     *
+     * @return key path or null
+     */
+    private static Path keyFileFromClasspath() {
+        var loader = Thread.currentThread().getContextClassLoader();
+        try (var input = loader.getResourceAsStream("config/application.properties")) {
+            if (input == null) {
+                return null;
+            }
+            var values = new java.util.Properties();
+            try (var reader = TextEncoding.utf8Reader(input)) {
+                values.load(reader);
+            }
+            var value = values.getProperty(KEY_FILE_SETTING, "").trim();
+            return value.isBlank() ? null : Path.of(value);
+        } catch (IOException exception) {
+            throw new ConfigurationException("Unable to read packaged AES key setting.", exception);
+        }
+    }
+
+    /**
+     * Refuses to misinterpret old RSA ciphertext as an unencrypted password.
+     *
+     * @param value stored secret
+     */
+    private static void rejectLegacyRsaValue(String value) {
+        if (value.startsWith("{enc}")) {
+            throw new ConfigurationException(
+                    "Legacy RSA password found. Restore the cleartext SQL password "
+                    + "and re-register configuration using the AES key file.");
+        }
+    }
+
+    /**
+     * External file containing the Base64-encoded installation key.
+     */
     private final Path keyFile;
 
     /**
@@ -179,74 +264,4 @@ public class AesConfigurationPasswordCipher implements ConfigurationPasswordCiph
         }
     }
 
-    /**
-     * Resolves the key location through the existing file-based configuration.
-     * No JVM properties or environment variables are consulted.
-     *
-     * @return configured key file or null
-     */
-    private static Path resolveKeyFile() {
-        var configured = keyFileFromProperties(ApplicationBootstrapPropertiesLoader.DEFAULT_FILE);
-        if (configured == null) {
-            configured = keyFileFromClasspath();
-        }
-        return configured;
-    }
-
-    /**
-     * Reads an external file without requiring password decryption.
-     *
-     * @param file properties file
-     * @return key path or null
-     */
-    private static Path keyFileFromProperties(Path file) {
-        if (!Files.isRegularFile(file)) {
-            return null;
-        }
-        try (var input
-                = Files.newInputStream(file); var reader
-                = TextEncoding.utf8Reader(input)) {
-            var values = new java.util.Properties();
-            values.load(reader);
-            var value = values.getProperty(KEY_FILE_SETTING, "").trim();
-            return value.isBlank() ? null : Path.of(value);
-        } catch (IOException exception) {
-            throw new ConfigurationException("Unable to read AES key path from " + file, exception);
-        }
-    }
-
-    /**
-     * Reads the packaged key setting only for legacy deployments.
-     *
-     * @return key path or null
-     */
-    private static Path keyFileFromClasspath() {
-        var loader = Thread.currentThread().getContextClassLoader();
-        try (var input = loader.getResourceAsStream("config/application.properties")) {
-            if (input == null) {
-                return null;
-            }
-            var values = new java.util.Properties();
-            try (var reader = TextEncoding.utf8Reader(input)) {
-                values.load(reader);
-            }
-            var value = values.getProperty(KEY_FILE_SETTING, "").trim();
-            return value.isBlank() ? null : Path.of(value);
-        } catch (IOException exception) {
-            throw new ConfigurationException("Unable to read packaged AES key setting.", exception);
-        }
-    }
-
-    /**
-     * Refuses to misinterpret old RSA ciphertext as an unencrypted password.
-     *
-     * @param value stored secret
-     */
-    private static void rejectLegacyRsaValue(String value) {
-        if (value.startsWith("{enc}")) {
-            throw new ConfigurationException(
-                    "Legacy RSA password found. Restore the cleartext SQL password "
-                    + "and re-register configuration using the AES key file.");
-        }
-    }
 }

@@ -19,9 +19,13 @@ import java.util.stream.Collectors;
  */
 public final class ConfigurationEditSession {
 
-    /** Captured database snapshot kept private to the edit session. */
+    /**
+     * Captured database snapshot kept private to the edit session.
+     */
     private final ConfigurationDatabaseSnapshot baseline;
-    /** Eligibility and original-value checks for proposed configuration changes. */
+    /**
+     * Eligibility and original-value checks for proposed configuration changes.
+     */
     private final ConfigurationEditPolicy policy;
 
     /**

@@ -40,14 +40,6 @@ public record ApplicationRuntimeConfiguration(
     /** Fallback policy for appending to an existing log file. */
     private static final boolean DEFAULT_LOG_APPEND = true;
 
-    /**
-     * Validates and normalises record components.
-     */
-    public ApplicationRuntimeConfiguration {
-        Objects.requireNonNull(database, "database");
-        Objects.requireNonNull(execution, "execution");
-        Objects.requireNonNull(logging, "logging");
-    }
 
     /**
      * Loads packaged runtime configuration and overlays caller-supplied values.
@@ -121,6 +113,14 @@ public record ApplicationRuntimeConfiguration(
         result.put("logging.file-count", Integer.toString(DEFAULT_LOG_FILE_COUNT));
         result.put("logging.append", Boolean.toString(DEFAULT_LOG_APPEND));
         return result;
+    }
+    /**
+     * Validates and normalises record components.
+     */
+    public ApplicationRuntimeConfiguration {
+        Objects.requireNonNull(database, "database");
+        Objects.requireNonNull(execution, "execution");
+        Objects.requireNonNull(logging, "logging");
     }
 
 }

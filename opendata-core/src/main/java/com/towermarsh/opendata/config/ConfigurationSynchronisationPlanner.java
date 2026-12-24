@@ -5,9 +5,9 @@
 package com.towermarsh.opendata.config;
 
 import com.towermarsh.opendata.config.model.PluginDefinition;
-import java.lang.reflect.Modifier;
 import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.plugin.PluginDescriptor;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,12 +24,6 @@ import java.util.TreeSet;
  * @version 4.5.0
  */
 final class ConfigurationSynchronisationPlanner {
-
-    /**
-     * Prevents instantiation of the static planner.
-     */
-    private ConfigurationSynchronisationPlanner() {
-    }
 
     /**
      * Plans changes against the current release catalogue.
@@ -236,5 +230,11 @@ final class ConfigurationSynchronisationPlanner {
             }
         }
         report.add("  " + changes + " proposed key changes.");
+    }
+
+    /**
+     * Prevents instantiation of the static planner.
+     */
+    private ConfigurationSynchronisationPlanner() {
     }
 }

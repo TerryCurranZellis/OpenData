@@ -5,10 +5,10 @@
  */
 package com.towermarsh.opendata.download;
 
-import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
-import com.towermarsh.opendata.foundation.HttpRetryPolicy;
-import com.towermarsh.opendata.foundation.HttpRequests;
 import com.towermarsh.opendata.exception.DownloadException;
+import com.towermarsh.opendata.foundation.HttpRequests;
+import com.towermarsh.opendata.foundation.HttpRetryPolicy;
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.model.DataFile;
 import com.towermarsh.opendata.transport.HttpTransport;
 import com.towermarsh.opendata.transport.HttpTransportOptions;
@@ -30,14 +30,22 @@ import java.util.logging.Logger;
  */
 public final class HttpDataDownloader implements DataDownloader {
 
-    /** Class logger for download diagnostics. */
+    /**
+     * Class logger for download diagnostics.
+     */
     private static final Logger LOGGER = Logger.getLogger(HttpDataDownloader.class.getName());
 
-    /** HTTP transport performing the actual download. */
+    /**
+     * HTTP transport performing the actual download.
+     */
     private final HttpTransport transport;
-    /** Configured download policy. */
+    /**
+     * Configured download policy.
+     */
     private final HttpDownloadOptions options;
-    /** Transport options derived from the download and retry policies. */
+    /**
+     * Transport options derived from the download and retry policies.
+     */
     private final HttpTransportOptions transportOptions;
 
     /**

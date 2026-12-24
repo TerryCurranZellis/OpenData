@@ -5,8 +5,8 @@
  */
 package com.towermarsh.opendata.gui;
 
-import com.towermarsh.opendata.foundation.FileOperations;
 import com.towermarsh.opendata.core.logging.LoggingManager;
+import com.towermarsh.opendata.foundation.FileOperations;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -24,32 +24,9 @@ import java.util.Optional;
 public final class LogViewerService {
 
     /**
-     * Creates the service that reads the active OpenData log.
+     * Fallback filename for the current rotating log.
      */
-    public LogViewerService() {
-    }
-
-    /** Fallback filename for the current rotating log. */
     private static final String CURRENT_LOG_NAME = "opendata-0.log";
-
-    /**
-     * Flushes JUL handlers and reads the current log file.
-     *
-     * @return current log snapshot
-     * @throws IOException if a discovered log cannot be read
-     */
-    public LogSnapshot load() throws IOException {
-        LoggingManager.flush();
-        var directory = LoggingManager.activeLogDirectory()
-                .orElseGet(() -> Path.of("logs").toAbsolutePath().normalize());
-        var file = locateLogFile(directory).orElse(directory.resolve(CURRENT_LOG_NAME));
-        if (!Files.isRegularFile(file)) {
-            return new LogSnapshot(
-                    file,
-                    "No OpenData log file has been created in " + directory + ".");
-        }
-        return new LogSnapshot(file, Files.readString(file, StandardCharsets.UTF_8));
-    }
 
     /**
      * Locate log file.
@@ -94,5 +71,30 @@ public final class LogViewerService {
         } catch (IOException exception) {
             return Long.MIN_VALUE;
         }
+    }
+
+    /**
+     * Creates the service that reads the active OpenData log.
+     */
+    public LogViewerService() {
+    }
+
+    /**
+     * Flushes JUL handlers and reads the current log file.
+     *
+     * @return current log snapshot
+     * @throws IOException if a discovered log cannot be read
+     */
+    public LogSnapshot load() throws IOException {
+        LoggingManager.flush();
+        var directory = LoggingManager.activeLogDirectory()
+                .orElseGet(() -> Path.of("logs").toAbsolutePath().normalize());
+        var file = locateLogFile(directory).orElse(directory.resolve(CURRENT_LOG_NAME));
+        if (!Files.isRegularFile(file)) {
+            return new LogSnapshot(
+                    file,
+                    "No OpenData log file has been created in " + directory + ".");
+        }
+        return new LogSnapshot(file, Files.readString(file, StandardCharsets.UTF_8));
     }
 }

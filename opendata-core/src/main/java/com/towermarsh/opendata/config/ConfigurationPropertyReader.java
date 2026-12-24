@@ -24,10 +24,6 @@ import java.util.Properties;
  */
 final class ConfigurationPropertyReader {
 
-    /** Prevents instantiation of this utility class. */
-    private ConfigurationPropertyReader() {
-    }
-
     /**
      * Normalises a configuration key using a locale-independent convention.
      *
@@ -67,8 +63,8 @@ final class ConfigurationPropertyReader {
     }
 
     /**
-     * Validates decoded text, including Java property escape sequences.
-     * No key or value contents appear in the failure message.
+     * Validates decoded text, including Java property escape sequences. No key
+     * or value contents appear in the failure message.
      *
      * @param value decoded property text
      * @return unchanged text
@@ -79,5 +75,11 @@ final class ConfigurationPropertyReader {
         } catch (IllegalArgumentException exception) {
             throw new ConfigurationException("Configuration contains an unpaired Unicode surrogate.", exception);
         }
+    }
+
+    /**
+     * Prevents instantiation of this utility class.
+     */
+    private ConfigurationPropertyReader() {
     }
 }

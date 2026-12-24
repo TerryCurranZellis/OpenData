@@ -29,45 +29,6 @@ import javafx.beans.property.StringProperty;
  */
 public final class PluginRow {
 
-    /** Observable selection state used by the table checkbox. */
-    private final BooleanProperty selectedValue;
-    /** Observable plugin identifier. */
-    private final StringProperty pluginIdValue;
-    /** Observable plugin description. */
-    private final StringProperty descriptionValue;
-    /** Observable display text for enabled or disabled state. */
-    private final StringProperty enabledStateValue;
-    /** Observable last-run status, blank when no run exists. */
-    private final StringProperty lastRunStatusValue;
-    /** Observable formatted last-run timestamp, blank when no run exists. */
-    private final StringProperty lastRunDateValue;
-
-    /**
-     * Creates a row for display in the plugin table.
-     *
-     * @param selected whether the row is selected for a future action
-     * @param pluginId plugin identifier
-     * @param description plugin description
-     * @param enabledState enabled or disabled state for display
-     * @param lastRunStatus status of the most recent run, or blank if never run
-     * @param lastRunDate date/time of the most recent run, or blank if never
-     * run
-     */
-    public PluginRow(
-            boolean selected,
-            String pluginId,
-            String description,
-            String enabledState,
-            String lastRunStatus,
-            String lastRunDate) {
-        this.selectedValue = new SimpleBooleanProperty(selected);
-        this.pluginIdValue = new SimpleStringProperty(pluginId);
-        this.descriptionValue = new SimpleStringProperty(description);
-        this.enabledStateValue = new SimpleStringProperty(enabledState);
-        this.lastRunStatusValue = new SimpleStringProperty(lastRunStatus);
-        this.lastRunDateValue = new SimpleStringProperty(lastRunDate);
-    }
-
     /**
      * Converts one backend table entry into a JavaFX presentation row.
      *
@@ -108,6 +69,57 @@ public final class PluginRow {
             return "";
         }
         return Character.toUpperCase(value.charAt(0)) + value.substring(1);
+    }
+
+    /**
+     * Observable selection state used by the table checkbox.
+     */
+    private final BooleanProperty selectedValue;
+    /**
+     * Observable plugin identifier.
+     */
+    private final StringProperty pluginIdValue;
+    /**
+     * Observable plugin description.
+     */
+    private final StringProperty descriptionValue;
+    /**
+     * Observable display text for enabled or disabled state.
+     */
+    private final StringProperty enabledStateValue;
+    /**
+     * Observable last-run status, blank when no run exists.
+     */
+    private final StringProperty lastRunStatusValue;
+    /**
+     * Observable formatted last-run timestamp, blank when no run exists.
+     */
+    private final StringProperty lastRunDateValue;
+
+    /**
+     * Creates a row for display in the plugin table.
+     *
+     * @param selected whether the row is selected for a future action
+     * @param pluginId plugin identifier
+     * @param description plugin description
+     * @param enabledState enabled or disabled state for display
+     * @param lastRunStatus status of the most recent run, or blank if never run
+     * @param lastRunDate date/time of the most recent run, or blank if never
+     * run
+     */
+    public PluginRow(
+            boolean selected,
+            String pluginId,
+            String description,
+            String enabledState,
+            String lastRunStatus,
+            String lastRunDate) {
+        this.selectedValue = new SimpleBooleanProperty(selected);
+        this.pluginIdValue = new SimpleStringProperty(pluginId);
+        this.descriptionValue = new SimpleStringProperty(description);
+        this.enabledStateValue = new SimpleStringProperty(enabledState);
+        this.lastRunStatusValue = new SimpleStringProperty(lastRunStatus);
+        this.lastRunDateValue = new SimpleStringProperty(lastRunDate);
     }
 
     /**

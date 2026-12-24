@@ -22,7 +22,33 @@ import java.util.Optional;
 public final class ConfigurationRecoveryService {
 
     /**
-     * Creates the service for previewing and applying configuration recovery operations.
+     * Reads an explicit selection without triggering setup.
+     *
+     * @param cipher installation cipher
+     * @param application include application scope
+     * @param ids named registered plugins
+     * @param allPlugins include all registered plugins
+     * @return consistent destination snapshot
+     * @throws IOException on transaction failure
+     */
+    private static ConfigurationDatabaseSnapshot capture(ConfigurationPasswordCipher cipher,
+            boolean application, List<String> ids, boolean allPlugins) throws IOException {
+        if (!application && !allPlugins && ids.isEmpty()) {
+            throw new ConfigurationException("Select configuration to recover.");
+        }
+        var bootstrap = ConfigurationMaintenance.bootstrap(cipher, application);
+        try (var database = SQLServerResource.initialise(bootstrap.toDatabasePoolConfiguration())) {
+            var snapshot = new JdbcConfigurationSnapshotStore(database).capture(application, ids, allPlugins);
+            if (!application && snapshot.plugins().isEmpty()) {
+                throw new ConfigurationException("No registered plugins selected for recovery.");
+            }
+            return snapshot;
+        }
+    }
+
+    /**
+     * Creates the service for previewing and applying configuration recovery
+     * operations.
      */
     public ConfigurationRecoveryService() {
     }
@@ -84,31 +110,6 @@ public final class ConfigurationRecoveryService {
             var backup = codec.write(target, plan.before());
             new JdbcConfigurationSnapshotStore(database).recover(plan, backup, codec, cipher);
             return Optional.of(backup);
-        }
-    }
-
-    /**
-     * Reads an explicit selection without triggering setup.
-     *
-     * @param cipher installation cipher
-     * @param application include application scope
-     * @param ids named registered plugins
-     * @param allPlugins include all registered plugins
-     * @return consistent destination snapshot
-     * @throws IOException on transaction failure
-     */
-    private static ConfigurationDatabaseSnapshot capture(ConfigurationPasswordCipher cipher,
-            boolean application, List<String> ids, boolean allPlugins) throws IOException {
-        if (!application && !allPlugins && ids.isEmpty()) {
-            throw new ConfigurationException("Select configuration to recover.");
-        }
-        var bootstrap = ConfigurationMaintenance.bootstrap(cipher, application);
-        try (var database = SQLServerResource.initialise(bootstrap.toDatabasePoolConfiguration())) {
-            var snapshot = new JdbcConfigurationSnapshotStore(database).capture(application, ids, allPlugins);
-            if (!application && snapshot.plugins().isEmpty()) {
-                throw new ConfigurationException("No registered plugins selected for recovery.");
-            }
-            return snapshot;
         }
     }
 

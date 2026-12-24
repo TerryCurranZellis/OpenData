@@ -19,13 +19,15 @@ import java.util.Map;
 public final class ConfigurationCatalogue {
 
     /**
+     * Resolver of packaged plugin descriptors and release definitions.
+     */
+    private final PluginRegistrationResolver resolver = new PluginRegistrationResolver();
+
+    /**
      * Creates a catalogue backed by the packaged release definitions.
      */
     public ConfigurationCatalogue() {
     }
-
-    /** Resolver of packaged plugin descriptors and release definitions. */
-    private final PluginRegistrationResolver resolver = new PluginRegistrationResolver();
 
     /**
      * Returns operational defaults, excluding bootstrap credentials and init

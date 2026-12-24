@@ -5,8 +5,8 @@
  */
 package com.towermarsh.opendata.config;
 
-import com.towermarsh.opendata.foundation.TextEncoding;
 import com.towermarsh.opendata.exception.ConfigurationException;
+import com.towermarsh.opendata.foundation.TextEncoding;
 import java.io.IOException;
 import java.util.Map;
 import java.util.Objects;
@@ -26,10 +26,15 @@ public final class ClasspathConfigurationPropertiesSource
      */
     public static final String APPLICATION_RESOURCE = "config/application.properties";
 
-    /** Classpath resource path template parameterized by the normalized plugin identifier. */
+    /**
+     * Classpath resource path template parameterized by the normalized plugin
+     * identifier.
+     */
     private static final String PLUGIN_RESOURCE_PATTERN = "config/plugins/%s.properties";
 
-    /** Class loader used to locate packaged configuration properties. */
+    /**
+     * Class loader used to locate packaged configuration properties.
+     */
     private final ClassLoader classLoader;
 
     /**

@@ -4,11 +4,11 @@
  */
 package com.towermarsh.opendata.config;
 
-import com.towermarsh.opendata.foundation.TextEncoding;
-import com.towermarsh.opendata.foundation.FileOperations;
-import com.towermarsh.opendata.foundation.DateTimeParsers;
 import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.foundation.ApplicationIdentity;
+import com.towermarsh.opendata.foundation.DateTimeParsers;
+import com.towermarsh.opendata.foundation.FileOperations;
+import com.towermarsh.opendata.foundation.TextEncoding;
 import java.io.IOException;
 import java.io.StringReader;
 import java.io.StringWriter;
@@ -30,11 +30,17 @@ import java.util.Properties;
  */
 final class ConfigurationBackupFile {
 
-    /** Name of the encrypted backup container within the backup directory. */
+    /**
+     * Name of the encrypted backup container within the backup directory.
+     */
     static final String FILE_NAME = "configuration-backup.properties";
-    /** Supported encrypted backup container format version. */
+    /**
+     * Supported encrypted backup container format version.
+     */
     private static final String FORMAT = "1";
-    /** Installation cipher used to encrypt and verify backup payloads. */
+    /**
+     * Installation cipher used to encrypt and verify backup payloads.
+     */
     private final ConfigurationPasswordCipher cipher;
 
     /**

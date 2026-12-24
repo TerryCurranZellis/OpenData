@@ -24,14 +24,10 @@ import javafx.stage.Window;
  */
 final class OpenDataDialogs {
 
-    /** Default application title used by shared dialogs. */
-    private static final String APPLICATION_TITLE = "OpenData";
-
     /**
-     * Creates a open data dialogs instance.
+     * Default application title used by shared dialogs.
      */
-    private OpenDataDialogs() {
-    }
+    private static final String APPLICATION_TITLE = "OpenData";
 
     /**
      * Warning.
@@ -165,6 +161,12 @@ final class OpenDataDialogs {
         if (owner != null) {
             dialog.initOwner(owner);
         }
+    }
+
+    /**
+     * Creates a open data dialogs instance.
+     */
+    private OpenDataDialogs() {
     }
 
 }

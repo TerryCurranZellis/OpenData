@@ -10,24 +10,23 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Loads the built-in JavaFX help overview when compiled Windows Help is unavailable.
+ * Loads the built-in JavaFX help overview when compiled Windows Help is
+ * unavailable.
  *
  * @author Terry Curran
  * @version 4.6.0
  */
 final class OpenDataHelpContent {
 
-    /** Classpath resource containing the built-in Help overview. */
+    /**
+     * Classpath resource containing the built-in Help overview.
+     */
     private static final String RESOURCE = "OpenDataHelp.txt";
 
     /**
-     * Prevents construction of the help-resource utility.
-     */
-    private OpenDataHelpContent() {
-    }
-
-    /**
-     * Reads the bundled UTF-8 Help overview or returns a readable fallback diagnostic.
+     * Reads the bundled UTF-8 Help overview or returns a readable fallback
+     * diagnostic.
+     *
      * @return Help content or a resource-unavailable message
      */
     static String load() {
@@ -39,5 +38,11 @@ final class OpenDataHelpContent {
         } catch (IOException exception) {
             return "OpenData help content could not be loaded: " + exception.getMessage();
         }
+    }
+
+    /**
+     * Prevents construction of the help-resource utility.
+     */
+    private OpenDataHelpContent() {
     }
 }

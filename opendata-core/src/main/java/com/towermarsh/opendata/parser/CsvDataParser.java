@@ -26,14 +26,17 @@ import org.apache.commons.csv.CSVFormat;
 /**
  * Single CSV parsing implementation for framework and plugin consumers. Apache
  * Commons CSV handles quoting, delimiters and multiline records. Source charset
- * is explicit; compatible initial BOMs are accepted and malformed bytes rejected.
+ * is explicit; compatible initial BOMs are accepted and malformed bytes
+ * rejected.
  *
  * @author Terry Curran
  * @version 4.6.0
  */
 public final class CsvDataParser implements DataParser<Map<String, String>>, CsvParserService {
 
-    /** Default source dialect and decoding options for the framework parser. */
+    /**
+     * Default source dialect and decoding options for the framework parser.
+     */
     private final CsvParserOptions options;
 
     /**
@@ -95,8 +98,7 @@ public final class CsvDataParser implements DataParser<Map<String, String>>, Csv
                 .get();
 
         long rowNumber = 0;
-        try (var input = Files.newInputStream(file);
-                var reader = TextEncoding.documentReader(input, dialect.charset()); var parser = format.parse(reader)) {
+        try (var input = Files.newInputStream(file); var reader = TextEncoding.documentReader(input, dialect.charset()); var parser = format.parse(reader)) {
             var headers = List.copyOf(parser.getHeaderNames());
             var records = new ArrayList<T>();
             for (var csvRecord : parser) {

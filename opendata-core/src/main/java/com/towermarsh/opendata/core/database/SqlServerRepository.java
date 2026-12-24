@@ -5,17 +5,17 @@
  */
 package com.towermarsh.opendata.core.database;
 
-import com.towermarsh.opendata.database.JdbcQueries;
 import com.towermarsh.opendata.database.JdbcBatchExecutor;
+import com.towermarsh.opendata.database.JdbcQueries;
 import com.towermarsh.opendata.exception.ImportException;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.Set;
-import java.util.Objects;
 import com.towermarsh.opendata.foundation.SqlNames;
 import com.towermarsh.opendata.foundation.UnicodeText;
+import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 
 /**
  * SQL Server implementation of the database repository.
@@ -26,7 +26,9 @@ import java.util.Map;
 public class SqlServerRepository
         implements DatabaseRepository<Map<String, String>> {
 
-    /** Connection manager used to borrow connections for generic persistence. */
+    /**
+     * Connection manager used to borrow connections for generic persistence.
+     */
     private final DatabaseConnectionManager connectionManager;
 
     /**
