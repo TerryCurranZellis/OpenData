@@ -698,3 +698,70 @@ checks (D07), and approved merge/live acceptance (D08) remain open. The
 novice User Guide and Administrator Guide have shared source corrections but
 were not exhaustively reviewed as independent manuals in D05; include them
 in D06 consistency and generation checks. No merge or release tag.
+
+
+### P11-D06 documentation build readiness — 24 December 2026
+
+Delivered three independently committed source batches:
+
+- de73ce7: align documentation projectVersion and revision history with 4.6.0;
+  reject root Maven revision mismatches; check required presentation assets;
+  propagate wrapper failures, preserve explicit reference-document selection,
+  allow disabling default diagram rendering, remove the artificial delay,
+  prevent previous HTML/DOCX files from satisfying fresh-output checks,
+  and enable clean strict HTML/DOCX CI on the current feature branch.
+  Editing invalidates the previous Authenticode signature on the wrapper;
+  the obsolete signature was removed. The owner must re-sign if required.
+- 2c6d00e: add Test-DocumentationOutputs.ps1, verifying the basic HTML
+  structure, essential DOCX ZIP/XML parts, PDF and CHM signatures, file
+  sizes and SHA-256 hashes for every requested format of every manifest.
+  CI invokes this check for HTML/DOCX; local all-format release validation
+  checks all four formats. This does not prove full document conformance,
+  visual quality, current content or valid navigation by itself.
+- f9557e5: align the separate everyday User Guide and Administrator Guide
+  operational chapters and metadata with current setup, insert-only
+  registration, Settings, logging, provider handling and recovery.
+
+Static inventory on the candidate found five valid manifests, 186 section
+entries covering 143 unique Markdown source paths, zero missing sources
+or duplicate manifest entries, 20 unique expected manual output names,
+all required presentation/front-matter assets present, and 48 canonical
+PlantUML sources with 48 matching SVG paths and index entries (no missing
+or orphaned diagram filenames). The earlier Technical User Guide check
+covered 65 relative link/image occurrences; D06 additionally checked
+52 occurrences in the everyday guide and selected administrator operations
+chapters with zero missing targets. This is not the full recursive
+PowerShell validation or an external URL/fragment audit.
+
+Three batches changed 23 distinct files. No reactor Java, SQL, POM or
+dependency changes; documentation scripts, configuration, CI and Markdown
+were changed. No new binary manuals were generated. The current execution
+environment has JDK 21, Pandoc, Graphviz, XeLaTeX and Inkscape but no
+PowerShell, Maven, PlantUML JAR or Windows HTML Help compiler. The updated
+PowerShell scripts and CI workflow have not been executed; querying workflow
+runs via the connector was rejected. The previous owner evidence for
+aggregate Javadoc and the 20 refreshed SVGs remains valid for that earlier
+candidate; a full fresh render and manual build is required here.
+
+Owner validation from the repository root (retain prior outputs elsewhere
+before cleaning, and re-sign the wrapper if local execution policy requires):
+
+```powershell
+git pull --ff-only
+. .\scripts\Invoke-Documentation.ps1
+Invoke-Documentation -ProjectRoot $PWD -Action Clean
+.\scripts\Build-Documentation.ps1 -Document All -Format All -RenderDiagrams -FailOnWarning
+.\scripts\Validate-Documentation.ps1 -FailOnWarning
+.\scripts\Test-DocumentationOutputs.ps1
+.\scripts\Test-DocumentationPresentation.ps1
+```
+
+Expected: five manuals in four formats (20 files) plus existing separate
+aggregate Javadoc and 48 refreshed diagram SVGs. Retain complete logs and
+verify Word/PDF layout, HTML links, CHM contents/search, Unicode display
+and genuine screenshots. The 25 placeholders and 15 additional reserved
+capture filenames remain publication gates; no images were fabricated.
+D06 remains open pending actual generation and validation. D07 retains
+strict Maven clean install, API-only example compilation, fresh source audit
+and strict aggregate Javadoc, packaging/runtime checks, and D08 retains
+approved merge and disposable-database live acceptance. No release tag.
