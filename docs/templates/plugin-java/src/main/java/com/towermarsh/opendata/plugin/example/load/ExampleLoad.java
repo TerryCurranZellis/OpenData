@@ -7,7 +7,7 @@ package com.towermarsh.opendata.plugin.example.load;
 
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
-import com.towermarsh.opendata.plugin.example.transform.model.ExampleRecord;
+import com.towermarsh.opendata.plugin.example.transform.ExampleRecord;
 import java.util.List;
 import java.util.Objects;
 
@@ -15,9 +15,13 @@ import java.util.Objects;
  * Applies dry-run policy and delegates write mode to the repository loader.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 public final class ExampleLoad {
+
+    /** Creates the dry-run-aware load stage. */
+    public ExampleLoad() {
+    }
 
     /**
      * Load.
@@ -27,8 +31,8 @@ public final class ExampleLoad {
      * @return result of load
      */
     public PluginMetrics load(
-            final List<ExampleRecord> records,
-            final PluginExecutionContext context) {
+            List<ExampleRecord> records,
+            PluginExecutionContext context) {
         Objects.requireNonNull(records, "records");
         Objects.requireNonNull(context, "context");
 

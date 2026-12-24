@@ -15,16 +15,21 @@ import java.util.Objects;
  * Thin framework entry point for one example plugin execution.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 public final class ExamplePlugin implements OpenDataPlugin {
 
+    /** Stable plugin registration identifier. */
     public static final String PLUGIN_ID = "example";
 
+    /** Task-confined pipeline orchestration. */
     private final ExampleInitialise initialise;
 
-    /** Constructor used by {@code ReflectionPluginFactory}. */
-    public ExamplePlugin( PluginDefinition definition) {
+    /**
+     * Creates the plugin from its registered definition.
+     * @param definition resolved plugin definition
+     */
+    public ExamplePlugin(PluginDefinition definition) {
         this(ExampleConfiguration.from(definition));
     }
 
@@ -33,7 +38,7 @@ public final class ExamplePlugin implements OpenDataPlugin {
      *
      * @param configuration configuration
      */
-    public ExamplePlugin( ExampleConfiguration configuration) {
+    public ExamplePlugin(ExampleConfiguration configuration) {
         this.initialise = new ExampleInitialise(
                 Objects.requireNonNull(configuration, "configuration"));
     }
@@ -46,7 +51,7 @@ public final class ExamplePlugin implements OpenDataPlugin {
      * @throws Exception if execute fails
      */
     @Override
-    public PluginMetrics execute( PluginExecutionContext context)
+    public PluginMetrics execute(PluginExecutionContext context)
             throws Exception {
         return initialise.execute(
                 Objects.requireNonNull(context, "context"));

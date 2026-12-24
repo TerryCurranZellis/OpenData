@@ -3,15 +3,17 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.plugin.example.transform.model;
+package com.towermarsh.opendata.plugin.example.transform;
 
-import java.util.Objects;
+import com.towermarsh.opendata.foundation.DataValues;
 
 /**
  * One immutable provider record with source lineage.
+ * @param sourceRow one-based source line
+ * @param value non-blank source value
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 public record ExampleRecord(long sourceRow, String value) {
 
@@ -24,10 +26,6 @@ public record ExampleRecord(long sourceRow, String value) {
             throw new IllegalArgumentException(
                     "sourceRow must be positive");
         }
-        value = Objects.requireNonNull(value, "value").trim();
-        if (value.isEmpty()) {
-            throw new IllegalArgumentException(
-                    "value must not be blank");
-        }
+        value = DataValues.requireText(value, "value");
     }
 }
