@@ -1,7 +1,7 @@
 # Download and Discovery Reference
 
 **Document ID:** REF-DOWNLOAD-001  
-**Version:** 4.5.1  
+**Version:** 4.6.0  
 **Status:** Current version 4 documentation
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24
@@ -57,9 +57,10 @@ validation. Unrelated configuration is retained.
 
 The same canonicalisation is used for new registrations, including legacy
 external definitions. Existing registered properties are not automatically
-rewritten in SQL Server and do not need re-registration to execute. Do not
-re-register with packaged defaults merely to migrate property names: registration
-replaces the complete property set and can overwrite local customisations.
+rewritten in SQL Server and do not need re-registration to execute. Registration preserves matching installed configurations. Use the approved
+ADR-0070 synchronisation workflow (preview first) to migrate property names
+or introduce missing defaults; do not reset local customisations merely to
+adopt the release catalogue.
 
 ## Network failure handling (ADR-0069)
 
@@ -108,6 +109,15 @@ Existing SQL-backed plugin definitions need no re-registration: missing retry
 properties use the same defaults. Explicitly stored max-attempts values are
 honoured, including a value of 3 from an earlier development build. New registrations store the optional settings.
 The Core generic downloader supports an explicit retry policy constructor.
+
+## Text decoding (ADR-0075)
+
+Prefer the API `HttpTransport.getBytes` for structured text whose encoding must
+be validated before parsing. `HttpRequests.decodeJsonUtf8` enforces UTF-8 JSON
+and reconciles its BOM and declared charset. HTML discovery uses strict decoding
+with transport, BOM and HTML charset declarations. Do not use permissive text
+body handlers when malformed input must fail. Use API `TextEncoding` for an
+explicit source charset and preserve original source values.
 
 ## Security constraints
 

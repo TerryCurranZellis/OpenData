@@ -7,8 +7,13 @@ documentation baseline. Stop adding unrelated features.
 
 ## 2. Build evidence
 
-Run clean Java build/quality/tests, SQL installation and integration acceptance,
-configuration registration/restart, plugin tests and documentation generation.
+Run clean strict Maven build/quality/tests, the source documentation audit,
+fresh strict aggregate Javadoc, and separate API-only example compilation.
+Render diagrams and generate/inspect manuals. Complete SQL installation,
+configuration registration/restart, all six provider tests, exact numeric and
+Unicode round-trip checks, Windows GUI and packaged runtime acceptance.
+For ADR-0075 the owner performs the agreed disposable-database end-to-end
+acceptance after merge; tag only the exact approved release commit.
 Store outputs outside source archives and reference them from the evidence index.
 
 ## 3. Resolve blockers

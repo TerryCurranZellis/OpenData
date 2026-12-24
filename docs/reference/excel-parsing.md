@@ -1,7 +1,7 @@
 # Excel Parsing Reference
 
 **Document ID:** REF-EXCEL-001  
-**Version:** 4.5.1  
+**Version:** 4.6.0  
 **Status:** Implemented  
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24
@@ -35,6 +35,11 @@ The generic parser does not interpret provider units, dates or identifiers,
 filter hidden rows, join sheets, preserve formula expressions, archive files or
 perform database work. Complex publisher workbooks require a provider-specific
 extractor using `readSheet` and its callback-scoped `ExcelSheet` view.
-The callback returns detached data before the workbook closes. It must not
+`ExcelSheet.numericValue(row, column)` returns an optional unformatted decimal
+representation of a numeric cell or numeric formula result. Excel numbers may
+already be binary floating point; it does not promise original source precision.
+Ofgem retains the published displayed amount and reports differences from the
+numeric representation. Do not use display strings as an indiscriminate numeric
+source. The callback returns detached data before the workbook closes. It must not
 retain the view. All worksheet and cell indexes are zero-based. Failures use
 `ImportException`; provider-specific layout interpretation remains local.

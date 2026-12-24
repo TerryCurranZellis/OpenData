@@ -1,7 +1,7 @@
 # JSON Parsing Reference
 
 **Document ID:** REF-JSON-001  
-**Version:** 4.5.1  
+**Version:** 4.6.0  
 **Status:** Typed and dynamic JSON parsing implemented  
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24
@@ -22,6 +22,9 @@ remain the provider's responsibility. OpenMeteo uses typed response records;
 NESO navigates CKAN manifests through `JsonValue`. The Core legacy map facade
 remains available for compatible flat arrays but is not the provider contract.
 
-The API service reports checked `IOException`. No library type is exported.
+Core `UnicodeJsonParser` validates decoded names and string values, including
+escaped isolated surrogates, without normalising payloads. Network JSON paths
+use strict UTF-8 decoding; retain explicit encoding policy for file inputs.
+Use `BigDecimal` for exact decimal fields. The API service reports checked `IOException`. No library type is exported.
 Streaming and schema validation are separate future requirements; parsing has no
 archive or database side effect.
