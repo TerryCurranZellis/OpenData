@@ -8,19 +8,26 @@ package com.towermarsh.opendata.gui;
 import com.towermarsh.opendata.app.ApplicationInfo;
 import java.util.List;
 import java.util.Objects;
+import java.util.StringJoiner;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.geometry.VPos;
+import javafx.event.ActionEvent;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
@@ -67,7 +74,7 @@ final class OpenDataInformationDialogs {
     /** Requested width of the dialog image. */
     private static final int IMAGE_WIDTH = 760;
     /** Requested height of the dialog image. */
-    private static final int IMAGE_HEIGHT = 400;
+    private static final int IMAGE_HEIGHT = 240;
 
     /**
      * Creates a open data information dialogs instance.
@@ -182,23 +189,47 @@ final class OpenDataInformationDialogs {
         var slogan = new Label(information.slogan());
         slogan.getStyleClass().add("about-slogan");
 
-        var details = new TextArea(String.join(System.lineSeparator(),
+        var description = new Label(String.join(System.lineSeparator(),
                 information.description(),
-                "",
-                information.runtime() + " (c) " + information.licence(),
-                information.copyright(),
-                "",
-                "Working Directory: " + information.workingDirectory()));
-        details.setEditable(false);
-        details.setWrapText(true);
-        details.setFocusTraversable(false);
-        details.setPrefRowCount(8);
-        details.setMaxWidth(Double.MAX_VALUE);
-        details.getStyleClass().add("about-details");
+                "Licensed under the " + information.licence() + ".",
+                information.copyright()));
+        description.setWrapText(true);
+        description.setMaxWidth(Double.MAX_VALUE);
 
-        content.getChildren().addAll(product, slogan, details);
-        VBox.setVgrow(details, Priority.ALWAYS);
-        dialog.getDialogPane().setContent(content);
+        var details = new GridPane();
+        details.getStyleClass().add("about-details");
+        details.setMaxWidth(Double.MAX_VALUE);
+        var copyText = new StringJoiner(System.lineSeparator());
+        int row = 0;
+        for (var entry : information.diagnosticDetails().entrySet()) {
+            var name = new Label(entry.getKey() + ":");
+            name.getStyleClass().add("about-detail-name");
+            var value = new Label(entry.getValue());
+            value.setWrapText(true);
+            value.setMinWidth(0);
+            value.setMaxWidth(Double.MAX_VALUE);
+            GridPane.setValignment(name, VPos.TOP);
+            GridPane.setValignment(value, VPos.TOP);
+            GridPane.setHgrow(value, Priority.ALWAYS);
+            details.addRow(row++, name, value);
+            copyText.add(entry.getKey() + ": " + entry.getValue());
+        }
+
+        var copyDetails = new ButtonType("Copy Details", ButtonBar.ButtonData.OTHER);
+        dialog.getDialogPane().getButtonTypes().add(copyDetails);
+        dialog.getDialogPane().lookupButton(copyDetails)
+                .addEventFilter(ActionEvent.ACTION, event -> {
+                    var clipboard = new ClipboardContent();
+                    clipboard.putString(copyText.toString());
+                    Clipboard.getSystemClipboard().setContent(clipboard);
+                    event.consume();
+                });
+
+        content.getChildren().addAll(product, slogan, description, details);
+        var scroll = new ScrollPane(content);
+        scroll.setFitToWidth(true);
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        dialog.getDialogPane().setContent(scroll);
         dialog.getDialogPane().setPrefSize(840, 720);
         dialog.showAndWait();
     }
