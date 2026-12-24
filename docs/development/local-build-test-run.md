@@ -142,6 +142,14 @@ boundary.
 
 ```powershell
 . .\scripts\Invoke-Documentation.ps1
-Invoke-Documentation -ProjectRoot $PWD -Action Test -FailOnWarning
-Invoke-Documentation -ProjectRoot $PWD -Action All -RenderDiagrams
+Invoke-Documentation -ProjectRoot $PWD -Action Clean
+Invoke-Documentation -ProjectRoot $PWD -Action All -RenderDiagrams -FailOnWarning
+.\scripts\Test-DocumentationOutputs.ps1
+.\scripts\Test-DocumentationPresentation.ps1
 ```
+
+All five manifests must generate HTML, DOCX, PDF and CHM (20 manuals).
+The output test checks format signatures, DOCX XML parts and SHA-256 hashes;
+it does not replace review in Word, a PDF viewer, a browser and Windows Help.
+Keep build/validation logs. A clean build deliberately removes previous manual
+outputs; retain required historical evidence elsewhere before cleaning.

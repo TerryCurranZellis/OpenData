@@ -89,22 +89,9 @@ jobs:
         run: |
           . ./scripts/Invoke-Documentation.ps1
           Invoke-Documentation -Action Build -ProjectRoot (Get-Location).Path -Document All -Format Docx -FailOnWarning
-      - name: Check one HTML and DOCX per manifest
+      - name: Verify HTML and DOCX outputs
         shell: pwsh
-        run: |
-          $manifests = @(Get-ChildItem docs/manifests -Filter '*.json' -File)
-          foreach ($manifestFile in $manifests) {
-            $manifest = Get-Content $manifestFile.FullName -Raw | ConvertFrom-Json
-            $base = [IO.Path]::GetFileNameWithoutExtension([string]$manifest.output)
-            foreach ($extension in @('html','docx')) {
-              $file = Join-Path docs/build ("{0}.{1}" -f $base, $extension)
-              if (-not (Test-Path -LiteralPath $file -PathType Leaf) -or
-                  (Get-Item -LiteralPath $file).Length -eq 0) {
-                throw "Expected documentation output missing or empty: $file"
-              }
-            }
-          }
-          Write-Host ("Verified {0} manifests in HTML and DOCX." -f $manifests.Count)
+        run: ./scripts/Test-DocumentationOutputs.ps1 -Format Html,Docx
       - name: Verify DOCX presentation
         shell: pwsh
         run: ./scripts/Test-DocumentationPresentation.ps1
