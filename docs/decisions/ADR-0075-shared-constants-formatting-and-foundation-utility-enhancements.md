@@ -782,3 +782,25 @@ evidence and packaged runtime. D08 merge and live acceptance remain pending.
 The reviewed packaging script currently reads the literal root POM version
 rather than resolving the Maven revision; review this in D07 before packaging.
 No merge or release tag.
+
+
+### P11-D07A build and packaging preparation
+
+Commit d92a3f9 resolves the parent CI-friendly revision for Windows
+packaging, rejects mismatched explicit versions, checks all four exact
+reactor JARs against their local build hashes, includes the Launcher JAR,
+rejects unexpected OpenData artifacts and writes BOM-free launcher
+properties. Existing Core main-class routing is retained. The build CI
+push filter includes the candidate branch. No dependency version change.
+
+Commit f4083d5 adds Test-DocumentationExamples.ps1 for separate API-only
+compilation with all compiler warnings, private DocLint and Werror;
+five documentation-only record constructor comments now include parameter
+tags. Public API calls used by the examples were checked against their
+source signatures. No reactor Java source changes. The locally available
+JDK 21 cannot execute the JDK 27 Maven/Windows acceptance suite.
+PowerShell, Maven, jpackage on Windows and the changed CI have not been
+run here. D07A source preparation is delivered. Follow the
+[D07 verification procedure](../development/adr-0075-p11-d07-verification.md)
+for B–G; D07 remains open pending owner results. The preview JDBC and
+commons-math3 warning remain review items. No merge or tag.
