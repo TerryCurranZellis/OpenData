@@ -17,12 +17,17 @@ The maintained repository has five manifests. To build all five manuals in
 every supported format, run from the repository root:
 
 ```powershell
-.\scripts\Build-Documentation.ps1 -Document All -Format All -RenderDiagrams
+.\scripts\Build-Documentation.ps1 -Document All -Format All -RenderDiagrams -FailOnWarning
 ```
 
 This requires Pandoc, PlantUML/Java, XeLaTeX/SVG conversion tools (PDF) and
 Microsoft HTML Help Workshop (CHM). Each failed format is reported and the
-remaining documents are attempted. Images referenced by the manuals reside in
+remaining documents are attempted. Any failed format or manifest terminates
+the build with an error after the remaining work is attempted. The wrapper
+uses each manifest's template unless `-ReferenceDoc` is supplied; diagram
+rendering is enabled by default and can be disabled with `-RenderDiagrams:$false`.
+The configuration's `projectVersion` must match the root Maven `revision`.
+The changed wrapper must be re-signed locally if Authenticode is required. Images referenced by the manuals reside in
 `docs/diagrams/generated` (PlantUML) or `docs/screenshots` (GUI captures).
 
 ## Page layout overrides
