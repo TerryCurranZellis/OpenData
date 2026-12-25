@@ -82,6 +82,7 @@ and [screenshot placeholders](screenshots/README.md).
 - [ADR register](decisions/ADR-REGISTER.md)
 - [ADR-0077: Bounded asynchronous resource acquisition and concurrent ETL](decisions/ADR-0077-bounded-asynchronous-resource-acquisition-and-concurrent-etl.md)
 - [ADR-0078: Semantic constant consolidation and shared resource ownership](decisions/ADR-0078-semantic-constant-consolidation-and-shared-resource-ownership.md)
+- [ADR-0079: Automated application version management and Git commit integration](decisions/ADR-0079-automated-application-version-management-and-git-commit-integration.md)
 - [ADR-0074: Centralised Maven version management](decisions/ADR-0074-centralised-maven-dependency-and-build-plugin-version-management.md)
 - [ADR-0074 Phase 1 dependency inventory](development/adr-0074-phase-1-dependency-inventory.md)
 - [ADR-0074 Phase 2 version properties](development/adr-0074-phase-2-version-properties.md)
