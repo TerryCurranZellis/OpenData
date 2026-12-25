@@ -75,6 +75,38 @@ class FileOperationsArchiveTest {
         assertEquals("new", Files.readString(target));
     }
 
+    /** Checks publication renames a populated staging directory without data loss. */
+    @Test
+    void publishesCompletedDirectory() throws IOException {
+        var staging = Files.createDirectory(directory.resolve("staging"));
+        var plugins = Files.createDirectory(staging.resolve("plugins"));
+        Files.writeString(plugins.resolve("ofgem.properties"), "plugin.id=ofgem");
+        Files.writeString(staging.resolve("manifest.properties"), "catalogue.kind=release-defaults");
+        var target = directory.resolve("published");
+
+        FileOperations.moveCompleted(staging, target, false);
+
+        assertFalse(Files.exists(staging));
+        assertEquals("plugin.id=ofgem", Files.readString(target.resolve("plugins/ofgem.properties")));
+        assertEquals("catalogue.kind=release-defaults", Files.readString(target.resolve("manifest.properties")));
+    }
+
+    /** Checks publication never replaces an existing directory, even if empty. */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void preservesExistingDirectory() throws IOException {
+        var staging = Files.createDirectory(directory.resolve("staging"));
+        Files.writeString(staging.resolve("data.txt"), "new");
+        var target = Files.createDirectory(directory.resolve("published"));
+
+        assertThrows(IOException.class, () -> FileOperations.moveCompleted(staging, target, false));
+
+        assertEquals("new", Files.readString(staging.resolve("data.txt")));
+        try (var entries = Files.list(target)) {
+            assertEquals(0, entries.count());
+        }
+    }
+
     /** Checks deletion is limited to the supplied staging tree. */
     @Test
     void deletesOnlyStagingTree() throws IOException {
