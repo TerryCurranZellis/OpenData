@@ -7,13 +7,16 @@ package com.towermarsh.opendata.foundation;
 
 import java.io.IOException;
 import java.io.OutputStream;
+import java.nio.file.AccessDeniedException;
 import java.nio.file.Files;
 import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.DigestInputStream;
 import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
 import java.util.Comparator;
 import java.util.HexFormat;
 import java.util.List;
@@ -26,10 +29,16 @@ import java.util.Objects;
  * operations.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  * @since 4.5.0
  */
 public final class FileOperations {
+
+    /** Maximum attempts to publish a directory affected by transient access denial. */
+    private static final int DIRECTORY_MOVE_ATTEMPTS = 5;
+
+    /** Initial delay between directory publication attempts. */
+    private static final Duration DIRECTORY_MOVE_RETRY_DELAY = Duration.ofMillis(100);
 
     /**
      * Prevents instantiation.
@@ -190,8 +199,9 @@ public final class FileOperations {
      * Publishes a completed staging path, optionally replacing its destination.
      * Overwrite-enabled moves attempt atomic replacement with a non-atomic
      * fallback. Non-overwriting moves never request ATOMIC_MOVE because
-     * existing-target behaviour is implementation-specific. The caller owns
-     * staging cleanup.
+     * existing-target behaviour is implementation-specific. Directory publication
+     * retries transient access denial for a bounded interval without replacing
+     * an existing destination. The caller owns staging cleanup.
      *
      * @param source completed staging path
      * @param destination final path
@@ -200,13 +210,45 @@ public final class FileOperations {
      */
     public static void moveCompleted(Path source, Path destination, boolean overwrite) throws IOException {
         if (!overwrite) {
-            Files.move(source, destination);
+            moveWithoutReplacement(source, destination);
             return;
         }
         try {
             Files.move(source, destination, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
         } catch (AtomicMoveNotSupportedException exception) {
             Files.move(source, destination, StandardCopyOption.REPLACE_EXISTING);
+        }
+    }
+
+    /**
+     * Publishes a path without replacement, allowing a short retry window for
+     * temporary directory locks. Regular file moves retain their original behaviour.
+     *
+     * @param source completed staging path
+     * @param destination final path
+     * @throws IOException if moving fails or the retry wait is interrupted
+     */
+    private static void moveWithoutReplacement(Path source, Path destination) throws IOException {
+        for (var attempt = 1; ; attempt++) {
+            try {
+                Files.move(source, destination);
+                return;
+            } catch (AccessDeniedException exception) {
+                if (attempt >= DIRECTORY_MOVE_ATTEMPTS
+                        || !Files.isDirectory(source, LinkOption.NOFOLLOW_LINKS)
+                        || !Files.notExists(destination, LinkOption.NOFOLLOW_LINKS)) {
+                    throw exception;
+                }
+                try {
+                    Thread.sleep(DIRECTORY_MOVE_RETRY_DELAY.multipliedBy(attempt));
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    var failure = new IOException("Interrupted while publishing directory: " + destination,
+                            interrupted);
+                    failure.addSuppressed(exception);
+                    throw failure;
+                }
+            }
         }
     }
 
