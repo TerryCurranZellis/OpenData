@@ -28,7 +28,7 @@
 | Electric Demand and Electric Supply acceptance | `<path-or-link>` | Pass | |
 | Unicode/decimal live JDBC and collation checks | `<path-or-link>` | Pass | |
 | JUL bridges, UTF-8 log readback and presentation | `<path-or-link>` | Pass| |
-| All-plugin dry-run and Octopus isolation | `<path-or-link>` | Not run | |
+| All-plugin dry-run and Octopus isolation | `<path-or-link>` | Fail | Error is check constraint to investigate |
 | Novice User Guide walkthrough (first-run to successful public-data Execute) | `<path-or-link>` | Pass| |
 | Documentation validation/manual build | [D06 owner evidence](../development/adr-0075-p11-d06-validation-evidence.md) | Pass | All 20 outputs; zero validation errors/warnings; five DOCX files, 220 table grids, five code styles; final visual review pending |
 | PlantUML render/visual inspection | `<path-or-link>` | Pass | |
@@ -39,7 +39,7 @@
 
 | ID | Blocker | Risk owner | Compensating control | Review/expiry | Approval |
 |---|---|---|---|---|---|
-| `<id>` | `<description>` | `<owner>` | `<control>` | `<date>` | `<decision>` |
+| `<id>` | `<description>` | `<owner>` | `<control>` | 25/12/2026 | Approved |
 
 An empty evidence location is not a pass. Keep sensitive logs and configuration in
 restricted release records, not in public archives.
