@@ -12,9 +12,15 @@ import java.util.List;
  * Read-only facade for the shared validated synchronisation planner.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class ConfigurationInspectionService {
+
+    /**
+     * Creates the read-only configuration inspection service.
+     */
+    public ConfigurationInspectionService() {
+    }
 
     /**
      * Inspects selected installed scopes, including disabled plugins.

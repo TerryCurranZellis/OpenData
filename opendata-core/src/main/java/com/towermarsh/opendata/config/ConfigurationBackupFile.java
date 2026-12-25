@@ -4,10 +4,11 @@
  */
 package com.towermarsh.opendata.config;
 
-import com.towermarsh.opendata.foundation.FileOperations;
-import com.towermarsh.opendata.foundation.DateTimeParsers;
 import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.foundation.ApplicationIdentity;
+import com.towermarsh.opendata.foundation.DateTimeParsers;
+import com.towermarsh.opendata.foundation.FileOperations;
+import com.towermarsh.opendata.foundation.TextEncoding;
 import java.io.IOException;
 import java.io.StringReader;
 import java.io.StringWriter;
@@ -25,12 +26,21 @@ import java.util.Properties;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 final class ConfigurationBackupFile {
 
+    /**
+     * Name of the encrypted backup container within the backup directory.
+     */
     static final String FILE_NAME = "configuration-backup.properties";
+    /**
+     * Supported encrypted backup container format version.
+     */
     private static final String FORMAT = "1";
+    /**
+     * Installation cipher used to encrypt and verify backup payloads.
+     */
     private final ConfigurationPasswordCipher cipher;
 
     /**
@@ -116,8 +126,12 @@ final class ConfigurationBackupFile {
      */
     DecodedBackup read(Path directory) throws IOException {
         var outer = new Properties();
-        try (var reader = Files.newBufferedReader(directory.resolve(FILE_NAME), StandardCharsets.UTF_8)) {
+        try (var input = Files.newInputStream(directory.resolve(FILE_NAME)); var reader = TextEncoding.utf8Reader(input)) {
             outer.load(reader);
+            outer.forEach((key, value) -> {
+                ConfigurationPropertyReader.validateUnicode((String) key);
+                ConfigurationPropertyReader.validateUnicode((String) value);
+            });
         }
         var encrypted = outer.getProperty("backup.payload", "");
         if (!FORMAT.equals(outer.getProperty("backup.format-version"))
@@ -127,6 +141,10 @@ final class ConfigurationBackupFile {
         var payload = new Properties();
         try (var reader = new StringReader(cipher.decrypt(encrypted))) {
             payload.load(reader);
+            payload.forEach((key, value) -> {
+                ConfigurationPropertyReader.validateUnicode((String) key);
+                ConfigurationPropertyReader.validateUnicode((String) value);
+            });
         }
         if (!FORMAT.equals(payload.remove("backup.format-version"))
                 || !(payload.remove("backup.application-version") instanceof String version) || version.isBlank()

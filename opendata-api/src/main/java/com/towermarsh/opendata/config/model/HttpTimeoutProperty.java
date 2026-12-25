@@ -4,6 +4,8 @@
  */
 package com.towermarsh.opendata.config.model;
 
+import static com.towermarsh.opendata.foundation.DurationConstants.THIRTY_SECONDS;
+import static com.towermarsh.opendata.foundation.DurationConstants.THREE_MINUTES;
 import java.time.Duration;
 import java.util.List;
 
@@ -12,22 +14,24 @@ import java.util.List;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public enum HttpTimeoutProperty {
 
     /**
      * Maximum time allowed to establish a connection.
      */
-    CONNECT_TIMEOUT(Duration.ofSeconds(30), "http.connect-timeout",
+    CONNECT_TIMEOUT(THIRTY_SECONDS, "http.connect-timeout",
             "download.connect-timeout", "http.connect-timeout-seconds", "connect-timeout-seconds"),
     /**
      * Maximum time allowed for a request.
      */
-    REQUEST_TIMEOUT(Duration.ofMinutes(3), "http.request-timeout",
+    REQUEST_TIMEOUT(THREE_MINUTES, "http.request-timeout",
             "download.request-timeout", "http.request-timeout-seconds", "request-timeout-seconds");
 
+    /** Framework fallback duration when no configured timeout is supplied. */
     private final Duration defaultValue;
+    /** Immutable property keys in descending precedence, with the canonical key first. */
     private final List<String> keys;
 
     /**

@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.gui;
 
+import com.towermarsh.opendata.config.AesConfigurationPasswordCipher;
 import com.towermarsh.opendata.config.ApplicationBootstrapProperties;
 import com.towermarsh.opendata.config.ApplicationBootstrapPropertiesLoader;
 import com.towermarsh.opendata.config.ConfigurationPasswordCipher;
@@ -12,12 +13,11 @@ import com.towermarsh.opendata.config.ConfigurationRegistrationService;
 import com.towermarsh.opendata.config.PluginConfigurationDirectoryScanner;
 import com.towermarsh.opendata.config.PluginRegistration;
 import com.towermarsh.opendata.config.PluginRegistrationResolver;
-import com.towermarsh.opendata.config.AesConfigurationPasswordCipher;
-import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.core.database.SQLServerResource;
 import com.towermarsh.opendata.core.plugin.JdbcPluginRegistry;
-import com.towermarsh.opendata.plugin.PluginDescriptor;
 import com.towermarsh.opendata.core.plugin.PluginRegistryException;
+import com.towermarsh.opendata.database.DatabaseResourceManager;
+import com.towermarsh.opendata.plugin.PluginDescriptor;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -30,22 +30,68 @@ import java.util.function.Function;
 /**
  * Resource-owning adapter for JavaFX plugin administration operations.
  *
- * <p>Each operation resolves the existing encrypted bootstrap configuration,
- * opens a short-lived configuration database resource, delegates to the
- * existing registry/configuration services and closes the resource before
- * returning to the JavaFX task. No JavaFX types cross this boundary.</p>
+ * <p>
+ * Each operation resolves the existing encrypted bootstrap configuration, opens
+ * a short-lived configuration database resource, delegates to the existing
+ * registry/configuration services and closes the resource before returning to
+ * the JavaFX task. No JavaFX types cross this boundary.</p>
  *
- * <p>The GUI {@code Register} action discovers complete plugin properties files
+ * <p>
+ * The GUI {@code Register} action discovers complete plugin properties files
  * from the standard configuration folders. {@code Register from File} accepts
  * one explicitly selected properties file. Command-line packaged registration
  * remains unchanged.</p>
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class PluginAdministrationGateway {
 
+    /**
+     * Register.
+     *
+     * @param context input context
+     * @param registrations input registrations
+     */
+    private static void register(
+            AdministrationContext context,
+            List<PluginRegistration> registrations) {
+        new ConfigurationRegistrationService(context.database(), context.bootstrapLoader(), context.passwordCipher())
+                .register(context.bootstrap(), registrations);
+    }
+
+    /**
+     * Executes an operation using a scoped administration context and database
+     * pool.
+     *
+     * @param <T> operation result type
+     * @param operation input operation
+     * @return result of with context
+     */
+    private static <T> T withContext(
+            Function<AdministrationContext, T> operation) {
+        ConfigurationPasswordCipher passwordCipher = new AesConfigurationPasswordCipher();
+        var bootstrapLoader = new ApplicationBootstrapPropertiesLoader(passwordCipher);
+        var bootstrap = bootstrapLoader.load(Map.of());
+        try (var database = SQLServerResource.initialise(
+                bootstrap.toDatabasePoolConfiguration())) {
+            var context = new AdministrationContext(
+                    bootstrap,
+                    bootstrapLoader,
+                    passwordCipher,
+                    database,
+                    new JdbcPluginRegistry(database));
+            return operation.apply(context);
+        }
+    }
+
+    /**
+     * Shared resolver loading and validating plugin registrations.
+     */
     private final PluginRegistrationResolver registrationResolver;
+    /**
+     * Scanner discovering external plugin definition files.
+     */
     private final PluginConfigurationDirectoryScanner configurationScanner;
 
     /**
@@ -117,8 +163,9 @@ public final class PluginAdministrationGateway {
      * Registers the new configuration-folder definitions previously discovered
      * by {@link #discoverNewPlugins()}.
      *
-     * <p>Definitions are read and validated again immediately before the write
-     * so a file changed after discovery cannot silently register as a different
+     * <p>
+     * Definitions are read and validated again immediately before the write so
+     * a file changed after discovery cannot silently register as a different
      * plugin.</p>
      *
      * @param candidates discovered candidates confirmed by the user
@@ -157,9 +204,9 @@ public final class PluginAdministrationGateway {
     }
 
     /**
-     * Registers a new plugin or retains an existing matching implementation using a complete external properties
-     * file selected by the user. The plugin identifier is read from the file's
-     * {@code plugin.id} property.
+     * Registers a new plugin or retains an existing matching implementation
+     * using a complete external properties file selected by the user. The
+     * plugin identifier is read from the file's {@code plugin.id} property.
      *
      * @param file complete plugin properties file
      * @return registered plugin identifier
@@ -220,43 +267,6 @@ public final class PluginAdministrationGateway {
     }
 
     /**
-     * Register.
-     *
-     * @param context input context
-     * @param registrations input registrations
-     */
-    private static void register(
-            AdministrationContext context,
-            List<PluginRegistration> registrations) {
-        new ConfigurationRegistrationService(context.database(), context.bootstrapLoader(), context.passwordCipher())
-                .register(context.bootstrap(), registrations);
-    }
-
-    /**
-     * With context.
-     *
-     * @param operation input operation
-     * @return result of with context
-     */
-    private static <T> T withContext(
-            Function<AdministrationContext, T> operation) {
-        ConfigurationPasswordCipher passwordCipher = new AesConfigurationPasswordCipher();
-        var bootstrapLoader = new ApplicationBootstrapPropertiesLoader(passwordCipher);
-        var bootstrap = bootstrapLoader.load(Map.of());
-        try (var database = SQLServerResource.initialise(
-                bootstrap.toDatabasePoolConfiguration())) {
-            var context = new AdministrationContext(
-                    bootstrap,
-                    bootstrapLoader,
-                    passwordCipher,
-                    database,
-                    new JdbcPluginRegistry(database));
-            return operation.apply(context);
-        }
-    }
-
-
-    /**
      * Creates a administration context instance.
      *
      * @param bootstrap input bootstrap
@@ -271,10 +281,15 @@ public final class PluginAdministrationGateway {
             ConfigurationPasswordCipher passwordCipher,
             DatabaseResourceManager database,
             JdbcPluginRegistry registry) {
+
     }
 
+    /**
+     * Callback applying an administration change to a registered plugin.
+     */
     @FunctionalInterface
     private interface RegistryMutation {
+
         /**
          * Apply.
          *

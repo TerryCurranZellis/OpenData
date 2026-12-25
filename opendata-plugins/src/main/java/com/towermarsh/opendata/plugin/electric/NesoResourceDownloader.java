@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.electric;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.parsing.JsonParserService;
 import com.towermarsh.opendata.transport.HttpTransport;
 import java.io.IOException;
@@ -70,7 +71,8 @@ public final class NesoResourceDownloader {
             new NesoExtraction(directory, downloaded).cleanUp();
             throw exception;
         }
-        logger.log(Level.INFO, () -> pluginId + " extract: downloaded %d resource(s)".formatted(downloaded.size()));
+        logger.log(Level.INFO, () -> pluginId + " extract: downloaded %s resource(s)"
+                .formatted(formatInteger(downloaded.size())));
         return new NesoExtraction(directory, downloaded);
     }
 }

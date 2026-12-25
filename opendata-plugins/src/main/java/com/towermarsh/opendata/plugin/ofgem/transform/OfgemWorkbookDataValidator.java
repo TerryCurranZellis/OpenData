@@ -16,9 +16,13 @@ import java.util.Set;
  *
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 public class OfgemWorkbookDataValidator {
+
+    /** Creates the validator for cross-row price-cap workbook invariants. */
+    public OfgemWorkbookDataValidator() {
+    }
 
     /**
      * Validates the uniqueness of source cells and business keys.

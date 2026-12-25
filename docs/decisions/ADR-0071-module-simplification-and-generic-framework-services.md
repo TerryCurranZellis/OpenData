@@ -2,7 +2,7 @@
 
 | Attribute | Value |
 |---|---|
-| Status | Accepted; implementation batches complete; documentation and acceptance open |
+| Status | Completed (owner accepted 23 December 2026); shared release acceptance tracked under ADR-0075 |
 | Date | 2026-12-19 |
 | Project | OpenData |
 | Baseline | 4.5.0 |
@@ -66,8 +66,14 @@ startup-only Launcher. The full reactor test run remains required.
 
 ## 3. Generic parsing
 
-Move or redesign the existing `DataParser<T>` contract in API. The primary
+Expose typed parsing service contracts in API. The primary
 file parsing operation returns `List<T>` for the requested record type.
+The legacy `com.towermarsh.opendata.parser.DataParser<T>` and its factory
+remain Core-owned compatibility adapters for generic map-based ingestion;
+they are not provider service contracts. CSV, Excel, JSON and PDF consumers
+use the specialised API interfaces where appropriate. Do not duplicate engines
+or widen API solely to expose the legacy adapter. This allocation was approved
+by the owner on 23 December 2026 (R71-01).
 Core owns resource lifetimes, character encoding, CSV dialects, Excel sheet
 selection and JSON decoding. Provide a format-neutral row abstraction and
 caller-supplied typed mapper for tabular data; keep source-specific alias,
@@ -135,15 +141,25 @@ discovery engines. Provider interpretation and persistence policy remain local.
 P7-C11 consolidates remaining identified text and uniqueness checks while
 preserving distinct configuration and secret policies.
 
-Phase 7.11 remains open. All 55 production package descriptors were inspected;
+At the original 20 December review, Phase 7.11 remained open. All 55 production package descriptors were inspected;
 selected incomplete Javadoc and obsolete guidance were corrected. Complete
 repository-wide member Javadoc coverage, tag/link correctness, regenerated
 Javadoc, diagrams and manuals, local strict Maven build and the owner's
-post-merge end-to-end SQL Server test are not yet verified. Do not mark the
-ADR complete or merge solely on the basis of this source review. See
+post-merge end-to-end SQL Server test are not yet verified. That source review alone did not authorise closure or merge. See
 [closure evidence and outstanding gates](../development/phase-7-p7-c11-validation-and-closure.md).
 ADR-0072 is a separate future proposal brought into this branch without
 implementing any new formats.
+
+## Final decision and handover — 23 December 2026
+
+The owner accepted the architecture follow-up R71-01–04 and authorised
+finalisation of ADR-0071. The architectural implementation is completed and
+accepted. The combined repository-wide documentation, strict build and
+packaged/live SQL Server release acceptance gates are carried forward into
+ADR-0075 P11, without claiming that those checks have already been executed.
+This handover does not authorise merging or tagging the 4.6.0 release, or
+commencing ADR-0072 before the remaining shared acceptance gates pass.
+See [closure evidence](../development/phase-7-p7-c11-validation-and-closure.md).
 
 ## 6. Acceptance criteria
 

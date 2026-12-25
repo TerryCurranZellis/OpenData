@@ -9,7 +9,7 @@
  * <h2>Classes</h2>
  * <ul>
  * <li>{@link OfgemLoad} &mdash; Loads transformed Ofgem records into the configured database tables.</li>
- * <li>{@link OfgemPersistenceRepository} &mdash; Transactional SQL Server persistence for one Ofgem workbook.</li>
+ * <li>{@link OfgemPersistenceRepository} &mdash; Transactional persistence with typed identifiers, counts and decimal amounts.</li>
  * </ul>
  *
  * <h2>Records</h2>
@@ -18,6 +18,6 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 package com.towermarsh.opendata.plugin.ofgem.load;

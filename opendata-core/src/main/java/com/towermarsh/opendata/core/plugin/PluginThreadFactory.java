@@ -19,10 +19,17 @@ import java.util.logging.Logger;
  */
 public class PluginThreadFactory implements ThreadFactory {
 
+    /**
+     * Creates a worker thread factory with its own naming sequence.
+     */
+    public PluginThreadFactory() {
+    }
+
     /** Logger for worker thread failures. */
     protected static final Logger LOGGER =
             Logger.getLogger(PluginThreadFactory.class.getName());
 
+    /** Atomic sequence assigning distinct worker thread names within this factory. */
     private final AtomicInteger sequence = new AtomicInteger();
 
     /**

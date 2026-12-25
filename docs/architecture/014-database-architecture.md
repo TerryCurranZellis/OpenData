@@ -1,10 +1,10 @@
 # Database Architecture
 
 **Document ID:** ARCH-014  
-**Version:** 4.0.0  
+**Version:** 4.6.0  
 **Status:** Implemented for SQL Server  
 **Baseline date:** 15 August 2026  
-**Minimum Java version:** 24
+**Compiler release:** 24; build JDK 27+; provisional runtime minimum 25
 
 ---
 
@@ -25,7 +25,9 @@ The `OpenData` database is divided by responsibility:
   lineage;
 - `openmeteo` contains stable locations and daily weather facts;
 - `octopus` contains the processed-statement ledger and electricity/gas billing
-  facts.
+  facts, with separate adjustment tables and completion ledger;
+- `electricdemand` and `electricsupply` contain independent NESO demand and
+  generation-mix observations.
 
 Framework metadata and provider business records are separated. New plugins
 receive their own schema unless a genuinely shared framework concept belongs in
@@ -67,6 +69,17 @@ Numbered SQL scripts in `/sql` are intended for ordered, repeatable execution.
 `core.schema_version` records installed steps. The current repository uses
 explicit SQL rather than Flyway or Liquibase. Fresh-install, repeat-install,
 rollback and least-privilege tests remain release acceptance gates.
+
+## Unicode and exact storage (ADR-0075)
+
+The database default collation remains `Latin1_General_CI_AS`; fresh setup
+specifies it explicitly. Use national JDBC bindings for national character
+columns and validate UTF-16 capacity or legacy encoded capacity as appropriate.
+Do not infer supplementary-character comparison or length semantics from
+successful Unicode storage. Staging text columns use `COLLATE DATABASE_DEFAULT`
+where required to avoid tempdb collation conflicts. Numeric parameters retain
+exact decimal values; formatted display strings are not stored. No migration
+of existing column types or collation is implied by ADR-0075.
 
 ## Security
 

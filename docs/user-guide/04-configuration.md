@@ -1,7 +1,7 @@
 # 4. Configuration
 
 **Document ID:** USER-004  
-**Documentation version:** 4.0.0  
+**Documentation version:** 4.6.0  
 **First-run feature baseline:** 4.0.0
 
 ## Configuration sources
@@ -16,6 +16,10 @@ The bootstrap stores database connection values and the external key **file path
 | `core.plugin_registry` | Plugin metadata and authoritative enabled status |
 | `core.plugin_property` | Registered plugin configuration properties |
 
+External properties use UTF-8 and Java properties escaping. Malformed encoding
+or conflicting BOMs are rejected. Use ISO-8601 durations (for example `PT30S`)
+and plain decimal values without grouping separators or currency symbols.
+The display of formatted counts/currency is not a configuration file format.
 Use the normal properties loader; never paste the AES key itself into `application.properties`. Protect both the file and the key path with appropriate filesystem permissions.
 
 ## Register and inspect providers
@@ -31,7 +35,9 @@ opendata --plugin ofgem --detail
 opendata --plugin openmeteo --register --file C:\OpenData\openmeteo.properties
 ```
 
-The external definition must include a matching `plugin.id` and a loadable implementation class. Re-registration updates stored definitions without forcing an existing registered plugin to become enabled.
+The external definition must include a matching `plugin.id` and a loadable implementation class. Registration is insert-only: matching registered definitions and enabled state
+are preserved; conflicting implementation identities are rejected. Use Settings
+or `--sync-config` for supported release configuration changes.
 
 ## Manage plugin state
 

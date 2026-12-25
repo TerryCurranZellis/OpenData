@@ -28,20 +28,24 @@ import java.util.logging.Logger;
  */
 public final class OfgemWorkbookDownloader {
 
+    /** Logger for workbook discovery and archival diagnostics. */
     private static final Logger LOGGER
             = Logger.getLogger(OfgemWorkbookDownloader.class.getName());
 
+    /** Validated source configuration controlling discovery, download and archiving. */
     private final OfgemConfiguration configuration;
 
     /**
+     * Creates a downloader using validated Ofgem source settings.
      *
-     * @param configuration configuration
+     * @param configuration validated source settings
      */
     public OfgemWorkbookDownloader( OfgemConfiguration configuration) {
         this.configuration = Objects.requireNonNull(configuration, "configuration");
     }
 
     /**
+     * Discovers and downloads the current published price-cap workbook.
      *
      * @param htmlDiscovery shared HTML discovery service
      * @return completed workbook download
@@ -62,9 +66,10 @@ public final class OfgemWorkbookDownloader {
     }
 
     /**
+     * Archives a downloaded workbook when archival is enabled.
      *
-     * @param downloadedFile downloadedFile
-     * @param effectiveFrom effectiveFrom
+     * @param downloadedFile completed workbook file
+     * @param effectiveFrom start of the workbook's price-cap period
      * @throws IOException if the operation fails
      */
     public void archive( Path downloadedFile, LocalDate effectiveFrom)

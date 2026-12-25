@@ -16,18 +16,25 @@ import java.util.Objects;
  * Compact example of the current executable plugin contract.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 public final class ExamplePlugin implements OpenDataPlugin {
 
+    /** Stable plugin registration identifier. */
     public static final String PLUGIN_ID = "example";
 
+    /** Validated source settings. */
     private final ExamplePluginConfiguration configuration;
+    /** Acquisition stage using injected transport. */
     private final ExampleSourceClient sourceClient;
+    /** Synthetic record mapping stage. */
     private final ExampleTransformer transformer;
 
-    /** Constructor used by {@code ReflectionPluginFactory}. */
-    public ExamplePlugin( PluginDefinition definition) {
+    /**
+     * Creates a plugin using its registered definition.
+     * @param definition resolved definition
+     */
+    public ExamplePlugin(PluginDefinition definition) {
         this(
                 ExamplePluginConfiguration.from(definition),
                 new ExampleSourceClient(),
@@ -35,16 +42,16 @@ public final class ExamplePlugin implements OpenDataPlugin {
     }
 
     /**
-     * Creates a example plugin instance.
+     * Creates a plugin with its task-confined stage objects.
      *
      * @param configuration configuration
      * @param sourceClient source client
      * @param transformer transformer
      */
     ExamplePlugin(
-            final ExamplePluginConfiguration configuration,
-            final ExampleSourceClient sourceClient,
-            final ExampleTransformer transformer) {
+            ExamplePluginConfiguration configuration,
+            ExampleSourceClient sourceClient,
+            ExampleTransformer transformer) {
         this.configuration = Objects.requireNonNull(
                 configuration, "configuration");
         this.sourceClient = Objects.requireNonNull(
@@ -56,15 +63,15 @@ public final class ExamplePlugin implements OpenDataPlugin {
     /**
      * {@inheritDoc}
      *
-     * @param context input context
-     * @return result of execute
+     * @param context execution context supplying shared services and dry-run policy
+     * @return actual read, inserted, updated and skipped counts
      * @throws Exception if execute fails
      */
     @Override
-    public PluginMetrics execute( PluginExecutionContext context)
+    public PluginMetrics execute(PluginExecutionContext context)
             throws Exception {
         Objects.requireNonNull(context, "context");
-        String payload = sourceClient.download(configuration);
+        String payload = sourceClient.download(configuration, context.httpTransport());
         List<ExampleRecord> records =
                 transformer.transform(payload);
 

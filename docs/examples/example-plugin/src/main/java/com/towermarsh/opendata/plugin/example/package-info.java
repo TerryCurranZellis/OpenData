@@ -10,7 +10,7 @@
  * <ul>
  * <li>{@link ExamplePlugin} &mdash; Illustrates the {@code OpenDataPlugin} entry point.</li>
  * <li>{@link ExampleRepository} &mdash; Shows the persistence boundary and its {@code SaveResult} record.</li>
- * <li>{@link ExampleSourceClient} &mdash; Demonstrates a bounded HTTP source request.</li>
+ * <li>{@link ExampleSourceClient} &mdash; Demonstrates injected HTTP transport and strict UTF-8 decoding for a small synthetic source.</li>
  * <li>{@link ExampleTransformer} &mdash; Transforms an example response.</li>
  * </ul>
  *
@@ -22,6 +22,6 @@
  *
  * @author Terry Curran
  * @since 4.1.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 package com.towermarsh.opendata.plugin.example;

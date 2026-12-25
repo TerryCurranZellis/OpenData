@@ -22,10 +22,11 @@ import java.util.function.Function;
  *
  * @author Terry Curran
  * @since 4.4.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class NesoResourceReader {
 
+    /** Shared UTF-8 comma-separated CSV parsing options for NESO resources. */
     private static final CsvParserOptions FORMAT
             = new CsvParserOptions(StandardCharsets.UTF_8, ',', false, true, true);
 

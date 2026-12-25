@@ -13,6 +13,7 @@
  * <li>{@link RegisterPlugin} &mdash; Plugin registration.</li>
  * <li>{@link OpenMeteoInitialise} &mdash; Controls the plugin flow.</li>
  * <li>{@link OpenMeteoFinalise} &mdash; Cleanup and final reporting.</li>
+ * <li>{@link OpenMeteoNumbers} &mdash; Exact decimal and bounded weather numeric contracts.</li>
  * </ul>
  *
  * <h2>Records</h2>
@@ -21,6 +22,6 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 package com.towermarsh.opendata.plugin.openmeteo;

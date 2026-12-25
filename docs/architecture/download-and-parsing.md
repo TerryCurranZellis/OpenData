@@ -2,11 +2,16 @@
 
 **Document ID:** ARCH-DOWNLOAD-001  
 **Version:** 4.0.0  
-**Status:** Implemented shared components; extension gaps identified  
+**Status:** Historical transitional design; superseded by ARCH-016  
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24
 
 ---
+
+For current 4.6.0 service ownership, typed parsing, retry and text-decoding
+behaviour use [Download and Parsing Architecture](016-download-and-parsing.md).
+The following historical design is retained for traceability and must not be
+used as a current API reference.
 
 ## Purpose
 

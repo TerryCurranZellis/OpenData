@@ -2,17 +2,19 @@ name: Documentation validation
 
 on:
   push:
-    branches: [ main, 'refactor/v4.1.0-review', 'docs/**' ]
+    branches: [ main, 'feature/4.6.0-adr-0075-foundation', 'docs/**' ]
     paths:
       - 'docs/**'
       - 'scripts/**'
       - 'config/documentation.json'
+      - 'pom.xml'
       - '.github/workflows/documentation.yml'
   pull_request:
     paths:
       - 'docs/**'
       - 'scripts/**'
       - 'config/documentation.json'
+      - 'pom.xml'
       - '.github/workflows/documentation.yml'
   workflow_dispatch:
 
@@ -60,6 +62,11 @@ jobs:
             $graphviz = Join-Path $env:ProgramFiles 'Graphviz\bin'
             $graphviz | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
           }
+      - name: Clean previous documentation outputs
+        shell: pwsh
+        run: |
+          . ./scripts/Invoke-Documentation.ps1
+          Invoke-Documentation -Action Clean -ProjectRoot (Get-Location).Path
       - name: Render all diagrams
         shell: pwsh
         run: |
@@ -76,28 +83,15 @@ jobs:
         shell: pwsh
         run: |
           . ./scripts/Invoke-Documentation.ps1
-          Invoke-Documentation -Action Build -ProjectRoot (Get-Location).Path -Document All -Format Html
+          Invoke-Documentation -Action Build -ProjectRoot (Get-Location).Path -Document All -Format Html -FailOnWarning
       - name: Build DOCX manuals
         shell: pwsh
         run: |
           . ./scripts/Invoke-Documentation.ps1
-          Invoke-Documentation -Action Build -ProjectRoot (Get-Location).Path -Document All -Format Docx
-      - name: Check one HTML and DOCX per manifest
+          Invoke-Documentation -Action Build -ProjectRoot (Get-Location).Path -Document All -Format Docx -FailOnWarning
+      - name: Verify HTML and DOCX outputs
         shell: pwsh
-        run: |
-          $manifests = @(Get-ChildItem docs/manifests -Filter '*.json' -File)
-          foreach ($manifestFile in $manifests) {
-            $manifest = Get-Content $manifestFile.FullName -Raw | ConvertFrom-Json
-            $base = [IO.Path]::GetFileNameWithoutExtension([string]$manifest.output)
-            foreach ($extension in @('html','docx')) {
-              $file = Join-Path docs/build ("{0}.{1}" -f $base, $extension)
-              if (-not (Test-Path -LiteralPath $file -PathType Leaf) -or
-                  (Get-Item -LiteralPath $file).Length -eq 0) {
-                throw "Expected documentation output missing or empty: $file"
-              }
-            }
-          }
-          Write-Host ("Verified {0} manifests in HTML and DOCX." -f $manifests.Count)
+        run: ./scripts/Test-DocumentationOutputs.ps1 -Format Html,Docx
       - name: Verify DOCX presentation
         shell: pwsh
         run: ./scripts/Test-DocumentationPresentation.ps1

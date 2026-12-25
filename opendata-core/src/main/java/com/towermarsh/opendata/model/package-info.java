@@ -6,9 +6,6 @@
 /**
  * Shared models for downloaded files, datasets, and import outcomes.
  *
- * <h2>Classes</h2>
- * <ul>
- * </ul>
  * <h2>Records</h2>
  * <ul>
  * <li>{@link DataFile} &mdash; Immutable downloaded-file metadata.</li>
@@ -18,6 +15,6 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 package com.towermarsh.opendata.model;

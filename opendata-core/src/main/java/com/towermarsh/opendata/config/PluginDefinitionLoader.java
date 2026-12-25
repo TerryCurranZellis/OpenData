@@ -5,9 +5,8 @@
  */
 package com.towermarsh.opendata.config;
 
-import java.util.Map;
-
 import com.towermarsh.opendata.config.model.PluginDefinition;
+import java.util.Map;
 
 /**
  * Loads a structured plugin definition from a storage-specific representation.

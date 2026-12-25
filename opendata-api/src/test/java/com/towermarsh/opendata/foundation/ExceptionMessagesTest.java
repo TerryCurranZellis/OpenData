@@ -8,8 +8,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
-/** Tests safe exception message extraction. @version 4.5.0
+/**
+ * Tests safe exception message extraction.
  * @author Terry Curran
+ * @version 4.6.0
  */
 class ExceptionMessagesTest {
 
@@ -43,8 +45,11 @@ class ExceptionMessagesTest {
         assertEquals("second", ExceptionMessages.rootCauseMessage(first));
     }
 
+    /** Test exception with a mutable cause for constructing cyclic cause chains. */
     private static final class CircularThrowable extends RuntimeException {
+        /** Serialization version identifier. */
         private static final long serialVersionUID = 1L;
+        /** Cause returned by the overridden accessor, including cyclic references. */
         private Throwable cause;
 
         /**

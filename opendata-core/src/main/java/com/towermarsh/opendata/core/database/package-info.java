@@ -5,6 +5,8 @@
  */
 /**
  * SQL Server resource management and repository implementations owned by the core application module.
+ * Typed repositories bind known national character columns explicitly. The generic map-based
+ * repository retains its legacy destination-independent binding until a typed contract is available.
  *
  * <h2>Classes</h2>
  * <ul>
@@ -21,6 +23,6 @@
  *
  * @author Terry Curran
  * @since 3.1.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 package com.towermarsh.opendata.core.database;

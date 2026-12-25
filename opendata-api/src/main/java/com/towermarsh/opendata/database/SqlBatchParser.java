@@ -19,7 +19,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 4.1.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 public final class SqlBatchParser {
 
@@ -156,17 +156,30 @@ public final class SqlBatchParser {
         }
     }
 
+    /** Lexical states used to distinguish executable SQL from quoted text and comments. */
     private enum Mode {
+        /** Scanning ordinary SQL outside quoted text or block comments. */
         NORMAL,
+        /** Scanning a single-quoted SQL string. */
         SINGLE_QUOTE,
+        /** Scanning a double-quoted SQL token. */
         DOUBLE_QUOTE,
+        /** Scanning a bracket-delimited SQL identifier. */
         BRACKET_IDENTIFIER,
+        /** Scanning a block comment. */
         BLOCK_COMMENT
     }
 
+    /** Mutable lexical state retained while scanning a SQL batch. */
     private static final class ScanState {
 
+        /** Creates a fresh scanner state in normal lexical mode. */
+        private ScanState() {
+        }
+
+        /** Current lexical mode. */
         private Mode mode = Mode.NORMAL;
+        /** Whether executable SQL has been encountered in the current batch. */
         private boolean executable;
     }
 }

@@ -12,16 +12,17 @@ import com.towermarsh.opendata.OpenData;
  *
  * @author Terry Curran
  * @since 4.4.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 public class OpenDataLauncher {
 
+    /** Prevents instantiation of this application entry-point class. */
     private OpenDataLauncher() {
     }
 
     /**
      * Launch OpenData application
-     * @param args no parameters on command line
+     * @param args command-line arguments forwarded to OpenData
      * @throws Exception failed to launch application
      */
     public static void main(String[] args) throws Exception {

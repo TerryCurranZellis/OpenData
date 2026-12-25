@@ -1,7 +1,7 @@
 # Octopus Energy Statement Architecture
 
 **Document ID:** ARCH-027
-**Version:** 4.5.1  
+**Version:** 4.6.0  
 **Status:** Runtime, generic upsert integration and dry-run implemented; live acceptance pending
 **Baseline date:** 15 August 2026  
 
@@ -10,7 +10,7 @@
 The Octopus plugin is the reference for local document ingestion, processed-file
 idempotency and typed record upserts. It reads statements already downloaded to
 a local folder; email, IMAP and direct account/API acquisition remain outside
-Version 3.0.0 scope.
+the current scope.
 
 ## Configuration
 
@@ -37,6 +37,11 @@ Core owns `PdfBoxTextExtractor`, injected through `PdfTextExtractorService`.
 `OctopusStatementParser` remains entirely provider-specific: it joins the
 interleaved columns and interprets billing dates, tariffs, meter readings and
 charges. Transform consumes the already extracted text without reopening PDFs.
+
+Shared `GbpAmount` and `MonetaryPrecision` support explicit GBP parsing and
+exact monetary values; provider tariff, meter and billing interpretation
+remains local. Unicode text is preserved and storage capacity validated
+before persistence.
 
 ## Shared transaction processing
 

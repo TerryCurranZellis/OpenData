@@ -5,8 +5,8 @@
  */
 package com.towermarsh.opendata.config;
 
-import com.towermarsh.opendata.foundation.FileOperations;
 import com.towermarsh.opendata.exception.ConfigurationException;
+import com.towermarsh.opendata.foundation.FileOperations;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -33,73 +33,14 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class PluginConfigurationDirectoryScanner {
 
+    /**
+     * Classpath catalogue filename excluded from external definition discovery.
+     */
     private static final String INDEX_FILE = "index.properties";
-
-    private final List<Path> directories;
-
-    /**
-     * Creates a scanner using the standard runtime and development locations.
-     */
-    public PluginConfigurationDirectoryScanner() {
-        this(defaultDirectories());
-    }
-
-    /**
-     * Creates a scanner using explicit directories, primarily for tests.
-     *
-     * @param directories configuration directories in search order
-     */
-    public PluginConfigurationDirectoryScanner(List<Path> directories) {
-        Objects.requireNonNull(directories, "directories");
-        this.directories = directories.stream()
-                .map(path -> Objects.requireNonNull(path, "directory")
-                        .toAbsolutePath().normalize())
-                .distinct()
-                .toList();
-    }
-
-    /**
-     * Returns the directories searched for plugin definitions.
-     *
-     * @return immutable directory list
-     */
-    public List<Path> directories() {
-        return List.copyOf(new ArrayList<>(directories));
-    }
-
-    /**
-     * Finds property files in the configured directories.
-     *
-     * <p>
-     * Files are returned deterministically by directory search order and
-     * filename. A physical path encountered more than once is returned only
-     * once.</p>
-     *
-     * @return immutable list of plugin property files
-     */
-    public List<Path> scan() {
-        var result = new LinkedHashSet<Path>();
-        for (var directory : directories) {
-            if (!Files.isDirectory(directory)) {
-                continue;
-            }
-            try {
-                FileOperations.listFiles(directory, PluginConfigurationDirectoryScanner::isPluginPropertiesFile,
-                        Comparator.naturalOrder()).stream()
-                        .map(path -> path.toAbsolutePath().normalize())
-                        .forEach(result::add);
-            } catch (IOException exception) {
-                throw new ConfigurationException(
-                        "Unable to scan plugin configuration directory: " + directory,
-                        exception);
-            }
-        }
-        return List.copyOf(result);
-    }
 
     /**
      * Checks whether plugin properties file.
@@ -175,4 +116,70 @@ public final class PluginConfigurationDirectoryScanner {
         return moduleRoot.resolve("src").resolve("main").resolve("resources")
                 .resolve("config").resolve("plugins");
     }
+
+    /**
+     * Normalized, distinct configuration directories in search order.
+     */
+    private final List<Path> directories;
+
+    /**
+     * Creates a scanner using the standard runtime and development locations.
+     */
+    public PluginConfigurationDirectoryScanner() {
+        this(defaultDirectories());
+    }
+
+    /**
+     * Creates a scanner using explicit directories, primarily for tests.
+     *
+     * @param directories configuration directories in search order
+     */
+    public PluginConfigurationDirectoryScanner(List<Path> directories) {
+        Objects.requireNonNull(directories, "directories");
+        this.directories = directories.stream()
+                .map(path -> Objects.requireNonNull(path, "directory")
+                        .toAbsolutePath().normalize())
+                .distinct()
+                .toList();
+    }
+
+    /**
+     * Returns the directories searched for plugin definitions.
+     *
+     * @return immutable directory list
+     */
+    public List<Path> directories() {
+        return List.copyOf(new ArrayList<>(directories));
+    }
+
+    /**
+     * Finds property files in the configured directories.
+     *
+     * <p>
+     * Files are returned deterministically by directory search order and
+     * filename. A physical path encountered more than once is returned only
+     * once.</p>
+     *
+     * @return immutable list of plugin property files
+     */
+    public List<Path> scan() {
+        var result = new LinkedHashSet<Path>();
+        for (var directory : directories) {
+            if (!Files.isDirectory(directory)) {
+                continue;
+            }
+            try {
+                FileOperations.listFiles(directory, PluginConfigurationDirectoryScanner::isPluginPropertiesFile,
+                        Comparator.naturalOrder()).stream()
+                        .map(path -> path.toAbsolutePath().normalize())
+                        .forEach(result::add);
+            } catch (IOException exception) {
+                throw new ConfigurationException(
+                        "Unable to scan plugin configuration directory: " + directory,
+                        exception);
+            }
+        }
+        return List.copyOf(result);
+    }
+
 }

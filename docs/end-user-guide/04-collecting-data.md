@@ -1,7 +1,7 @@
 # Collecting data
 
 **Document ID:** USER-END-005  
-**Version:** 4.0.0 (documentation); applies to OpenData 4.5.1  
+**Version:** 4.6.0 candidate  
 **Status:** Release candidate — screenshots and walkthrough acceptance pending  
 **Baseline date:** 7 December 2026
 
@@ -66,7 +66,7 @@ Plugins may report the number of records read, inserted, updated and skipped. A 
 - **Updated**: existing rows changed during a normal run.
 - **Skipped**: records not written, for example in a dry-run or because data is already present.
 
-Counts and exact meanings vary by provider. A skipped row is not automatically an error. Check the final result and the associated messages rather than judging a run solely by the counts.
+Counts may use UK grouping separators (for example 1,234); formatted display values do not change stored data. Exact meanings vary by provider. A skipped row is not automatically an error. Check the final result and the associated messages rather than judging a run solely by the counts.
 
 ## Your first normal Execute
 

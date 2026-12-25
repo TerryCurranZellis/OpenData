@@ -23,12 +23,6 @@ import java.util.TreeSet;
 final class ConfigurationRecoveryPlanner {
 
     /**
-     * Prevents instantiation.
-     */
-    private ConfigurationRecoveryPlanner() {
-    }
-
-    /**
      * Restores exact selected values and registry metadata from a verified
      * backup. No registration or schema creation is performed.
      *
@@ -247,5 +241,11 @@ final class ConfigurationRecoveryPlanner {
                 report.add("  REPLACE " + key);
             }
         }
+    }
+
+    /**
+     * Prevents instantiation.
+     */
+    private ConfigurationRecoveryPlanner() {
     }
 }

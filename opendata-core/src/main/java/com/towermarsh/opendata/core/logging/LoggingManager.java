@@ -6,6 +6,7 @@
  */
 package com.towermarsh.opendata.core.logging;
 
+import java.nio.charset.StandardCharsets;
 import com.towermarsh.opendata.foundation.DateTimeParsers;
 import com.towermarsh.opendata.config.LoggingConfiguration;
 import java.io.IOException;
@@ -22,30 +23,39 @@ import java.util.logging.Logger;
  * Central java util logging configuration.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 @SuppressWarnings("ClassWithMultipleLoggers")
 public class LoggingManager {
 
+    /** Root category for OpenData application loggers. */
     private static final String LOGGER_NAME = "com.towermarsh.opendata";
 
+    /** Message prefix identifying the JavaFX unsupported-configuration warning. */
     private static final String JAVAFX_CONFIGURATION_WARNING
             = "Unsupported JavaFX configuration:";
 
+    /** Compact startup timestamp used when naming log files. */
     private static final String STARTUP_TIMESTAMP
             = DateTimeParsers.formatStartupTimestamp(LocalDateTime.now());
 
+    /** JUL root logger used to configure global handlers. */
     private static final Logger ROOT = Logger.getLogger("");
+    /** Shared OpenData application logger. */
     private static final Logger LOGGER = Logger.getLogger(LOGGER_NAME);
 
+    /** JavaFX logger used for targeted warning filtering. */
     private static final Logger JAVAFX_LOGGER
             = Logger.getLogger("javafx");
 
+    /** FontBox PostScript table logger used to control noisy font diagnostics. */
     private static final Logger PDFBOX_FONT_LOGGER
             = Logger.getLogger("org.apache.fontbox.ttf.PostScriptTable");
 
+    /** Monitor serializing logging configuration and handler lifecycle operations. */
     private static final Object LOCK = new Object();
 
+    /** Currently configured log directory, visible across application threads. */
     private static volatile Path activeLogDirectory;
 
     /**
@@ -66,7 +76,8 @@ public class LoggingManager {
     }
 
     /**
-     * Configures console and file logging handlers.
+     * Configures console and UTF-8 file logging handlers. Console encoding
+     * retains the runtime/terminal policy.
      *
      * @param configuration logging configuration
      * @param verbose whether FINE logging should be enabled
@@ -99,11 +110,39 @@ public class LoggingManager {
                     configuration.fileLimitBytes(),
                     configuration.fileCount(),
                     configuration.append());
+            file.setEncoding(StandardCharsets.UTF_8.name());
             file.setLevel(level);
             file.setFormatter(formatter);
             ROOT.addHandler(file);
             LOGGER.setLevel(level);
             configureFilters();
+        }
+    }
+
+    /**
+     * Reconfigures logging destinations without resetting the session's
+     * current verbosity. The read and reconfiguration share the same lock
+     * so a concurrent toggle cannot be lost.
+     *
+     * @param configuration logging configuration
+     * @throws IOException if a file handler cannot be created
+     * @since 4.6.0
+     */
+    public static void configure(LoggingConfiguration configuration) throws IOException {
+        synchronized (LOCK) {
+            configure(configuration, isVerbose());
+        }
+    }
+
+    /**
+     * Returns whether verbose FINE logging is currently enabled.
+     *
+     * @return true when the application logger is set to FINE
+     * @since 4.6.0
+     */
+    public static boolean isVerbose() {
+        synchronized (LOCK) {
+            return Level.FINE.equals(LOGGER.getLevel());
         }
     }
 

@@ -1,5 +1,5 @@
 /*
- * Copyright Â© 2026 Terry Curran
+ * Copyright © 2026 Terry Curran
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -8,19 +8,26 @@ package com.towermarsh.opendata.gui;
 import com.towermarsh.opendata.app.ApplicationInfo;
 import java.util.List;
 import java.util.Objects;
+import java.util.StringJoiner;
 import javafx.beans.property.ReadOnlyStringWrapper;
+import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.geometry.VPos;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
@@ -37,31 +44,61 @@ import javafx.stage.Window;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 final class OpenDataInformationDialogs {
 
+    /**
+     * Classpath stylesheet shared by information dialogs.
+     */
     private static final String STYLESHEET = "opendata-light.css";
+    /**
+     * Application splash image resource used in the About dialog.
+     */
     private static final String SPLASH_IMAGE = "opendata-splash.png";
+    /**
+     * Shared dialog close button definition.
+     */
     private static final ButtonType CLOSE = new ButtonType(
             "Close", ButtonBar.ButtonData.OK_DONE);
 
     //
-    private static final int TABLE_WIDTH = 920;
-    private static final int TABLE_HEIGHT = 560;
-    private static final int COLUMN_PREFERRED_WIDTH = 300;
-    private static final int COLUMN_MIN_WIDTH = 190;
-    private static final int VALUE_COLUMN_PREFERED_WIDTH = 600;
-    private static final int DIALOG_WIDTH = 960;
-    private static final int DIALOG_HEIGHT = 600;
-    private static final int IMAGE_WIDTH = 760;
-    private static final int IMAGE_HEIGHT = 400;
-
     /**
-     * Creates a open data information dialogs instance.
+     * Preferred width of the information table.
      */
-    private OpenDataInformationDialogs() {
-    }
+    private static final int TABLE_WIDTH = 920;
+    /**
+     * Preferred height of the information table.
+     */
+    private static final int TABLE_HEIGHT = 560;
+    /**
+     * Preferred width of the property-name column.
+     */
+    private static final int COLUMN_PREFERRED_WIDTH = 300;
+    /**
+     * Minimum supported information column width.
+     */
+    private static final int COLUMN_MIN_WIDTH = 190;
+    /**
+     * Preferred width of the property-value column.
+     */
+    private static final int VALUE_COLUMN_PREFERED_WIDTH = 600;
+    /**
+     * Preferred information dialog width.
+     */
+    private static final int DIALOG_WIDTH = 960;
+    /**
+     * Preferred information dialog height.
+     */
+    private static final int DIALOG_HEIGHT = 600;
+    /**
+     * Requested width of the dialog image.
+     */
+    private static final int IMAGE_WIDTH = 760;
+    /**
+     * Requested height of the dialog image.
+     */
+    private static final int IMAGE_HEIGHT = 240;
 
     /**
      * Show properties.
@@ -170,22 +207,48 @@ final class OpenDataInformationDialogs {
         var slogan = new Label(information.slogan());
         slogan.getStyleClass().add("about-slogan");
 
-        var details = new TextArea(String.join(System.lineSeparator(),
+        var description = new Label(String.join(System.lineSeparator(),
                 information.description(),
-                "",
-                information.runtime() + "(c)" + information.licence(),
+                "Licensed under the " + information.licence() + ".",
                 information.copyright()));
-        details.setEditable(false);
-        details.setWrapText(true);
-        details.setFocusTraversable(false);
-        details.setPrefRowCount(5);
-        details.setMaxWidth(Double.MAX_VALUE);
-        details.getStyleClass().add("about-details");
+        description.setWrapText(true);
+        description.setMaxWidth(Double.MAX_VALUE);
 
-        content.getChildren().addAll(product, slogan, details);
-        VBox.setVgrow(details, Priority.ALWAYS);
-        dialog.getDialogPane().setContent(content);
-        dialog.getDialogPane().setPrefSize(840, 660);
+        var details = new GridPane();
+        details.getStyleClass().add("about-details");
+        details.setMaxWidth(Double.MAX_VALUE);
+        var copyText = new StringJoiner(System.lineSeparator());
+        int row = 0;
+        for (var entry : information.diagnosticDetails().entrySet()) {
+            var name = new Label(entry.getKey() + ":");
+            name.getStyleClass().add("about-detail-name");
+            var value = new Label(entry.getValue());
+            value.setWrapText(true);
+            value.setMinWidth(0);
+            value.setMaxWidth(Double.MAX_VALUE);
+            GridPane.setValignment(name, VPos.TOP);
+            GridPane.setValignment(value, VPos.TOP);
+            GridPane.setHgrow(value, Priority.ALWAYS);
+            details.addRow(row++, name, value);
+            copyText.add(entry.getKey() + ": " + entry.getValue());
+        }
+
+        var copyDetails = new ButtonType("Copy Details", ButtonBar.ButtonData.OTHER);
+        dialog.getDialogPane().getButtonTypes().add(copyDetails);
+        dialog.getDialogPane().lookupButton(copyDetails)
+                .addEventFilter(ActionEvent.ACTION, event -> {
+                    var clipboard = new ClipboardContent();
+                    clipboard.putString(copyText.toString());
+                    Clipboard.getSystemClipboard().setContent(clipboard);
+                    event.consume();
+                });
+
+        content.getChildren().addAll(product, slogan, description, details);
+        var scroll = new ScrollPane(content);
+        scroll.setFitToWidth(true);
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        dialog.getDialogPane().setContent(scroll);
+        dialog.getDialogPane().setPrefSize(840, 720);
         dialog.showAndWait();
     }
 
@@ -262,6 +325,9 @@ final class OpenDataInformationDialogs {
     private static TableCell<ConfigurationDisplayEntry, String> wrappingCell(
             TableColumn<ConfigurationDisplayEntry, String> column) {
         return new TableCell<>() {
+            /**
+             * Wrapping text node bound to the cell item and column width.
+             */
             private final Text text = new Text();
 
             {
@@ -296,5 +362,11 @@ final class OpenDataInformationDialogs {
         } catch (Exception exception) {
             return null;
         }
+    }
+
+    /**
+     * Creates a open data information dialogs instance.
+     */
+    private OpenDataInformationDialogs() {
     }
 }

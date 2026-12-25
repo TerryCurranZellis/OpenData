@@ -25,12 +25,14 @@ import org.junit.jupiter.api.io.TempDir;
  *
  * @author Terry Curran
  * @since 4.5.1
- * @version 4.5.1
+ * @version 4.6.0
  */
 class TypedExcelParserTest {
 
+    /** Typed Excel parsing service under test. */
     private final ExcelParserService parser = new ExcelDataParser();
 
+    /** Temporary directory for generated Excel documents. */
     @TempDir
     Path directory;
 
@@ -97,6 +99,13 @@ class TypedExcelParserTest {
         assertEquals(NumberFormatException.class, error.getCause().getClass());
     }
 
+    /**
+     * Creates a workbook containing a formula and typed test data.
+     *
+     * @param file destination workbook file
+     * @param extension workbook format selector
+     * @throws Exception if workbook creation or writing fails
+     */
     private static void createWorkbook(Path file, String extension) throws Exception {
         try (Workbook workbook = "xls".equals(extension) ? new HSSFWorkbook() : new XSSFWorkbook()) {
             var sheet = workbook.createSheet("Data");

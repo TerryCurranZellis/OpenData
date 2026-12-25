@@ -6,9 +6,8 @@
 package com.towermarsh.opendata.config;
 
 import com.towermarsh.opendata.exception.ConfigurationException;
+import com.towermarsh.opendata.foundation.TextEncoding;
 import java.io.IOException;
-import java.io.Reader;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
@@ -22,11 +21,14 @@ import java.util.Objects;
  * {@code config/plugins/<id>.properties} resources.</p>
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class PropertiesFileConfigurationPropertiesSource
         implements ConfigurationPropertiesSource {
 
+    /**
+     * Absolute, normalized path to the external plugin definition file.
+     */
     private final Path file;
 
     /**
@@ -59,7 +61,7 @@ public final class PropertiesFileConfigurationPropertiesSource
         if (!Files.isRegularFile(file)) {
             throw new ConfigurationException("Plugin definition file was not found: " + file);
         }
-        try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+        try (var input = Files.newInputStream(file); var reader = TextEncoding.utf8Reader(input)) {
             return Map.copyOf(ConfigurationPropertyReader.read(reader));
         } catch (IOException exception) {
             throw new ConfigurationException(

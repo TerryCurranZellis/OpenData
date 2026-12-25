@@ -38,7 +38,7 @@ import org.junit.jupiter.api.Test;
  * Tests Octopus integration with the shared transaction and upsert framework.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  * @since 2.0.0
  */
 class OctopusPersistenceRepositoryTest {
@@ -171,18 +171,30 @@ class OctopusPersistenceRepositoryTest {
                 new BigDecimal("16.45"));
     }
 
+    /** Stateful JDBC test double recording billing persistence and transaction outcomes. */
     private static final class FakeJdbc {
 
+        /** Whether electricity records already exist in the simulated database. */
         private final boolean electricityExists;
+        /** Whether gas records already exist in the simulated database. */
         private final boolean gasExists;
+        /** Whether the test double is configured to simulate a persistence failure. */
         private final boolean fail;
+        /** Simulated JDBC auto-commit state. */
         private boolean autoCommit = true;
+        /** Whether the transaction was committed. */
         private boolean committed;
+        /** Whether the transaction was rolled back. */
         private boolean rolledBack;
+        /** Count of electricity insert operations. */
         private int electricityInserts;
+        /** Count of electricity update operations. */
         private int electricityUpdates;
+        /** Count of gas insert operations. */
         private int gasInserts;
+        /** Count of gas update operations. */
         private int gasUpdates;
+        /** Count of statement-file metadata merge operations. */
         private int statementMerges;
 
         /**
@@ -208,11 +220,13 @@ class OctopusPersistenceRepositoryTest {
          */
         DatabaseResourceManager database() {
             return new DatabaseResourceManager() {
+                /** {@inheritDoc} */
                 @Override
                 public Connection getConnection() {
                     return connection();
                 }
 
+                /** {@inheritDoc} */
                 @Override
                 public void close() {
                     // Nothing to release in the test fake.

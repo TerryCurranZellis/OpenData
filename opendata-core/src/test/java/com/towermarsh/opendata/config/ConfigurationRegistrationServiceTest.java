@@ -34,10 +34,11 @@ import static org.mockito.Mockito.when;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 class ConfigurationRegistrationServiceTest {
 
+    /** Isolated temporary directory for bootstrap and verified backup fixtures. */
     @TempDir
     Path directory;
 
@@ -119,15 +120,15 @@ class ConfigurationRegistrationServiceTest {
         doReturn(registry).when(connection).prepareStatement(contains("plugin_registry WITH (UPDLOCK, HOLDLOCK)"));
         when(identity.executeQuery()).thenReturn(identityRows);
         when(identityRows.next()).thenReturn(true);
-        when(identityRows.getString(1)).thenReturn(snapshot.server());
-        when(identityRows.getString(2)).thenReturn(snapshot.database());
+        when(identityRows.getNString(1)).thenReturn(snapshot.server());
+        when(identityRows.getNString(2)).thenReturn(snapshot.database());
         when(application.executeQuery()).thenAnswer(invocation -> {
             cursor.set(-1);
             return rows;
         });
         when(rows.next()).thenAnswer(invocation -> cursor.incrementAndGet() < values.size());
         when(rows.getString(1)).thenAnswer(invocation -> values.get(cursor.get()).getKey());
-        when(rows.getString(2)).thenAnswer(invocation -> values.get(cursor.get()).getValue().value());
+        when(rows.getNString(2)).thenAnswer(invocation -> values.get(cursor.get()).getValue().value());
         when(rows.getBoolean(3)).thenAnswer(invocation -> values.get(cursor.get()).getValue().encrypted());
         when(registry.executeQuery()).thenReturn(registryRows);
         return database;

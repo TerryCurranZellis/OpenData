@@ -119,4 +119,15 @@
 
 .about-details {
     -fx-font-size: 13px;
+    -fx-background-color: -fx-control-inner-background;
+    -fx-border-color: -fx-box-border;
+    -fx-border-radius: 3px;
+    -fx-background-radius: 3px;
+    -fx-padding: 10px;
+    -fx-hgap: 12px;
+    -fx-vgap: 3px;
+}
+
+.about-detail-name {
+    -fx-font-weight: bold;
 }

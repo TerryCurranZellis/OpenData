@@ -5,6 +5,18 @@
  */
 package com.towermarsh.opendata.config;
 
+import com.towermarsh.opendata.config.model.AuthenticationType;
+import com.towermarsh.opendata.config.model.CredentialLocation;
+import com.towermarsh.opendata.config.model.CredentialReference;
+import com.towermarsh.opendata.config.model.DatasetFormat;
+import com.towermarsh.opendata.config.model.DownloadStrategyType;
+import com.towermarsh.opendata.config.model.EndpointType;
+import com.towermarsh.opendata.config.model.HttpMethod;
+import com.towermarsh.opendata.config.model.LinkDiscoveryDefinition;
+import com.towermarsh.opendata.config.model.PluginDefinition;
+import com.towermarsh.opendata.config.model.PluginEndpointDefinition;
+import com.towermarsh.opendata.config.model.PluginPropertyDefinition;
+import com.towermarsh.opendata.config.model.PluginPropertyType;
 import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.foundation.DataValues;
 import java.net.URI;
@@ -19,19 +31,6 @@ import java.util.Optional;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
-import com.towermarsh.opendata.config.model.AuthenticationType;
-import com.towermarsh.opendata.config.model.CredentialLocation;
-import com.towermarsh.opendata.config.model.CredentialReference;
-import com.towermarsh.opendata.config.model.DatasetFormat;
-import com.towermarsh.opendata.config.model.DownloadStrategyType;
-import com.towermarsh.opendata.config.model.EndpointType;
-import com.towermarsh.opendata.config.model.HttpMethod;
-import com.towermarsh.opendata.config.model.LinkDiscoveryDefinition;
-import com.towermarsh.opendata.config.model.PluginDefinition;
-import com.towermarsh.opendata.config.model.PluginEndpointDefinition;
-import com.towermarsh.opendata.config.model.PluginPropertyDefinition;
-import com.towermarsh.opendata.config.model.PluginPropertyType;
-
 /**
  * Parses Phase 1 plugin definitions from classpath properties files.
  *
@@ -42,11 +41,256 @@ import com.towermarsh.opendata.config.model.PluginPropertyType;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class PropertiesPluginDefinitionLoader
         implements PluginDefinitionLoader {
 
+    /**
+     * extract value for keys
+     *
+     * @param values map of keys and values
+     * @param rootPrefix start at this location
+     * @return the key map
+     */
+    private static TreeSet<String> extractNames(
+            Map<String, String> values,
+            String rootPrefix) {
+
+        var names = new TreeSet<String>();
+        for (var key : values.keySet()) {
+            if (!key.startsWith(rootPrefix)) {
+                continue;
+            }
+
+            var remainder = key.substring(rootPrefix.length());
+            var separator = remainder.indexOf('.');
+            if (separator > 0) {
+                names.add(remainder.substring(0, separator));
+            }
+        }
+        return names;
+    }
+
+    /**
+     * get the properties
+     *
+     * @param values map of key values
+     * @return the properties
+     */
+    private static TreeSet<String> extractPropertyNames(
+            Map<String, String> values) {
+
+        var rootPrefix = "property.";
+        var names = new TreeSet<String>();
+        for (var key : values.keySet()) {
+            if (!key.startsWith(rootPrefix)) {
+                continue;
+            }
+
+            var remainder = key.substring(rootPrefix.length());
+            var lastDot = remainder.lastIndexOf('.');
+            if (lastDot > 0) {
+                names.add(remainder.substring(0, lastDot));
+            }
+        }
+        return names;
+    }
+
+    /**
+     * build a smaller map from a larger map
+     *
+     * @param values original map
+     * @param prefix start at this location
+     * @return the new map
+     */
+    private static Map<String, String> subMap(
+            Map<String, String> values,
+            String prefix) {
+
+        return values.entrySet().stream()
+                .filter(entry -> entry.getKey().startsWith(prefix))
+                .collect(Collectors.toUnmodifiableMap(
+                        entry -> entry.getKey().substring(prefix.length()),
+                        Map.Entry::getValue));
+    }
+
+    /**
+     * Check if a plugin parameter is present, its required
+     *
+     * @param values map to search
+     * @param key key to find
+     * @return the key
+     */
+    private static String require(
+            Map<String, String> values,
+            String key) {
+
+        return optional(values, key)
+                .orElseThrow(() -> new ConfigurationException(
+                        "Required plugin property is missing: " + key));
+    }
+
+    /**
+     * look for optional values
+     *
+     * @param values map to check
+     * @param key key to find
+     * @return return the value if its there
+     */
+    private static Optional<String> optional(
+            Map<String, String> values,
+            String key) {
+
+        return DataValues.trimmedNonEmpty(values.get(normalise(key)));
+    }
+
+    /**
+     * check if a key is in the map, or if its a default value
+     *
+     * @param values map to check
+     * @param key key to find
+     * @param defaultValue default value to use
+     * @return true if the key or default is present
+     */
+    private static boolean getBoolean(
+            Map<String, String> values,
+            String key,
+            boolean defaultValue) {
+
+        var value = values.get(normalise(key));
+        if (value == null) {
+            return defaultValue;
+        }
+
+        return DataValues.booleanValue(value).orElseThrow(
+                () -> new ConfigurationException("Invalid boolean value for " + key + ": " + value));
+    }
+
+    /**
+     * get the integer value for a key
+     *
+     * @param values map to check
+     * @param key key to check
+     * @param defaultValue default value if key not founf
+     * @return the get int result
+     */
+    private static int getInt(
+            Map<String, String> values,
+            String key,
+            int defaultValue) {
+
+        var value = values.get(normalise(key));
+        if (value == null) {
+            return defaultValue;
+        }
+
+        return DataValues.parse(value.trim(), Integer::parseInt,
+                exception -> new ConfigurationException(
+                        "Invalid integer value for " + key + ": " + value,
+                        exception));
+    }
+
+    /**
+     * get the enum from the map
+     *
+     * @param <E> the enum value to find
+     * @param values map of values
+     * @param key key to find
+     * @param enumClass enum class
+     * @return the enum value result
+     */
+    private static <E extends Enum<E>> E enumValue(
+            Map<String, String> values,
+            String key,
+            Class<E> enumClass) {
+
+        return enumValue(values, key, enumClass, null);
+    }
+
+    /**
+     * Resolves a property to an enumeration constant, using the supplied
+     * default when absent.
+     *
+     * @param <E> enumeration type
+     * @param values configuration property map
+     * @param key property key
+     * @param enumClass enumeration class
+     * @param defaultValue fallback constant, or null if the property is
+     * required
+     * @return resolved enumeration constant
+     * @throws ConfigurationException if a required property is missing or its
+     * value is invalid
+     */
+    private static <E extends Enum<E>> E enumValue(
+            Map<String, String> values,
+            String key,
+            Class<E> enumClass,
+            E defaultValue) {
+
+        var value = values.get(normalise(key));
+        if (value == null) {
+            if (defaultValue != null) {
+                return defaultValue;
+            }
+            throw new ConfigurationException(
+                    "Required plugin property is missing: " + key);
+        }
+
+        try {
+            return Enum.valueOf(
+                    enumClass,
+                    value.trim()
+                            .replace('-', '_')
+                            .toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException exception) {
+            throw new ConfigurationException(
+                    "Invalid value for %s: %s".formatted(key, value),
+                    exception);
+        }
+    }
+
+    /**
+     * Validates one declared property value against its configured type.
+     *
+     * @param propertyName property name
+     * @param propertyType declared property type
+     * @param propertyValue raw property value
+     */
+    private static void validatePropertyValue(
+            String propertyName,
+            PluginPropertyType propertyType,
+            String propertyValue) {
+        if (propertyValue.isBlank()) {
+            return;
+        }
+        try {
+            propertyType.parse(propertyValue);
+        } catch (RuntimeException exception) {
+            throw new ConfigurationException(
+                    "Property '%s' does not match declared type %s."
+                            .formatted(propertyName, propertyType),
+                    propertyType == PluginPropertyType.BOOLEAN
+                            ? new ConfigurationException("Invalid boolean value for "
+                                    + propertyName + ": " + propertyValue)
+                            : exception);
+        }
+    }
+
+    /**
+     * normalize string
+     *
+     * @param value value
+     * @return the normalise result
+     */
+    private static String normalise(String value) {
+        return Objects.requireNonNull(value, "value")
+                .trim()
+                .toLowerCase(Locale.ROOT);
+    }
+    /**
+     * Configuration property source supplying plugin definition data.
+     */
     private final ConfigurationPropertiesSource source;
 
     /**
@@ -237,243 +481,5 @@ public final class PropertiesPluginDefinitionLoader
         });
 
         return result;
-    }
-
-    /**
-     * extract value for keys
-     *
-     * @param values map of keys and values
-     * @param rootPrefix start at this location
-     * @return the key map
-     */
-    private static TreeSet<String> extractNames(
-            Map<String, String> values,
-            String rootPrefix) {
-
-        var names = new TreeSet<String>();
-        for (var key : values.keySet()) {
-            if (!key.startsWith(rootPrefix)) {
-                continue;
-            }
-
-            var remainder = key.substring(rootPrefix.length());
-            var separator = remainder.indexOf('.');
-            if (separator > 0) {
-                names.add(remainder.substring(0, separator));
-            }
-        }
-        return names;
-    }
-
-    /**
-     * get the properties
-     *
-     * @param values map of key values
-     * @return the properties
-     */
-    private static TreeSet<String> extractPropertyNames(
-            Map<String, String> values) {
-
-        var rootPrefix = "property.";
-        var names = new TreeSet<String>();
-        for (var key : values.keySet()) {
-            if (!key.startsWith(rootPrefix)) {
-                continue;
-            }
-
-            var remainder = key.substring(rootPrefix.length());
-            var lastDot = remainder.lastIndexOf('.');
-            if (lastDot > 0) {
-                names.add(remainder.substring(0, lastDot));
-            }
-        }
-        return names;
-    }
-
-    /**
-     * build a smaller map from a larger map
-     *
-     * @param values original map
-     * @param prefix start at this location
-     * @return the new map
-     */
-    private static Map<String, String> subMap(
-            Map<String, String> values,
-            String prefix) {
-
-        return values.entrySet().stream()
-                .filter(entry -> entry.getKey().startsWith(prefix))
-                .collect(Collectors.toUnmodifiableMap(
-                        entry -> entry.getKey().substring(prefix.length()),
-                        Map.Entry::getValue));
-    }
-
-    /**
-     * Check if a plugin parameter is present, its required
-     *
-     * @param values map to search
-     * @param key key to find
-     * @return the key
-     */
-    private static String require(
-            Map<String, String> values,
-            String key) {
-
-        return optional(values, key)
-                .orElseThrow(() -> new ConfigurationException(
-                        "Required plugin property is missing: " + key));
-    }
-
-    /**
-     * look for optional values
-     *
-     * @param values map to check
-     * @param key key to find
-     * @return return the value if its there
-     */
-    private static Optional<String> optional(
-            Map<String, String> values,
-            String key) {
-
-        return DataValues.trimmedNonEmpty(values.get(normalise(key)));
-    }
-
-    /**
-     * check if a key is in the map, or if its a default value
-     *
-     * @param values map to check
-     * @param key key to find
-     * @param defaultValue default value to use
-     * @return true if the key or default is present
-     */
-    private static boolean getBoolean(
-            Map<String, String> values,
-            String key,
-            boolean defaultValue) {
-
-        var value = values.get(normalise(key));
-        if (value == null) {
-            return defaultValue;
-        }
-
-        return DataValues.booleanValue(value).orElseThrow(
-                () -> new ConfigurationException("Invalid boolean value for " + key + ": " + value));
-    }
-
-    /**
-     * get the integer value for a key
-     *
-     * @param values map to check
-     * @param key key to check
-     * @param defaultValue default value if key not founf
-     * @return the get int result
-     */
-    private static int getInt(
-            Map<String, String> values,
-            String key,
-            int defaultValue) {
-
-        var value = values.get(normalise(key));
-        if (value == null) {
-            return defaultValue;
-        }
-
-        return DataValues.parse(value.trim(), Integer::parseInt,
-                exception -> new ConfigurationException(
-                        "Invalid integer value for " + key + ": " + value,
-                        exception));
-    }
-
-    /**
-     * get the enum from the map
-     *
-     * @param <E> the enum value to find
-     * @param values map of values
-     * @param key key to find
-     * @param enumClass enum class
-     * @return the enum value result
-     */
-    private static <E extends Enum<E>> E enumValue(
-            Map<String, String> values,
-            String key,
-            Class<E> enumClass) {
-
-        return enumValue(values, key, enumClass, null);
-    }
-
-    /**
-     *
-     * @param <E>
-     * @param values values
-     * @param key key
-     * @param enumClass enumClass
-     * @param defaultValue defaultValue
-     * @return the enum value result
-     */
-    private static <E extends Enum<E>> E enumValue(
-            Map<String, String> values,
-            String key,
-            Class<E> enumClass,
-            E defaultValue) {
-
-        var value = values.get(normalise(key));
-        if (value == null) {
-            if (defaultValue != null) {
-                return defaultValue;
-            }
-            throw new ConfigurationException(
-                    "Required plugin property is missing: " + key);
-        }
-
-        try {
-            return Enum.valueOf(
-                    enumClass,
-                    value.trim()
-                            .replace('-', '_')
-                            .toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException exception) {
-            throw new ConfigurationException(
-                    "Invalid value for %s: %s".formatted(key, value),
-                    exception);
-        }
-    }
-
-    /**
-     * Validates one declared property value against its configured type.
-     *
-     * @param propertyName property name
-     * @param propertyType declared property type
-     * @param propertyValue raw property value
-     */
-    private static void validatePropertyValue(
-            String propertyName,
-            PluginPropertyType propertyType,
-            String propertyValue) {
-        if (propertyValue.isBlank()) {
-            return;
-        }
-        try {
-            propertyType.parse(propertyValue);
-        } catch (RuntimeException exception) {
-            throw new ConfigurationException(
-                    "Property '%s' does not match declared type %s."
-                            .formatted(propertyName, propertyType),
-                    propertyType == PluginPropertyType.BOOLEAN
-                            ? new ConfigurationException("Invalid boolean value for "
-                                    + propertyName + ": " + propertyValue)
-                            : exception);
-        }
-    }
-
-    /**
-     * normalize string
-     *
-     * @param value value
-     * @return the normalise result
-     */
-    private static String normalise(String value) {
-        return Objects.requireNonNull(value, "value")
-                .trim()
-                .toLowerCase(Locale.ROOT);
     }
 }

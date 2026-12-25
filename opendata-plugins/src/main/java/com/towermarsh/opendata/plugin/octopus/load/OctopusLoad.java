@@ -6,6 +6,7 @@
  */
 package com.towermarsh.opendata.plugin.octopus.load;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
 import com.towermarsh.opendata.plugin.octopus.OctopusConfiguration;
@@ -23,6 +24,11 @@ import java.util.logging.Logger;
  */
 public class OctopusLoad {
 
+    /** Creates the statement persistence stage. */
+    public OctopusLoad() {
+    }
+
+    /** Logger for statement load and dry-run metrics. */
     protected static final Logger LOGGER = Logger.getLogger(OctopusLoad.class.getName());
 
     /**
@@ -41,7 +47,11 @@ public class OctopusLoad {
         Objects.requireNonNull(configuration);
         Objects.requireNonNull(context);
         if (context.dryRun()) {
-            LOGGER.log(Level.INFO, () -> "Octopus load (dry run): files=%d, records=%d".formatted(result.statements().size(), result.totalRecords()));
+            LOGGER.log(Level.INFO, ()
+                    -> {
+                return "Octopus load (dry run): files=%s, records=%s"
+                        .formatted(formatInteger(result.statements().size()), formatInteger(result.totalRecords()));
+            });
             return new PluginMetrics(result.totalRecords(), 0, 0, result.totalRecords());
         }
         if (result.statements().isEmpty()) {

@@ -18,11 +18,6 @@ import java.util.Objects;
  */
 public final class ConfigurationValueProtection {
 
-    /**
-     * Prevents instantiation of the static protection utility.
-     */
-    private ConfigurationValueProtection() {
-    }
 
     /**
      * Identifies a value that must not be displayed in a CLI or GUI diagnostic.
@@ -75,5 +70,10 @@ public final class ConfigurationValueProtection {
                 || lower.contains("api-key=") || lower.contains("api_key=") || lower.contains("apikey=")
                 || lower.contains("authorization:") || lower.contains("bearer ")
                 || lower.contains("://") && (lower.contains("@") || lower.contains("?"));
+    }
+    /**
+     * Prevents instantiation of the static protection utility.
+     */
+    private ConfigurationValueProtection() {
     }
 }

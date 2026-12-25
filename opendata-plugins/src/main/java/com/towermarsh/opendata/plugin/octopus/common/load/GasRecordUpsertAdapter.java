@@ -17,11 +17,12 @@ import java.util.UUID;
  * SQL Server bindings for Octopus gas billing records.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  * @since 2.0.0
  */
 public final class GasRecordUpsertAdapter extends AbstractJdbcUpsertAdapter<GasRecord, UUID> {
 
+    /** Checks for an existing gas billing record by bill date, tariff period, tariff, MPRN, meter and reading dates. */
     private static final String EXISTS_SQL
             = """
             SELECT 1
@@ -36,6 +37,7 @@ public final class GasRecordUpsertAdapter extends AbstractJdbcUpsertAdapter<GasR
                AND end_reading_date = ?
             """;
 
+    /** Inserts a new gas billing record with its source run identifier. */
     private static final String INSERT_SQL = """
             INSERT INTO ${table}
                 (bill_date, bill_period_start, bill_period_end, tariff_name,
@@ -48,6 +50,7 @@ public final class GasRecordUpsertAdapter extends AbstractJdbcUpsertAdapter<GasR
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
 
+    /** Updates the measures and audit metadata of a matching gas billing record. */
     private static final String UPDATE_SQL
             = """
             UPDATE ${table}
@@ -98,7 +101,7 @@ public final class GasRecordUpsertAdapter extends AbstractJdbcUpsertAdapter<GasR
         statement.setDate(parameter++, Date.valueOf(record.billDate()));
         statement.setDate(parameter++, Date.valueOf(record.tariffPeriodStart()));
         statement.setDate(parameter++, Date.valueOf(record.tariffPeriodEnd()));
-        statement.setString(parameter++, record.tariffName());
+        statement.setNString(parameter++, record.tariffName());
         statement.setString(parameter++, record.mprn());
         statement.setString(parameter++, record.meterId());
         statement.setDate(parameter++, Date.valueOf(record.startReadingDate()));
@@ -118,17 +121,17 @@ public final class GasRecordUpsertAdapter extends AbstractJdbcUpsertAdapter<GasR
         statement.setDate(parameter++, Date.valueOf(record.billDate()));
         statement.setDate(parameter++, Date.valueOf(record.billPeriodStart()));
         statement.setDate(parameter++, Date.valueOf(record.billPeriodEnd()));
-        statement.setString(parameter++, record.tariffName());
+        statement.setNString(parameter++, record.tariffName());
         statement.setDate(parameter++, Date.valueOf(record.tariffPeriodStart()));
         statement.setDate(parameter++, Date.valueOf(record.tariffPeriodEnd()));
         statement.setString(parameter++, record.mprn());
         statement.setString(parameter++, record.meterId());
         statement.setDate(parameter++, Date.valueOf(record.startReadingDate()));
         statement.setBigDecimal(parameter++, record.startReadingValue());
-        statement.setString(parameter++, record.startReadingType());
+        statement.setNString(parameter++, record.startReadingType());
         statement.setDate(parameter++, Date.valueOf(record.endReadingDate()));
         statement.setBigDecimal(parameter++, record.endReadingValue());
-        statement.setString(parameter++, record.endReadingType());
+        statement.setNString(parameter++, record.endReadingType());
         statement.setBigDecimal(parameter++, record.consumptionM3());
         statement.setBigDecimal(parameter++, record.energyUsedKwh());
         statement.setBigDecimal(parameter++, record.unitRatePKwh());
@@ -150,9 +153,9 @@ public final class GasRecordUpsertAdapter extends AbstractJdbcUpsertAdapter<GasR
         statement.setDate(parameter++, Date.valueOf(record.billPeriodStart()));
         statement.setDate(parameter++, Date.valueOf(record.billPeriodEnd()));
         statement.setBigDecimal(parameter++, record.startReadingValue());
-        statement.setString(parameter++, record.startReadingType());
+        statement.setNString(parameter++, record.startReadingType());
         statement.setBigDecimal(parameter++, record.endReadingValue());
-        statement.setString(parameter++, record.endReadingType());
+        statement.setNString(parameter++, record.endReadingType());
         statement.setBigDecimal(parameter++, record.consumptionM3());
         statement.setBigDecimal(parameter++, record.energyUsedKwh());
         statement.setBigDecimal(parameter++, record.unitRatePKwh());

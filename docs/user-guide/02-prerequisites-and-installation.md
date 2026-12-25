@@ -1,7 +1,7 @@
 # 2. Prerequisites and Installation
 
 **Document ID:** USER-002  
-**Documentation version:** 4.5.1  
+**Documentation version:** 4.6.0  
 **First-run GUI feature baseline:** OpenData 4.0.0
 
 ## Required software
@@ -17,20 +17,20 @@
 From the repository root:
 
 ```powershell
-mvn -Dquality.failOnViolation=true clean verify
-mvn clean install
+mvn -Dquality.failOnViolation=true clean install
 mvn -pl opendata-launcher exec:java
 ```
 
 `opendata-launcher` is the runnable composition module. The four modules are API, Core, Plugins and Launcher. Core and Plugins depend
-on API, not one another. Common is retired; the launcher resolves its current
+on API, not one another in production; Plugins uses Core only for tests. Common is retired; the launcher resolves its current
 runtime dependencies. In NetBeans, run the launcher with the repository root as its working directory and the launcher runtime dependencies on its classpath.
 
 ## Initial installation
 
 Copy the example file to writable `config/application.properties` (or use the packaged first-run defaults), leaving `init=true`. OpenData then starts the [three-step SQL Server first-run wizard](../guides/first-run-initialisation.md), followed by its progress/completion screen.
 
-The wizard configures the database, application SQL login, AES password encryption and packaged providers. It registers discovered providers disabled and writes `init=false` on success. Do **not** use the old `.pfx`/`{enc}` bootstrap from 3.x guides for a new installation.
+The wizard configures the database, application SQL login, AES password encryption and packaged providers. It registers newly discovered providers disabled, preserves existing settings,
+verifies an encrypted initial backup and writes `init=false` only on success. Do **not** use the old `.pfx`/`{enc}` bootstrap from 3.x guides for a new installation.
 
 Existing installations should preserve their data, copy/migrate the current `config/application.properties` and external AES key, and start with `init=false` only after verifying the database.
 

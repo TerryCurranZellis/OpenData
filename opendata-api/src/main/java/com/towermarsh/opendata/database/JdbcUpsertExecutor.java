@@ -5,11 +5,15 @@
  */
 package com.towermarsh.opendata.database;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
+import com.towermarsh.opendata.foundation.DataValues;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.Types;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -98,7 +102,7 @@ public final class JdbcUpsertExecutor {
         Objects.requireNonNull(records, "records");
         Objects.requireNonNull(context, "context");
         if (context.dryRun()) {
-            logger.log(Level.INFO, () -> pluginId + " load (dry run): records=" + records.size());
+            logger.log(Level.INFO, () -> pluginId + " load (dry run): records=" + formatInteger(records.size()));
             return new PluginMetrics(records.size(), 0, 0, records.size());
         }
         JdbcUpsertResult result;
@@ -115,8 +119,8 @@ public final class JdbcUpsertExecutor {
             throw new SQLException("Unable to execute prepared upsert", exception);
         }
         logger.log(Level.INFO, "{0} load: read={1}, inserted={2}, updated={3}",
-                new Object[]{pluginId, Integer.toString(records.size()), Long.toString(result.inserted()),
-                    Long.toString(result.updated())});
+                new Object[]{pluginId, formatInteger(records.size()), formatInteger(result.inserted()),
+                    formatInteger(result.updated())});
         return new PluginMetrics(records.size(), result.inserted(), result.updated(), 0);
     }
 
@@ -156,25 +160,55 @@ public final class JdbcUpsertExecutor {
     }
 
     /**
-     * Binds nullable decimal measures at consecutive JDBC parameter positions.
+     * Binds nullable exact decimals at consecutive one-based JDBC positions.
+     * Every non-null value must fit the common destination precision and
+     * scale without rounding. All values are validated before binding starts;
+     * null measures are bound as SQL DECIMAL NULL rather than zero.
+     * The caller owns the statement, its execution and transaction.
      *
      * @param statement destination prepared statement
      * @param first one-based position of the first parameter
-     * @param values nullable numeric measures
-     * @throws SQLException when binding fails
-     * @since 4.4.0
+     * @param values decimal measures, which may contain null entries
+     * @param precision destination decimal precision
+     * @param scale destination decimal scale
+     * @throws IllegalArgumentException for invalid positions, definition or values
+     * @throws NullPointerException if the statement or list is null
+     * @throws SQLException when JDBC binding fails
+     * @since 4.6.0
      */
-    public static void bindNullableDecimals(
-            PreparedStatement statement,
-            int first,
-            List<? extends Number> values) throws SQLException {
-        for (var i = 0; i < values.size(); i++) {
-            var value = values.get(i);
-            if (value == null) {
-                statement.setNull(first + i, Types.DECIMAL);
-            } else {
-                statement.setDouble(first + i, value.doubleValue());
-            }
+    public static void bindNullableExactDecimals(PreparedStatement statement, int first,
+            List<? extends BigDecimal> values, int precision, int scale) throws SQLException {
+        Objects.requireNonNull(statement, "statement");
+        Objects.requireNonNull(values, "values");
+        DataValues.requireDecimalDefinition(precision, scale);
+        DataValues.requireRange(first, 1, Integer.MAX_VALUE, "first parameter");
+        if ((long) first + values.size() - 1 > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("JDBC parameter positions exceed the integer range");
+        }
+        var checked = new ArrayList<BigDecimal>(values.size());
+        for (var value : values) {
+            checked.add(value == null ? null : DataValues.requirePrecisionAndScale(value, precision, scale,
+                    "JDBC parameter " + (first + checked.size())));
+        }
+        for (var i = 0; i < checked.size(); i++) {
+            bindExactDecimal(statement, first + i, checked.get(i));
+        }
+    }
+
+    /**
+     * Binds one already validated nullable decimal value.
+     *
+     * @param statement destination statement
+     * @param index one-based parameter position
+     * @param value exact decimal or null
+     * @throws SQLException when binding fails
+     */
+    private static void bindExactDecimal(PreparedStatement statement, int index, BigDecimal value) throws SQLException {
+        if (value == null) {
+            statement.setNull(index, Types.DECIMAL);
+        }
+        else {
+            statement.setBigDecimal(index, value);
         }
     }
 }

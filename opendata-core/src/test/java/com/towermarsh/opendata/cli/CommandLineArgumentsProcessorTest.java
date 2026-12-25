@@ -18,10 +18,11 @@ import org.junit.jupiter.api.Test;
  * Tests OpenData command-line parsing and validation.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 class CommandLineArgumentsProcessorTest {
 
+    /** Command-line parser exercised by the argument validation tests. */
     private final CommandLineArgumentsProcessor processor = new CommandLineArgumentsProcessor();
 
     /**

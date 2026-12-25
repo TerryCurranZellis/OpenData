@@ -29,20 +29,25 @@ import org.mockito.quality.Strictness;
 
 /**
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class SqlServerIngestionAuditRepositoryTest {
 
+    /** Mock connection manager supplying the audit connection. */
     @Mock
     DatabaseConnectionManager manager;
+    /** Mock JDBC connection used by repository operations. */
     @Mock(strictness = Mock.Strictness.LENIENT)
     Connection connection;
+    /** Mock prepared statement for audit persistence. */
     @Mock
     PreparedStatement statement;
+    /** Mock result set supplying generated audit identifiers. */
     @Mock
     ResultSet keys;
+    /** Ingestion audit repository under test. */
     SqlServerIngestionAuditRepository repo;
 
     /**
@@ -71,6 +76,7 @@ class SqlServerIngestionAuditRepositoryTest {
         when(keys.getLong(1)).thenReturn(41L);
         assertEquals(41L, repo.startRun("ofgem", URI.create("https://ofgem.gov.uk"), "1.0"));
         verify(statement).setString(4, "ofgem");
+        verify(statement).setNString(1, "https://ofgem.gov.uk");
     }
 
     /**
@@ -106,9 +112,10 @@ class SqlServerIngestionAuditRepositoryTest {
     @Test
     void completesRun() throws Exception {
         when(statement.executeUpdate()).thenReturn(1);
-        var c = new IngestionRunCompletion(IngestionStatus.SUCCEEDED, 10, 9, 1, Instant.parse("2026-07-25T12:00:00Z"), "done");
+        var c = new IngestionRunCompletion(IngestionStatus.SUCCEEDED, 10, 9, 1, Instant.parse("2026-07-25T12:00:00Z"), "Café 中文");
         repo.completeRun(7, c);
         verify(statement).setLong(7, 7);
+        verify(statement).setNString(6, "Café 中文");
     }
 
     /**
@@ -134,5 +141,7 @@ class SqlServerIngestionAuditRepositoryTest {
         repo.recordError(1, null, null, "LOAD", "SQL", "bad", null);
         verify(statement).setNull(2, Types.BIGINT);
         verify(statement).setNull(3, Types.BIGINT);
+        verify(statement).setNString(6, "bad");
+        verify(statement).setNString(7, null);
     }
 }

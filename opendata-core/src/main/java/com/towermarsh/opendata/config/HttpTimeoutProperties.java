@@ -17,12 +17,9 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 final class HttpTimeoutProperties {
-
-    private HttpTimeoutProperties() {
-    }
 
     /**
      * Overlays caller values on stored values, treating equivalent timeout keys
@@ -100,5 +97,11 @@ final class HttpTimeoutProperties {
      */
     private static String prefix(String key) {
         return "property." + key + ".";
+    }
+
+    /**
+     * Prevents instantiation of this utility class.
+     */
+    private HttpTimeoutProperties() {
     }
 }

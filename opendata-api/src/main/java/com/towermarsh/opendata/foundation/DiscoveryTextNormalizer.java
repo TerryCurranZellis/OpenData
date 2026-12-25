@@ -15,7 +15,7 @@ import java.util.Set;
  * Normalises discovery text for case-insensitive matching and filtering.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  * @since 4.1.0
  */
 public final class DiscoveryTextNormalizer {
@@ -28,7 +28,8 @@ public final class DiscoveryTextNormalizer {
     }
 
     /**
-     * Normalises free text for token-based matching.
+     * Normalises a derived comparison view with NFC and Unicode letter/mark/number tokens.
+     * Original source text is not altered. This is not SQL collation equivalence.
      *
      * @param value text to normalise
      * @return normalised text, or an empty string when the value is null or
@@ -38,8 +39,8 @@ public final class DiscoveryTextNormalizer {
         if (value == null || value.isBlank()) {
             return "";
         }
-        return value.toLowerCase(Locale.ROOT)
-                .replaceAll("[^a-z0-9]+", " ")
+        return UnicodeText.nfcForComparison(UnicodeText.nfcForComparison(value).toLowerCase(Locale.ROOT))
+                .replaceAll("[^\\p{L}\\p{M}\\p{N}]+", " ")
                 .trim();
     }
 

@@ -20,10 +20,11 @@ import org.junit.jupiter.api.io.TempDir;
  * Tests compiled Windows Help resolution without starting a JavaFX toolkit.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 class OpenDataHelpLauncherTest {
 
+    /** Temporary directory for isolated help-launcher filesystem fixtures. */
     @TempDir
     Path temporaryDirectory;
 

@@ -1,7 +1,7 @@
 # Build, CI and Release Guide
 
 **Document ID:** DEV-CI-001  
-**Version:** 4.0.0  
+**Version:** 4.6.0  
 **Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
 **Compiler target:** Java 24  
@@ -32,6 +32,16 @@ plugins. The POM defaults to strict Checkstyle, SpotBugs and dependency analysis
 verification; any new finding fails the build.
 
 ## Documentation checks
+
+```powershell
+java .\scripts\JavaDocumentationAudit.java
+mvn -DskipTests "-Dopendata.javadoc.doclint=all" "-Dopendata.javadoc.failOnWarnings=true" javadoc:aggregate
+```
+
+Both checks must pass with zero findings and warnings. Generate a single root
+aggregate rather than individual module Javadocs. Compile both maintained
+Java examples separately using the [local build guide](local-build-test-run.md)
+against API only. Then build the manuals:
 
 ```powershell
 . .\scripts\Invoke-Documentation.ps1
@@ -92,5 +102,5 @@ secrets and customer source data.
 ## Historic electricity plugins (NESO)
 
 Electric Demand and Electric Supply remain independent runtime plugins inside
-`opendata-plugins`; shared NESO code is in `plugin.neso`. Run
+`opendata-plugins`; shared NESO code is in `plugin.electric`. Run
 `mvn -pl opendata-plugins -am verify` to verify the consolidated provider module.

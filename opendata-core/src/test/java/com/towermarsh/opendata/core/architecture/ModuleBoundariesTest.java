@@ -23,13 +23,15 @@ import org.junit.jupiter.api.Test;
  *
  * @author Terry Curran
  * @since 4.1.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 class ModuleBoundariesTest {
 
+    /** Pattern locating declared dependencies on OpenData reactor modules. */
     private static final Pattern DEPENDENCY = Pattern.compile(
             "(?s)<dependency>\\s*<groupId>\\s*(?:com\\.towermarsh|\\$\\{project\\.groupId\\})"
             + "\\s*</groupId>\\s*<artifactId>\\s*(opendata-[^<]+)\\s*</artifactId>(.*?)</dependency>");
+    /** Pattern identifying explicitly test-scoped Maven dependencies. */
     private static final Pattern TEST_SCOPE = Pattern.compile("<scope>\\s*test\\s*</scope>");
 
     /**
@@ -281,8 +283,12 @@ class ModuleBoundariesTest {
     void foundationalUtilitiesBelongToApi() throws IOException {
         var root = repositoryRoot();
         var api = root.resolve("opendata-api/src/main/java/com/towermarsh/opendata/foundation");
-        for (var name : List.of("DateTimeParsers", "FileOperations")) {
+        for (var name : List.of("DateTimeParsers", "FileOperations", "DurationConstants",
+                "DurationFormat", "DurationFormatter", "NumberFormatter", "CurrencyConstants",
+                "CurrencyFormatter", "CurrencyResolution", "MonetaryPrecision", "ByteOrderMark",
+                "TextEncoding", "UnicodeText", "DiscoveryTextNormalizer")) {
             assertTrue(Files.isRegularFile(api.resolve(name + ".java")));
+            assertUniqueSourceOwner(root, name, "opendata-api");
         }
         for (var module : List.of("opendata-api", "opendata-core", "opendata-plugins")) {
             checkImports(root.resolve(module + "/src/main/java"),
@@ -369,6 +375,110 @@ class ModuleBoundariesTest {
                 }
             }
         }
+    }
+
+    /**
+     * Ensures API has only test dependencies and JDK module requirements.
+     *
+     * @throws IOException if project sources cannot be read
+     */
+    @Test
+    void apiProductionDependenciesAreJdkOnly() throws IOException {
+        var api = repositoryRoot().resolve("opendata-api");
+        var dependencies = Pattern.compile("(?s)<dependency>(.*?)</dependency>")
+                .matcher(Files.readString(api.resolve("pom.xml")));
+        while (dependencies.find()) {
+            assertTrue(TEST_SCOPE.matcher(dependencies.group(1)).find(),
+                    "API dependency must be test-scoped: " + dependencies.group(1));
+        }
+        var descriptor = Files.readString(api.resolve("src/main/java/module-info.java"));
+        var requirements = Pattern.compile("requires\\s+(?:(?:transitive|static)\\s+)*([\\w.]+)\\s*;")
+                .matcher(descriptor);
+        var jdkModules = java.lang.module.ModuleFinder.ofSystem();
+        while (requirements.find()) {
+            assertTrue(jdkModules.find(requirements.group(1)).isPresent(),
+                    "Non-JDK API module: " + requirements.group(1));
+        }
+    }
+
+    /**
+     * Guards production package and compilation-unit ownership across modules.
+     * Test packages may intentionally overlap for classpath integration tests.
+     *
+     * @throws IOException if source directories cannot be read
+     */
+    @Test
+    void productionPackagesAndTypesHaveUniqueOwners() throws IOException {
+        var root = repositoryRoot();
+        var packages = new java.util.HashMap<String, String>();
+        var types = new java.util.HashMap<String, Path>();
+        var declaration = Pattern.compile("(?m)^\\s*package\\s+([\\w.]+)\\s*;");
+        for (var module : productionModules()) {
+            var sourceRoot = root.resolve(module + "/src/main/java");
+            try (var files = Files.walk(sourceRoot)) {
+                for (var file : files.filter(path -> path.toString().endsWith(".java")).toList()) {
+                    var name = file.getFileName().toString();
+                    if ("module-info.java".equals(name)) {
+                        continue;
+                    }
+                    var matcher = declaration.matcher(Files.readString(file));
+                    assertTrue(matcher.find(), "Missing package declaration: " + file);
+                    var pkg = matcher.group(1);
+                    var previousModule = packages.putIfAbsent(pkg, module);
+                    assertTrue(previousModule == null || previousModule.equals(module),
+                            "Split production package: " + pkg + " in " + previousModule + " and " + module);
+                    if (!"package-info.java".equals(name)) {
+                        var previousFile = types.putIfAbsent(pkg + "." + name, file);
+                        assertTrue(previousFile == null,
+                                "Duplicate compilation unit: " + previousFile + " and " + file);
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Protects the JSON validation adapter and selected provider-specific policies.
+     *
+     * @throws IOException if source directories cannot be read
+     */
+    @Test
+    void unicodeParserAndProviderPoliciesHaveCorrectOwners() throws IOException {
+        var root = repositoryRoot();
+        assertUniqueSourceOwner(root, "DataParser", "opendata-core");
+        assertUniqueSourceOwner(root, "DataParserFactory", "opendata-core");
+        assertUniqueSourceOwner(root, "UnicodeJsonParser", "opendata-core");
+        assertUniqueSourceOwner(root, "OpenMeteoNumbers", "opendata-plugins");
+        assertUniqueSourceOwner(root, "OfgemDisplayDifference", "opendata-plugins");
+        assertUniqueSourceOwner(root, "NesoCsv", "opendata-plugins");
+    }
+
+    /**
+     * Returns the four production source owners.
+     *
+     * @return supported Maven module names
+     */
+    private static List<String> productionModules() {
+        return List.of("opendata-api", "opendata-core", "opendata-plugins", "opendata-launcher");
+    }
+
+    /**
+     * Checks that a named shared or provider-specific source has exactly one owner.
+     *
+     * @param root repository root
+     * @param name Java compilation-unit name without extension
+     * @param owner expected module
+     * @throws IOException if source directories cannot be read
+     */
+    private static void assertUniqueSourceOwner(Path root, String name, String owner) throws IOException {
+        var owners = new java.util.ArrayList<String>();
+        for (var module : productionModules()) {
+            try (var files = Files.walk(root.resolve(module + "/src/main/java"))) {
+                files.filter(path -> path.getFileName().toString().equals(name + ".java"))
+                        .forEach(path -> owners.add(module));
+            }
+        }
+        assertEquals(List.of(owner), owners, "Unexpected source ownership: " + name);
     }
 
     /**

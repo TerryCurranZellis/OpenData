@@ -2,7 +2,7 @@ name: Build and quality
 
 on:
   push:
-    branches: [ main, 'refactor/v4.1.0-review', 'refactor/plugin-package-structure' ]
+    branches: [ main, 'feature/4.6.0-adr-0075-foundation' ]
   pull_request:
   workflow_dispatch:
 
@@ -22,10 +22,23 @@ jobs:
           cache: maven
       - name: Maven verification
         run: mvn --batch-mode --no-transfer-progress -Dquality.failOnViolation=true clean verify
-      - name: Generate module Javadocs
-        run: mvn --batch-mode --no-transfer-progress -DskipTests -Dquality.failOnViolation=true install javadoc:javadoc
-      - name: Generate unified reactor Javadocs
-        run: mvn --batch-mode --no-transfer-progress -DskipTests javadoc:aggregate
+      - name: Install verified reactor artifacts
+        run: mvn --batch-mode --no-transfer-progress -DskipTests -Dquality.failOnViolation=true install
+      - name: Audit Java source documentation
+        run: java scripts/JavaDocumentationAudit.java
+      - name: Compile documentation examples against API only
+        shell: bash
+        run: |
+          for project in examples/example-plugin templates/plugin-java; do
+            output="target/documentation-examples/$project"
+            mkdir -p "$output"
+            mapfile -d '' -t sources < <(find "docs/$project/src/main/java" -name '*.java' -print0)
+            test "${#sources[@]}" -gt 0
+            javac --release 24 -encoding UTF-8 -Xlint:all -Xdoclint:all/private -Werror \
+              -classpath opendata-api/target/classes -d "$output" "${sources[@]}"
+          done
+      - name: Generate strict unified reactor Javadocs
+        run: mvn --batch-mode --no-transfer-progress -DskipTests -Dopendata.javadoc.doclint=all -Dopendata.javadoc.failOnWarnings=true javadoc:aggregate
       - name: Verify unified Javadoc coverage
         shell: bash
         run: |
@@ -35,10 +48,16 @@ jobs:
             com/towermarsh/opendata/config/model/AuthenticationType.html
             com/towermarsh/opendata/foundation/DateTimeParsers.html
             com/towermarsh/opendata/foundation/FileOperations.html
+            com/towermarsh/opendata/foundation/DurationConstants.html
+            com/towermarsh/opendata/foundation/NumberFormatter.html
+            com/towermarsh/opendata/foundation/CurrencyFormatter.html
+            com/towermarsh/opendata/foundation/UnicodeText.html
+            com/towermarsh/opendata/foundation/TextEncoding.html
             com/towermarsh/opendata/database/JdbcTransactions.html
             com/towermarsh/opendata/database/SqlScriptExecutor.html
             com/towermarsh/opendata/database/SqlResourcePluginRegistrar.html
             com/towermarsh/opendata/OpenData.html
+            com/towermarsh/opendata/launcher/OpenDataLauncher.html
             com/towermarsh/opendata/config/ConfigurationRegistrationService.html
             com/towermarsh/opendata/config/ConfigurationRecoveryService.html
             com/towermarsh/opendata/plugin/electric/NesoCkanClient.html

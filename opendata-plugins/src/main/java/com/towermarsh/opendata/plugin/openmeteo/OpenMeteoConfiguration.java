@@ -5,12 +5,14 @@
  */
 package com.towermarsh.opendata.plugin.openmeteo;
 
+import static com.towermarsh.opendata.foundation.DurationConstants.ONE_MINUTE;
 import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.validation.PluginPropertyValues;
 import com.towermarsh.opendata.foundation.SqlNames;
 import com.towermarsh.opendata.foundation.DataValues;
 import com.towermarsh.opendata.foundation.HttpRetryPolicy;
+import java.math.BigDecimal;
 import java.net.URI;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -25,8 +27,8 @@ import java.util.Optional;
  * @param endpoint Open-Meteo archive endpoint
  * @param locationKey stable location key
  * @param locationName location display name
- * @param latitude location latitude
- * @param longitude location longitude
+ * @param latitude exact configured latitude in decimal degrees
+ * @param longitude exact configured longitude in decimal degrees
  * @param timezone location timezone, for example {@code Europe/London}
  * @param connectTimeout HTTP connection timeout
  * @param requestTimeout HTTP request timeout
@@ -42,15 +44,15 @@ import java.util.Optional;
  * @param retryPolicy HTTP retry settings
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  * @since 2.0.0
  */
 public record OpenMeteoConfiguration(
         URI endpoint,
         String locationKey,
         String locationName,
-        double latitude,
-        double longitude,
+        BigDecimal latitude,
+        BigDecimal longitude,
         ZoneId timezone,
         Duration connectTimeout,
         Duration requestTimeout,
@@ -82,8 +84,8 @@ public record OpenMeteoConfiguration(
         Objects.requireNonNull(endpoint, "endpoint");
         locationKey = DataValues.requireText(locationKey, "location-key", 100);
         locationName = DataValues.requireText(locationName, "location-name", 200);
-        latitude = DataValues.requireRange(latitude, -90.0, 90.0, "latitude");
-        longitude = DataValues.requireRange(longitude, -180.0, 180.0, "longitude");
+        latitude = OpenMeteoNumbers.latitude(latitude);
+        longitude = OpenMeteoNumbers.longitude(longitude);
 
         timezone = Objects.requireNonNull(timezone, "timezone");
         DataValues.requireText(timezone.getId(), "timezone", 100);
@@ -153,7 +155,7 @@ public record OpenMeteoConfiguration(
      * @param databaseLockTimeout database lock timeout
      */
     public OpenMeteoConfiguration(URI endpoint, String locationKey, String locationName,
-            double latitude, double longitude, ZoneId timezone, Duration connectTimeout,
+            BigDecimal latitude, BigDecimal longitude, ZoneId timezone, Duration connectTimeout,
             Duration requestTimeout, Optional<LocalDate> startDate, Optional<LocalDate> endDate,
             int defaultStartDaysAgo, boolean includeCurrentDate, String targetSchema,
             String locationTable, String dailyTable, int databaseBatchSize, Duration databaseLockTimeout) {
@@ -185,14 +187,14 @@ public record OpenMeteoConfiguration(
                 definition.requireEndpoint(ENDPOINT_NAME).uri(),
                 properties.text("location-key", slug(locationName)),
                 locationName,
-                properties.requiredDouble("latitude"),
-                properties.requiredDouble("longitude"),
+                properties.parseRequired("latitude", BigDecimal::new, "a decimal number"),
+                properties.parseRequired("longitude", BigDecimal::new, "a decimal number"),
                 properties.parseRequired(
                         "timezone",
                         ZoneId::of,
                         "an IANA timezone id"),
                 properties.httpTimeout(HttpTimeoutProperty.CONNECT_TIMEOUT),
-                properties.httpTimeout(HttpTimeoutProperty.REQUEST_TIMEOUT, Duration.ofMinutes(1)),
+                properties.httpTimeout(HttpTimeoutProperty.REQUEST_TIMEOUT, ONE_MINUTE),
                 properties.optionalDate("start-date"),
                 properties.optionalDate("end-date"),
                 properties.integer("default-start-days-ago", 365),

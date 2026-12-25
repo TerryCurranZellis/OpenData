@@ -1,8 +1,8 @@
 # Testing and Quality
 
 **Document ID:** ARCH-018  
-**Version:** 4.0.0  
-**Status:** Strict Java 24 quality verification, 4.1.0 review branch  
+**Version:** 4.6.0  
+**Status:** Current 4.6.0 quality gates  
 **Baseline date:** 10 November 2026  
 **Compiler target:** Java 24  
 **Build JDK:** 27+  
@@ -34,14 +34,19 @@ across compiled, test and example source).
 | Dependency convergence and upper bounds | Maven Enforcer | Fail on conflicting or too-low versions |
 | Version ownership | Core MavenVersionManagementTest | Fail on unmanaged versions or child overrides |
 | JaCoCo | Coverage reports | Report only |
-| Javadoc | Maven Javadoc Plugin | Generate per-module API docs as a separate CI step |
+| Source documentation | `scripts/JavaDocumentationAudit.java` | Zero missing declaration comments |
+| Aggregated Javadoc | Root Maven Javadoc Plugin, private visibility, DocLint all | Zero warnings and errors |
 
 The branch sets `quality.failOnViolation=true` by default. GitHub Actions
-also explicitly requires it, installs reactor artifacts and generates per-module Javadocs after Maven
-verification, and uploads module reports.
+also explicitly requires it, installs reactor artifacts and checks the source
+inventory and strict root aggregate Javadoc after Maven verification. Tests
+remain covered by the source audit; aggregate production Javadoc is generated
+once rather than separately per module.
 
 ```powershell
-mvn -Dquality.failOnViolation=true clean verify
+mvn -Dquality.failOnViolation=true clean install
+java .\scripts\JavaDocumentationAudit.java
+mvn -DskipTests "-Dopendata.javadoc.doclint=all" "-Dopendata.javadoc.failOnWarnings=true" javadoc:aggregate
 ```
 
 GitHub Actions uses JDK 27 and the parent-managed JavaFX 27.0.1.1. Desktop UI, live SQL

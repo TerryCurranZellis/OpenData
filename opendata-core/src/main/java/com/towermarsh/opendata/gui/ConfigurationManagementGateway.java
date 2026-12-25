@@ -5,31 +5,31 @@
  */
 package com.towermarsh.opendata.gui;
 
+import com.towermarsh.opendata.app.ApplicationInfo;
+import com.towermarsh.opendata.config.AesConfigurationPasswordCipher;
 import com.towermarsh.opendata.config.ApplicationBootstrapPropertiesLoader;
-import com.towermarsh.opendata.config.ConfigurationCatalogue;
-import com.towermarsh.opendata.config.ConfigurationRecoveryPlan;
-import com.towermarsh.opendata.config.ConfigurationRecoveryService;
-import com.towermarsh.opendata.config.ConfigurationEditService;
-import com.towermarsh.opendata.config.ConfigurationEditSession;
-import com.towermarsh.opendata.config.ConfigurationSynchronisationService;
-import com.towermarsh.opendata.config.ConfigurationSynchronisationPlan;
-import java.util.Optional;
-import com.towermarsh.opendata.config.ConfigurationBackupService;
-import com.towermarsh.opendata.config.ConfigurationDefaultsExporter;
-import java.io.IOException;
-import java.nio.file.Path;
-import com.towermarsh.opendata.core.plugin.JdbcPluginRegistry;
-import java.util.stream.Collectors;
 import com.towermarsh.opendata.config.ApplicationRuntimeConfiguration;
 import com.towermarsh.opendata.config.ClasspathConfigurationPropertiesSource;
+import com.towermarsh.opendata.config.ConfigurationBackupService;
+import com.towermarsh.opendata.config.ConfigurationCatalogue;
+import com.towermarsh.opendata.config.ConfigurationDefaultsExporter;
+import com.towermarsh.opendata.config.ConfigurationEditService;
+import com.towermarsh.opendata.config.ConfigurationEditSession;
+import com.towermarsh.opendata.config.ConfigurationRecoveryPlan;
+import com.towermarsh.opendata.config.ConfigurationRecoveryService;
+import com.towermarsh.opendata.config.ConfigurationSynchronisationPlan;
+import com.towermarsh.opendata.config.ConfigurationSynchronisationService;
 import com.towermarsh.opendata.config.JdbcConfigurationPropertiesSource;
-import com.towermarsh.opendata.config.AesConfigurationPasswordCipher;
 import com.towermarsh.opendata.core.database.SQLServerResource;
 import com.towermarsh.opendata.core.logging.LoggingManager;
-import com.towermarsh.opendata.app.ApplicationInfo;
+import com.towermarsh.opendata.core.plugin.JdbcPluginRegistry;
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * Loads safe installed and release configuration views and exports protected
@@ -38,9 +38,75 @@ import java.util.Map;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class ConfigurationManagementGateway {
+
+    /**
+     * Builds the effective runtime display without exposing database
+     * credentials.
+     *
+     * @param databaseBacked whether settings are SQL-backed
+     * @param runtime resolved runtime configuration
+     * @return safe display entries
+     */
+    private static List<ConfigurationDisplayEntry> entries(
+            boolean databaseBacked,
+            ApplicationRuntimeConfiguration runtime) {
+        var result = new ArrayList<ConfigurationDisplayEntry>();
+        result.add(new ConfigurationDisplayEntry(
+                "Application version", ApplicationInfo.current().version()));
+        result.add(new ConfigurationDisplayEntry(
+                "Runtime configuration source",
+                databaseBacked ? "SQL Server application properties" : "Classpath properties"));
+        result.add(new ConfigurationDisplayEntry(
+                "Database driver", runtime.database().driverClass()));
+        result.add(new ConfigurationDisplayEntry(
+                "Database URL", ConfigurationDisplayMasker.MASKED_VALUE));
+        result.add(new ConfigurationDisplayEntry(
+                "Database user", runtime.database().user()));
+        result.add(new ConfigurationDisplayEntry("Database password", ConfigurationDisplayMasker.MASKED_VALUE));
+        result.add(new ConfigurationDisplayEntry(
+                "Database pool name", runtime.database().poolName()));
+        result.add(new ConfigurationDisplayEntry(
+                "Database pool max total", Integer.toString(runtime.database().maxTotal())));
+        result.add(new ConfigurationDisplayEntry(
+                "Database pool max idle", Integer.toString(runtime.database().maxIdle())));
+        result.add(new ConfigurationDisplayEntry(
+                "Database pool min idle", Integer.toString(runtime.database().minIdle())));
+        result.add(new ConfigurationDisplayEntry(
+                "Database pool max wait",
+                runtime.database().maxWait().toSeconds() + " seconds"));
+        result.add(new ConfigurationDisplayEntry(
+                "Database validation query", runtime.database().validationQuery()));
+        result.add(new ConfigurationDisplayEntry(
+                "Maximum parallel plugins",
+                Integer.toString(runtime.execution().maxParallelPlugins())));
+        result.add(new ConfigurationDisplayEntry(
+                "Execution shutdown timeout",
+                runtime.execution().shutdownTimeout().toSeconds() + " seconds"));
+        result.add(new ConfigurationDisplayEntry(
+                "Configured log directory", runtime.logging().directory().toString()));
+        result.add(new ConfigurationDisplayEntry(
+                "Active GUI log directory",
+                LoggingManager.activeLogDirectory()
+                        .map(path -> path.toString())
+                        .orElse("Not initialised")));
+        result.add(new ConfigurationDisplayEntry(
+                "Log file size limit",
+                Integer.toString(runtime.logging().fileLimitBytes()) + " bytes"));
+        result.add(new ConfigurationDisplayEntry(
+                "Rotating log file count", Integer.toString(runtime.logging().fileCount())));
+        result.add(new ConfigurationDisplayEntry(
+                "Append to existing log", runtime.logging().append() ? "Yes" : "No"));
+        return List.copyOf(result);
+    }
+
+    /**
+     * Creates the gateway delegating configuration operations to Core services.
+     */
+    public ConfigurationManagementGateway() {
+    }
 
     /**
      * Loads application configuration and all registered plugins off the FX
@@ -192,63 +258,4 @@ public final class ConfigurationManagementGateway {
         return new ConfigurationRecoveryService().apply(plan);
     }
 
-    /**
-     * Builds the effective runtime display without exposing database
-     * credentials.
-     *
-     * @param databaseBacked whether settings are SQL-backed
-     * @param runtime resolved runtime configuration
-     * @return safe display entries
-     */
-    private static List<ConfigurationDisplayEntry> entries(
-            boolean databaseBacked,
-            ApplicationRuntimeConfiguration runtime) {
-        var result = new ArrayList<ConfigurationDisplayEntry>();
-        result.add(new ConfigurationDisplayEntry(
-                "Application version", ApplicationInfo.current().version()));
-        result.add(new ConfigurationDisplayEntry(
-                "Runtime configuration source",
-                databaseBacked ? "SQL Server application properties" : "Classpath properties"));
-        result.add(new ConfigurationDisplayEntry(
-                "Database driver", runtime.database().driverClass()));
-        result.add(new ConfigurationDisplayEntry(
-                "Database URL", ConfigurationDisplayMasker.MASKED_VALUE));
-        result.add(new ConfigurationDisplayEntry(
-                "Database user", runtime.database().user()));
-        result.add(new ConfigurationDisplayEntry("Database password", ConfigurationDisplayMasker.MASKED_VALUE));
-        result.add(new ConfigurationDisplayEntry(
-                "Database pool name", runtime.database().poolName()));
-        result.add(new ConfigurationDisplayEntry(
-                "Database pool max total", Integer.toString(runtime.database().maxTotal())));
-        result.add(new ConfigurationDisplayEntry(
-                "Database pool max idle", Integer.toString(runtime.database().maxIdle())));
-        result.add(new ConfigurationDisplayEntry(
-                "Database pool min idle", Integer.toString(runtime.database().minIdle())));
-        result.add(new ConfigurationDisplayEntry(
-                "Database pool max wait",
-                runtime.database().maxWait().toSeconds() + " seconds"));
-        result.add(new ConfigurationDisplayEntry(
-                "Database validation query", runtime.database().validationQuery()));
-        result.add(new ConfigurationDisplayEntry(
-                "Maximum parallel plugins",
-                Integer.toString(runtime.execution().maxParallelPlugins())));
-        result.add(new ConfigurationDisplayEntry(
-                "Execution shutdown timeout",
-                runtime.execution().shutdownTimeout().toSeconds() + " seconds"));
-        result.add(new ConfigurationDisplayEntry(
-                "Configured log directory", runtime.logging().directory().toString()));
-        result.add(new ConfigurationDisplayEntry(
-                "Active GUI log directory",
-                LoggingManager.activeLogDirectory()
-                        .map(path -> path.toString())
-                        .orElse("Not initialised")));
-        result.add(new ConfigurationDisplayEntry(
-                "Log file size limit",
-                Integer.toString(runtime.logging().fileLimitBytes()) + " bytes"));
-        result.add(new ConfigurationDisplayEntry(
-                "Rotating log file count", Integer.toString(runtime.logging().fileCount())));
-        result.add(new ConfigurationDisplayEntry(
-                "Append to existing log", runtime.logging().append() ? "Yes" : "No"));
-        return List.copyOf(result);
-    }
 }

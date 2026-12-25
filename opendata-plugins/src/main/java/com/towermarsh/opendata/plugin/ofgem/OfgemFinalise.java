@@ -1,6 +1,7 @@
 /* Copyright © 2026 Terry Curran; SPDX-License-Identifier: Apache-2.0 */
 package com.towermarsh.opendata.plugin.ofgem;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.transport.ResolvedDownload;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
@@ -14,10 +15,12 @@ import java.util.logging.Logger;
 /**
  * Performs Ofgem post-step cleanup and successful-download archiving.
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class OfgemFinalise {
+    /** Logger for Ofgem finalisation metrics. */
     private static final Logger LOGGER = Logger.getLogger(OfgemFinalise.class.getName());
+    /** Component responsible for archiving successfully processed workbooks. */
     private final OfgemWorkbookDownloader downloader;
 
     /**
@@ -43,6 +46,7 @@ public final class OfgemFinalise {
         if (context.dryRun() || download == null || data == null) return;
         downloader.archive(download.localFile(), data.period().effectiveFrom());
         LOGGER.log(Level.INFO, "Ofgem finalise complete; read={0}, inserted={1}, updated={2}, skipped={3}",
-                new Object[]{metrics.read(), metrics.inserted(), metrics.updated(), metrics.skipped()});
+                new Object[]{formatInteger(metrics.read()), formatInteger(metrics.inserted()),
+                    formatInteger(metrics.updated()), formatInteger(metrics.skipped())});
     }
 }

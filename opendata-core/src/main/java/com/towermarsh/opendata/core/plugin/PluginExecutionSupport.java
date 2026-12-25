@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.core.plugin;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.foundation.DurationFormatter;
 import com.towermarsh.opendata.foundation.ExceptionMessages;
@@ -16,7 +17,7 @@ import java.util.logging.Logger;
  * points.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  * @since 3.3.0
  */
 public final class PluginExecutionSupport {
@@ -45,15 +46,16 @@ public final class PluginExecutionSupport {
                     result.pluginId(),
                     result.status().name(),
                     DurationFormatter.formatElapsed(result.duration()),
-                    result.metrics().read(),
-                    result.metrics().inserted(),
-                    result.metrics().updated(),
-                    result.metrics().skipped(),
+                    formatInteger(result.metrics().read()),
+                    formatInteger(result.metrics().inserted()),
+                    formatInteger(result.metrics().updated()),
+                    formatInteger(result.metrics().skipped()),
                     result.errorMessage().orElse("")
                 }));
         logger.log(Level.INFO,
                 "Plugin execution complete; selected={0}, succeeded={1}, failed={2}",
-                new Object[]{summary.results().size(), summary.succeeded(), summary.failed()});
+                new Object[]{formatInteger(summary.results().size()), formatInteger(summary.succeeded()),
+                    formatInteger(summary.failed())});
     }
 
     /**

@@ -2,13 +2,13 @@
 
 ## Overview
 
-Two independent OpenData plugins, `electric-demand` and `electric-supply`, load historical Great Britain datasets supplied by the National Energy System Operator (NESO). Both live in `opendata-plugins` and neither depends on the other; shared NESO helpers live in `plugin.neso`. Each follows the standard initialise, extract, transform, load, finalise steps. Northern Ireland is not covered.
+Two independent OpenData plugins, `electric-demand` and `electric-supply`, load historical Great Britain datasets supplied by the National Energy System Operator (NESO). Both live in `opendata-plugins` and neither depends on the other; shared NESO helpers live in `plugin.electric`. Each follows the standard initialise, extract, transform, load, finalise steps. Northern Ireland is not covered.
 
 ## Installation
 
 1. Build with Maven using the standard root reactor, which includes the consolidated Plugins project.
 2. Register `electric-demand` and `electric-supply` with the GUI **Register** or **Register from File** actions, or the CLI `--register`. Registration runs each plugin's `RegisterPlugin`, which creates the `electricdemand` and `electricsupply` schemas and tables from `sql/plugins/electric-demand.sql` and `sql/plugins/electric-supply.sql`. The SQL login therefore needs permission to create schemas and tables. Do not duplicate plugin ids when registering.
-3. Run `opendata --plugin electric-demand --execute --dry-run` then `opendata --plugin electric-supply --execute --dry-run`. Finally run without `--dry-run`.
+3. Enable the intended registered plugins before execution. Run `opendata --plugin electric-demand --dry-run` then `opendata --plugin electric-supply --dry-run`. After confirming the results, authorise write-mode execution with `--execute`.
 
 ## Configuration
 
@@ -32,11 +32,14 @@ Each plugin runs the standard steps:
 |---|---|
 | Initialise | reads `start-date`, `end-date`, API and timeout properties and orchestrates the other steps |
 | Extract | queries CKAN `datapackage_show`, selects the matching CSV resources and downloads them to a temporary working directory |
-| Transform | parses the CSV files with Apache Commons CSV, validates and maps dates and numbers, and keeps rows inside the date range |
+| Transform | uses the injected API CSV service backed by Core Commons CSV, validates dates and exact decimal values, and keeps rows inside the date range |
 | Load | inserts or updates SQL Server rows by business key in one transaction; a failure rolls the whole load back. Dry runs report records as skipped and write nothing |
 | Finalise | always runs: deletes the working directory and logs the statistics |
 
-Reruns are idempotent. Empty numeric cells map to SQL NULL.
+Reruns use business-key upserts. Empty numeric cells map to SQL NULL.
+Shared HTTP retries are bounded; CKAN JSON and CSV text decoding is strict.
+Exact numeric measures are validated against SQL DECIMAL(18,3) and bound
+without display rounding. Human-facing row counts use the shared formatter.
 
 **Important operational notes:** Full-history generation mix CSVs can be large and may require several minutes and substantial bandwidth; initial import into SQL Server can be slow due to row-by-row upserts. Set the request timeout according to network behaviour. The supplied code assumes source CSV headers/CKAN metadata fields remain consistent; test against a recent file before scheduling production collection. If NESO changes resource layouts or canonical dataset identifiers, update the parser and property definition. The supplied package was not integration-tested against live NESO or a SQL Server instance in this environment.
 

@@ -1,7 +1,7 @@
 # Monitoring and Diagnostics
 
 **Document ID:** OPS-MONITOR-001  
-**Version:** 4.0.0  
+**Version:** 4.6.0  
 **Status:** Current six-provider monitoring guidance  
 **Baseline date:** 15 August 2026  
 
@@ -23,6 +23,10 @@ registry/configuration reads and are useful only for failures before persistence
 The current provider catalogue includes Ofgem, OpenMeteo, Octopus, Octopus
 Adjustment, Electric Demand and Electric Supply. Verify each enabled provider's
 dry-run behaviour before relying on it for acceptance.
+
+For text or numeric failures, retain the original source and verify its declared
+encoding, BOM, Unicode well-formedness and SQL destination capacity/precision.
+Do not change database collation or silently round/replace values to pass a load.
 
 Diagnostic sequence: locate first warning/error, identify pre/post-persistence
 boundary, inspect status/metrics, check SQL/grants/locks/pool, verify source

@@ -25,13 +25,15 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 class HttpDataDownloaderTest {
 
+    /** Temporary directory for test download destinations. */
     @TempDir
     Path tempDirectory;
 
+    /** Local HTTP server supplying controlled download responses. */
     private HttpServer server;
 
     /**

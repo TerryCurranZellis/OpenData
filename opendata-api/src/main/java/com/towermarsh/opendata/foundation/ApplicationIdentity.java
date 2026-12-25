@@ -18,27 +18,15 @@ import java.util.Properties;
  * @param projectUrl project URL, or empty when metadata is unavailable
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public record ApplicationIdentity(
         String productName,
         String version,
         String projectUrl) {
 
+    /** Immutable application identity resolved once from runtime metadata. */
     private static final ApplicationIdentity CURRENT = load();
-
-    /**
-     * Validates application identity components.
-     *
-     * @param productName application product name
-     * @param version running application version
-     * @param projectUrl project URL
-     */
-    public ApplicationIdentity {
-        Objects.requireNonNull(productName, "productName");
-        Objects.requireNonNull(version, "version");
-        Objects.requireNonNull(projectUrl, "projectUrl");
-    }
 
     /**
      * Returns the identity of the running application.
@@ -47,16 +35,6 @@ public record ApplicationIdentity(
      */
     public static ApplicationIdentity current() {
         return CURRENT;
-    }
-
-    /**
-     * Returns the standard outbound HTTP User-Agent.
-     *
-     * @return product, running version and optional project URL
-     */
-    public String userAgent() {
-        var product = productName + "/" + version;
-        return projectUrl.isBlank() ? product : product + " (+" + projectUrl + ")";
     }
 
     /**
@@ -96,5 +74,28 @@ public record ApplicationIdentity(
         var value = metadata.getProperty(key, "").trim();
         return value.isEmpty() || value.startsWith("@") || value.startsWith("${")
                 ? fallback : value;
+    }
+
+    /**
+     * Validates application identity components.
+     *
+     * @param productName application product name
+     * @param version running application version
+     * @param projectUrl project URL
+     */
+    public ApplicationIdentity {
+        Objects.requireNonNull(productName, "productName");
+        Objects.requireNonNull(version, "version");
+        Objects.requireNonNull(projectUrl, "projectUrl");
+    }
+
+    /**
+     * Returns the standard outbound HTTP User-Agent.
+     *
+     * @return product, running version and optional project URL
+     */
+    public String userAgent() {
+        var product = productName + "/" + version;
+        return projectUrl.isBlank() ? product : product + " (+" + projectUrl + ")";
     }
 }

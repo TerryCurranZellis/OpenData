@@ -8,14 +8,16 @@ package com.towermarsh.opendata.plugin.openmeteo.transform;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.math.BigDecimal;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 class OpenMeteoResponseValidatorTest {
+    /** Weather API response validator exercised by the tests. */
     private final OpenMeteoResponseValidator validator = new OpenMeteoResponseValidator();
 
     /**
@@ -23,7 +25,7 @@ class OpenMeteoResponseValidatorTest {
      */
     @Test
     void returnsResponseWhenDailyArraysHaveMatchingLengths()  {
-        var response = response(List.of(1));
+        var response = response(List.of(BigDecimal.ONE));
         assertSame(response, validator.validate(response));
     }
 
@@ -42,19 +44,19 @@ class OpenMeteoResponseValidatorTest {
      * @param weatherCodes weather codes
      * @return result of response
      */
-    private static OpenMeteoResponse response( List<Integer> weatherCodes) {
+    private static OpenMeteoResponse response( List<BigDecimal> weatherCodes) {
         return new OpenMeteoResponse(
-                51.5,
-                -0.1,
+                new BigDecimal("51.5"),
+                new BigDecimal("-0.1"),
                 "Europe/London",
                 new OpenMeteoResponse.Daily(
                         List.of("2026-01-01"),
-                        List.of(5.0),
-                        List.of(1.0),
-                        List.of(3.0),
+                        List.of(new BigDecimal("5.0")),
+                        List.of(new BigDecimal("1.0")),
+                        List.of(new BigDecimal("3.0")),
                         List.of("2026-01-01T08:00"),
                         List.of("2026-01-01T16:00"),
-                        List.of(28_800.0),
+                        List.of(new BigDecimal("28800.0")),
                         weatherCodes));
     }
 }

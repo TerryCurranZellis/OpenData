@@ -29,6 +29,7 @@ public record NesoExtraction(
         Path workingDirectory,
         List<NesoResource> resources) {
 
+    /** Logger reporting unsuccessful working-directory cleanup. */
     private static final Logger LOGGER = Logger.getLogger(NesoExtraction.class.getName());
 
     /**
@@ -41,6 +42,8 @@ public record NesoExtraction(
 
     /**
      * Empty extraction used before the extract step has run.
+     *
+     * @return empty extraction without owned working files
      */
     public static NesoExtraction empty() {
         return new NesoExtraction(Path.of("."), List.of());

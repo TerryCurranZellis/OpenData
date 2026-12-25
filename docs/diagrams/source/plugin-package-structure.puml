@@ -4,7 +4,5 @@ title Provider plugin package structure
 * plugin.<provider>\n(entry point, registration, configuration,\ninitialisation and finalisation)
 ** extract
 ** transform
-*** model
-*** validate
 ** load
 @endwbs

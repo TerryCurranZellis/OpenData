@@ -25,12 +25,18 @@ import java.util.logging.Logger;
  */
 public final class ElectricSupplyInitialise {
 
+    /** Logger for electricity generation mix initialise diagnostics. */
     private static final Logger LOGGER = Logger.getLogger(ElectricSupplyInitialise.class.getName());
 
+    /** Validated NESO configuration for the pipeline. */
     private final NesoSettings settings;
+    /** Stage downloading source resources. */
     private final ElectricSupplyExtract extractor;
+    /** Stage converting source rows to validated observations. */
     private final ElectricSupplyTransform transformer;
+    /** Stage persisting validated observations. */
     private final ElectricSupplyLoad loader;
+    /** Stage cleaning up working files and reporting completion. */
     private final ElectricSupplyFinalise finaliser;
 
     /**

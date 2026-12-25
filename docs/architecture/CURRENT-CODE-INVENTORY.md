@@ -1,9 +1,9 @@
 # Current Code Inventory
 
 **Document ID:** ARCH-INVENTORY-001  
-**Documentation version:** 4.5.1  
-**Architecture history:** 4.1.0 module-boundary review  
-**Updated:** 20 December 2026  
+**Documentation version:** 4.6.0  
+**Architecture baseline:** ADR-0071 and ADR-0075  
+**Updated:** 23 December 2026  
 **Build JDK:** 27+ (Maven Enforcer); **bytecode target:** Java 24; **provisional runtime minimum:** Java 25
 
 This inventory reflects the current version 4 reactor, including the six
@@ -34,7 +34,8 @@ Octopus support code remains in shared Java packages within Plugins.
 | Execution | `PluginExecutionCoordinator`, `ReflectionPluginFactory`, run audit | Bounded concurrency, dry-run and live logging |
 | Data access | `SQLServerResource`, `DatabaseResourceManager`, JDBC transaction/batch/upsert helpers | SQL Server and Apache Commons DBCP |
 | Download/parsing | JDK HTTP, Jsoup and format-specific parsers | Provider-specific extraction remains within providers |
-| Shared API | `CollectionCopies`, `ValidationRules`, `SqlBatchParser`, shared exceptions | No sibling OpenData dependency from API |
+| Shared API | `CollectionCopies`, `DataValues`, `SqlNames`, `SqlBatchParser`, shared exceptions, duration/number/currency formatting, exact monetary precision and Unicode/charset helpers | JDK-only production dependencies |
+| Typed acquisition | API parsing and transport contracts; Core engines including `UnicodeJsonParser` | Provider-specific mappings stay in Plugins |
 | Quality | JUnit, Maven Enforcer, Checkstyle, SpotBugs, JaCoCo, dependency analysis | Checkstyle/SpotBugs fail the Maven build |
 
 ## Architecture and validation

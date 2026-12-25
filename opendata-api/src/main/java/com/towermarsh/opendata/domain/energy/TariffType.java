@@ -10,12 +10,16 @@ package com.towermarsh.opendata.domain.energy;
  *
  * @author Terry Curran
  * @since 4.2.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public enum TariffType {
+    /** Electricity tariff with a single rate. */
     ELECTRICITY_SINGLE_RATE,
+    /** Electricity tariff with multiple registers. */
     ELECTRICITY_MULTI_REGISTER,
+    /** Gas-only tariff. */
     GAS,
+    /** Combined electricity and gas tariff. */
     DUAL_FUEL;
 
     /**

@@ -45,7 +45,7 @@
  * <li>{@link OpenDataInformationDialogs} &mdash; Custom JavaFX information
  * dialogs used by the OpenData desktop interface.</li>
  * <li>{@link OpenDataMainController} &mdash; Controller for
- * {@code OpenDataMainView.fxml}.</li>
+ * {@code OpenDataMainView.fxml}, including the session logging toggle and status indicator.</li>
  * <li>{@link OpenDataSplashScreen} &mdash; JavaFX startup splash used by the
  * OpenData desktop interface.</li>
  * <li>{@link PluginAdministrationGateway} &mdash; Resource-owning adapter for
@@ -79,6 +79,6 @@
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 package com.towermarsh.opendata.gui;

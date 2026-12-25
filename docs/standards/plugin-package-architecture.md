@@ -1,7 +1,7 @@
 # Plugin Package Architecture
 
 **Document ID:** STD-PLUGIN-PACKAGE-001
-**Version:** 4.0.0  
+**Version:** 4.6.0  
 **Status:** Current version 4 documentation
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24
@@ -36,10 +36,10 @@ Provider packages use, rather than duplicate, framework mechanics:
 
 | Shared package | Permitted responsibility |
 |---|---|
-| `validation` | typed property conversion, reusable value rules and safe SQL identifiers |
-| `database.jdbc` | transaction, cleanup, batching and typed upsert execution |
-| `download` and parser packages | provider-neutral source acquisition and format decoding |
-| `plugin` | registry, execution context, audit, metrics and lifecycle coordination |
+| API `validation`, `foundation` | Typed property conversion, reusable value rules, SQL identifiers, formatting and Unicode handling |
+| API `database` | Transaction, cleanup, batching and typed upsert execution |
+| API `parsing`, `transport` | Service contracts; Core supplies library-backed implementations |
+| API `plugin` | Execution contracts, context, audit contract and metrics; Core owns registry and orchestration |
 
 A provider must not create local general-purpose string, number, boolean, date,
 duration or path parsers when the shared validation package already provides the
@@ -61,8 +61,8 @@ patterns match the data. Set-based and replacement repositories remain explicit.
 - Finalisation must not conceal the primary failure. If archive movement follows a
   committed database transaction, the operational consequence must be
   documented.
-- dry run returns accurate read/skipped metrics without invoking load or any
-  other persistent side effect.
+- dry run returns accurate read/skipped metrics; a load stage may count rows
+  but must not perform provider persistence or archive movement.
 
 ## Dependencies
 
@@ -76,8 +76,9 @@ mappings from reflection. Configured SQL identifiers must pass
 
 ## Public API lifecycle
 
-Public types and methods introduced or materially adjusted for Version 3.0.0
-include Javadoc `@since 2.0.0`.
+Preserve the introduction release in `@since`. New 4.6.0 APIs use
+`@since 4.6.0` and changed types use `@version 4.6.0`. Follow the
+[documentation standard](documentation-standard.md) for all declarations.
 
 A retained obsolete public procedure uses both Java `@Deprecated` and Javadoc
 `@deprecated`, with a named replacement. Private helpers with no external

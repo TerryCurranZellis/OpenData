@@ -12,6 +12,7 @@ import com.towermarsh.opendata.download.JdkHttpTransport;
 import com.towermarsh.opendata.foundation.ApplicationIdentity;
 import com.towermarsh.opendata.foundation.HttpRetryPolicy;
 import com.towermarsh.opendata.plugin.openmeteo.OpenMeteoConfiguration;
+import java.math.BigDecimal;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URI;
@@ -30,10 +31,11 @@ import org.junit.jupiter.api.Test;
  * Exercises Open-Meteo downloads with the actual Core HTTP engine.
  * @author Terry Curran
  * @since 4.5.1
- * @version 4.5.1
+ * @version 4.6.0
  */
 class OpenMeteoHttpIntegrationTest {
 
+    /** Loopback HTTP server supplying controlled weather API responses. */
     private HttpServer server;
 
     /** Starts a loopback HTTP server for an isolated integration test.
@@ -70,7 +72,7 @@ class OpenMeteoHttpIntegrationTest {
             }
         });
         var retry = new HttpRetryPolicy(2, Duration.ZERO);
-        var config = new OpenMeteoConfiguration(uri("/archive"), "home", "Home", 51.5, -0.1,
+        var config = new OpenMeteoConfiguration(uri("/archive"), "home", "Home", new BigDecimal("51.5"), new BigDecimal("-0.1"),
                 ZoneId.of("Europe/London"), Duration.ofSeconds(5), Duration.ofSeconds(5),
                 Optional.empty(), Optional.empty(), 365, false, "openmeteo", "Location", "DailyWeather",
                 500, Duration.ofSeconds(30), retry);

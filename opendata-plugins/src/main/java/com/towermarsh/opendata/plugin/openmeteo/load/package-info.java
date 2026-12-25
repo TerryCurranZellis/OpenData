@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 /**
- * SQL Server persistence for Open-Meteo data.
+ * SQL Server persistence for Open-Meteo data using exact decimal and bounded integer bindings.
  *
  * <h2>Classes</h2>
  * <ul>
@@ -18,6 +18,6 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 package com.towermarsh.opendata.plugin.openmeteo.load;

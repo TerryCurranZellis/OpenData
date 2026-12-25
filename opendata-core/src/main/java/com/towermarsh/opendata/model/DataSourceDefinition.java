@@ -14,7 +14,7 @@ import java.util.Objects;
  * @param description human-readable source description
  * @param url source URL
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 public record DataSourceDefinition(
         String name,
@@ -31,6 +31,8 @@ public record DataSourceDefinition(
     }
 
     /**
+     * Returns the name of the data source.
+     *
      * @return source name; legacy JavaBeans accessor
      */
     public String getName() {
@@ -38,6 +40,8 @@ public record DataSourceDefinition(
     }
 
     /**
+     * Returns the descriptive source metadata.
+     *
      * @return source description; legacy JavaBeans accessor
      */
     public String getDescription() {
@@ -45,6 +49,8 @@ public record DataSourceDefinition(
     }
 
     /**
+     * Returns the configured source URL.
+     *
      * @return source URL; legacy JavaBeans accessor
      */
     public String getUrl() {

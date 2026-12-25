@@ -26,10 +26,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 class ConfigurationMaintenanceTest {
 
+    /** Isolated temporary directory for configuration maintenance and backup paths. */
     @TempDir
     Path directory;
 

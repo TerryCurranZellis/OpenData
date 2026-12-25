@@ -14,7 +14,7 @@ import java.util.Objects;
  * Tabular and structured file formats understood by the parser factory.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public enum DataFormat {
 
@@ -32,6 +32,9 @@ public enum DataFormat {
     JSON,
     /*
     .pdf
+     */
+    /**
+     * Portable Document Format source file.
      */
     PDF;
 

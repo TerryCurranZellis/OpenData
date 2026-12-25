@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.octopusadjustment.extract;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.database.JdbcCompletedFileKeys;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.octopusadjustment.OctopusAdjustmentConfiguration;
@@ -34,6 +35,11 @@ import java.util.regex.Pattern;
  */
 public class OctopusAdjustmentExtract {
 
+    /** Creates the adjustment source discovery stage. */
+    public OctopusAdjustmentExtract() {
+    }
+
+    /** Logger for adjustment source discovery diagnostics. */
     protected static final Logger LOGGER = Logger.getLogger(OctopusAdjustmentExtract.class.getName());
 
     /**
@@ -89,11 +95,12 @@ public class OctopusAdjustmentExtract {
         LOGGER.log(Level.INFO,
                 "Octopus adjustment extract: discovered {0} matching PDF(s), selected {1} "
                 + "new/changed file(s), skipped {2} completed file(s)",
-                new Object[]{candidates.size(), extracted.size(), skippedCount});
+                new Object[]{formatInteger(candidates.size()), formatInteger(extracted.size()), formatInteger(skippedCount)});
         if (candidates.isEmpty()) {
             LOGGER.log(Level.WARNING,
                     "Octopus adjustment extract: no PDF in {0} matches {1}-*.pdf; {2} other file(s) were ignored",
-                    new Object[]{inputDirectory, configuration.accountNumber(), FileOperations.countFiles(inputDirectory)});
+                    new Object[]{inputDirectory, configuration.accountNumber(),
+                        formatInteger(FileOperations.countFiles(inputDirectory))});
         }
         return List.copyOf(extracted);
     }

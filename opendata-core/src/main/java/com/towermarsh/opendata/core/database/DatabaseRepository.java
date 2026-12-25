@@ -6,7 +6,6 @@
 package com.towermarsh.opendata.core.database;
 
 import com.towermarsh.opendata.exception.ImportException;
-
 import java.util.List;
 
 /**

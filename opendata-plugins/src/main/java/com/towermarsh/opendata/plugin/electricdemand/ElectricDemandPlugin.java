@@ -23,7 +23,7 @@ import java.util.Objects;
  * report). Database objects are created by {@link RegisterPlugin}.</p>
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class ElectricDemandPlugin implements OpenDataPlugin {
 
@@ -32,6 +32,7 @@ public final class ElectricDemandPlugin implements OpenDataPlugin {
      */
     public static final String PLUGIN_ID = "electric-demand";
 
+    /** Configured pipeline entry point used to execute the plugin. */
     private final ElectricDemandInitialise initialise;
 
     /**

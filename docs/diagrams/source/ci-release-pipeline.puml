@@ -10,8 +10,10 @@ start
 fork
   :Build and quality workflow;
   :Set up CI JDK and Maven cache;
-  :Run clean verify;
-  :Publish test and quality reports;
+  :Run clean verify and install reactor artifacts;
+  :Audit Java source declarations;
+  :Generate strict aggregate Javadoc (zero warnings);
+  :Verify unified coverage and publish quality reports;
 fork again
   :Documentation validation workflow;
   :Render and validate PlantUML diagrams;

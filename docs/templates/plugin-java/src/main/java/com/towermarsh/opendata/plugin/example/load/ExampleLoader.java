@@ -6,9 +6,10 @@
 package com.towermarsh.opendata.plugin.example.load;
 
 import com.towermarsh.opendata.database.DatabaseResourceManager;
-import com.towermarsh.opendata.common.database.jdbc.JdbcBatchExecutor;
-import com.towermarsh.opendata.common.database.jdbc.JdbcTransactionTemplate;
-import com.towermarsh.opendata.plugin.example.transform.model.ExampleRecord;
+import com.towermarsh.opendata.database.JdbcBatchExecutor;
+import com.towermarsh.opendata.database.JdbcTransactionTemplate;
+import com.towermarsh.opendata.plugin.example.transform.ExampleRecord;
+import com.towermarsh.opendata.foundation.UnicodeText;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -19,18 +20,21 @@ import java.util.UUID;
  * @since 2.0.0
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 public final class ExampleLoader {
 
+    /** Maximum records per batch. */
     private static final int BATCH_SIZE = 500;
 
+    /** Illustrative provider insert SQL. */
     private static final String INSERT_SQL = """
             INSERT INTO example.ExampleData
                 (SourceRow, Value, LastRunId)
             VALUES (?, ?, ?)
             """;
 
+    /** Shared JDBC transaction lifecycle. */
     private final JdbcTransactionTemplate transactions;
 
     /**
@@ -39,7 +43,7 @@ public final class ExampleLoader {
      * @param database database resource manager
      * @since 2.0.0
      */
-    public ExampleLoader( DatabaseResourceManager database) {
+    public ExampleLoader(DatabaseResourceManager database) {
         transactions = new JdbcTransactionTemplate(
                 Objects.requireNonNull(database, "database"));
     }
@@ -56,11 +60,13 @@ public final class ExampleLoader {
      * @since 2.0.0
      */
     public ExampleLoadResult load(
-            final List<ExampleRecord> records,
-            final UUID runId) {
+            List<ExampleRecord> records,
+            UUID runId) {
         Objects.requireNonNull(records, "records");
         Objects.requireNonNull(runId, "runId");
 
+        // Illustrative schema: Value is NVARCHAR(200). Match this to the actual DDL.
+        records.forEach(record -> UnicodeText.requireUtf16Capacity(record.value(), 200, "Value"));
         return transactions.execute(
                 "Unable to persist example records",
                 connection -> {
@@ -71,7 +77,7 @@ public final class ExampleLoader {
                             BATCH_SIZE,
                             (statement, record) -> {
                                 statement.setLong(1, record.sourceRow());
-                                statement.setString(2, record.value());
+                                statement.setNString(2, record.value());
                                 statement.setObject(3, runId);
                             });
                     return new ExampleLoadResult(inserted, 0, 0);

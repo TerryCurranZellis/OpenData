@@ -8,6 +8,7 @@ import com.sun.source.tree.CompilationUnitTree;
 import com.sun.source.tree.MethodTree;
 import com.sun.source.tree.ModuleTree;
 import com.sun.source.tree.Tree;
+import com.sun.source.tree.VariableTree;
 import com.sun.source.util.DocTrees;
 import com.sun.source.util.JavacTask;
 import com.sun.source.util.TreePath;
@@ -32,10 +33,11 @@ import javax.tools.ToolProvider;
  *
  * @author Terry Curran
  * @since 4.5.1
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class JavaDocumentationAudit {
 
+    /** Maven modules included in the source audit. */
     private static final List<String> MODULES = List.of(
             "opendata-api", "opendata-core", "opendata-plugins", "opendata-launcher");
 
@@ -59,7 +61,9 @@ public final class JavaDocumentationAudit {
             for (var sourceSet : List.of("main", "test")) {
                 var sourceRoot = root.resolve(module).resolve("src").resolve(sourceSet).resolve("java");
                 if (!Files.isDirectory(sourceRoot)) {
-                    findings.add(root.relativize(sourceRoot) + ": missing source directory");
+                    if (!(module.equals("opendata-launcher") && sourceSet.equals("test"))) {
+                        findings.add(root.relativize(sourceRoot) + ": missing source directory");
+                    }
                     continue;
                 }
                 collect(root, sourceRoot, sourceSet.equals("main"), sources, findings);
@@ -125,12 +129,17 @@ public final class JavaDocumentationAudit {
         }
     }
 
-    /** Visits named types and explicit methods, constructors, packages and modules. */
+    /** Visits named types, explicit members, packages and modules. */
     private static final class Scanner extends TreePathScanner<Void, Void> {
+        /** Source path relative to the repository root. */
         private final Path file;
+        /** Parsed compilation unit. */
         private final CompilationUnitTree unit;
+        /** Compiler documentation service. */
         private final DocTrees docs;
+        /** Shared collection of audit findings. */
         private final List<String> findings;
+        /** Number of explicit declarations checked in this unit. */
         private int declarations;
 
         /**
@@ -182,6 +191,25 @@ public final class JavaDocumentationAudit {
             }
             check(getCurrentPath(), "method/constructor " + name + "(" + node.getParameters().size() + " parameters)");
             return super.visitMethod(node, unused);
+        }
+
+        /**
+         * Checks explicit fields and enum constants, but not local variables,
+         * parameters or record components (documented on the record).
+         *
+         * @param node variable declaration
+         * @param unused unused scanner argument
+         * @return scanner result
+         */
+        @Override
+        public Void visitVariable(VariableTree node, Void unused) {
+            var owner = getCurrentPath().getParentPath().getLeaf();
+            if (owner instanceof ClassTree type
+                    && (type.getKind() != Tree.Kind.RECORD
+                    || node.getModifiers().getFlags().contains(javax.lang.model.element.Modifier.STATIC))) {
+                check(getCurrentPath(), "field " + node.getName());
+            }
+            return super.visitVariable(node, unused);
         }
 
         /**

@@ -5,10 +5,11 @@
  */
 package com.towermarsh.opendata.plugin.example;
 
-import com.towermarsh.opendata.model.DataFile;
+import com.towermarsh.opendata.transport.ResolvedDownload;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
-import com.towermarsh.opendata.plugin.example.transform.model.ExampleRecord;
+import com.towermarsh.opendata.plugin.example.transform.ExampleRecord;
+import com.towermarsh.opendata.foundation.NumberFormatter;
 import java.util.List;
 import java.util.Objects;
 import java.util.logging.Level;
@@ -18,10 +19,15 @@ import java.util.logging.Logger;
  * Performs non-destructive final reporting for the example template.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 public final class ExampleFinalise {
 
+    /** Creates the non-destructive reporting stage. */
+    public ExampleFinalise() {
+    }
+
+    /** Class-owned JUL logger. */
     private static final Logger LOGGER = Logger.getLogger(
             ExampleFinalise.class.getName());
 
@@ -35,11 +41,11 @@ public final class ExampleFinalise {
      * @param completed input completed
      */
     public void complete(
-            final PluginExecutionContext context,
-            final DataFile source,
-            final List<ExampleRecord> records,
-            final PluginMetrics metrics,
-            final boolean completed) {
+            PluginExecutionContext context,
+            ResolvedDownload source,
+            List<ExampleRecord> records,
+            PluginMetrics metrics,
+            boolean completed) {
         Objects.requireNonNull(context, "context");
         Objects.requireNonNull(records, "records");
         Objects.requireNonNull(metrics, "metrics");
@@ -49,12 +55,12 @@ public final class ExampleFinalise {
                 + "read={3}, inserted={4}, updated={5}, skipped={6}",
                 new Object[]{
                     completed,
-                    source == null ? "<none>" : source.getFilePath(),
-                    records.size(),
-                    metrics.read(),
-                    metrics.inserted(),
-                    metrics.updated(),
-                    metrics.skipped()
+                    source == null ? "<none>" : source.localFile(),
+                    NumberFormatter.formatInteger(records.size()),
+                    NumberFormatter.formatInteger(metrics.read()),
+                    NumberFormatter.formatInteger(metrics.inserted()),
+                    NumberFormatter.formatInteger(metrics.updated()),
+                    NumberFormatter.formatInteger(metrics.skipped())
                 });
 
         // Add archive or cleanup only after its transaction and failure

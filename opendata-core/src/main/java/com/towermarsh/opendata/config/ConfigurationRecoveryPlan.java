@@ -12,13 +12,25 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class ConfigurationRecoveryPlan {
 
+    /**
+     * Captured destination snapshot used for conflict checking.
+     */
     private final ConfigurationDatabaseSnapshot before;
+    /**
+     * Validated proposed destination snapshot.
+     */
     private final ConfigurationDatabaseSnapshot after;
+    /**
+     * Identifier of the proposed recovery operation.
+     */
     private final String operation;
+    /**
+     * Immutable preview containing safe report lines without property values.
+     */
     private final List<String> report;
 
     /**
@@ -56,6 +68,8 @@ public final class ConfigurationRecoveryPlan {
     }
 
     /**
+     * Returns the captured destination for conflict checking.
+     *
      * @return captured destination baseline
      */
     ConfigurationDatabaseSnapshot before() {
@@ -63,6 +77,8 @@ public final class ConfigurationRecoveryPlan {
     }
 
     /**
+     * Returns the intended configuration state after recovery.
+     *
      * @return validated proposed destination
      */
     ConfigurationDatabaseSnapshot after() {
@@ -70,6 +86,8 @@ public final class ConfigurationRecoveryPlan {
     }
 
     /**
+     * Identifies the recovery operation represented by this plan.
+     *
      * @return operation identifier for revalidation and backup naming
      */
     String operation() {

@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.core.plugin;
 
+import com.towermarsh.opendata.foundation.UnicodeText;
 import java.net.http.HttpTimeoutException;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -26,7 +27,7 @@ import java.util.Set;
  *
  * @author Terry Curran
  * @since 3.1.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 public final class PluginFailureReport {
 
@@ -35,10 +36,14 @@ public final class PluginFailureReport {
      */
     public static final int MAX_LENGTH = 4000;
 
+    /** Recognised pipeline method names used to identify the failed step. */
     private static final Set<String> STEPS
             = Set.of("initialise", "extract", "transform", "load", "finalise");
+    /** Package prefix used to identify provider stack frames. */
     private static final String PLUGIN_PACKAGE = "com.towermarsh.opendata.plugin.";
+    /** Maximum number of selected stack frames in a diagnostic. */
     private static final int MAX_FRAMES = 6;
+    /** Maximum number of causes inspected in a failure chain. */
     private static final int MAX_CAUSES = 8;
 
     /**
@@ -68,7 +73,7 @@ public final class PluginFailureReport {
      * Describes a plugin failure.
      *
      * @param failure the failure
-     * @return multi-line description, at most {@link #MAX_LENGTH} characters
+     * @return multi-line description, at most {@link #MAX_LENGTH} UTF-16 code units
      */
     @SuppressWarnings("ThrowableResultIgnored")
     public static String describe(Throwable failure) {
@@ -95,7 +100,7 @@ public final class PluginFailureReport {
             }
         }
         var result = text.toString().stripTrailing();
-        return result.length() <= MAX_LENGTH ? result : result.substring(0, MAX_LENGTH);
+        return UnicodeText.diagnosticPrefix(result, MAX_LENGTH);
     }
 
     /**

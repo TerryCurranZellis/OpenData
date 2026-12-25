@@ -25,12 +25,14 @@ import org.junit.jupiter.api.io.TempDir;
  * Regression tests for typed CSV parsing and former Common functionality.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 class TypedCsvParserTest {
 
+    /** Typed CSV parsing service under test. */
     private final CsvParserService parser = new CsvDataParser();
 
+    /** Temporary directory for CSV document fixtures. */
     @TempDir
     Path directory;
 
@@ -104,5 +106,43 @@ class TypedCsvParserTest {
         var error = assertThrows(IOException.class, () -> parser.<Integer>read(file,
                 CsvParserOptions.defaults(), row -> Integer.valueOf(row.getString("value"))));
         assertEquals(NumberFormatException.class, error.getCause().getClass());
+    }
+
+    /**
+     * Preserves Unicode fields and accepts compatible BOMs without contaminating headers.
+     *
+     * @throws IOException if the fixture cannot be written or parsed
+     */
+    @Test
+    void acceptsCompatibleCsvSignatures() throws IOException {
+        var file = directory.resolve("unicode.csv");
+        var value = "Llŷn cafe\u0301 中文 \uD83D\uDE80 £€ a\uFEFFb";
+        var text = "\uFEFFname,value\r\nexample,\"" + value + "\"\r\n";
+        for (var charset : List.of(StandardCharsets.UTF_8, StandardCharsets.UTF_16LE, StandardCharsets.UTF_16BE)) {
+            Files.writeString(file, text, charset);
+            var options = new CsvParserOptions(charset, ',', false, true);
+            var records = parser.read(file, options, row -> row);
+            assertEquals(List.of("name", "value"), records.get(0).headers());
+            assertEquals(value, records.get(0).getString("value"));
+        }
+        var windows = java.nio.charset.Charset.forName("windows-1252");
+        Files.writeString(file, "name,value\nexample,€ “café”\n", windows);
+        var options = new CsvParserOptions(windows, ',', false, true);
+        assertEquals("€ “café”", parser.read(file, options, row -> row.getString("value")).get(0));
+    }
+
+    /**
+     * Conflicting signatures and malformed bytes fail rather than produce replacement text.
+     *
+     * @throws IOException if the fixture cannot be written
+     */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void rejectsInvalidCsvEncoding() throws IOException {
+        var file = directory.resolve("invalid-encoding.csv");
+        Files.writeString(file, "\uFEFFname\nexample\n", StandardCharsets.UTF_16LE);
+        assertThrows(IOException.class, () -> parser.read(file, CsvParserOptions.defaults(), row -> row));
+        Files.write(file, java.util.HexFormat.of().parseHex("6e616d650aff0a"));
+        assertThrows(IOException.class, () -> parser.read(file, CsvParserOptions.defaults(), row -> row));
     }
 }

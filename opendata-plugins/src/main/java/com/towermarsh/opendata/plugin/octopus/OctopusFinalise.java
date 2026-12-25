@@ -4,6 +4,7 @@
  */
 package com.towermarsh.opendata.plugin.octopus;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.plugin.PluginMetrics;
 import com.towermarsh.opendata.plugin.octopus.common.extract.ExtractedOctopusStatement;
 import com.towermarsh.opendata.plugin.octopus.common.transform.OctopusParseResult;
@@ -22,16 +23,22 @@ import java.util.logging.Logger;
  */
 public class OctopusFinalise {
 
+    /** Creates the finalisation stage for statement imports. */
+    public OctopusFinalise() {
+    }
+
+    /** Logger for statement completion metrics and archival failures. */
     protected static final Logger LOGGER = Logger.getLogger(OctopusFinalise.class.getName());
 
     /**
+     * Reports import metrics and archives statements after a successful writing run.
      *
-     * @param configuration configuration
-     * @param statements statements
-     * @param parseResult parseResult
-     * @param metrics metrics
-     * @param dryRun dryRun
-     * @param completed completed
+     * @param configuration validated statement configuration
+     * @param statements extracted source statements
+     * @param parseResult combined parsed billing records
+     * @param metrics execution row counts
+     * @param dryRun whether persistence is disabled
+     * @param completed whether the preceding stages completed successfully
      */
     public void finalise(
             OctopusConfiguration configuration,
@@ -44,9 +51,10 @@ public class OctopusFinalise {
         Objects.requireNonNull(statements, "statements");
         Objects.requireNonNull(parseResult, "parseResult");
         Objects.requireNonNull(metrics, "metrics");
-        LOGGER.log(Level.INFO, () -> "Octopus finalise: files=%d, electricity=%d, gas=%d, inserted=%d, updated=%d, skipped=%d"
-                .formatted(statements.size(), parseResult.electricityRecords().size(),
-                        parseResult.gasRecords().size(), metrics.inserted(), metrics.updated(), metrics.skipped()));
+        LOGGER.log(Level.INFO, () -> "Octopus finalise: files=%s, electricity=%s, gas=%s, inserted=%s, updated=%s, skipped=%s"
+                .formatted(formatInteger(statements.size()), formatInteger(parseResult.electricityRecords().size()),
+                        formatInteger(parseResult.gasRecords().size()), formatInteger(metrics.inserted()),
+                        formatInteger(metrics.updated()), formatInteger(metrics.skipped())));
         if (dryRun || !completed || statements.isEmpty()) {
             return;
         }

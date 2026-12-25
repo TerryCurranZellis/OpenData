@@ -1,7 +1,7 @@
 # Octopus Adjustment Operations
 
 **Document ID:** OPS-OCTOPUS-ADJUSTMENT-001  
-**Version:** 4.0.0  
+**Version:** 4.6.0  
 **Baseline date:** 15 August 2026  
 
 ---
@@ -13,15 +13,16 @@ data separate from ordinary Octopus statement data.
 
 ## Registration prerequisite
 
-Register `octopus-adjustment` through the OpenData **GUI only**. New-plugin
-registration is not a CLI operation. Once the GUI has registered the plugin,
-the CLI can be used for `--detail`, `--dry-run` and `--execute`.
+Fresh setup registers the supplied plugin disabled. For a new definition use
+GUI Register from File or CLI `--plugin octopus-adjustment --register --file`
+with a complete approved properties file. Matching existing registrations
+are retained. Use `--detail` to verify the installed configuration.
 
 ## Pre-run checks
 
 Before a write execution verify:
 
-1. the plugin has been registered through the GUI and is enabled;
+1. the plugin is registered and enabled;
 2. the account-number prefix is correct;
 3. the input directory is readable;
 4. the archive directory is writable;
@@ -33,6 +34,7 @@ Before a write execution verify:
 
 ```text
 opendata --plugin octopus-adjustment --detail
+opendata --plugin octopus-adjustment --enable
 opendata --plugin octopus-adjustment --dry-run
 opendata --plugin octopus-adjustment --execute
 ```
@@ -42,13 +44,13 @@ opendata --plugin octopus-adjustment --execute
 For account:
 
 ```text
-A-5F191685
+A-EXAMPLE
 ```
 
 a valid example is:
 
 ```text
-A-5F191685-419015087-1.pdf
+A-EXAMPLE-123456789-1.pdf
 ```
 
 Unrelated PDF files in the same directory must be ignored.

@@ -4,7 +4,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 /**
- * Immutable application, execution, logging, database-pool, and override configuration.
+ * Application, execution, logging, database-pool and override configuration with strict UTF-8 file and resource decoding.
+ * Database-backed configuration uses national string bindings for Unicode values, names and descriptions.
  *
  * <h2>Classes</h2>
  * <p>Configuration failures use {@link com.towermarsh.opendata.exception.ConfigurationException} from API.</p>
@@ -65,7 +66,7 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  *
  * <p><b>Version 4 bootstrap:</b> {@link ApplicationBootstrapPropertiesLoader} reads the
  * init switch; {@link AesConfigurationPasswordCipher} uses security.aes-key-file.</p>

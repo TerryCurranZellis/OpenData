@@ -1,8 +1,8 @@
 # Migrating a Plugin to the Version 2.0.0 Contract
 
 **Document ID:** GUIDE-PLUGIN-MIGRATION-001  
-**Version:** 4.0.0  
-**Status:** Current migration guide  
+**Version:** 4.6.0  
+**Status:** Current migration guide for the 4.6.0 architecture  
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24
 
@@ -30,8 +30,9 @@ constructor.
    finalise responsibilities.
 5. Replace shared mutable run state with method-local or execution-confined
    state.
-6. Receive database, run ID, clock and dry-run state from
-   `PluginExecutionContext`.
+6. Receive database, run ID, clock, dry-run state and API-typed parser,
+   HTTP, HTML and PDF services from `PluginExecutionContext`. Do not import Core
+   or reintroduce Common.
 7. Borrow a JDBC connection inside load/repository work; never retain it.
 8. Return accurate `PluginMetrics`.
 9. Add classpath properties and registry index entry.
@@ -39,8 +40,9 @@ constructor.
 
 ## Dry-run migration
 
-A dry run must complete extract, transform and validation while skipping load,
-archive movement and all persistent side effects. Do not read a database ledger
+A dry run completes extract, transform and validation. A load stage may compute
+read/skipped metrics, but must skip provider persistence, audit writes and
+archive movement. Do not read a database ledger
 through `context.database()` in dry run unless the framework contract has first
 been changed to provide a supported read-only resource.
 

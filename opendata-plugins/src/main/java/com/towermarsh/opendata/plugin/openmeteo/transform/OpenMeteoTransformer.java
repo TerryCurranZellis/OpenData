@@ -7,6 +7,7 @@ package com.towermarsh.opendata.plugin.openmeteo.transform;
 
 import com.towermarsh.opendata.foundation.DateTimeParsers;
 import com.towermarsh.opendata.plugin.openmeteo.OpenMeteoConfiguration;
+import com.towermarsh.opendata.plugin.openmeteo.OpenMeteoNumbers;
 import com.towermarsh.opendata.domain.weather.WmoWeatherCode;
 import java.time.format.DateTimeParseException;
 import java.util.List;
@@ -19,9 +20,13 @@ import com.towermarsh.opendata.foundation.DataValues;
  *
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public class OpenMeteoTransformer {
+
+    /** Creates the transformer for validated daily weather responses. */
+    public OpenMeteoTransformer() {
+    }
 
     /**
      * Converts parallel daily weather arrays to immutable observations in
@@ -56,13 +61,8 @@ public class OpenMeteoTransformer {
         var sunsetTimes = DataValues.requireValue(daily.sunset(), "daily.sunset");
         try {
             return IntStream.range(0, dates.size()).mapToObj(index -> {
-                var weatherCode = DataValues.requireValue(
-                        weatherCodes.get(index),
-                        "daily.weatherCodes[%d]".formatted(index));
-                var daylightMinutes
-                        = Math.round(DataValues.requireValue(
-                                daylightDurations.get(index),
-                                "daily.daylightDurationSeconds[%d]".formatted(index)) / 60.0);
+                var weatherCode = OpenMeteoNumbers.weatherCode(weatherCodes.get(index));
+                var daylightMinutes = OpenMeteoNumbers.daylightMinutes(daylightDurations.get(index));
                 return new DailyWeatherRecord(
                         DateTimeParsers.parseIsoDate(
                                 DataValues.requireValue(dates.get(index), "daily.time[%d]".formatted(index))),

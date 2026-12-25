@@ -6,6 +6,8 @@
 package com.towermarsh.opendata.core.logging;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.towermarsh.opendata.config.LoggingConfiguration;
@@ -30,9 +32,11 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class LoggingManagerScopedHandlerTest {
 
+    /** Temporary directory for logging configuration and file output. */
     @TempDir
     Path temporaryDirectory;
 
+    /** Handler attached to the application logger and removed during cleanup. */
     private Handler scopedHandler;
 
     /**
@@ -58,6 +62,7 @@ class LoggingManagerScopedHandlerTest {
     void runtimeConfigurePreservesAndUsesApplicationScopedHandler() throws Exception {
         var records = new AtomicInteger();
         scopedHandler = new Handler() {
+            /** {@inheritDoc} */
             @Override
             public void publish(LogRecord record) {
                 if (isLoggable(record)
@@ -67,11 +72,13 @@ class LoggingManagerScopedHandlerTest {
                 }
             }
 
+            /** {@inheritDoc} */
             @Override
             public void flush() {
                 // Nothing buffered.
             }
 
+            /** {@inheritDoc} */
             @Override
             public void close() {
                 // Nothing to release.
@@ -130,6 +137,7 @@ class LoggingManagerScopedHandlerTest {
         var commonsCount = new AtomicInteger();
         var root = Logger.getLogger("");
         var capture = new Handler() {
+            /** {@inheritDoc} */
             @Override
             public void publish(LogRecord record) {
                 if (log4jCategory.equals(record.getLoggerName())
@@ -144,11 +152,13 @@ class LoggingManagerScopedHandlerTest {
                 }
             }
 
+            /** {@inheritDoc} */
             @Override
             public void flush() {
                 // Nothing buffered.
             }
 
+            /** {@inheritDoc} */
             @Override
             public void close() {
                 // Nothing to release.
@@ -196,5 +206,91 @@ class LoggingManagerScopedHandlerTest {
         var message = formatter.format(record);
         assertTrue(message.contains("FormatterProbe - Plugin electric-demand: records=298,032; it's a warning"));
         assertTrue(message.contains("java.lang.IllegalStateException: formatter probe failure"));
+    }
+
+    /**
+     * Confirms that the rotating file handler and its output use UTF-8.
+     *
+     * @throws Exception if logging or file reading fails
+     */
+    @Test
+    void writesUnicodeLogsAsUtf8() throws Exception {
+        LoggingManager.configure(new LoggingConfiguration(temporaryDirectory, 1024 * 1024, 3, false), false);
+        var text = "Llŷn café 中文 \uD83D\uDE80 £€";
+        LoggingManager.getLogger().log(Level.INFO, text);
+        LoggingManager.flush();
+        var handler = Arrays.stream(Logger.getLogger("").getHandlers())
+                .filter(java.util.logging.FileHandler.class::isInstance).findFirst().orElseThrow();
+        assertEquals("UTF-8", handler.getEncoding());
+        try (var files = Files.list(temporaryDirectory)) {
+            var log = files.filter(path -> path.getFileName().toString().endsWith(".log")).findFirst().orElseThrow();
+            assertTrue(Files.readString(log, java.nio.charset.StandardCharsets.UTF_8).contains(text));
+        }
+    }
+
+    /**
+     * Verifies that toggling affects the application and root handlers, and
+     * runtime reconfiguration preserves the selected session level.
+     *
+     * @throws Exception if logging configuration or file access fails
+     */
+    @Test
+    void retainsSessionVerbosityAcrossRuntimeReconfiguration() throws Exception {
+        var configuration = new LoggingConfiguration(temporaryDirectory, 1024 * 1024, 3, true);
+        LoggingManager.initialise(temporaryDirectory);
+        assertFalse(LoggingManager.isVerbose());
+        var root = Logger.getLogger("");
+        var original = root.getHandlers();
+        var child = Logger.getLogger("com.towermarsh.opendata.test.verbose");
+        try {
+            LoggingManager.setVerbose(true);
+            assertTrue(LoggingManager.isVerbose());
+            assertTrue(child.isLoggable(Level.FINE));
+            assertEquals(Level.FINE, root.getLevel());
+            for (var index = 0; index < original.length; index++) {
+                assertSame(original[index], root.getHandlers()[index]);
+                assertEquals(Level.FINE, original[index].getLevel());
+            }
+            LoggingManager.configure(configuration);
+            assertTrue(LoggingManager.isVerbose());
+            assertTrue(Arrays.stream(root.getHandlers()).allMatch(handler -> Level.FINE.equals(handler.getLevel())));
+            child.log(Level.FINE, "verbose-probe-enabled");
+            LoggingManager.setVerbose(false);
+            assertFalse(LoggingManager.isVerbose());
+            assertFalse(child.isLoggable(Level.FINE));
+            assertEquals(Level.INFO, root.getLevel());
+            child.log(Level.FINE, "verbose-probe-disabled");
+            LoggingManager.configure(configuration);
+            assertFalse(LoggingManager.isVerbose());
+            assertTrue(Arrays.stream(root.getHandlers()).allMatch(handler -> Level.INFO.equals(handler.getLevel())));
+            LoggingManager.flush();
+            try (var files = Files.list(temporaryDirectory)) {
+                var log = files.filter(path -> path.getFileName().toString().endsWith(".log"))
+                        .findFirst().orElseThrow();
+                var text = Files.readString(log);
+                assertTrue(text.contains("verbose-probe-enabled"));
+                assertFalse(text.contains("verbose-probe-disabled"));
+            }
+        } finally {
+            LoggingManager.setVerbose(false);
+        }
+    }
+
+    /**
+     * Verifies that explicit verbose startup is also preserved by GUI runs.
+     *
+     * @throws Exception if logging cannot be configured
+     */
+    @Test
+    void retainsExplicitVerboseStartup() throws Exception {
+        var configuration = new LoggingConfiguration(temporaryDirectory, 1024 * 1024, 3, true);
+        try {
+            LoggingManager.configure(configuration, true);
+            assertTrue(LoggingManager.isVerbose());
+            LoggingManager.configure(configuration);
+            assertTrue(LoggingManager.isVerbose());
+        } finally {
+            LoggingManager.setVerbose(false);
+        }
     }
 }

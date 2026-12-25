@@ -34,6 +34,7 @@ else (no)
 endif
 :Run mvn clean verify;
 :Review strict quality reports;
+:Run source audit and strict aggregate Javadoc;
 :Validate links, manifests,\ndiagrams and generated manuals;
 if (All release gates pass?) then (yes)
   :Merge and include in release evidence;

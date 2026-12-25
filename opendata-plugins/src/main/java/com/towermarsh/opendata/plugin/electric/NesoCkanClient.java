@@ -17,7 +17,6 @@ import static java.net.URI.create;
 import static java.net.URLEncoder.encode;
 import static java.net.http.HttpRequest.newBuilder;
 import java.net.http.HttpRequest;
-import java.net.http.HttpResponse.BodyHandlers;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -38,11 +37,16 @@ import java.util.logging.Logger;
  */
 public final class NesoCkanClient {
 
+    /** Logger for CKAN discovery and download diagnostics. */
     private static final Logger LOGGER = Logger.getLogger(NesoCkanClient.class.getName());
 
+    /** Validated NESO endpoint, dataset and download settings. */
     private final NesoSettings settings;
+    /** Shared JSON service decoding CKAN catalogue responses. */
     private final JsonParserService jsonParser;
+    /** Shared HTTP transport retrieving catalogue and resource data. */
     private final HttpTransport transport;
+    /** HTTPS-only transport policy derived from NESO connection and retry settings. */
     private final HttpTransportOptions transportOptions;
 
     /**
@@ -74,8 +78,8 @@ public final class NesoCkanClient {
         var separator = settings.baseUrl().contains("?") ? "&" : "?";
         var uri = create(settings.baseUrl() + separator + "id="
                 + encode(settings.datasetId(), StandardCharsets.UTF_8));
-        var response = transport.getText(request(uri), transportOptions, BodyHandlers.ofString());
-        return parseManifest(response.body(), nameFilter);
+        var response = transport.getBytes(request(uri), transportOptions);
+        return parseManifest(HttpRequests.decodeJsonUtf8(response), nameFilter);
     }
 
     /**

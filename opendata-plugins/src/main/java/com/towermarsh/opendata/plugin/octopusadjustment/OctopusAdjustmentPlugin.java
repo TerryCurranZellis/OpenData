@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.octopusadjustment;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.plugin.OpenDataPlugin;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
@@ -32,9 +33,12 @@ public final class OctopusAdjustmentPlugin implements OpenDataPlugin {
      */
     public static final String PLUGIN_ID = "octopus-adjustment";
 
+    /** Logger for adjustment plugin execution diagnostics. */
     private static final Logger LOGGER = Logger.getLogger(OctopusAdjustmentPlugin.class.getName());
 
+    /** Typed configuration for the adjustment plugin. */
     private final OctopusAdjustmentConfiguration configuration;
+    /** Configured entry point controlling the adjustment pipeline. */
     private final OctopusAdjustmentInitialise initialise;
 
     /**
@@ -74,8 +78,9 @@ public final class OctopusAdjustmentPlugin implements OpenDataPlugin {
 
         var metrics = initialise.execute(context);
 
-        LOGGER.log(Level.INFO, () -> "OctopusAdjustmentPlugin.execute complete: read=%d inserted=%d updated=%d skipped=%d"
-                .formatted(metrics.read(), metrics.inserted(), metrics.updated(), metrics.skipped()));
+        LOGGER.log(Level.INFO, () -> "OctopusAdjustmentPlugin.execute complete: read=%s inserted=%s updated=%s skipped=%s"
+                .formatted(formatInteger(metrics.read()), formatInteger(metrics.inserted()),
+                        formatInteger(metrics.updated()), formatInteger(metrics.skipped())));
         return metrics;
     }
 

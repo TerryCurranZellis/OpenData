@@ -3,11 +3,11 @@
 > **OpenData 4.x:** For the current first-run workflow, read
 > [First-run configuration wizard](../guides/first-run-initialisation.md)
 > and [First-run architecture](../architecture/030-first-run-initialisation.md).
-> With `init=true`, the GUI wizard runs before CLI commands.
+> With `init=true`, the GUI wizard runs before ordinary CLI commands; release-default export is independent of setup.
 
 
 **Document ID:** OPS-RUNBOOK-001  
-**Version:** 4.0.0  
+**Version:** 4.6.0  
 **Status:** Current operational guidance; historical CLI examples retained  
 **Baseline date:** 15 August 2026  
 
@@ -45,8 +45,8 @@ Administration operations and `--detail` do not use `--execute`.
 
 ## Safe acceptance
 
-1. register the required plugins;
-2. use `--detail` for each plugin to verify its stored configuration;
+1. verify the required registrations; fresh setup registers them disabled;
+2. use `--detail` for each plugin to verify its stored configuration and enable only the approved test set;
 3. dry-run each enabled plugin and then
    `opendata --plugin all --dry-run`;
 4. perform one controlled write per plugin with `--execute`;
@@ -58,6 +58,7 @@ Examples:
 
 ```text
 opendata --plugin ofgem --detail
+opendata --plugin ofgem --enable
 opendata --plugin ofgem --dry-run
 opendata --plugin ofgem --execute
 opendata --plugin openmeteo --plugin ofgem --execute --parallelism 2

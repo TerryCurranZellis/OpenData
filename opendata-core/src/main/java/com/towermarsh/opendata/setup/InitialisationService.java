@@ -4,7 +4,6 @@
  */
 package com.towermarsh.opendata.setup;
 
-import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.app.ApplicationInfo;
 import com.towermarsh.opendata.config.AesConfigurationPasswordCipher;
 import com.towermarsh.opendata.config.ApplicationBootstrapProperties;
@@ -15,6 +14,7 @@ import com.towermarsh.opendata.config.PluginConfigurationDirectoryScanner;
 import com.towermarsh.opendata.config.PluginRegistration;
 import com.towermarsh.opendata.config.PluginRegistrationResolver;
 import com.towermarsh.opendata.core.database.SQLServerResource;
+import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.plugin.PluginDescriptor;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -38,15 +38,99 @@ import java.util.function.Consumer;
  * initial backup.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class InitialisationService {
 
+    /**
+     * Cryptographically secure random source for generating an installation AES
+     * key.
+     */
     private static final SecureRandom KEY_RANDOM = new SecureRandom();
 
+    /**
+     * Creates a disabled descriptor and property set without mutating source
+     * property files or the validated original registration.
+     *
+     * @param source validated registration
+     * @return disabled registration
+     */
+    public static PluginRegistration asDisabled(PluginRegistration source) {
+        Objects.requireNonNull(source, "source");
+        var descriptor = source.descriptor();
+        var disabled = new PluginDescriptor(
+                descriptor.id(),
+                descriptor.displayName(),
+                descriptor.description(),
+                descriptor.implementationClass(),
+                false,
+                descriptor.configurationVersion());
+        var properties = new LinkedHashMap<>(source.properties());
+        properties.put("plugin.enabled", "false");
+        return new PluginRegistration(disabled, properties);
+    }
+
+    /**
+     * Creates a strong AES key only if the selected file is absent. Existing
+     * key files must contain exactly 32 random bytes in Base64; they are never
+     * overwritten. POSIX platforms receive owner-only file permissions.
+     *
+     * @param keyFile destination outside source control
+     */
+    public static void prepareKey(Path keyFile) {
+        Objects.requireNonNull(keyFile, "keyFile");
+        try {
+            if (Files.exists(keyFile)) {
+                var decoded = Base64.getDecoder().decode(
+                        Files.readString(keyFile, StandardCharsets.US_ASCII).trim());
+                if (decoded.length != 32) {
+                    throw new ConfigurationException("Existing AES key must be 32 Base64-encoded bytes.");
+                }
+                Arrays.fill(decoded, (byte) 0);
+                return;
+            }
+            var parent = Objects.requireNonNull(keyFile.toAbsolutePath().getParent(), "key directory");
+            Files.createDirectories(parent);
+            var bytes = new byte[32];
+            KEY_RANDOM.nextBytes(bytes);
+            try {
+                var content = Base64.getEncoder().encodeToString(bytes) + System.lineSeparator();
+                try {
+                    Files.writeString(keyFile, content, StandardCharsets.US_ASCII,
+                            java.nio.file.StandardOpenOption.CREATE_NEW);
+                } catch (java.nio.file.FileAlreadyExistsException exception) {
+                    throw new ConfigurationException(
+                            "AES key file appeared during setup; retry without overwriting it.", exception);
+                }
+                try {
+                    Files.setPosixFilePermissions(keyFile,
+                            EnumSet.of(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE));
+                } catch (UnsupportedOperationException ignored) {
+                    // On Windows, the administrator must restrict the NTFS ACL.
+                }
+            } finally {
+                Arrays.fill(bytes, (byte) 0);
+            }
+        } catch (IOException | IllegalArgumentException exception) {
+            throw new ConfigurationException("Unable to prepare AES key file: " + keyFile, exception);
+        }
+    }
+
+    /**
+     * Loader and writer for installation bootstrap properties.
+     */
     private final ApplicationBootstrapPropertiesLoader loader;
+    /**
+     * Resolver of plugin definitions for initial registration.
+     */
     private final PluginRegistrationResolver resolver;
+    /**
+     * Scanner locating external plugin configuration files.
+     */
     private final PluginConfigurationDirectoryScanner scanner;
+    /**
+     * Service provisioning the database and installing SQL resources.
+     */
     private final SqlServerInitialiser sqlInitialiser;
 
     /**
@@ -154,71 +238,4 @@ public final class InitialisationService {
                 .sorted(java.util.Comparator.comparing(r -> r.descriptor().id())).toList();
     }
 
-    /**
-     * Creates a disabled descriptor and property set without mutating source
-     * property files or the validated original registration.
-     *
-     * @param source validated registration
-     * @return disabled registration
-     */
-    public static PluginRegistration asDisabled(PluginRegistration source) {
-        Objects.requireNonNull(source, "source");
-        var descriptor = source.descriptor();
-        var disabled = new PluginDescriptor(
-                descriptor.id(),
-                descriptor.displayName(),
-                descriptor.description(),
-                descriptor.implementationClass(),
-                false,
-                descriptor.configurationVersion());
-        var properties = new LinkedHashMap<>(source.properties());
-        properties.put("plugin.enabled", "false");
-        return new PluginRegistration(disabled, properties);
-    }
-
-    /**
-     * Creates a strong AES key only if the selected file is absent. Existing
-     * key files must contain exactly 32 random bytes in Base64; they are never
-     * overwritten. POSIX platforms receive owner-only file permissions.
-     *
-     * @param keyFile destination outside source control
-     */
-    public static void prepareKey(Path keyFile) {
-        Objects.requireNonNull(keyFile, "keyFile");
-        try {
-            if (Files.exists(keyFile)) {
-                var decoded = Base64.getDecoder().decode(
-                        Files.readString(keyFile, StandardCharsets.US_ASCII).trim());
-                if (decoded.length != 32) {
-                    throw new ConfigurationException("Existing AES key must be 32 Base64-encoded bytes.");
-                }
-                Arrays.fill(decoded, (byte) 0);
-                return;
-            }
-            var parent = Objects.requireNonNull(keyFile.toAbsolutePath().getParent(), "key directory");
-            Files.createDirectories(parent);
-            var bytes = new byte[32];
-            KEY_RANDOM.nextBytes(bytes);
-            try {
-                var content = Base64.getEncoder().encodeToString(bytes) + System.lineSeparator();
-                try {
-                    Files.writeString(keyFile, content, StandardCharsets.US_ASCII,
-                            java.nio.file.StandardOpenOption.CREATE_NEW);
-                } catch (java.nio.file.FileAlreadyExistsException exception) {
-                    throw new ConfigurationException(
-                            "AES key file appeared during setup; retry without overwriting it.", exception);
-                }
-                try {
-                    Files.setPosixFilePermissions(keyFile,
-                            EnumSet.of(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE));
-                } catch (UnsupportedOperationException ignored) {
-                    // On Windows, the administrator must restrict the NTFS ACL.
-                }
-            } finally {
-                Arrays.fill(bytes, (byte) 0);
-            }
-        } catch (IOException | IllegalArgumentException exception) {
-            throw new ConfigurationException("Unable to prepare AES key file: " + keyFile, exception);
-        }
-    }
 }

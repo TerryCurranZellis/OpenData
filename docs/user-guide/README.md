@@ -1,10 +1,10 @@
 # OpenData Technical User Guide
 
 **Document ID:** USER-INDEX-001  
-**Version:** 4.0.0  
-**Status:** OpenData 4.0.0 baseline; 4.1.0 code refactor in review
+**Version:** 4.6.0  
+**Status:** Current 4.6.0 candidate; release acceptance pending
 **Baseline date:** 10 November 2026  
-**Minimum Java version:** 24
+**Compiler release:** 24; build JDK 27+; provisional runtime minimum 25
 
 ---
 
@@ -22,10 +22,12 @@ Octopus Adjustment, Electric Demand and Electric Supply.
 8. [Ofgem price-cap plugin](06-ofgem-price-cap-plugin.md)
 9. [OpenMeteo weather plugin](07-openmeteo-weather-plugin.md)
 10. [Octopus Energy statements](08-octopus-energy-statements.md)
-11. [Multiple plugins and parallelism](08-multiple-plugins-and-parallelism.md)
-12. [Dry runs](09-dry-runs.md)
-13. [Logs, audit and troubleshooting](10-logs-audit-and-troubleshooting.md)
-14. [Maintenance and security](11-maintenance-and-security.md)
+11. [Octopus adjustments](13-octopus-adjustment-bills.md)
+12. [Electric Demand and Supply](../electricity-plugins.md)
+13. [Multiple plugins and parallelism](08-multiple-plugins-and-parallelism.md)
+14. [Dry runs](09-dry-runs.md)
+15. [Logs, audit and troubleshooting](10-logs-audit-and-troubleshooting.md)
+16. [Maintenance and security](11-maintenance-and-security.md)
 
 For the shortest installation and first-run path, begin with the
 [quick start](../guides/quick-start.md). Administrators should also

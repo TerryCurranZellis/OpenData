@@ -15,16 +15,21 @@ import java.util.Objects;
  * Loads transformed Open-Meteo records into the database.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 public class OpenMeteoLoad {
 
+    /** Creates the load stage for daily weather observations. */
+    public OpenMeteoLoad() {
+    }
+
     /**
+     * Persists daily weather observations or counts them without writes in dry-run mode.
      *
-     * @param configuration configuration
-     * @param records records
-     * @param context context
-     * @return the load result
+     * @param configuration validated location and database settings
+     * @param records transformed daily observations
+     * @param context plugin execution context
+     * @return read, inserted, updated and skipped row counts
      */
     public PluginMetrics load(
             OpenMeteoConfiguration configuration,

@@ -8,6 +8,7 @@ package com.towermarsh.opendata.plugin.example;
 import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import java.net.URI;
+import static com.towermarsh.opendata.foundation.DurationConstants.ONE_MINUTE;
 import com.towermarsh.opendata.validation.PluginPropertyValues;
 import java.time.Duration;
 import java.util.Objects;
@@ -19,15 +20,17 @@ import java.util.Objects;
  * @param requestTimeout positive HTTP request timeout
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 public record ExamplePluginConfiguration(
         URI endpoint,
         Duration requestTimeout) {
 
     /**
-     * Creates a example plugin configuration instance.
+     * Creates the validated acquisition settings.
      *
+     * @param endpoint source API endpoint
+     * @param requestTimeout positive request timeout
      */
     public ExamplePluginConfiguration {
         Objects.requireNonNull(endpoint, "endpoint");
@@ -39,7 +42,7 @@ public record ExamplePluginConfiguration(
     }
 
     /**
-     * From.
+     * Resolves source URI and request timeout from registered configuration.
      *
      * @param definition input definition
      * @return result of from
@@ -49,6 +52,6 @@ public record ExamplePluginConfiguration(
         Objects.requireNonNull(definition, "definition");
         return new ExamplePluginConfiguration(
                 definition.requireEndpoint("source").uri(),
-                new PluginPropertyValues(definition).httpTimeout(HttpTimeoutProperty.REQUEST_TIMEOUT, Duration.ofMinutes(1)));
+                new PluginPropertyValues(definition).httpTimeout(HttpTimeoutProperty.REQUEST_TIMEOUT, ONE_MINUTE));
     }
 }

@@ -22,12 +22,13 @@ alt init=true
   Operator -> Wizard: Confirm Initialise
   Wizard -> Service: initialise(request, progressCallback)
   note over Wizard,Service: Runs on JavaFX background Task
-  Service -> Initialiser: Provision database and application account
-  Initialiser -> Database: Create core schema / tables / role
-  Database --> Initialiser: DDL results
-  Initialiser --> Service: Provisioned database
   Service -> Discovery: Load packaged and external plugin definitions
   Discovery --> Service: Validated plugin definitions
+  Service -> Service: Create or validate external AES key
+  Service -> Initialiser: Provision database and application account
+  Initialiser -> Database: Create core schema / tables / role\nDefault collation Latin1_General_CI_AS
+  Database --> Initialiser: DDL results
+  Initialiser --> Service: Provisioned database
   Service -> Register: Seed catalogue and new disabled registrations
   Register -> Database: Capture configuration
   opt Existing configuration and changes

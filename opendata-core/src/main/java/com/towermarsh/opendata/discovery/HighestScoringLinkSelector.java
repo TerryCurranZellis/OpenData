@@ -5,8 +5,8 @@
  */
 package com.towermarsh.opendata.discovery;
 
-import com.towermarsh.opendata.foundation.DiscoveryTextNormalizer;
 import com.towermarsh.opendata.exception.DiscoveryException;
+import com.towermarsh.opendata.foundation.DiscoveryTextNormalizer;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -21,10 +21,35 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 3.3.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 public class HighestScoringLinkSelector implements DiscoveredLinkSelector {
 
+    /**
+     * Computes a score for one discovered link.
+     *
+     * @param link discovered link to score
+     * @param terms preferred search terms
+     * @return computed score
+     */
+    private static int score(DiscoveredLink link, List<String> terms) {
+        var fileName = DiscoveryTextNormalizer.normalizeFreeText(link.fileName());
+        var descriptive = DiscoveryTextNormalizer.normalizeFreeText(link.linkText() + " " + link.title());
+        var score = "https".equalsIgnoreCase(link.targetUri().getScheme()) ? 1 : 0;
+        for (var term : terms) {
+            if (fileName.contains(term)) {
+                score += 5;
+            }
+            if (descriptive.contains(term)) {
+                score += 2;
+            }
+        }
+        return score;
+    }
+
+    /**
+     * Whether candidates sharing the highest score must be rejected.
+     */
     private final boolean failOnTie;
 
     /**
@@ -78,34 +103,14 @@ public class HighestScoringLinkSelector implements DiscoveredLinkSelector {
     }
 
     /**
-     * Computes a score for one discovered link.
-     *
-     * @param link discovered link to score
-     * @param terms preferred search terms
-     * @return computed score
-     */
-    private static int score(DiscoveredLink link, List<String> terms) {
-        var fileName = DiscoveryTextNormalizer.normalizeFreeText(link.fileName());
-        var descriptive = DiscoveryTextNormalizer.normalizeFreeText(link.linkText() + " " + link.title());
-        var score = "https".equalsIgnoreCase(link.targetUri().getScheme()) ? 1 : 0;
-        for (var term : terms) {
-            if (fileName.contains(term)) {
-                score += 5;
-            }
-            if (descriptive.contains(term)) {
-                score += 2;
-            }
-        }
-        return score;
-    }
-
-    /**
      * Creates a scored link instance.
      *
      * @param link input link
      * @param score input score
      */
-    private record ScoredLink(DiscoveredLink link, int score) {
+    private record ScoredLink(
+            DiscoveredLink link,
+            int score) {
 
     }
 }

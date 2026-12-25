@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.electricdemand.transform;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.plugin.electric.NesoCsv;
 import com.towermarsh.opendata.plugin.electric.NesoResourceReader;
 import com.towermarsh.opendata.foundation.DateTimeParsers;
@@ -27,6 +28,13 @@ import com.towermarsh.opendata.parsing.DataRow;
  */
 public class ElectricDemandTransform {
 
+    /**
+     * Creates the transformation step for parsing electricity demand observations.
+     */
+    public ElectricDemandTransform() {
+    }
+
+    /** Logger for electricity demand transform diagnostics. */
     protected static final Logger LOGGER = Logger.getLogger(ElectricDemandTransform.class.getName());
 
     /**
@@ -42,16 +50,17 @@ public class ElectricDemandTransform {
             throws IOException {
         var records = NesoResourceReader.read(parser, extraction, settings,
                 ElectricDemandTransform::parse, DemandRecord::settlementDate);
-        LOGGER.log(Level.INFO, () -> "electric-demand transform: files=%d, records=%d"
-                .formatted(extraction.resources().size(), records.size()));
+        LOGGER.log(Level.INFO, () -> "electric-demand transform: files=%s, records=%s"
+                .formatted(formatInteger(extraction.resources().size()), formatInteger(records.size())));
         return records;
     }
 
     /**
-     * Parse.
+     * Parses an observation with exact decimal measures.
      *
      * @param row input row
-     * @return result of parse
+     * @return validated observation with nullable exact measures
+     * @throws IllegalArgumentException if a source value is malformed or exceeds SQL precision or scale
      */
     static DemandRecord parse(DataRow row) {
         var date = DateTimeParsers.parseDate(row.field("SETTLEMENT_DATE", "Settlement Date"));

@@ -20,12 +20,6 @@ import java.util.Objects;
 final class ConfigurationMergePlanner {
 
     /**
-     * Prevents instantiation of the pure merge utility.
-     */
-    private ConfigurationMergePlanner() {
-    }
-
-    /**
      * Preserves all existing values, including explicit empty strings.
      *
      * @param installed installed application properties
@@ -137,5 +131,11 @@ final class ConfigurationMergePlanner {
                 canonical.put("property." + timeout.key() + ".sensitive", "true");
             }
         }
+    }
+
+    /**
+     * Prevents instantiation of the pure merge utility.
+     */
+    private ConfigurationMergePlanner() {
     }
 }

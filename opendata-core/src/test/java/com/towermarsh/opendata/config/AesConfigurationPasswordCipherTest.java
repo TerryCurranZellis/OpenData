@@ -24,10 +24,11 @@ import org.junit.jupiter.api.io.TempDir;
  * Tests for short, authenticated AES-256-GCM password values.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 class AesConfigurationPasswordCipherTest {
 
+    /** Isolated temporary directory for AES key and encryption fixtures. */
     @TempDir
     Path temporaryDirectory;
 
@@ -122,5 +123,20 @@ class AesConfigurationPasswordCipherTest {
                 temporaryDirectory.resolve("missing.key"));
         assertThrows(ConfigurationException.class,
                 () -> cipher.encrypt("secret"));
+    }
+
+    /**
+     * Encryption preserves Unicode without normalisation or stripping FEFF
+     * and rejects invalid surrogate input instead of replacing characters.
+     *
+     * @throws Exception if fixture setup fails
+     */
+    @Test
+    void preservesExactUnicodeSecrets() throws Exception {
+        var cipher = newCipher("unicode.key");
+        var text = "\uFEFF Llŷn cafe\u0301 中文 \uD83D\uDE80 £€ ";
+        assertEquals(text, cipher.decrypt(cipher.encrypt(text)));
+        assertThrows(ConfigurationException.class, () -> cipher.encrypt("bad\uD800"));
+        assertThrows(ConfigurationException.class, () -> cipher.encrypt("bad\uDC00"));
     }
 }

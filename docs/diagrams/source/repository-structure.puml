@@ -10,7 +10,6 @@ title OpenData Repository Structure
 *** src/test/java
 ** opendata-launcher/
 *** src/main/java
-*** src/test/java
 ** config/
 ** docs/
 *** manifests/

@@ -5,6 +5,9 @@
  */
 package com.towermarsh.opendata.plugin.ofgem.extract;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
+import com.towermarsh.opendata.domain.energy.GbpAmount;
+import com.towermarsh.opendata.foundation.DataValues;
 import com.towermarsh.opendata.foundation.DateTimeParsers;
 import com.towermarsh.opendata.exception.ImportException;
 import com.towermarsh.opendata.parsing.ExcelParserService;
@@ -14,17 +17,20 @@ import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapPeriod;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPaymentMethod;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemRegion;
 import com.towermarsh.opendata.plugin.ofgem.transform.OfgemPriceCapWorkbookData;
-import com.towermarsh.opendata.foundation.DataValues;
 import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.OptionalInt;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Extracts the levelised annual default-tariff-cap values from Ofgem Annex 9.
@@ -33,15 +39,23 @@ import java.util.Objects;
  * row numbers, while retaining the known C:J output-column meanings.</p>
   *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public class OfgemPriceCapWorkbookExtractor {
 
+    /** Creates an extractor for the published Annex 9 workbook structure. */
+    public OfgemPriceCapWorkbookExtractor() {
+    }
+
+    /** Logger for source-value diagnostics. */
+    protected static final Logger LOGGER = Logger.getLogger(OfgemPriceCapWorkbookExtractor.class.getName());
+
     /**
-     *
+     * Worksheet containing the published levelised annual cap values.
      */
     public static final String OUTPUT_SHEET = "1a Levelised DTC";
 
+    /** Case-insensitive UK formatter for full month names and years in period headings. */
     private static final DateTimeFormatter MONTH_YEAR =
             new DateTimeFormatterBuilder()
                     .parseCaseInsensitive()
@@ -68,6 +82,7 @@ public class OfgemPriceCapWorkbookExtractor {
                     periodName,
                     findSourceColumnReference(sheet));
             var levels = new ArrayList<OfgemPriceCapLevel>();
+            var diagnostics = new EnumMap<OfgemDisplayDifference, Long>(OfgemDisplayDifference.class);
 
             for (var payment : OfgemPaymentMethod.values()) {
                 var sectionRow = findRow(sheet, payment.heading());
@@ -79,30 +94,38 @@ public class OfgemPriceCapWorkbookExtractor {
                         sheet,
                         regionHeaderRow + 2,
                         payment.code(),
-                        levels);
+                        levels, diagnostics);
             }
 
             if (levels.isEmpty()) {
                 throw new ImportException("No Ofgem price-cap levels were extracted");
             }
+            LOGGER.log(Level.INFO, "Ofgem workbook: floating-point artefacts={0}; display rounding={1};"
+                    + " hidden numeric cells={2}; significant discrepancies={3}; published display values retained",
+                    new Object[]{formatInteger(diagnostics.getOrDefault(OfgemDisplayDifference.FLOATING_POINT, 0L)),
+                        formatInteger(diagnostics.getOrDefault(OfgemDisplayDifference.DISPLAY_ROUNDING, 0L)),
+                        formatInteger(diagnostics.getOrDefault(OfgemDisplayDifference.HIDDEN_NUMERIC, 0L)),
+                        formatInteger(diagnostics.getOrDefault(OfgemDisplayDifference.SIGNIFICANT, 0L))});
             return new OfgemPriceCapWorkbookData(period, levels);
         });
     }
 
     /**
-     * Extract section.
+     * Extracts published display amounts, comparing numeric cells for diagnostics only.
      *
      * @param sheet input sheet
      * @param firstDataRow input first data row
      * @param paymentMethodCode input payment method code
-     * @param destination input destination
-     * @throws ImportException if extract section fails
+     * @param destination extracted price-cap levels
+     * @param diagnostics per-workbook diagnostic counts
+     * @throws ImportException if extraction or exact amount validation fails
      */
     private static void extractSection(
             ExcelSheet sheet,
             int firstDataRow,
             String paymentMethodCode,
-            List<OfgemPriceCapLevel> destination) throws ImportException {
+            List<OfgemPriceCapLevel> destination,
+            Map<OfgemDisplayDifference, Long> diagnostics) throws ImportException {
         for (var rowIndex = firstDataRow; rowIndex <= sheet.lastRowIndex(); rowIndex++) {
             var regionText = sheet.text(rowIndex, 1).trim();
             if (regionText.isBlank()) {
@@ -114,11 +137,23 @@ public class OfgemPriceCapWorkbookExtractor {
             var regionCode = OfgemRegion.fromDisplayName(regionText).code();
             for (var meaning : OfgemOutputColumn.values()) {
                 var formatted = sheet.text(rowIndex, meaning.columnIndex()).trim();
+                var address = sheet.cellAddress(rowIndex, meaning.columnIndex());
+                var numeric = sheet.numericValue(rowIndex, meaning.columnIndex());
                 if (formatted.isBlank() || formatted.equals("-")) {
+                    if (numeric.isPresent()) {
+                        diagnostics.merge(OfgemDisplayDifference.HIDDEN_NUMERIC, 1L, Long::sum);
+                        LOGGER.log(Level.WARNING, "Ofgem {0}: numeric cell {1} has a blank or dash display; omitted",
+                                new Object[]{address, numeric.get().toPlainString()});
+                    }
                     continue;
                 }
-                var address = sheet.cellAddress(rowIndex, meaning.columnIndex());
                 var amount = parseAmount(formatted, address);
+                if (numeric.isPresent() && numeric.get().compareTo(amount) != 0) {
+                    var difference = OfgemDisplayDifference.classify(numeric.orElseThrow(), amount);
+                    diagnostics.merge(difference, 1L, Long::sum);
+                    LOGGER.log(difference.logLevel(), "Ofgem {0}: {1}; numeric value {2}; displayed amount {3} retained",
+                            new Object[]{address, difference.name(), numeric.get().toPlainString(), amount.toPlainString()});
+                }
                 destination.add(new OfgemPriceCapLevel(
                         regionCode,
                         paymentMethodCode,
@@ -179,7 +214,8 @@ public class OfgemPriceCapWorkbookExtractor {
     }
 
     /**
-     * Returns find source column reference.
+     * Reads the optional positive, exact integer column reference.
+     * Rejects underlying numeric values hidden by display rounding.
      *
      * @param sheet input sheet
      * @return result of find source column reference
@@ -200,11 +236,19 @@ public class OfgemPriceCapWorkbookExtractor {
                     return null;
                 }
                 try {
-                    return Integer.valueOf(reference.replace(",", ""));
-                } catch (NumberFormatException exception) {
-                    throw new ImportException(
-                            "Invalid current Ofgem column reference: " + reference,
-                            exception);
+                    var displayed = DataValues.parseGroupedDecimal(reference);
+                    var index = DataValues.requireRange(displayed.intValueExact(), 1, Integer.MAX_VALUE,
+                            "sourceColumnReference");
+                    var numeric = sheet.numericValue(rowIndex, columnIndex + 1);
+                    if (numeric.isPresent() && numeric.get().compareTo(displayed) != 0) {
+                        throw new IllegalArgumentException("Numeric and displayed column references differ");
+                    }
+                    return index;
+                }
+                catch (IllegalArgumentException | ArithmeticException exception) {
+                    throw new ImportException("Invalid current Ofgem column reference at "
+                            + sheet.name() + "!" + sheet.cellAddress(rowIndex, columnIndex + 1)
+                            + ": " + exception.getMessage(), exception);
                 }
             }
         }
@@ -269,24 +313,26 @@ public class OfgemPriceCapWorkbookExtractor {
     }
 
     /**
-     * Parses or formats amount.
+     * Parses a published display amount without silently rounding or removing invalid grouping.
      *
-     * @param formatted input formatted
+     * @param formatted formatted workbook cell text
      * @param address source cell address
-     * @return result of parse amount
-     * @throws ImportException if parse amount fails
+     * @return exact non-negative GBP amount at SQL scale six
+     * @throws ImportException if the amount is malformed, negative or inexact
      */
-    private static BigDecimal parseAmount( String formatted, String address)
+    private static BigDecimal parseAmount(String formatted, String address)
             throws ImportException {
-        var normalised = formatted
-                .replace("£", "")
-                .replace(",", "")
-                .trim();
-        return DataValues.parse(normalised, BigDecimal::new, exception -> {
-            return new ImportException(
-                    "Invalid Ofgem monetary value at " + address + ": " + formatted,
-                    exception);
-        });
+        try {
+            var parsed = GbpAmount.parse(formatted, true);
+            if (parsed.resolution().defaulted()) {
+                LOGGER.log(Level.FINE, "Ofgem {0}: GBP supplied by the fixed dataset contract", address);
+            }
+            return OfgemPriceCapLevel.validateAmount(parsed.amount());
+        }
+        catch (IllegalArgumentException exception) {
+            throw new ImportException("Invalid Ofgem monetary value at " + OUTPUT_SHEET + "!" + address
+                    + ": " + exception.getMessage(), exception);
+        }
     }
 
 }

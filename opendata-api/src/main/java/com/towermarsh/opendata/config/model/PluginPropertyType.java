@@ -16,7 +16,7 @@ import java.util.function.Function;
  * Declared type of a plugin-specific configuration property.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public enum PluginPropertyType {
 
@@ -65,6 +65,7 @@ public enum PluginPropertyType {
      */
     DATETIME(DateTimeParsers::parseIsoDateTime);
 
+    /** Conversion function used to interpret a textual property value. */
     private final Function<String, ?> parser;
 
     /**

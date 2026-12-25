@@ -2,7 +2,7 @@
     Author:    Terry Curran
     Copyright: Copyright © 2026
     Licence: SPDX-License-Identifier: Apache-2.0
-    Version: 4.5.0
+    Version: 4.6.0
     Version History:
     Purpose:
     Script generates all the documentation for OpenData
@@ -1233,7 +1233,13 @@ Install HTML Help Workshop or add hhc.exe to PATH.
     $config = Read-DocumentationConfig -Root $Root
     try 
     {
-      foreach ($asset in @($config.formattingFilter, $config.latexFormattingHeader, $config.htmlStylesheet, $config.highlightingTheme)) 
+      [xml]$pom = Get-Content -LiteralPath (Join-Path $Root 'pom.xml') -Raw -Encoding UTF8
+      $revision = [string]$pom.project.properties.revision
+      if ([string]::IsNullOrWhiteSpace($revision) -or $revision -ne [string]$config.projectVersion)
+      {
+        throw ('Documentation projectVersion {0} must match root Maven revision {1}.' -f $config.projectVersion, $revision)
+      }
+      foreach ($asset in @($config.coverImage, $config.tocFilter, $config.landscapeFilter, $config.latexLandscapeHeader, $config.formattingFilter, $config.latexFormattingHeader, $config.htmlStylesheet, $config.highlightingTheme, 'docs/_filters/chm-contents.lua')) 
       {
         if ([string]::IsNullOrWhiteSpace($asset) -or -not (Test-Path -LiteralPath (Join-Path -Path $Root -ChildPath $asset) -PathType Leaf)) 
         {
@@ -1940,11 +1946,11 @@ Install HTML Help Workshop or add hhc.exe to PATH.
     Write-Output -InputObject ('  Contents: {0}' -f $contentsFile)
     Write-Output -InputObject ('  Topic   : {0}' -f $topicFile)
     Write-Verbose -Message '----- HHP -----'
-    Get-Content -LiteralPath $projectFile |
+    Get-Content -LiteralPath $projectFile -Encoding ASCII |
     ForEach-Object { Write-Verbose -Message $_ }
 
     Write-Verbose -Message '----- HHC -----'
-    Get-Content -LiteralPath $contentsFile |
+    Get-Content -LiteralPath $contentsFile -Encoding UTF8 |
     ForEach-Object { Write-Verbose -Message $_ }
 
     Push-Location -LiteralPath $helpDirectory
@@ -2051,6 +2057,13 @@ Install HTML Help Workshop or add hhc.exe to PATH.
         $extension = $item.ToLowerInvariant()
         $output = Join-Path -Path $build -ChildPath ('{0}.{1}' -f (Get-OutputBaseName -Manifest $Manifest), $extension)
         Write-Output -InputObject ('Creating {0}' -f (Split-Path -Path $output -Leaf))
+        # HTML and DOCX are written directly by Pandoc. A previous output must
+        # not satisfy the existence check if this invocation creates nothing.
+        # PDF and CHM already generate separate fresh intermediate files.
+        if ($item -in @('Html', 'Docx') -and (Test-Path -LiteralPath $output -PathType Leaf))
+        {
+          Remove-Item -LiteralPath $output -Force
+        }
         switch ($item) 
         {
           'Html' 

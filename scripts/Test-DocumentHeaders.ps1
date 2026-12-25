@@ -62,7 +62,7 @@ function Test-DocumentHeader {
   param([Parameter(Mandatory)] [System.IO.FileInfo] $File)
 
   $findings = [System.Collections.Generic.List[object]]::new()
-  [string[]] $lines = @(Get-Content -LiteralPath $File.FullName)
+  [string[]] $lines = @(Get-Content -LiteralPath $File.FullName -Encoding UTF8)
 
   $headingIndex = -1
   for ($index = 0; $index -lt $lines.Count; $index++) {

@@ -98,6 +98,11 @@
             <groupId>com.microsoft.sqlserver</groupId>
             <artifactId>mssql-jdbc</artifactId>
         </dependency>
+        <!-- Jackson Databind requires this module at compile time and runtime. -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-annotations</artifactId>
+        </dependency>
         <!-- Junit tester -->
         <!-- JUnit Jupiter API -->
         <dependency>
@@ -200,6 +205,9 @@
                         <ignoredUsedUndeclaredDependency>org.openjfx:javafx-graphics</ignoredUsedUndeclaredDependency>
                     </ignoredUsedUndeclaredDependencies>
                     <ignoredNonTestScopedDependencies>
+                        <!-- Databind requires annotations on the production module path;
+                             only JSON regression fixtures reference them directly. -->
+                        <ignoredNonTestScopedDependency>com.fasterxml.jackson.core:jackson-annotations</ignoredNonTestScopedDependency>
                         <!-- OOXML implementation is needed at runtime for Excel reading. -->
                         <ignoredNonTestScopedDependency>org.apache.poi:poi-ooxml</ignoredNonTestScopedDependency>
                     </ignoredNonTestScopedDependencies>

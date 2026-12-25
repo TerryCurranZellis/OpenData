@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.core.plugin;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.plugin.PluginLogContext;
 import com.towermarsh.opendata.parsing.CsvParserService;
 import com.towermarsh.opendata.parsing.ExcelParserService;
@@ -40,23 +41,36 @@ import java.util.logging.Logger;
  *
  * @author Terry Curran
  * @since 2.1.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class PluginExecutionCoordinator {
 
+    /** Class logger for plugin execution diagnostics. */
     private static final Logger LOGGER = Logger.getLogger(PluginExecutionCoordinator.class.getName());
 
+    /** Factory creating configured plugin instances. */
     private final PluginFactory pluginFactory;
+    /** Service recording plugin execution results. */
     private final PluginRunAudit audit;
+    /** Database resources supplied to plugin execution contexts. */
     private final DatabaseResourceManager database;
+    /** Clock supplying execution timestamps. */
     private final Clock clock;
+    /** Maximum wait for executor shutdown. */
     private final Duration shutdownTimeout;
+    /** Handler responsible for reporting plugin execution failures. */
     private final PluginExceptionHandler exceptionHandler;
+    /** Shared typed CSV parsing service. */
     private final CsvParserService csvParser = new CsvDataParser();
+    /** Shared typed Excel parsing service. */
     private final ExcelParserService excelParser = new ExcelDataParser();
+    /** Shared typed JSON parsing service. */
     private final JsonParserService jsonParser = new JsonDataParser();
+    /** Shared HTTP transport implementation supplied to plugins. */
     private final HttpTransport httpTransport = new JdkHttpTransport();
+    /** HTML discovery service using the shared transport. */
     private final HtmlDiscoveryService htmlDiscovery = new JsoupHtmlLinkDiscoverer(httpTransport);
+    /** Shared PDF text extraction service. */
     private final PdfTextExtractorService pdfTextExtractor = new PdfBoxTextExtractor();
 
     /**
@@ -140,7 +154,7 @@ public final class PluginExecutionCoordinator {
                     if (!executor.awaitTermination(shutdownTimeout.toMillis(), TimeUnit.MILLISECONDS)) {
                         var cancelled = executor.shutdownNow().size();
                         LOGGER.log(Level.WARNING,
-                                "Forced plugin executor shutdown; cancelled queued tasks: {0}", cancelled);
+                                "Forced plugin executor shutdown; cancelled queued tasks: {0}", formatInteger(cancelled));
                     }
                 } catch (InterruptedException exception) {
                     executor.shutdownNow();
@@ -192,7 +206,8 @@ public final class PluginExecutionCoordinator {
             status = dryRun ? PluginRunStatus.DRY_RUN : PluginRunStatus.SUCCESS;
             LOGGER.log(Level.INFO,
                     "Plugin {0} completed; read={1}, inserted={2}, updated={3}, skipped={4}",
-                    new Object[]{pluginId, metrics.read(), metrics.inserted(), metrics.updated(), metrics.skipped()});
+                    new Object[]{pluginId, formatInteger(metrics.read()), formatInteger(metrics.inserted()),
+                        formatInteger(metrics.updated()), formatInteger(metrics.skipped())});
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
             status = PluginRunStatus.CANCELLED;

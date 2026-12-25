@@ -9,11 +9,16 @@ package "API" {
   interface HttpTransport
   interface HtmlDiscoveryService
   class ResolvedDownload
+  class HttpRequests
+  class HttpRetryPolicy
+  class TextEncoding
+  class UnicodeText
 }
 package "Core" {
   class JdkHttpTransport
   class JsoupHtmlLinkDiscoverer
   class HttpDataDownloader
+  class UnicodeJsonParser
 }
 class HttpClient
 PluginEndpointDefinition --> LinkDiscoveryDefinition : optional
@@ -25,4 +30,8 @@ HttpTransport --> HttpTransportOptions
 HttpTransport --> ResolvedDownload
 HtmlDiscoveryService --> LinkDiscoveryDefinition
 JdkHttpTransport --> HttpClient
+JdkHttpTransport --> HttpRequests : bounded GET retries
+HttpRequests --> HttpRetryPolicy
+JsoupHtmlLinkDiscoverer --> TextEncoding : strict decoding
+UnicodeJsonParser --> UnicodeText : validate tokens
 @enduml

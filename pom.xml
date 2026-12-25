@@ -415,6 +415,10 @@
                         <failOnWarnings>${opendata.javadoc.failOnWarnings}</failOnWarnings>
                         <encoding>UTF-8</encoding>
                         <show>private</show>
+                        <additionalOptions>
+                            <additionalOption>-Xmaxwarns</additionalOption>
+                            <additionalOption>1000</additionalOption>
+                        </additionalOptions>
                     </configuration>
                 </plugin>
                 <!-- ADR-0074: pin audited tool and lifecycle versions without activating plugins. -->
@@ -490,6 +494,29 @@
                 <configuration>
                     <legacyMode>true</legacyMode>
                     <disableSourcepathUsage>true</disableSourcepathUsage>
+                    <overview>${project.basedir}/src/main/javadoc/overview.html</overview>
+                    <doctitle>${opendata.product.name}</doctitle>
+                    <windowtitle>${opendata.product.name} ${project.version} API</windowtitle>
+                    <docfilessubdirs>true</docfilessubdirs>
+                    <!-- Package ownership follows Maven modules, not JPMS module pages. -->
+                    <groups>
+                        <group>
+                            <title>OpenData API (opendata-api)</title>
+                            <packages>com.towermarsh.opendata.config.model:com.towermarsh.opendata.database:com.towermarsh.opendata.domain.energy:com.towermarsh.opendata.domain.weather:com.towermarsh.opendata.exception:com.towermarsh.opendata.foundation:com.towermarsh.opendata.parsing:com.towermarsh.opendata.plugin:com.towermarsh.opendata.transport:com.towermarsh.opendata.validation</packages>
+                        </group>
+                        <group>
+                            <title>OpenData Core (opendata-core)</title>
+                            <packages>com.towermarsh.opendata:com.towermarsh.opendata.app:com.towermarsh.opendata.cli:com.towermarsh.opendata.config:com.towermarsh.opendata.core.database:com.towermarsh.opendata.core.database.audit:com.towermarsh.opendata.core.logging:com.towermarsh.opendata.core.plugin:com.towermarsh.opendata.discovery:com.towermarsh.opendata.download:com.towermarsh.opendata.etl:com.towermarsh.opendata.gui:com.towermarsh.opendata.model:com.towermarsh.opendata.parser:com.towermarsh.opendata.setup</packages>
+                        </group>
+                        <group>
+                            <title>OpenData Plugins (opendata-plugins)</title>
+                            <packages>com.towermarsh.opendata.plugin.*</packages>
+                        </group>
+                        <group>
+                            <title>OpenData Launcher (opendata-launcher)</title>
+                            <packages>com.towermarsh.opendata.launcher:com.towermarsh.opendata.launcher.*</packages>
+                        </group>
+                    </groups>
                     <sourceFileExcludes>
                         <sourceFileExclude>**/module-info.java</sourceFileExclude>
                     </sourceFileExcludes>
@@ -545,6 +572,10 @@
                     <failOnWarnings>${opendata.javadoc.failOnWarnings}</failOnWarnings>
                     <encoding>UTF-8</encoding>
                     <show>private</show>
+                    <additionalOptions>
+                        <additionalOption>-Xmaxwarns</additionalOption>
+                        <additionalOption>1000</additionalOption>
+                    </additionalOptions>
                 </configuration>
                 <reportSets>
                     <reportSet>
@@ -554,6 +585,29 @@
                         <configuration>
                             <legacyMode>true</legacyMode>
                             <disableSourcepathUsage>true</disableSourcepathUsage>
+                            <overview>${project.basedir}/src/main/javadoc/overview.html</overview>
+                            <doctitle>${opendata.product.name}</doctitle>
+                            <windowtitle>${opendata.product.name} ${project.version} API</windowtitle>
+                            <docfilessubdirs>true</docfilessubdirs>
+                            <!-- Package ownership follows Maven modules, not JPMS module pages. -->
+                            <groups>
+                                <group>
+                                    <title>OpenData API (opendata-api)</title>
+                                    <packages>com.towermarsh.opendata.config.model:com.towermarsh.opendata.database:com.towermarsh.opendata.domain.energy:com.towermarsh.opendata.domain.weather:com.towermarsh.opendata.exception:com.towermarsh.opendata.foundation:com.towermarsh.opendata.parsing:com.towermarsh.opendata.plugin:com.towermarsh.opendata.transport:com.towermarsh.opendata.validation</packages>
+                                </group>
+                                <group>
+                                    <title>OpenData Core (opendata-core)</title>
+                                    <packages>com.towermarsh.opendata:com.towermarsh.opendata.app:com.towermarsh.opendata.cli:com.towermarsh.opendata.config:com.towermarsh.opendata.core.database:com.towermarsh.opendata.core.database.audit:com.towermarsh.opendata.core.logging:com.towermarsh.opendata.core.plugin:com.towermarsh.opendata.discovery:com.towermarsh.opendata.download:com.towermarsh.opendata.etl:com.towermarsh.opendata.gui:com.towermarsh.opendata.model:com.towermarsh.opendata.parser:com.towermarsh.opendata.setup</packages>
+                                </group>
+                                <group>
+                                    <title>OpenData Plugins (opendata-plugins)</title>
+                                    <packages>com.towermarsh.opendata.plugin.*</packages>
+                                </group>
+                                <group>
+                                    <title>OpenData Launcher (opendata-launcher)</title>
+                                    <packages>com.towermarsh.opendata.launcher:com.towermarsh.opendata.launcher.*</packages>
+                                </group>
+                            </groups>
                             <sourceFileExcludes>
                                 <sourceFileExclude>**/module-info.java</sourceFileExclude>
                             </sourceFileExcludes>

@@ -5,6 +5,7 @@
 package com.towermarsh.opendata.config;
 
 import com.towermarsh.opendata.exception.ConfigurationException;
+import com.towermarsh.opendata.foundation.UnicodeText;
 import java.io.IOException;
 import java.io.Reader;
 import java.util.LinkedHashMap;
@@ -19,12 +20,9 @@ import java.util.Properties;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 final class ConfigurationPropertyReader {
-
-    private ConfigurationPropertyReader() {
-    }
 
     /**
      * Normalises a configuration key using a locale-independent convention.
@@ -33,7 +31,7 @@ final class ConfigurationPropertyReader {
      * @return trimmed lower-case key
      */
     static String normaliseKey(String key) {
-        var normalised = Objects.requireNonNull(key, "property name").trim().toLowerCase(Locale.ROOT);
+        var normalised = validateUnicode(Objects.requireNonNull(key, "property name")).trim().toLowerCase(Locale.ROOT);
         if (normalised.isEmpty()) {
             throw new ConfigurationException("Configuration property names must not be blank.");
         }
@@ -55,12 +53,33 @@ final class ConfigurationPropertyReader {
         var values = new LinkedHashMap<String, String>();
         for (var name : properties.stringPropertyNames().stream().sorted().toList()) {
             var key = normaliseKey(name);
-            var value = properties.getProperty(name).trim();
+            var value = validateUnicode(properties.getProperty(name)).trim();
             var previous = values.putIfAbsent(key, value);
             if (previous != null && !previous.equals(value)) {
                 throw new ConfigurationException("Conflicting configuration property: " + key);
             }
         }
         return values;
+    }
+
+    /**
+     * Validates decoded text, including Java property escape sequences. No key
+     * or value contents appear in the failure message.
+     *
+     * @param value decoded property text
+     * @return unchanged text
+     */
+    static String validateUnicode(String value) {
+        try {
+            return UnicodeText.requireWellFormed(value, "configuration text");
+        } catch (IllegalArgumentException exception) {
+            throw new ConfigurationException("Configuration contains an unpaired Unicode surrogate.", exception);
+        }
+    }
+
+    /**
+     * Prevents instantiation of this utility class.
+     */
+    private ConfigurationPropertyReader() {
     }
 }

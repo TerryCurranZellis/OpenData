@@ -1,6 +1,6 @@
 # Distribution Contents
 
-**Version:** 4.0.0  
+**Version:** 4.6.0  
 **Status:** Current release-candidate packaging baseline  
 **Baseline date:** 15 August 2026
 
@@ -15,18 +15,19 @@ private deployment keys.
 
 Include generated manuals and required project notices. Generated outputs must
 match the release source manifests and diagrams. When the Windows Help build is
-part of the release, retain the compiled Technical User Guide CHM with the
+part of the release, retain the compiled everyday User Guide CHM with the
 packaged application.
 
 ## Windows runtime distribution
 
-`scripts/Build-Windows-Package.ps1` provides the Version 3.0.0 `jpackage` path.
+`scripts/Build-Windows-Package.ps1` provides the current Windows `jpackage` path.
 Its default `app-image` output creates:
 
 - the normal `OpenData` GUI launcher;
 - an additional console launcher named `OpenData-CLI` using the same main class;
-- the application JAR and runtime dependency set; and
-- compiled `OpenData-Technical-User-Guide.chm` under `help` when the CHM exists.
+- the Launcher, Core, API and consolidated Plugins JARs plus the required
+  third-party runtime dependencies (no retired Common JAR); and
+- compiled `OpenData-User-Guide.chm` under `help` when the CHM exists.
 
 If compiled Help is absent, the packaged GUI continues to use the built-in
 JavaFX Help fallback. Installer types `exe` and `msi` are also supported by the
@@ -40,6 +41,6 @@ and third-party licence/notice obligations before publication.
 ## Mandatory archive review
 
 Inspect the actual ZIP, app image or installer inputs rather than relying on
-`.gitignore`. Search for passwords, deployment-specific `{enc}` values, PFX or
+`.gitignore`. Search for passwords, deployment-specific `{aes}` or legacy `{enc}` values, PFX or
 private-key files, Octopus PDFs, account data, database backups, local absolute
 paths and obsolete backup directories.

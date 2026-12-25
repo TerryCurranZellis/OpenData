@@ -5,7 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.example;
 
-import java.util.Objects;
+import com.towermarsh.opendata.foundation.DataValues;
 
 /**
  * One immutable transformed record.
@@ -14,21 +14,18 @@ import java.util.Objects;
  * @param value source value to persist
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 public record ExampleRecord(String sourceKey, String value) {
 
     /**
-     * Creates a example record instance.
+     * Creates a validated example observation.
      *
+     * @param sourceKey non-blank source identifier
+     * @param value non-blank source value
      */
     public ExampleRecord {
-        sourceKey = Objects.requireNonNull(
-                sourceKey, "sourceKey").trim();
-        value = Objects.requireNonNull(value, "value").trim();
-        if (sourceKey.isEmpty() || value.isEmpty()) {
-            throw new IllegalArgumentException(
-                    "Example fields must not be blank");
-        }
+        sourceKey = DataValues.requireText(sourceKey, "sourceKey");
+        value = DataValues.requireText(value, "value");
     }
 }

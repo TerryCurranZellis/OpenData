@@ -1,7 +1,7 @@
 # Testing Standard
 
 **Document ID:** STD-TEST-001  
-**Version:** 4.0.0  
+**Version:** 4.6.0  
 **Status:** Current version 4 documentation
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24
@@ -51,6 +51,16 @@ permitted before execution. During plugin execution, OpenData supplies an
 unavailable provider-data resource and no-op audit service. Octopus additionally
 skips its processed-file ledger, and its regression test proves that dry-run
 extract does not request a database connection.
+
+### Foundation and documentation
+
+Test duration/number/currency formatting independently of the JVM default
+locale, exact decimal precision and scale, missing values, malformed UTF-8,
+BOM conflicts, isolated surrogates and UTF-16/legacy byte capacity. Live
+SQL Server acceptance must verify national bindings, retained collation and
+actual stored values rather than relying on mock JDBC alone.
+Run the source audit and strict unified Javadoc, and compile the two
+maintained examples separately against API only.
 
 ## Determinism
 

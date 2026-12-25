@@ -6,36 +6,30 @@
  */
 package com.towermarsh.opendata.app;
 
-import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.cli.CommandLineArguments;
 import com.towermarsh.opendata.cli.CommandLineArgumentsProcessor;
+import com.towermarsh.opendata.config.AesConfigurationPasswordCipher;
 import com.towermarsh.opendata.config.ApplicationBootstrapProperties;
 import com.towermarsh.opendata.config.ApplicationBootstrapPropertiesLoader;
 import com.towermarsh.opendata.config.ApplicationRuntimeConfiguration;
 import com.towermarsh.opendata.config.ClasspathConfigurationPropertiesSource;
-import com.towermarsh.opendata.config.ConfigurationPasswordCipher;
-import com.towermarsh.opendata.config.ConfigurationRegistrationService;
-import com.towermarsh.opendata.config.ConfigurationValueProtection;
-import com.towermarsh.opendata.config.ConfigurationDefaultsExporter;
 import com.towermarsh.opendata.config.ConfigurationBackupService;
-import java.time.Instant;
+import com.towermarsh.opendata.config.ConfigurationDefaultsExporter;
 import com.towermarsh.opendata.config.ConfigurationInspectionService;
-import com.towermarsh.opendata.config.ConfigurationSynchronisationService;
+import com.towermarsh.opendata.config.ConfigurationPasswordCipher;
 import com.towermarsh.opendata.config.ConfigurationRecoveryService;
-import java.nio.file.Path;
+import com.towermarsh.opendata.config.ConfigurationRegistrationService;
+import com.towermarsh.opendata.config.ConfigurationSynchronisationService;
+import com.towermarsh.opendata.config.ConfigurationValueProtection;
 import com.towermarsh.opendata.config.JdbcConfigurationPropertiesSource;
 import com.towermarsh.opendata.config.PluginRegistration;
 import com.towermarsh.opendata.config.PluginRegistrationResolver;
 import com.towermarsh.opendata.config.PropertiesPluginDefinitionLoader;
-import com.towermarsh.opendata.config.AesConfigurationPasswordCipher;
-import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.core.database.SQLServerResource;
-import com.towermarsh.opendata.database.UnavailableDatabaseResourceManager;
 import com.towermarsh.opendata.core.logging.LoggingManager;
 import com.towermarsh.opendata.core.plugin.JdbcPluginRegistry;
 import com.towermarsh.opendata.core.plugin.JdbcPluginRunAudit;
 import com.towermarsh.opendata.core.plugin.NoOpPluginRunAudit;
-import com.towermarsh.opendata.plugin.PluginDescriptor;
 import com.towermarsh.opendata.core.plugin.PluginExecutionCoordinator;
 import com.towermarsh.opendata.core.plugin.PluginExecutionSupport;
 import com.towermarsh.opendata.core.plugin.PluginRegistryException;
@@ -43,10 +37,17 @@ import com.towermarsh.opendata.core.plugin.PluginRunAudit;
 import com.towermarsh.opendata.core.plugin.PluginSelectionResolver;
 import com.towermarsh.opendata.core.plugin.ReflectionPluginFactory;
 import com.towermarsh.opendata.core.plugin.ResolvedPlugin;
+import com.towermarsh.opendata.database.DatabaseResourceManager;
+import com.towermarsh.opendata.database.UnavailableDatabaseResourceManager;
+import com.towermarsh.opendata.exception.ConfigurationException;
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
+import com.towermarsh.opendata.plugin.PluginDescriptor;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
@@ -66,78 +67,6 @@ public class OpenDataApplication {
      * default logger for this class
      */
     protected static final Logger LOGGER = Logger.getLogger(OpenDataApplication.class.getName());
-
-    /**
-     * Starts the OpenData application for one parsed command line.
-     *
-     * @param arguments command-line arguments
-     * @param processor command-line processor
-     * @return execution status
-     * @throws IOException on I/O failure
-     * @throws InterruptedException when concurrent execution is interrupted
-     */
-    public ExecutionStatus start(
-            CommandLineArguments arguments,
-            CommandLineArgumentsProcessor processor)
-            throws IOException, InterruptedException {
-        if (arguments.helpRequested()) {
-            processor.printHelp(new PrintWriter(System.out, true, StandardCharsets.UTF_8));
-            return ExecutionStatus.SUCCESS;
-        }
-
-        if (arguments.configurationManagementRequested()) {
-            return configurationManagement(arguments);
-        }
-
-        // read the password for the database
-        ConfigurationPasswordCipher passwordCipher = new AesConfigurationPasswordCipher();
-        var bootstrapLoader = new ApplicationBootstrapPropertiesLoader(passwordCipher);
-        var bootstrap = bootstrapLoader.load(Map.of());
-        requireDatabasePassword(bootstrap, arguments);
-
-        DatabaseResourceManager configurationDatabase = null;
-        try {
-            configurationDatabase = SQLServerResource.initialise(
-                    bootstrap.toDatabasePoolConfiguration());
-            var registeredPlugins = new JdbcPluginRegistry(configurationDatabase);
-
-            // decide what to do
-            if (arguments.listPluginsRequested()) {
-                printRegisteredPlugins(registeredPlugins);
-                return ExecutionStatus.SUCCESS;
-            }
-            if (arguments.detailRequested()) {
-                printPluginConfiguration(arguments, configurationDatabase, registeredPlugins);
-                return ExecutionStatus.SUCCESS;
-            }
-            if (arguments.registerRequested()) {
-                registerPlugins(
-                        arguments,
-                        bootstrap,
-                        bootstrapLoader,
-                        passwordCipher,
-                        configurationDatabase,
-                        registeredPlugins);
-                return ExecutionStatus.SUCCESS;
-            }
-            if (arguments.unregisterRequested()) {
-                administerSelected(arguments, registeredPlugins, AdministrationAction.UNREGISTER);
-                return ExecutionStatus.SUCCESS;
-            }
-            if (arguments.enableRequested()) {
-                administerSelected(arguments, registeredPlugins, AdministrationAction.ENABLE);
-                return ExecutionStatus.SUCCESS;
-            }
-            if (arguments.disableRequested()) {
-                administerSelected(arguments, registeredPlugins, AdministrationAction.DISABLE);
-                return ExecutionStatus.SUCCESS;
-            }
-
-            return runPlugins(arguments, bootstrap, configurationDatabase, registeredPlugins);
-        } finally {
-            PluginExecutionSupport.closeDatabase(LOGGER, configurationDatabase);
-        }
-    }
 
     /**
      * Dispatches release export, encrypted backup, inspection and
@@ -292,7 +221,8 @@ public class OpenDataApplication {
                 runtime.execution().maxParallelPlugins());
         LOGGER.log(Level.INFO,
                 "Selected {0} registered plugin(s); parallelism={1}; dryRun={2}",
-                new Object[]{plugins.size(), Math.min(parallelism, plugins.size()), arguments.dryRun()});
+                new Object[]{formatInteger(plugins.size()), formatInteger(Math.min(parallelism, plugins.size())),
+                    arguments.dryRun()});
 
         DatabaseResourceManager executionDatabase = null;
         PluginExecutionSupport.closeDatabase(LOGGER, configurationDatabase);
@@ -455,14 +385,108 @@ public class OpenDataApplication {
     }
 
     /**
+     * Creates the application coordinator for plugin administration and
+     * execution.
+     */
+    public OpenDataApplication() {
+    }
+
+    /**
+     * Starts the OpenData application for one parsed command line.
+     *
+     * @param arguments command-line arguments
+     * @param processor command-line processor
+     * @return execution status
+     * @throws IOException on I/O failure
+     * @throws InterruptedException when concurrent execution is interrupted
+     */
+    public ExecutionStatus start(
+            CommandLineArguments arguments,
+            CommandLineArgumentsProcessor processor)
+            throws IOException, InterruptedException {
+        if (arguments.helpRequested()) {
+            processor.printHelp(new PrintWriter(System.out, true, StandardCharsets.UTF_8));
+            return ExecutionStatus.SUCCESS;
+        }
+
+        if (arguments.configurationManagementRequested()) {
+            return configurationManagement(arguments);
+        }
+
+        // read the password for the database
+        ConfigurationPasswordCipher passwordCipher = new AesConfigurationPasswordCipher();
+        var bootstrapLoader = new ApplicationBootstrapPropertiesLoader(passwordCipher);
+        var bootstrap = bootstrapLoader.load(Map.of());
+        requireDatabasePassword(bootstrap, arguments);
+
+        DatabaseResourceManager configurationDatabase = null;
+        try {
+            configurationDatabase = SQLServerResource.initialise(
+                    bootstrap.toDatabasePoolConfiguration());
+            var registeredPlugins = new JdbcPluginRegistry(configurationDatabase);
+
+            // decide what to do
+            if (arguments.listPluginsRequested()) {
+                printRegisteredPlugins(registeredPlugins);
+                return ExecutionStatus.SUCCESS;
+            }
+            if (arguments.detailRequested()) {
+                printPluginConfiguration(arguments, configurationDatabase, registeredPlugins);
+                return ExecutionStatus.SUCCESS;
+            }
+            if (arguments.registerRequested()) {
+                registerPlugins(
+                        arguments,
+                        bootstrap,
+                        bootstrapLoader,
+                        passwordCipher,
+                        configurationDatabase,
+                        registeredPlugins);
+                return ExecutionStatus.SUCCESS;
+            }
+            if (arguments.unregisterRequested()) {
+                administerSelected(arguments, registeredPlugins, AdministrationAction.UNREGISTER);
+                return ExecutionStatus.SUCCESS;
+            }
+            if (arguments.enableRequested()) {
+                administerSelected(arguments, registeredPlugins, AdministrationAction.ENABLE);
+                return ExecutionStatus.SUCCESS;
+            }
+            if (arguments.disableRequested()) {
+                administerSelected(arguments, registeredPlugins, AdministrationAction.DISABLE);
+                return ExecutionStatus.SUCCESS;
+            }
+
+            return runPlugins(arguments, bootstrap, configurationDatabase, registeredPlugins);
+        } finally {
+            PluginExecutionSupport.closeDatabase(LOGGER, configurationDatabase);
+        }
+    }
+
+    /**
      * Administer plugin status
      */
     private enum AdministrationAction {
+        /**
+         * Successful plugin registration.
+         */
         REGISTERED("Registered"),
+        /**
+         * Successful removal of a plugin registration.
+         */
         UNREGISTER("Unregistered"),
+        /**
+         * Successful enabling of a registered plugin.
+         */
         ENABLE("Enabled"),
+        /**
+         * Successful disabling of a registered plugin.
+         */
         DISABLE("Disabled");
 
+        /**
+         * Past-tense action description used in administration output.
+         */
         private final String displayText;
 
         /**

@@ -8,11 +8,11 @@
  *
  * <h2>Classes</h2>
  * <ul>
- * <li>{@link OpenMeteoDownloader} &mdash; Downloads raw JSON from the Open-Meteo archive API.</li>
+ * <li>{@link OpenMeteoDownloader} &mdash; Downloads and strictly decodes UTF-8 JSON from the Open-Meteo archive API.</li>
  * <li>{@link OpenMeteoExtract} &mdash; Downloads Open-Meteo source data and performs no transformation.</li>
  * </ul>
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 package com.towermarsh.opendata.plugin.openmeteo.extract;

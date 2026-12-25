@@ -10,10 +10,12 @@ package com.towermarsh.opendata.plugin.ofgem.transform;
  *
  * @author Terry Curran
  * @since 4.2.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public enum OfgemConsumptionBasis {
+    /** Price-cap level at zero consumption. */
     NIL,
+    /** Price-cap level at the published benchmark consumption. */
     BENCHMARK;
 
     /**

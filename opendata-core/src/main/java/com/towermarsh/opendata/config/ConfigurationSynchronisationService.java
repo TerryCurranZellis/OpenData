@@ -17,9 +17,16 @@ import java.util.Optional;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class ConfigurationSynchronisationService {
+
+    /**
+     * Creates the service for previewing and applying configuration
+     * synchronisation.
+     */
+    public ConfigurationSynchronisationService() {
+    }
 
     /**
      * Creates a validated preview for the selected installed scopes.

@@ -19,51 +19,20 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import org.apache.commons.cli.CommandLine;
 import org.apache.commons.cli.DefaultParser;
-import org.apache.commons.cli.help.HelpFormatter;
-import org.apache.commons.cli.help.TextHelpAppendable;
 import org.apache.commons.cli.Option;
 import org.apache.commons.cli.Options;
 import org.apache.commons.cli.ParseException;
+import org.apache.commons.cli.help.HelpFormatter;
+import org.apache.commons.cli.help.TextHelpAppendable;
 
 /**
  * Parses and validates the OpenData command line.
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class CommandLineArgumentsProcessor {
-
-    /**
-     * Supported command-line options.
-     */
-    private final Options options = createOptions();
-
-    /**
-     * Creates a command-line processor.
-     */
-    public CommandLineArgumentsProcessor() {
-    }
-
-    /**
-     * Parses and validates the supplied command-line arguments.
-     *
-     * @param arguments raw command-line arguments
-     * @return parsed arguments
-     * @throws CommandLineProcessingException if the command line is invalid
-     */
-    public CommandLineArguments parse(String[] arguments) {
-        Objects.requireNonNull(arguments, "arguments");
-        try {
-            var normalisedArguments = normaliseArguments(arguments);
-            if (launchGuiByDefault(normalisedArguments)) {
-                return toArguments(new DefaultParser().parse(options, new String[]{"--gui"}));
-            }
-            return toArguments(new DefaultParser().parse(options, normalisedArguments));
-        } catch (ParseException | IllegalArgumentException exception) {
-            throw new CommandLineProcessingException(exception.getMessage(), exception);
-        }
-    }
 
     /**
      * Normalises launcher input before Commons CLI parsing.
@@ -145,101 +114,6 @@ public final class CommandLineArgumentsProcessor {
         if (!token.isEmpty()) {
             tokens.add(token.toString());
             token.setLength(0);
-        }
-    }
-
-    /**
-     * Prints command-line help to the supplied writer.
-     *
-     * @param writer output destination
-     */
-    public void printHelp(PrintWriter writer) {
-        Objects.requireNonNull(writer, "writer");
-        var helpOutput = new TextHelpAppendable(writer);
-        helpOutput.setMaxWidth(124);
-        var formatter = HelpFormatter.builder()
-                .setHelpAppendable(helpOutput)
-                .setShowSince(false)
-                .get();
-        var lineSeparator = System.lineSeparator();
-        var header = "";
-        var footer
-                = lineSeparator
-                + "Runs or administers registered OpenData plugins. "
-                + "Named --plugin options may be repeated."
-                + lineSeparator
-                + "GUI example:" + lineSeparator
-                + "  opendata --gui" + lineSeparator
-                + "  opendata -g" + lineSeparator
-                + "Run examples:" + lineSeparator
-                + "  opendata --plugin openmeteo --execute" + lineSeparator
-                + "  opendata --plugin openmeteo --plugin ofgem --execute --parallelism 2" + lineSeparator
-                + "  opendata --plugin all --dry-run" + lineSeparator
-                + lineSeparator
-                + "Plugin information example:" + lineSeparator
-                + "  opendata --plugin ofgem --detail" + lineSeparator
-                + lineSeparator
-                + "Administration examples:" + lineSeparator
-                + "  opendata --plugin all --register" + lineSeparator
-                + "  opendata --plugin example --register --file C:\\OpenData\\example.properties" + lineSeparator
-                + "  opendata --plugin octopus --disable" + lineSeparator
-                + "  opendata --plugin octopus --enable" + lineSeparator
-                + "  opendata --plugin octopus --unregister" + lineSeparator
-                + "  opendata --list-plugins" + lineSeparator
-                + "--execute (-x) is required for normal plugin execution; "
-                + "--dry-run (-n) authorises a non-writing run."
-                + lineSeparator
-                + "--execute cannot be combined with plugin information or administration operations."
-                + lineSeparator
-                + "--detail displays stored configuration for exactly one named registered plugin."
-                + lineSeparator
-                + "Exactly one of --register, --unregister/--remove, --enable, --disable, or --detail may be used."
-                + lineSeparator
-                + "The -d short option means --disable. Use -n or --dry-run for dry-run execution."
-                + lineSeparator
-                + "--file is accepted only with --register and one named plugin; it cannot be used with 'all'."
-                + lineSeparator
-                + "--parallelism accepts 1-64 and affects only run and dry-run execution."
-                + lineSeparator
-                + "ADR-0070 configuration management (export-defaults, export-config, check-config and sync-config available; "
-                + "import-config and reset-config available):"
-                + lineSeparator
-                + "  opendata --application --plugin all --export-defaults"
-                + lineSeparator
-                + "  opendata --application --plugin all --export-config --config-dir backup"
-                + lineSeparator
-                + "  opendata --plugin all --check-config"
-                + lineSeparator
-                + "  opendata --plugin ofgem --sync-config --dry-run"
-                + lineSeparator
-                + "  opendata --plugin ofgem --sync-config"
-                + lineSeparator
-                + "  opendata --application --import-config --config-dir backup --confirm"
-                + lineSeparator
-                + "  opendata --plugin ofgem --reset-config --confirm"
-                + lineSeparator
-                + "Select --application, --plugin <id|all>, or both for configuration commands."
-                + lineSeparator
-                + "--import-config requires --config-dir; import/reset require --confirm unless --dry-run."
-                + lineSeparator
-                + "--config-dir is valid only for export/import; --file remains registration-only."
-                + lineSeparator
-                + "--gui (-g) starts the graphical user interface; "
-                + "running OpenData without arguments also starts the GUI.";
-        try {
-            formatter.printHelp(
-                    lineSeparator
-                    + ApplicationIdentity.current().productName()
-                    + " --plugin <id|all> [--plugin <id>] "
-                    + "(--execute [run options] | --detail | [operation] [options])",
-                    header,
-                    options,
-                    footer,
-                    false);
-
-            writer.flush();
-        } catch (IOException ex) {
-            throw new CommandLineProcessingException("Unable to write command-line help", ex);
         }
     }
 
@@ -507,6 +381,18 @@ public final class CommandLineArgumentsProcessor {
     /**
      * Validates configuration scope, safe previews and destructive-operation
      * authorisation.
+     *
+     * @param command selected configuration command
+     * @param application whether application scope was requested
+     * @param plugins whether plugin scope was requested
+     * @param directory whether a configuration directory was specified
+     * @param confirmed whether destructive changes were explicitly confirmed
+     * @param dryRun whether preview mode was requested
+     * @param execute whether the execution flag was supplied
+     * @param file whether a dataset file was supplied
+     * @param parallelism whether a parallelism option was supplied
+     * @throws IllegalArgumentException if the command and options are
+     * incompatible
      */
     private static void validateConfigurationCommand(PluginCommand command,
             boolean application, boolean plugins, boolean directory, boolean confirmed,
@@ -570,5 +456,130 @@ public final class CommandLineArgumentsProcessor {
                 .mapToObj(i -> values[i])
                 .filter(Boolean::booleanValue)
                 .count();
+    }
+    /**
+     * Supported command-line options.
+     */
+    private final Options options = createOptions();
+
+    /**
+     * Creates a command-line processor.
+     */
+    public CommandLineArgumentsProcessor() {
+    }
+
+    /**
+     * Parses and validates the supplied command-line arguments.
+     *
+     * @param arguments raw command-line arguments
+     * @return parsed arguments
+     * @throws CommandLineProcessingException if the command line is invalid
+     */
+    public CommandLineArguments parse(String[] arguments) {
+        Objects.requireNonNull(arguments, "arguments");
+        try {
+            var normalisedArguments = normaliseArguments(arguments);
+            if (launchGuiByDefault(normalisedArguments)) {
+                return toArguments(new DefaultParser().parse(options, new String[]{"--gui"}));
+            }
+            return toArguments(new DefaultParser().parse(options, normalisedArguments));
+        } catch (ParseException | IllegalArgumentException exception) {
+            throw new CommandLineProcessingException(exception.getMessage(), exception);
+        }
+    }
+
+    /**
+     * Prints command-line help to the supplied writer.
+     *
+     * @param writer output destination
+     */
+    public void printHelp(PrintWriter writer) {
+        Objects.requireNonNull(writer, "writer");
+        var helpOutput = new TextHelpAppendable(writer);
+        helpOutput.setMaxWidth(124);
+        var formatter = HelpFormatter.builder()
+                .setHelpAppendable(helpOutput)
+                .setShowSince(false)
+                .get();
+        var lineSeparator = System.lineSeparator();
+        var header = "";
+        var footer
+                = lineSeparator
+                + "Runs or administers registered OpenData plugins. "
+                + "Named --plugin options may be repeated."
+                + lineSeparator
+                + "GUI example:" + lineSeparator
+                + "  opendata --gui" + lineSeparator
+                + "  opendata -g" + lineSeparator
+                + "Run examples:" + lineSeparator
+                + "  opendata --plugin openmeteo --execute" + lineSeparator
+                + "  opendata --plugin openmeteo --plugin ofgem --execute --parallelism 2" + lineSeparator
+                + "  opendata --plugin all --dry-run" + lineSeparator
+                + lineSeparator
+                + "Plugin information example:" + lineSeparator
+                + "  opendata --plugin ofgem --detail" + lineSeparator
+                + lineSeparator
+                + "Administration examples:" + lineSeparator
+                + "  opendata --plugin all --register" + lineSeparator
+                + "  opendata --plugin example --register --file C:\\OpenData\\example.properties" + lineSeparator
+                + "  opendata --plugin octopus --disable" + lineSeparator
+                + "  opendata --plugin octopus --enable" + lineSeparator
+                + "  opendata --plugin octopus --unregister" + lineSeparator
+                + "  opendata --list-plugins" + lineSeparator
+                + "--execute (-x) is required for normal plugin execution; "
+                + "--dry-run (-n) authorises a non-writing run."
+                + lineSeparator
+                + "--execute cannot be combined with plugin information or administration operations."
+                + lineSeparator
+                + "--detail displays stored configuration for exactly one named registered plugin."
+                + lineSeparator
+                + "Exactly one of --register, --unregister/--remove, --enable, --disable, or --detail may be used."
+                + lineSeparator
+                + "The -d short option means --disable. Use -n or --dry-run for dry-run execution."
+                + lineSeparator
+                + "--file is accepted only with --register and one named plugin; it cannot be used with 'all'."
+                + lineSeparator
+                + "--parallelism accepts 1-64 and affects only run and dry-run execution."
+                + lineSeparator
+                + "ADR-0070 configuration management (export-defaults, export-config, check-config and sync-config available; "
+                + "import-config and reset-config available):"
+                + lineSeparator
+                + "  opendata --application --plugin all --export-defaults"
+                + lineSeparator
+                + "  opendata --application --plugin all --export-config --config-dir backup"
+                + lineSeparator
+                + "  opendata --plugin all --check-config"
+                + lineSeparator
+                + "  opendata --plugin ofgem --sync-config --dry-run"
+                + lineSeparator
+                + "  opendata --plugin ofgem --sync-config"
+                + lineSeparator
+                + "  opendata --application --import-config --config-dir backup --confirm"
+                + lineSeparator
+                + "  opendata --plugin ofgem --reset-config --confirm"
+                + lineSeparator
+                + "Select --application, --plugin <id|all>, or both for configuration commands."
+                + lineSeparator
+                + "--import-config requires --config-dir; import/reset require --confirm unless --dry-run."
+                + lineSeparator
+                + "--config-dir is valid only for export/import; --file remains registration-only."
+                + lineSeparator
+                + "--gui (-g) starts the graphical user interface; "
+                + "running OpenData without arguments also starts the GUI.";
+        try {
+            formatter.printHelp(
+                    lineSeparator
+                    + ApplicationIdentity.current().productName()
+                    + " --plugin <id|all> [--plugin <id>] "
+                    + "(--execute [run options] | --detail | [operation] [options])",
+                    header,
+                    options,
+                    footer,
+                    false);
+
+            writer.flush();
+        } catch (IOException ex) {
+            throw new CommandLineProcessingException("Unable to write command-line help", ex);
+        }
     }
 }

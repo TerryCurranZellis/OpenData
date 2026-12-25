@@ -15,15 +15,10 @@ import java.util.Map;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 final class ConfigurationBackupDecoder {
 
-    /**
-     * Prevents instantiation.
-     */
-    private ConfigurationBackupDecoder() {
-    }
 
     /**
      * Reconstructs a lossless snapshot and checks its canonical representation.
@@ -127,9 +122,16 @@ final class ConfigurationBackupDecoder {
     }
 
     /**
+     * Creates a diagnostic for malformed or incomplete authenticated backups.
+     *
      * @return safe format exception without payload contents
      */
     private static ConfigurationException invalid() {
         return new ConfigurationException("Invalid or incomplete authenticated configuration backup.");
+    }
+    /**
+     * Prevents instantiation.
+     */
+    private ConfigurationBackupDecoder() {
     }
 }

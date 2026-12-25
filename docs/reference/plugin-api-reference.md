@@ -1,8 +1,8 @@
 # Plugin API Reference
 
 **Document ID:** REF-PLUGIN-API-001  
-**Version:** 4.5.1  
-**Status:** Current 4.5.1 architecture
+**Version:** 4.6.0  
+**Status:** Current 4.6.0 architecture
 **Baseline date:** 18 September 2026  
 **Minimum Java version:** 24
 
@@ -12,7 +12,7 @@ The plugin API is compiled from the `opendata-api` module. Runtime registries,
 selection, factories, and execution orchestration are compiled from
 `opendata-core`. Provider implementations share `opendata-plugins`; the executable launcher
 assembles Core and Plugins with API transitively. Core and Plugins depend on
-API, not one another.
+API, not one another in production. Plugins may use Core only for tests.
 
 ## `PluginRegistrar`
 
@@ -22,8 +22,9 @@ provides as a class named `RegisterPlugin` in the same package as its
 creates the plugin's schema and tables. `SqlResourcePluginRegistrar`
 (in the API `database` package since 4.5.1) runs a classpath SQL script whose batches are separated by
 `GO` lines. Plugins implement the interface and supply `pluginId()` and `scriptResource()`;
-its default `register` method delegates to the shared `SqlScriptExecutor`. The conventional
-public no-argument `RegisterPlugin` constructor is unchanged.
+its default `register` method delegates to the shared `SqlScriptExecutor`. Declare and document the conventional public no-argument `RegisterPlugin`
+constructor. New registrations install schemas; matching re-registrations retain
+installed settings and are not a migration mechanism.
 
 ## `OpenDataPlugin`
 
@@ -108,6 +109,14 @@ reconstructed.
 parallelism. `PluginExceptionHandler` adds plugin context and turns failures
 into run results. Plugins should allow meaningful failures to propagate rather
 than calling `System.exit`.
+
+## Foundation and storage rules
+
+Reusable duration, numeric/currency presentation, exact decimal validation,
+strict charset and Unicode helpers are in API's `foundation` package. Use the
+context's shared engines, not Core imports, and keep provider-specific data
+rules in the owning provider. See the
+[shared validation and JDBC reference](shared-validation-and-jdbc-reference.md).
 
 ## Stability
 

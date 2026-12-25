@@ -22,12 +22,6 @@ import java.util.Objects;
 final class ConfigurationRegistrationPlanner {
 
     /**
-     * Prevents instantiation of the pure planning utility.
-     */
-    private ConfigurationRegistrationPlanner() {
-    }
-
-    /**
      * Plans a complete additive registration against the captured database.
      *
      * @param before captured installation
@@ -149,5 +143,11 @@ final class ConfigurationRegistrationPlanner {
             throw new ConfigurationException("Existing installation setting differs: " + key
                     + ". Manual recovery is required.");
         }
+    }
+
+    /**
+     * Prevents instantiation of the pure planning utility.
+     */
+    private ConfigurationRegistrationPlanner() {
     }
 }

@@ -5,10 +5,10 @@
  */
 package com.towermarsh.opendata.gui;
 
-import com.towermarsh.opendata.database.DatabaseAccessException;
-import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.core.plugin.PluginRegistry;
 import com.towermarsh.opendata.core.plugin.PluginRunStatus;
+import com.towermarsh.opendata.database.DatabaseAccessException;
+import com.towermarsh.opendata.database.DatabaseResourceManager;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -29,11 +29,16 @@ import java.util.Optional;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 public final class PluginTableDataService {
 
-    private static final String LATEST_RUNS_SQL = """
+    /**
+     * Selects the most recent audited run for each plugin, resolving timestamp
+     * ties by creation time.
+     */
+    private static final String LATEST_RUNS_SQL
+            = """
             SELECT [PluginId], [Status], [StartedAt]
               FROM
               (
@@ -48,7 +53,13 @@ public final class PluginTableDataService {
              WHERE [RowNumber] = 1
             """;
 
+    /**
+     * Resource manager supplying connections for run-audit reads.
+     */
     private final DatabaseResourceManager database;
+    /**
+     * Authoritative registry supplying installed plugin metadata.
+     */
     private final PluginRegistry registry;
 
     /**

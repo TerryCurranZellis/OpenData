@@ -9,10 +9,10 @@
  * <h2>Classes</h2>
  * <ul>
  * <li>{@link ContextualLogFormatter} &mdash; Thread-safe JUL formatter containing thread, plugin, and run context.</li>
- * <li>{@link LoggingManager} &mdash; Central java.util.logging configuration.</li>
+ * <li>{@link LoggingManager} &mdash; Central java.util.logging configuration with UTF-8 file output and session verbosity control.</li>
  * </ul>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 package com.towermarsh.opendata.core.logging;

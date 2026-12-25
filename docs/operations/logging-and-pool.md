@@ -1,8 +1,8 @@
 # Logging and Connection-Pool Operations
 
 **Document ID:** OPS-LOG-POOL-001  
-**Version:** 4.0.0  
-**Status:** Current version 4 documentation
+**Version:** 4.6.0  
+**Status:** Current 4.6.0 candidate guidance
 **Baseline date:** 15 August 2026  
 
 ---
@@ -24,7 +24,9 @@ Each configuration creates one console handler and one rotating file handler
 using pattern `opendata-%g.log`. `--verbose` changes the root level from `INFO` to
 `FINE` after runtime configuration is loaded.
 
-Concurrent plugin records include thread, plugin and run UUID. Passwords,
+Concurrent plugin records include thread, plugin and run UUID. File output
+and GUI log reading use UTF-8. Third-party logging bridges route diagnostics
+to JUL; numeric and elapsed-duration presentation does not alter stored metrics. Passwords,
 private-key material, complete override maps and unredacted Octopus statement
 text must never be logged.
 

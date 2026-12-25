@@ -5,8 +5,8 @@ title OpenData Deployment Topology
 
 actor "Operator or External Scheduler" as Operator
 node "Execution Host" {
-  artifact "OpenData Java 24+ classes and dependencies" as Application
-  file "External override properties" as Config
+  artifact "OpenData launcher and runtime dependencies\nJava 24 bytecode / Java 25+ provisional runtime" as Application
+  file "config/application.properties\nand external AES key" as Config
   folder "Work and archive" as Files
   folder "JUL logs" as Logs
   component "Apache DBCP pool" as Pool

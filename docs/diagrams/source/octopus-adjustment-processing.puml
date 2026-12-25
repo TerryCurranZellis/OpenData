@@ -15,8 +15,8 @@ participant OctopusAdjustmentLoad
 participant OctopusAdjustmentPersistenceRepository
 participant JdbcTransactionTemplate
 participant JdbcUpsertExecutor
-participant AdjustmentElectricityRecordUpsertAdapter
-participant AdjustmentGasRecordUpsertAdapter
+participant "ElectricityRecordUpsertAdapter\n(ADJUSTMENT target)" as ElectricAdapter
+participant "GasRecordUpsertAdapter\n(ADJUSTMENT target)" as GasAdapter
 participant OctopusAdjustmentFinalise
 database "SQL Server" as DB
 
@@ -40,15 +40,15 @@ else execute
   OctopusAdjustmentPersistenceRepository -> JdbcTransactionTemplate : execute(...)
   JdbcTransactionTemplate -> DB : begin transaction
   OctopusAdjustmentPersistenceRepository -> JdbcUpsertExecutor : electricity
-  JdbcUpsertExecutor -> AdjustmentElectricityRecordUpsertAdapter : exists/insert/update
-  AdjustmentElectricityRecordUpsertAdapter -> DB : adjustment electricity SQL
+  JdbcUpsertExecutor -> ElectricAdapter : exists/insert/update
+  ElectricAdapter -> DB : adjustment electricity SQL
   OctopusAdjustmentPersistenceRepository -> JdbcUpsertExecutor : gas
-  JdbcUpsertExecutor -> AdjustmentGasRecordUpsertAdapter : exists/insert/update
-  AdjustmentGasRecordUpsertAdapter -> DB : adjustment gas SQL
+  JdbcUpsertExecutor -> GasAdapter : exists/insert/update
+  GasAdapter -> DB : adjustment gas SQL
   OctopusAdjustmentPersistenceRepository -> DB : complete adjustment_file
   JdbcTransactionTemplate -> DB : commit / rollback
-  OctopusAdjustmentInitialise -> OctopusAdjustmentFinalise : archive committed PDFs
 end
+OctopusAdjustmentInitialise -> OctopusAdjustmentFinalise : report; archive only successful writes
 
 OctopusAdjustmentInitialise --> OctopusAdjustmentPlugin : result
 @enduml

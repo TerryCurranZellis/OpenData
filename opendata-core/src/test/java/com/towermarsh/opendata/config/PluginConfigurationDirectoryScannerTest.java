@@ -18,10 +18,11 @@ import org.junit.jupiter.api.io.TempDir;
  * Tests discovery of GUI-registerable plugin properties files.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 class PluginConfigurationDirectoryScannerTest {
 
+    /** Isolated directory tree containing candidate plugin definition files. */
     @TempDir
     Path temporaryDirectory;
 

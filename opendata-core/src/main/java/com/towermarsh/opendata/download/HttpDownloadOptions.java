@@ -5,9 +5,10 @@
  */
 package com.towermarsh.opendata.download;
 
+import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
 import com.towermarsh.opendata.foundation.ApplicationIdentity;
 import com.towermarsh.opendata.foundation.DataValues;
-import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
+import static com.towermarsh.opendata.foundation.DurationConstants.TWENTY_SECONDS;
 import java.time.Duration;
 import java.util.Objects;
 
@@ -21,7 +22,7 @@ import java.util.Objects;
  * @param maximumBytes maximum accepted response size, or zero for unlimited
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 public record HttpDownloadOptions(
         Duration connectTimeout,
@@ -29,6 +30,20 @@ public record HttpDownloadOptions(
         String userAgent,
         boolean overwrite,
         long maximumBytes) {
+
+    /**
+     * Download options
+     *
+     * @return results
+     */
+    public static HttpDownloadOptions defaults() {
+        return new HttpDownloadOptions(
+                TWENTY_SECONDS,
+                HttpTimeoutProperty.REQUEST_TIMEOUT.defaultValue(),
+                ApplicationIdentity.current().userAgent(),
+                true,
+                250L * 1024L * 1024L);
+    }
 
     /**
      * Validates and normalises record components.
@@ -51,19 +66,5 @@ public record HttpDownloadOptions(
         if (maximumBytes < 0) {
             throw new IllegalArgumentException("maximumBytes must be zero or positive");
         }
-    }
-
-    /**
-     * Download options
-     *
-     * @return results
-     */
-    public static HttpDownloadOptions defaults() {
-        return new HttpDownloadOptions(
-                Duration.ofSeconds(20),
-                HttpTimeoutProperty.REQUEST_TIMEOUT.defaultValue(),
-                ApplicationIdentity.current().userAgent(),
-                true,
-                250L * 1024L * 1024L);
     }
 }

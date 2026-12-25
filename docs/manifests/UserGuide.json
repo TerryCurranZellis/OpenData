@@ -6,7 +6,7 @@
   "metadata": {
     "documentType": "User guide",
     "audience": "First-time and everyday users",
-    "revisionSummary": "Version 4.5.0: shared utilities, configuration catalogue and six-provider architecture"
+    "revisionSummary": "4.6.0 candidate: first-run setup, six providers and everyday GUI operation; acceptance pending"
   },
   "sections": [
     "end-user-guide/README.md",

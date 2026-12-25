@@ -13,14 +13,16 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class JdbcTransactionTemplate {
 
+    /** No-op cleanup for transactions without connection-scoped state. */
     private static final JdbcConnectionCleanup NO_CLEANUP = connection -> {
         // No connection-scoped state to remove.
     };
 
+    /** Resource manager supplying connections for transactional work. */
     private final DatabaseResourceManager database;
 
     /**

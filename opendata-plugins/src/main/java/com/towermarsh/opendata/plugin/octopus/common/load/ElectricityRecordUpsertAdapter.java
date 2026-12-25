@@ -17,12 +17,13 @@ import java.util.UUID;
  * SQL Server bindings for Octopus electricity billing records.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  * @since 2.0.0
  */
 public final class ElectricityRecordUpsertAdapter
         extends AbstractJdbcUpsertAdapter<ElectricityRecord, UUID> {
 
+    /** Checks for an existing electricity billing record by bill date, tariff period, tariff, MPAN, meter and reading dates. */
     private static final String EXISTS_SQL
             = """
             SELECT 1
@@ -37,6 +38,7 @@ public final class ElectricityRecordUpsertAdapter
                AND end_reading_date = ?
             """;
 
+    /** Inserts a new electricity billing record with its source run identifier. */
     private static final String INSERT_SQL
             = """
             INSERT INTO ${table}
@@ -49,6 +51,7 @@ public final class ElectricityRecordUpsertAdapter
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
 
+    /** Updates the measures and audit metadata of a matching electricity billing record. */
     private static final String UPDATE_SQL
             = """
             UPDATE ${table}
@@ -98,7 +101,7 @@ public final class ElectricityRecordUpsertAdapter
         statement.setDate(parameter++, Date.valueOf(record.billDate()));
         statement.setDate(parameter++, Date.valueOf(record.tariffPeriodStart()));
         statement.setDate(parameter++, Date.valueOf(record.tariffPeriodEnd()));
-        statement.setString(parameter++, record.tariffName());
+        statement.setNString(parameter++, record.tariffName());
         statement.setString(parameter++, record.mpan());
         statement.setString(parameter++, record.meterId());
         statement.setDate(parameter++, Date.valueOf(record.startReadingDate()));
@@ -118,17 +121,17 @@ public final class ElectricityRecordUpsertAdapter
         statement.setDate(parameter++, Date.valueOf(record.billDate()));
         statement.setDate(parameter++, Date.valueOf(record.billPeriodStart()));
         statement.setDate(parameter++, Date.valueOf(record.billPeriodEnd()));
-        statement.setString(parameter++, record.tariffName());
+        statement.setNString(parameter++, record.tariffName());
         statement.setDate(parameter++, Date.valueOf(record.tariffPeriodStart()));
         statement.setDate(parameter++, Date.valueOf(record.tariffPeriodEnd()));
         statement.setString(parameter++, record.mpan());
         statement.setString(parameter++, record.meterId());
         statement.setDate(parameter++, Date.valueOf(record.startReadingDate()));
         statement.setBigDecimal(parameter++, record.startReadingValue());
-        statement.setString(parameter++, record.startReadingType());
+        statement.setNString(parameter++, record.startReadingType());
         statement.setDate(parameter++, Date.valueOf(record.endReadingDate()));
         statement.setBigDecimal(parameter++, record.endReadingValue());
-        statement.setString(parameter++, record.endReadingType());
+        statement.setNString(parameter++, record.endReadingType());
         statement.setBigDecimal(parameter++, record.energyUsedKwh());
         statement.setBigDecimal(parameter++, record.unitRatePKwh());
         statement.setBigDecimal(parameter++, record.standingChargeRatePDay());
@@ -149,9 +152,9 @@ public final class ElectricityRecordUpsertAdapter
         statement.setDate(parameter++, Date.valueOf(record.billPeriodStart()));
         statement.setDate(parameter++, Date.valueOf(record.billPeriodEnd()));
         statement.setBigDecimal(parameter++, record.startReadingValue());
-        statement.setString(parameter++, record.startReadingType());
+        statement.setNString(parameter++, record.startReadingType());
         statement.setBigDecimal(parameter++, record.endReadingValue());
-        statement.setString(parameter++, record.endReadingType());
+        statement.setNString(parameter++, record.endReadingType());
         statement.setBigDecimal(parameter++, record.energyUsedKwh());
         statement.setBigDecimal(parameter++, record.unitRatePKwh());
         statement.setBigDecimal(parameter++, record.standingChargeRatePDay());

@@ -4,6 +4,7 @@
  */
 package com.towermarsh.opendata.plugin.octopus.extract;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.foundation.DateTimeParsers;
 import com.towermarsh.opendata.database.JdbcCompletedFileKeys;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
@@ -20,6 +21,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Pattern;
@@ -32,6 +34,11 @@ import java.util.regex.Pattern;
  */
 public class OctopusExtract {
 
+    /** Creates the statement discovery and extraction stage. */
+    public OctopusExtract() {
+    }
+
+    /** Logger for statement file discovery and extraction diagnostics. */
     protected static final Logger LOGGER = Logger.getLogger(OctopusExtract.class.getName());
 
     /**
@@ -86,12 +93,15 @@ public class OctopusExtract {
                     context.pdfTextExtractor().extract(path)));
         }
         if (candidates.isEmpty()) {
-            LOGGER.log(Level.WARNING, () -> "Octopus extract: no file in %s matches %s; %d other file(s) were ignored"
-                    .formatted(inputDirectory, FILE_PATTERN.pattern(), FileOperations.countFiles(inputDirectory)));
+            LOGGER.log(Level.WARNING, () -> "Octopus extract: no file in %s matches %s; %s other file(s) were ignored"
+                    .formatted(inputDirectory, FILE_PATTERN.pattern(), formatInteger(FileOperations.countFiles(inputDirectory))));
         }
         var skippedCount = skipped;
-        LOGGER.log(Level.INFO, () -> "Octopus extract: discovered %d matching PDF(s), selected %d new/changed file(s), skipped %d completed file(s)"
-                .formatted(candidates.size(), extracted.size(), skippedCount));
+        LOGGER.log(Level.INFO, ()
+                -> {
+            return "Octopus extract: discovered %s matching PDF(s), selected %s new/changed file(s), skipped %s completed file(s)"
+                    .formatted(formatInteger(candidates.size()), formatInteger(extracted.size()), formatInteger(skippedCount));
+        });
         return List.copyOf(extracted);
     }
 

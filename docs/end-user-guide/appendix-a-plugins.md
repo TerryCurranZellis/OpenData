@@ -1,11 +1,11 @@
 # Appendix A — Supplied plugins and data sources
 
 **Document ID:** USER-END-007  
-**Version:** 4.0.0 (documentation); applies to OpenData 4.5.0  
+**Version:** 4.6.0 candidate  
 **Status:** Release candidate — screenshots and walkthrough acceptance pending  
 **Baseline date:** 7 December 2026
 
-OpenData 4.5.0 supplies six independently executable plugins in one installed provider package. The initial configuration wizard registers all discovered plugins disabled. The following four public-data plugins are suitable for this guide. Source links describe the provider or configured endpoint; availability and terms should be confirmed before routine operation.
+OpenData 4.6.0 supplies six independently executable plugins in one installed provider package. The initial configuration wizard registers all discovered plugins disabled. The following four public-data plugins are suitable for this guide. Source links describe the provider or configured endpoint; availability and terms should be confirmed before routine operation.
 
 ## Public-data plugins
 

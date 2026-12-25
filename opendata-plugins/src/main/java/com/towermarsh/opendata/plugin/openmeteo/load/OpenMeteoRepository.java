@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.openmeteo.load;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.database.PersistenceResult;
 
 import com.towermarsh.opendata.database.DatabaseResourceManager;
@@ -26,13 +27,15 @@ import java.util.UUID;
  * Transactional and idempotent SQL Server writer for Open-Meteo daily data.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  * @since 2.0.0
  */
 public final class OpenMeteoRepository {
 
+    /** Connection-local temporary table used to stage daily weather observations. */
     private static final String STAGE_TABLE = "#OpenMeteoDaily";
 
+    /** Transaction template coordinating weather persistence and temporary-table cleanup. */
     private final JdbcTransactionTemplate transactions;
 
     /**
@@ -99,8 +102,8 @@ public final class OpenMeteoRepository {
                 configuration.databaseBatchSize());
         if (staged != records.size()) {
             throw new SQLException(
-                    "Open-Meteo staging affected " + staged
-                    + " rows for " + records.size() + " records.");
+                    "Open-Meteo staging affected " + formatInteger(staged)
+                    + " rows for " + formatInteger(records.size()) + " records.");
         }
 
         var updated = updateExisting(
@@ -143,7 +146,7 @@ public final class OpenMeteoRepository {
                 SELECT @result;
                 """;
         JdbcQueries.query(connection, sql, statement -> {
-            statement.setString(
+            statement.setNString(
                     1, "OpenData:openmeteo:" + configuration.locationKey());
             statement.setInt(
                     2, Math.toIntExact(configuration.databaseLockTimeout().toMillis()));
@@ -175,11 +178,11 @@ public final class OpenMeteoRepository {
                 + "WHERE [LocationKey] = ?")
                 .formatted(table);
         var count = JdbcQueries.update(connection, update, statement -> {
-            statement.setString(1, configuration.locationName());
-            statement.setDouble(2, configuration.latitude());
-            statement.setDouble(3, configuration.longitude());
-            statement.setString(4, configuration.timezone().getId());
-            statement.setString(5, configuration.locationKey());
+            statement.setNString(1, configuration.locationName());
+            statement.setBigDecimal(2, configuration.latitude());
+            statement.setBigDecimal(3, configuration.longitude());
+            statement.setNString(4, configuration.timezone().getId());
+            statement.setNString(5, configuration.locationKey());
         });
         if (count == 0) {
             insertLocation(connection, configuration, table);
@@ -188,7 +191,7 @@ public final class OpenMeteoRepository {
         var select = "SELECT [LocationId] FROM %s WITH "
                 + "(UPDLOCK, HOLDLOCK) WHERE [LocationKey] = ?";
         return JdbcQueries.query(connection, select.formatted(table),
-                statement -> statement.setString(1, configuration.locationKey()), result -> {
+                statement -> statement.setNString(1, configuration.locationKey()), result -> {
                     if (!result.next()) {
                         throw new SQLException("Open-Meteo location row was not found after upsert.");
                     }
@@ -213,11 +216,11 @@ public final class OpenMeteoRepository {
                 + "VALUES (?, ?, ?, ?, ?)")
                 .formatted(table);
         JdbcQueries.update(connection, insert, statement -> {
-            statement.setString(1, configuration.locationKey());
-            statement.setString(2, configuration.locationName());
-            statement.setDouble(3, configuration.latitude());
-            statement.setDouble(4, configuration.longitude());
-            statement.setString(5, configuration.timezone().getId());
+            statement.setNString(1, configuration.locationKey());
+            statement.setNString(2, configuration.locationName());
+            statement.setBigDecimal(3, configuration.latitude());
+            statement.setBigDecimal(4, configuration.longitude());
+            statement.setNString(5, configuration.timezone().getId());
         });
     }
 
@@ -239,13 +242,13 @@ public final class OpenMeteoRepository {
                     [Sunset] time(0) NOT NULL,
                     [DaylightMinutes] smallint NOT NULL,
                     [WeatherCode] smallint NOT NULL,
-                    [WeatherDescription] nvarchar(200) NOT NULL
+                    [WeatherDescription] nvarchar(200) COLLATE DATABASE_DEFAULT NOT NULL
                 )
                 """);
     }
 
     /**
-     * Stage.
+     * Stages validated exact decimals and bounded integral values.
      *
      * @param connection input connection
      * @param records input records
@@ -272,14 +275,14 @@ public final class OpenMeteoRepository {
                 batchSize,
                 (statement, record) -> {
                     statement.setDate(1, Date.valueOf(record.observationDate()));
-                    statement.setDouble(2, record.minimumTemperatureC());
-                    statement.setDouble(3, record.maximumTemperatureC());
-                    statement.setDouble(4, record.meanTemperatureC());
+                    statement.setBigDecimal(2, record.minimumTemperatureC());
+                    statement.setBigDecimal(3, record.maximumTemperatureC());
+                    statement.setBigDecimal(4, record.meanTemperatureC());
                     statement.setTime(5, Time.valueOf(record.sunrise()));
                     statement.setTime(6, Time.valueOf(record.sunset()));
-                    statement.setLong(7, record.daylightMinutes());
+                    statement.setInt(7, record.daylightMinutes());
                     statement.setInt(8, record.weatherCode());
-                    statement.setString(9, record.weatherDescription());
+                    statement.setNString(9, record.weatherDescription());
                 });
     }
 

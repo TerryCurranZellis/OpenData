@@ -5,6 +5,8 @@
  */
 /**
  * Shared database resource contracts exposed to plugins and reusable infrastructure.
+ * Bind known national character columns using JDBC national string methods; retain
+ * the original text and do not infer character type from Java String alone.
  *
  * <h2>Classes and utilities</h2>
  * <ul>
@@ -17,9 +19,9 @@
  * <li>{@link JdbcQueries} &mdash; Shared prepared-query, update and generated-key execution with caller-owned connections.</li>
  * <li>{@link JdbcTransactions} &mdash; Shared caller-owned transaction lifecycle.</li>
  * <li>{@link JdbcTransactionTemplate} &mdash; Borrowed connection transaction template.</li>
- * <li>{@link JdbcUpsertExecutor} &mdash; Generic record and prepared-statement upserts.</li>
+ * <li>{@link JdbcUpsertExecutor} &mdash; Generic record and prepared-statement upserts, including exact nullable decimal bindings.</li>
  * <li>{@link SqlBatchParser} &mdash; Splits SQL Server GO-delimited scripts.</li>
- * <li>{@link SqlScriptExecutor} &mdash; Loads and executes SQL Server scripts.</li>
+ * <li>{@link SqlScriptExecutor} &mdash; Strict UTF-8 loading and execution of SQL Server scripts.</li>
  * </ul>
  *
  * <h2>Records</h2>
@@ -41,6 +43,6 @@
  *
  * @author Terry Curran
  * @since 3.1.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 package com.towermarsh.opendata.database;

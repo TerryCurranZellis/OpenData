@@ -32,26 +32,32 @@ import org.mockito.junit.jupiter.MockitoExtension;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 @ExtendWith(MockitoExtension.class)
 class JdbcConfigurationPropertiesSourceTest {
 
+    /** Mock resource manager supplying test database connections. */
     @Mock
     private DatabaseResourceManager database;
 
+    /** Mock JDBC connection used by configuration operations. */
     @Mock
     private Connection connection;
 
+    /** Mock prepared statement used for property queries. */
     @Mock
     private PreparedStatement statement;
 
+    /** Mock result set supplying stored configuration rows. */
     @Mock
     private ResultSet resultSet;
 
+    /** Mock prepared statement for deleting plugin properties. */
     @Mock
     private PreparedStatement deleteStatement;
 
+    /** Mock prepared statement for inserting or updating properties. */
     @Mock
     private PreparedStatement upsertStatement;
 
@@ -69,7 +75,7 @@ class JdbcConfigurationPropertiesSourceTest {
         when(statement.executeQuery()).thenReturn(resultSet);
         when(resultSet.next()).thenReturn(true, true, false);
         when(resultSet.getString(1)).thenReturn("database.password", "database.user");
-        when(resultSet.getString(2)).thenReturn("{aes}ciphertext", "OpenData");
+        when(resultSet.getNString(2)).thenReturn("{aes}ciphertext", "OpenData");
         when(resultSet.getBoolean(3)).thenReturn(true, false);
 
         var source = new JdbcConfigurationPropertiesSource(database);
@@ -88,13 +94,15 @@ class JdbcConfigurationPropertiesSourceTest {
         when(connection.getAutoCommit()).thenReturn(true);
         when(connection.prepareStatement(contains("MERGE [core].[application_property]")))
                 .thenReturn(statement);
-        when(statement.executeBatch()).thenReturn(new int[]{1});
+        when(statement.executeBatch()).thenReturn(new int[]{1, 1});
 
         new JdbcConfigurationPropertiesSource(database)
-                .saveApplicationProperties(Map.of("database.password", "{aes}secret"),
+                .saveApplicationProperties(Map.of("database.password", "{aes}secret", "example.text", "Llŷn café 中文 £€"),
                         List.of("database.password"));
 
         verify(statement).setBoolean(3, true);
+        verify(statement).setString(1, "example.text");
+        verify(statement).setNString(2, "Llŷn café 中文 £€");
         verify(connection).setAutoCommit(false);
         verify(connection).commit();
         verify(connection).setAutoCommit(true);
@@ -117,6 +125,8 @@ class JdbcConfigurationPropertiesSourceTest {
                 .savePluginProperties("ofgem", Map.of("plugin.enabled", "false"));
 
         verify(deleteStatement).executeUpdate();
+        verify(upsertStatement).setString(1, "ofgem");
+        verify(upsertStatement).setNString(3, "false");
         verify(upsertStatement).executeBatch();
         verify(connection).setAutoCommit(false);
         verify(connection).commit();

@@ -1,8 +1,8 @@
 # Octopus Adjustment Architecture
 
 **Document ID:** ARCH-029  
-**Version:** 4.5.1  
-**Status:** Current 4.5.1 architecture
+**Version:** 4.6.0  
+**Status:** Current 4.6.0 architecture
 **Baseline date:** 15 August 2026  
 
 ---
@@ -141,7 +141,9 @@ A failure rolls back all three groups.
 The generic `JdbcUpsertExecutor` infrastructure should continue to provide the
 common existence/insert/update iteration.
 
-Adjustment-specific adapters own the adjustment table SQL and bindings.
+The shared Octopus electricity/gas adapters use `OctopusBillingTarget.ADJUSTMENT`
+to select the fixed adjustment tables. This shares binding mechanics without
+mixing ordinary and adjustment provenance.
 
 ## Finalise
 
@@ -177,9 +179,9 @@ to its PDF source and OpenData execution.
 
 ## Dependency direction
 
-The new plugin may depend on stable public/shared Octopus parsing types where
-appropriate, but the ordinary `octopus` plugin must not depend on
-`octopus-adjustment`.
+Both providers use `plugin.octopus.common` for shared models, parsing and
+persistence adapters. Neither provider may import the other's pipeline
+implementation.
 
 The adjustment-specific load layer must not be reused by the ordinary plugin.
 

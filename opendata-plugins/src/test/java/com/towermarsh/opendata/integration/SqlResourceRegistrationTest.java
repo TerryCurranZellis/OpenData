@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 /**
  * Verifies all conventional registration hooks resolve and execute their own resources.
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 class SqlResourceRegistrationTest {
 
@@ -63,6 +63,7 @@ class SqlResourceRegistrationTest {
     private static DatabaseResourceManager database(List<String> events) {
         var loader = SqlResourceRegistrationTest.class.getClassLoader();
         return new DatabaseResourceManager() {
+            /** {@inheritDoc} */
             @Override
             public Connection getConnection() {
                 events.add("borrow connection");
@@ -80,6 +81,7 @@ class SqlResourceRegistrationTest {
                         }));
             }
 
+            /** {@inheritDoc} */
             @Override
             public void close() {
                 throw new AssertionError("Registrar must not close the database resource manager");

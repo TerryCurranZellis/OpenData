@@ -56,7 +56,7 @@ if ($null -eq $jpackage) {
 }
 
 # Packaging uses the build JDK, not the application's lower runtime floor.
-[xml] $project = Get-Content -LiteralPath $pom -Raw
+[xml] $project = Get-Content -LiteralPath $pom -Raw -Encoding UTF8
 $minimumBuildJdk = [int] $project.project.properties.'opendata.java.build.minimum'
 if ($minimumBuildJdk -le 0) {
     throw 'The parent POM must declare opendata.java.build.minimum.'
@@ -70,6 +70,22 @@ if ([int] $Matches[1] -lt $minimumBuildJdk) {
 }
 Write-Host "Packaging JDK: $jpackageVersion (minimum $minimumBuildJdk)"
 
+# Resolve the CI-friendly parent version. Do not label a package with a
+# version different from its built application.
+$projectVersion = [string] $project.project.version
+if ($projectVersion -eq '${revision}') {
+    $projectVersion = [string] $project.project.properties.revision
+}
+if ($projectVersion -notmatch '^\d+\.\d+\.\d+$') {
+    throw "Expected a numeric release version in the parent POM; found '$projectVersion'."
+}
+if ([string]::IsNullOrWhiteSpace($Version)) {
+    $Version = $projectVersion
+} elseif ($Version -ne $projectVersion) {
+    throw "Package version '$Version' must match the Maven revision '$projectVersion'."
+}
+Write-Host "Packaging OpenData $Version"
+
 Push-Location $RepositoryPath
 try {
     $target = Join-Path $RepositoryPath 'target'
@@ -77,16 +93,13 @@ try {
     $destination = Join-Path $target 'jpackage'
     Remove-Item -LiteralPath $input -Recurse -Force -ErrorAction SilentlyContinue
 
-    if ([string]::IsNullOrWhiteSpace($Version)) {
-        $Version = [string] $project.project.version
-    }
     if (-not $SkipBuild) {
-        & $maven.Path clean install
+        & $maven.Path '-Dquality.failOnViolation=true' "-Drevision=$Version" clean install
         if ($LASTEXITCODE -ne 0) {
             throw "Maven build failed with exit code $LASTEXITCODE"
         }
     }
-    & $maven.Path -pl opendata-launcher dependency:copy-dependencies `
+    & $maven.Path "-Drevision=$Version" -pl opendata-launcher dependency:copy-dependencies `
         "-DincludeScope=runtime" `
         "-DoutputDirectory=$input"
     if ($LASTEXITCODE -ne 0) {
@@ -96,26 +109,42 @@ try {
     New-Item -ItemType Directory -Path $input -Force | Out-Null
     New-Item -ItemType Directory -Path $destination -Force | Out-Null
 
-    $coreTarget = Join-Path $RepositoryPath 'opendata-core\target'
-    $applicationJar = Get-ChildItem -LiteralPath $coreTarget -Filter '*.jar' -File |
-        Where-Object {
-            $_.Name -notmatch '(-sources|-javadoc|original-).*\.jar$' -and
-            $_.DirectoryName -eq $coreTarget
-        } |
-        Sort-Object LastWriteTime -Descending |
-        Select-Object -First 1
-
-    if ($null -eq $applicationJar) {
-        throw 'Unable to locate the built OpenData application JAR in opendata-core/target.'
+    # Reject stale installed sibling artifacts rather than packaging mixed builds.
+    foreach ($module in @('opendata-api', 'opendata-core', 'opendata-plugins', 'opendata-launcher')) {
+        $jarName = "$module-$Version.jar"
+        $builtJar = Join-Path $RepositoryPath "$module/target/$jarName"
+        $stagedJar = Join-Path $input $jarName
+        if (-not (Test-Path -LiteralPath $builtJar -PathType Leaf)) {
+            throw "Missing built reactor artifact: $builtJar. Run the strict reactor install first."
+        }
+        if ($module -eq 'opendata-launcher') {
+            # copy-dependencies omits the invoking project's own JAR.
+            Copy-Item -LiteralPath $builtJar -Destination $stagedJar -Force
+        }
+        if (-not (Test-Path -LiteralPath $stagedJar -PathType Leaf)) {
+            throw "Missing staged reactor artifact: $stagedJar"
+        }
+        if ((Get-FileHash -LiteralPath $builtJar -Algorithm SHA256).Hash -ne
+            (Get-FileHash -LiteralPath $stagedJar -Algorithm SHA256).Hash) {
+            throw "Installed/staged artifact differs from the built JAR: $module. Reinstall the reactor."
+        }
     }
-    Copy-Item -LiteralPath $applicationJar.FullName -Destination $input -Force
+    $expectedJars = @('opendata-api', 'opendata-core', 'opendata-plugins', 'opendata-launcher') |
+        ForEach-Object { "$_-$Version.jar" }
+    $unexpectedJars = @(Get-ChildItem -LiteralPath $input -Filter 'opendata-*.jar' -File |
+        Where-Object { $_.Name -notin $expectedJars })
+    if ($unexpectedJars.Count -gt 0) {
+        throw "Unexpected OpenData JARs in package input: $($unexpectedJars.Name -join ', ')"
+    }
+    $applicationJar = Get-Item -LiteralPath (Join-Path $input "opendata-core-$Version.jar")
+    # Preserve the established Core main class for both Windows launchers.
 
     $compiledHelp = Join-Path $RepositoryPath 'docs\build\OpenData-User-Guide.chm'
     if (-not $SkipHelpBuild) {
         # Build only the end-user CHM; no PDF or other manuals are required.
         $documentationScript = Join-Path $RepositoryPath 'scripts\Invoke-Documentation.ps1'
         . $documentationScript
-        Invoke-Documentation -ProjectRoot $RepositoryPath -Action Build -Document UserGuide -Format Chm
+        Invoke-Documentation -ProjectRoot $RepositoryPath -Action Build -Document UserGuide -Format Chm -FailOnWarning
     }
     if ((Test-Path -LiteralPath $compiledHelp -PathType Leaf) -and
         (Get-Item -LiteralPath $compiledHelp).Length -gt 0) {
@@ -131,14 +160,15 @@ try {
 
     $icon = Join-Path $RepositoryPath 'opendata-core\src\main\resources\opendata-icon-multisize.ico'
     $cliProperties = Join-Path $target 'OpenData-CLI.properties'
-    @(
+    $launcherProperties = @(
         "main-jar=$($applicationJar.Name)"
         'main-class=com.towermarsh.opendata.OpenData'
         'win-console=true'
         'description=OpenData command-line interface'
-        $(if (Test-Path -LiteralPath $icon) { "icon=$icon" })
-    ) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
-        Set-Content -LiteralPath $cliProperties -Encoding UTF8
+        $(if (Test-Path -LiteralPath $icon) { "icon=$($icon.Replace('\', '/'))" })
+    ) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
+    # Avoid the Windows PowerShell UTF-8 BOM in Java properties.
+    [IO.File]::WriteAllLines($cliProperties, [string[]] $launcherProperties, (New-Object Text.UTF8Encoding($false)))
 
     $arguments = @(
         '--type', $Type,
@@ -162,6 +192,24 @@ try {
             $arguments += @('--license-file', $license)
         }
         $arguments += @('--win-menu', '--win-shortcut')
+    }
+
+    # jpackage will not overwrite an existing application image. Remove only
+    # the generated image, not other installer files in the destination.
+    # Delay cleanup until build inputs and Help have been prepared successfully.
+    if ($Type -eq 'app-image') {
+        $image = Join-Path $destination 'OpenData'
+        if (Test-Path -LiteralPath $image) {
+            Write-Host "Removing previous application image: $image"
+            try {
+                Remove-Item -LiteralPath $image -Recurse -Force -ErrorAction Stop
+            } catch {
+                throw "Cannot remove previous application image '$image'. Close OpenData and any processes using it, then retry. $($_.Exception.Message)"
+            }
+            if (Test-Path -LiteralPath $image) {
+                throw "Previous application image still exists: $image"
+            }
+        }
     }
 
     Write-Host "Running jpackage --type $Type"

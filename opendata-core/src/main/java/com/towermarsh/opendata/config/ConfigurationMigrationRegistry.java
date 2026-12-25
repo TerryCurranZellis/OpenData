@@ -19,12 +19,6 @@ import java.util.Map;
 final class ConfigurationMigrationRegistry {
 
     /**
-     * Prevents instantiation of this static registry.
-     */
-    private ConfigurationMigrationRegistry() {
-    }
-
-    /**
      * Checks the complete ordered migration path from installed to release
      * version.
      *
@@ -53,5 +47,11 @@ final class ConfigurationMigrationRegistry {
             }
             version = next;
         }
+    }
+
+    /**
+     * Prevents instantiation of this static registry.
+     */
+    private ConfigurationMigrationRegistry() {
     }
 }

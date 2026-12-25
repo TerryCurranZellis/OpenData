@@ -5,9 +5,9 @@
  */
 package com.towermarsh.opendata.gui;
 
+import com.towermarsh.opendata.config.AesConfigurationPasswordCipher;
 import com.towermarsh.opendata.config.ApplicationBootstrapPropertiesLoader;
 import com.towermarsh.opendata.config.JdbcConfigurationPropertiesSource;
-import com.towermarsh.opendata.config.AesConfigurationPasswordCipher;
 import com.towermarsh.opendata.core.database.SQLServerResource;
 import com.towermarsh.opendata.core.plugin.JdbcPluginRegistry;
 import com.towermarsh.opendata.core.plugin.PluginRegistryException;
@@ -20,14 +20,22 @@ import java.util.Objects;
  * Loads one registered plugin's stored configuration for the JavaFX detail
  * dialog.
  *
- * <p>The gateway owns the short-lived database resources required by the read.
- * The JavaFX controller never performs JDBC work directly.</p>
+ * <p>
+ * The gateway owns the short-lived database resources required by the read. The
+ * JavaFX controller never performs JDBC work directly.</p>
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 public final class PluginDetailGateway {
+
+    /**
+     * Creates the gateway for reading plugin configuration and registry
+     * metadata.
+     */
+    public PluginDetailGateway() {
+    }
 
     /**
      * Loads registry metadata and stored configuration for one plugin.
@@ -50,7 +58,7 @@ public final class PluginDetailGateway {
             var registry = new JdbcPluginRegistry(database);
             var plugin = registry.find(requestedId)
                     .orElseThrow(() -> new PluginRegistryException(
-                    "Registered plugin was not found: " + requestedId));
+                            "Registered plugin was not found: " + requestedId));
             var properties = new JdbcConfigurationPropertiesSource(database)
                     .loadPluginProperties(plugin.id());
 

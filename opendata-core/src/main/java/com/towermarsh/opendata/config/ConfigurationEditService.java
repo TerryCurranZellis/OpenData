@@ -20,54 +20,9 @@ import java.util.Optional;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class ConfigurationEditService {
-
-    /**
-     * Captures an editing baseline through the existing configuration pool.
-     *
-     * @param database borrowed resource manager
-     * @param application include SQL-backed application settings
-     * @return opaque editing session
-     * @throws IOException on snapshot failure
-     */
-    public ConfigurationEditSession capture(DatabaseResourceManager database,
-            boolean application) throws IOException {
-        return new ConfigurationEditSession(new JdbcConfigurationSnapshotStore(database)
-                .capture(application, List.of(), true));
-    }
-
-    /**
-     * Validates and commits pending edits for one scope. Missing and protected
-     * properties must be handled by their dedicated workflows.
-     *
-     * @param session captured editing session
-     * @param scope application or plugin-prefixed identifier
-     * @param pending pending values
-     * @return verified backup directory or empty for unchanged values
-     * @throws IOException on backup or database failure
-     */
-    public Optional<Path> apply(ConfigurationEditSession session, String scope,
-            Map<String, String> pending) throws IOException {
-        var expected = session.scope(scope);
-        if (expected == null) {
-            throw new ConfigurationException("Select an editable configuration scope.");
-        }
-        var changes = validate(session, scope, pending);
-        if (changes.isEmpty()) {
-            return Optional.empty();
-        }
-        var cipher = new AesConfigurationPasswordCipher();
-        var bootstrap = ConfigurationMaintenance.bootstrap(cipher, expected.applicationIncluded());
-        var codec = new ConfigurationBackupFile(cipher);
-        var target = ConfigurationMaintenance.backupTarget(ApplicationBootstrapPropertiesLoader.DEFAULT_FILE, "edit");
-        try (var database = SQLServerResource.initialise(bootstrap.toDatabasePoolConfiguration())) {
-            var backup = codec.write(target, expected);
-            new JdbcConfigurationSnapshotStore(database).applyEdits(expected, scope, changes, backup, codec);
-            return Optional.of(backup);
-        }
-    }
 
     /**
      * Validates the complete proposed scope, including coupled settings. Does
@@ -119,4 +74,57 @@ public final class ConfigurationEditService {
         }
         return Map.copyOf(changes);
     }
+
+    /**
+     * Creates the service for capturing and applying validated configuration
+     * edits.
+     */
+    public ConfigurationEditService() {
+    }
+
+    /**
+     * Captures an editing baseline through the existing configuration pool.
+     *
+     * @param database borrowed resource manager
+     * @param application include SQL-backed application settings
+     * @return opaque editing session
+     * @throws IOException on snapshot failure
+     */
+    public ConfigurationEditSession capture(DatabaseResourceManager database,
+            boolean application) throws IOException {
+        return new ConfigurationEditSession(new JdbcConfigurationSnapshotStore(database)
+                .capture(application, List.of(), true));
+    }
+
+    /**
+     * Validates and commits pending edits for one scope. Missing and protected
+     * properties must be handled by their dedicated workflows.
+     *
+     * @param session captured editing session
+     * @param scope application or plugin-prefixed identifier
+     * @param pending pending values
+     * @return verified backup directory or empty for unchanged values
+     * @throws IOException on backup or database failure
+     */
+    public Optional<Path> apply(ConfigurationEditSession session, String scope,
+            Map<String, String> pending) throws IOException {
+        var expected = session.scope(scope);
+        if (expected == null) {
+            throw new ConfigurationException("Select an editable configuration scope.");
+        }
+        var changes = validate(session, scope, pending);
+        if (changes.isEmpty()) {
+            return Optional.empty();
+        }
+        var cipher = new AesConfigurationPasswordCipher();
+        var bootstrap = ConfigurationMaintenance.bootstrap(cipher, expected.applicationIncluded());
+        var codec = new ConfigurationBackupFile(cipher);
+        var target = ConfigurationMaintenance.backupTarget(ApplicationBootstrapPropertiesLoader.DEFAULT_FILE, "edit");
+        try (var database = SQLServerResource.initialise(bootstrap.toDatabasePoolConfiguration())) {
+            var backup = codec.write(target, expected);
+            new JdbcConfigurationSnapshotStore(database).applyEdits(expected, scope, changes, backup, codec);
+            return Optional.of(backup);
+        }
+    }
+
 }

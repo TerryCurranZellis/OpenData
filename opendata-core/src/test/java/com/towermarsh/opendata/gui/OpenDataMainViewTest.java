@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * @author Terry Curran
  * @since 4.5.1
- * @version 4.5.1
+ * @version 4.6.0
  */
 class OpenDataMainViewTest {
 
@@ -102,5 +102,21 @@ class OpenDataMainViewTest {
             assertNotNull(stream);
             return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
         }
+    }
+
+    /**
+     * Verifies the Details menu toggle and the independent status-bar label.
+     *
+     * @throws IOException if the main view cannot be read
+     */
+    @Test
+    void exposesVerboseLoggingToggleAndStatus() throws IOException {
+        var fxml = readView();
+        var detailsMenu = fxml.substring(fxml.indexOf("text=\"Details\""), fxml.indexOf("text=\"Help\""));
+        assertTrue(detailsMenu.contains("<CheckMenuItem fx:id=\"verboseLoggingMenuItem\""));
+        assertTrue(detailsMenu.contains("onAction=\"#onVerboseLogging\" selected=\"false\""));
+        assertTrue(detailsMenu.contains("text=\"Verbose Logging (FINE)\""));
+        var statusBar = fxml.substring(fxml.indexOf("fx:id=\"statusBar\""));
+        assertTrue(statusBar.contains("fx:id=\"verboseStatusLabel\" text=\"Verbose logging: OFF (INFO)\""));
     }
 }

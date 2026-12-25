@@ -21,12 +21,6 @@ import java.util.UUID;
 final class ConfigurationMaintenance {
 
     /**
-     * Prevents instantiation of the static utility.
-     */
-    private ConfigurationMaintenance() {
-    }
-
-    /**
      * Resolves an installed configuration connection without launching setup.
      *
      * @param cipher installation cipher
@@ -61,5 +55,11 @@ final class ConfigurationMaintenance {
                 "configuration directory");
         return directory.resolve("backups").resolve("opendata-" + purpose + "-"
                 + Instant.now().toEpochMilli() + "-" + UUID.randomUUID());
+    }
+
+    /**
+     * Prevents instantiation of the static utility.
+     */
+    private ConfigurationMaintenance() {
     }
 }

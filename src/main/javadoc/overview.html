@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>OpenData API Overview</title>
+</head>
+<body>
+    <p><img src="resources/opendata-splash.png" alt="OpenData splashscreen logo"
+            style="max-width: 100%; width: 480px; height: auto;"></p>
+    <p>OpenData is a modular Java application that acquires, validates and transforms
+        public and locally supplied datasets before loading them into a SQL Server
+        database for subsequent analysis and use by other applications.</p>
+    <p>OpenData provides a shared extract, transform and load (ETL) framework with
+        independently executable data-source plugins, a JavaFX desktop interface
+        and a command-line interface. The framework manages configuration,
+        database access, plugin execution and logging. Current plugins process
+        Ofgem energy price caps, Open-Meteo historical weather, Octopus Energy
+        statements and adjustments, and NESO electricity demand and supply data.</p>
+    <p>This consolidated API reference documents the packages, classes, interfaces
+        and methods of the four Maven modules:</p>
+    <dl>
+        <dt><strong>opendata-api</strong></dt>
+        <dd>Shared plugin contracts, configuration models, database interfaces,
+            and reusable parsing, validation and transport utilities.</dd>
+        <dt><strong>opendata-core</strong></dt>
+        <dd>Application bootstrap, command-line and JavaFX interfaces, ETL
+            orchestration, configuration management, logging and SQL Server services.</dd>
+        <dt><strong>opendata-plugins</strong></dt>
+        <dd>Independently executable data-source plugins and provider-specific
+            extraction, transformation and loading implementations.</dd>
+        <dt><strong>opendata-launcher</strong></dt>
+        <dd>Executable entry point and runtime assembly for the complete application.</dd>
+    </dl>
+    <p>The package index below groups packages by their owning Maven module.
+        Core and Plugins depend on API, while Launcher assembles the application.</p>
+</body>
+</html>

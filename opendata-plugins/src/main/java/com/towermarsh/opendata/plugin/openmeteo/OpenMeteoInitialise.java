@@ -20,14 +20,19 @@ import java.util.Objects;
  * Sets up Open-Meteo configuration and controls the plugin flow.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class OpenMeteoInitialise {
 
+    /** Validated Open-Meteo location and extraction settings. */
     private final OpenMeteoConfiguration configuration;
+    /** Stage downloading the configured weather API response. */
     private final OpenMeteoExtract extract;
+    /** Stage validating and converting weather responses to daily observations. */
     private final OpenMeteoTransform transform;
+    /** Stage persisting validated weather records. */
     private final OpenMeteoLoad load = new OpenMeteoLoad();
+    /** Stage reporting final execution metrics. */
     private final OpenMeteoFinalise finalise = new OpenMeteoFinalise();
 
     /**

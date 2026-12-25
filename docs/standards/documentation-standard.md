@@ -1,8 +1,8 @@
 # Documentation Standard
 
 **Document ID:** STD-DOC-001  
-**Version:** 4.5.1  
-**Status:** Current 4.5.1 architecture
+**Version:** 4.6.0  
+**Status:** Current 4.6.0 documentation standard
 **Baseline date:** 15 August 2026  
 
 ---
@@ -56,15 +56,23 @@ in a public manual.
 
 ## Java source documentation
 
-Document all explicit named types, constructors and methods, including private,
-protected, package-private and test methods, and every production `package-info.java`.
-Describe purpose, parameters (including type parameters), returns, exceptions,
-resource ownership and failure behaviour as applicable. Use `{@inheritDoc}` only
-for an actual inherited contract and add any implementation-specific details.
-Preserve `@since` and set `@version` to the applicable changed-source version.
-Run `java scripts/JavaDocumentationAudit.java` and strict aggregate Javadoc as
-specified in the [build guide](../development/local-build-test-run.md). Generated
-accessors and implicit constructors need no fabricated source declarations.
+Document every named type, explicit field, constant, constructor and method,
+including private, protected, package-private and test declarations, and every
+production `package-info.java`. Record components are documented on the record.
+Declare and document otherwise implicit default constructors where appropriate;
+preserve existing visibility and construction behaviour. Utilities that are
+not instantiable retain their private constructors. Generated record accessors
+need not be redeclared merely for documentation.
+Describe purpose, parameters (including generic type parameters), returns,
+exceptions, resource ownership and failure behaviour as applicable. Use
+`{@inheritDoc}` only for an actual inherited contract and add implementation
+specifics. Preserve `@since` and update `@version` on changed source.
+Retain meaningful JavaFX field and accessor comments without duplicate property
+comments or warning suppression.
+Run `java scripts/JavaDocumentationAudit.java` and one strict root aggregate
+Javadoc with private visibility and DocLint all, as specified in the
+[build guide](../development/local-build-test-run.md). Both must report zero
+findings, warnings and errors. Do not suppress diagnostics to pass the gate.
 
 ## Validation before merge
 

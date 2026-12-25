@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.plugin.electricsupply.transform;
 
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import com.towermarsh.opendata.plugin.electric.NesoCsv;
 import com.towermarsh.opendata.plugin.electric.NesoResourceReader;
 import com.towermarsh.opendata.foundation.DateTimeParsers;
@@ -28,6 +29,13 @@ import com.towermarsh.opendata.parsing.DataRow;
  */
 public class ElectricSupplyTransform {
 
+    /**
+     * Creates the transformation step for parsing electricity generation mix observations.
+     */
+    public ElectricSupplyTransform() {
+    }
+
+    /** Logger for electricity generation mix transform diagnostics. */
     protected static final Logger LOGGER = Logger.getLogger(ElectricSupplyTransform.class.getName());
 
     /**
@@ -43,16 +51,17 @@ public class ElectricSupplyTransform {
             throws IOException {
         var records = NesoResourceReader.read(parser, extraction, settings,
                 ElectricSupplyTransform::parse, record -> record.dateTimeUtc().atOffset(ZoneOffset.UTC).toLocalDate());
-        LOGGER.log(Level.INFO, () -> "electric-supply transform: files=%d, records=%d"
-                .formatted(extraction.resources().size(), records.size()));
+        LOGGER.log(Level.INFO, () -> "electric-supply transform: files=%s, records=%s"
+                .formatted(formatInteger(extraction.resources().size()), formatInteger(records.size())));
         return records;
     }
 
     /**
-     * Parse.
+     * Parses an observation with exact decimal measures.
      *
      * @param row input row
-     * @return result of parse
+     * @return validated observation with nullable exact measures
+     * @throws IllegalArgumentException if a source value is malformed or exceeds SQL precision or scale
      */
     static GenerationMixRecord parse(DataRow row) {
         var instant = DateTimeParsers.parseInstant(row.field("DATETIME", "Date & Time"));

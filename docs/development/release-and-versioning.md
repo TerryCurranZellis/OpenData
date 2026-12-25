@@ -1,7 +1,7 @@
 # Release and Versioning
 
 **Document ID:** DEV-RELEASE-001
-**Version:** 4.5.0  
+**Version:** 4.6.0  
 **Status:** Current release process
 **Baseline date:** 15 August 2026  
 
@@ -9,22 +9,27 @@
 
 ## Version source
 
-The Maven project version is the build version. Version 4.5.0 is the current code
-and documentation baseline. Release notes and the Git tag must use the same
-version.
+The root Maven `revision` property is the single build version. Version 4.6.0
+is the current release candidate on the ADR-0075 feature branch. Release notes
+and the Git tag must use the same version; the previous release history is retained.
 
 ## Release gate
 
-A Version 4.5.0 release candidate requires:
+The Version 4.6.0 release candidate requires:
 
 - clean `mvn clean verify` output on JDK 27 with compiler release 24;
+- zero findings from the source documentation audit and zero warnings/errors
+  from fresh strict aggregate Javadoc;
+- separate API-only compilation of the two documentation examples;
 - documentation validation and successful diagram rendering;
 - clean/repeat SQL Server installation;
-- successful `--plugin all --register` from a plain bootstrap password;
-- successful restart using the encrypted bootstrap password;
+- successful first-run wizard on a disposable clean database, with six
+  disabled registrations, verified encrypted initial backup and `init=false`;
+- successful restart using the encrypted bootstrap password, followed by
+  registration lifecycle and repeat-setup checks;
 - least-privilege verification for the application principal;
-- successful Ofgem, OpenMeteo, Octopus and `all` dry runs;
-- completed JavaFX GUI acceptance, Help verification and the required 13 release screenshots;
+- successful individual dry runs for all six providers and `all`;
+- completed JavaFX GUI acceptance, Help verification and the 25 release screenshots listed in the [capture plan](gui-screenshot-plan.md);
 - register/list/enable/disable/unregister lifecycle acceptance;
 - representative write-mode, rollback and idempotency tests;
 - duplicate and changed-file tests for Octopus statements;
@@ -39,7 +44,7 @@ A Version 4.5.0 release candidate requires:
 2. freeze ADR statuses and documentation baseline dates;
 3. run the release gate from a clean checkout;
 4. create the source and application artefacts and checksums;
-5. tag the exact verified commit as `v4.5.0`;
+5. tag the exact approved and verified release commit as `v4.6.0`;
 6. publish artefacts and notices; and
 7. retain test, dependency, database and documentation evidence.
 

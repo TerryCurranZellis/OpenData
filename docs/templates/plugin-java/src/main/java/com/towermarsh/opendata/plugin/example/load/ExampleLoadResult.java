@@ -7,15 +7,21 @@ package com.towermarsh.opendata.plugin.example.load;
 
 /**
  * Row counts returned by the example transactional loader.
+ * @param inserted inserted rows
+ * @param updated updated rows
+ * @param skipped skipped rows
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 public record ExampleLoadResult(long inserted, long updated, long skipped) {
 
     /**
-     * Creates a example load result instance.
+     * Validates the non-negative persistence counts.
      *
+     * @param inserted inserted rows
+     * @param updated updated rows
+     * @param skipped skipped rows
      */
     public ExampleLoadResult {
         if (inserted < 0 || updated < 0 || skipped < 0) {

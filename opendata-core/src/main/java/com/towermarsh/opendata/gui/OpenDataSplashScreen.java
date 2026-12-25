@@ -19,36 +19,31 @@ import javafx.util.Duration;
 /**
  * JavaFX startup splash used by the OpenData desktop interface.
  *
- * <p>The splash is intentionally a small undecorated JavaFX stage rather than a
+ * <p>
+ * The splash is intentionally a small undecorated JavaFX stage rather than a
  * Swing window. It remains visible for at least five seconds and is then closed
  * immediately before the main application stage is shown.</p>
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 final class OpenDataSplashScreen {
 
-    /** Minimum time for which the splash remains visible. */
+    /**
+     * Minimum time for which the splash remains visible.
+     */
     static final Duration MINIMUM_DISPLAY_DURATION = Duration.seconds(5);
 
+    /**
+     * Classpath path of the startup splash image.
+     */
     private static final String SPLASH_RESOURCE
             = "/com/towermarsh/opendata/gui/opendata-splash.png";
-    private static final double MAXIMUM_IMAGE_WIDTH = 600.0;
-
-    private Stage stage;
-    private long shownAtNanos;
-
     /**
-     * Creates a open data splash screen instance.
-     *
-     * @param stage stage
-     * @param shownAtNanos shown at nanos
+     * Maximum requested splash image width in logical pixels.
      */
-    private OpenDataSplashScreen(Stage stage, long shownAtNanos) {
-        this.stage = stage;
-        this.shownAtNanos = shownAtNanos;
-    }
+    private static final double MAXIMUM_IMAGE_WIDTH = 600.0;
 
     /**
      * Creates, centres and displays the splash stage.
@@ -88,6 +83,28 @@ final class OpenDataSplashScreen {
     }
 
     /**
+     * Splash window displayed during application startup.
+     */
+    @SuppressWarnings("FieldMayBeFinal")
+    private Stage stage;
+    /**
+     * Monotonic time at which the splash was shown, in nanoseconds.
+     */
+    @SuppressWarnings("FieldMayBeFinal")
+    private long shownAtNanos;
+
+    /**
+     * Creates a open data splash screen instance.
+     *
+     * @param stage stage
+     * @param shownAtNanos shown at nanos
+     */
+    private OpenDataSplashScreen(Stage stage, long shownAtNanos) {
+        this.stage = stage;
+        this.shownAtNanos = shownAtNanos;
+    }
+
+    /**
      * Runs the supplied main-window action after the five-second minimum and
      * immediately closes the splash. The splash is always-on-top, so the user
      * sees a direct transition without a zero-window gap.
@@ -110,7 +127,9 @@ final class OpenDataSplashScreen {
         pause.play();
     }
 
-    /** Immediately closes the splash, used if main-window preparation fails. */
+    /**
+     * Immediately closes the splash, used if main-window preparation fails.
+     */
     void closeNow() {
         stage.hide();
         stage.close();

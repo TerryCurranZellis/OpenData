@@ -16,10 +16,11 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 class CsvDataParserTest {
 
+    /** Temporary directory for generated CSV parsing fixtures. */
     @TempDir
     Path tempDirectory;
 

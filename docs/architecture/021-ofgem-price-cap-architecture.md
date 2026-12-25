@@ -1,7 +1,7 @@
 # Ofgem Price-Cap Architecture
 
 **Document ID:** ARCH-021
-**Version:** 4.0.0  
+**Version:** 4.6.0  
 **Status:** Runtime and shared persistence integration implemented; live write acceptance pending
 **Baseline date:** 15 August 2026  
 
@@ -16,8 +16,8 @@ replacement.
 
 ## Active flow
 
-1. `OfgemPlugin` delegates to `initialise.OfgemInitialise`.
-2. `initialise.OfgemConfiguration` resolves typed settings from the registered
+1. `OfgemPlugin` delegates to `OfgemInitialise`.
+2. `OfgemConfiguration` resolves typed settings from the registered
    `PluginDefinition`.
 3. `extract.OfgemWorkbookDownloader` discovers and downloads the preferred XLSX.
 4. `extract.OfgemPriceCapWorkbookExtractor` maps period and dimensional values.
@@ -26,7 +26,7 @@ replacement.
 6. `load.OfgemLoad` stops before persistence during dry run.
 7. `load.OfgemPersistenceRepository` writes provenance, period and level rows in
    one transaction.
-8. `finalise.OfgemFinalise` archives the workbook after a successful write run.
+8. `OfgemFinalise` archives the workbook after a successful write run.
 
 ## Shared configuration processing
 
@@ -36,8 +36,8 @@ boolean parsers. It uses:
 | Shared component | Ofgem use |
 |---|---|
 | `PluginPropertyValues` | output filename, ISO-8601 timeouts, archive flag and directories |
-| `ValidationRules.requireText` | non-blank output filename |
-| `ValidationRules.requirePositive` | positive connection and request timeouts |
+| `DataValues.requireText` | non-blank output filename |
+| `DataValues.requirePositive` | positive connection and request timeouts |
 
 The plugin-specific defaults and endpoint name remain in `OfgemConfiguration`.
 This keeps domain defaults close to the provider while ensuring parsing and
@@ -69,6 +69,14 @@ A failure at any point rolls back all seven operations.
 `OfgemPriceCapPeriod` identifies the effective range and source column.
 `OfgemPriceCapLevel` stores one annual GBP amount by region, payment method,
 tariff type, consumption basis and VAT flag, with worksheet/cell lineage.
+
+Retain the published displayed amount as the current authoritative Ofgem
+value, parsed directly as an exact GBP decimal. The unformatted numeric
+cell representation is used for display-difference diagnostics; Excel may
+already represent numbers using binary floating point. Blank/dash displays
+are omitted, even if a hidden numeric value is present, with a diagnostic.
+Validate the retained amount at SQL scale six without silently rounding;
+validate Unicode storage capacity on text fields.
 
 A new period reports inserted level rows. Re-importing an existing period
 reports the level set as updated after replacing it transactionally. The shared

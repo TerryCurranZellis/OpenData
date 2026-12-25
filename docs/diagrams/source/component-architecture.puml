@@ -5,9 +5,11 @@ title OpenData Component Architecture
 skinparam componentStyle rectangle
 top to bottom direction
 
-package "Launcher / Distribution" {
+package "opendata-launcher" {
   [OpenDataLauncher (JAR)] as Launcher
-  [opendata-plugins (six providers)] as Providers
+}
+package "opendata-plugins" {
+  [Six provider implementations] as Providers
 }
 package "opendata-core" {
   [OpenData.main(args)] as Main
@@ -20,11 +22,14 @@ package "opendata-core" {
   [PluginExecutionCoordinator] as Coordinator
   [ReflectionPluginFactory] as Factory
   [SQLServerResource] as Resource
+  [Typed parser / HTTP / HTML / PDF engines] as Engines
 }
 package "opendata-api" {
   [OpenDataPlugin / PluginRegistrar] as Contracts
   [DatabaseResourceManager] as DbContract
   [JDBC helpers and foundational utilities] as Support
+  [Parsing and transport contracts] as Services
+  [PluginExecutionContext] as Context
 }
 database "SQL Server OpenData" as Sql
 folder "config/application.properties" as Config
@@ -45,6 +50,11 @@ Coordinator --> Factory : resolve classes from configuration
 Factory --> Contracts : instantiate by API interface
 Providers --> Contracts : implement
 Providers --> Support : reuse
+Providers --> Context : receive services
+Context --> Services : API contracts
+Engines ..> Services : implement
+Coordinator --> Context : supply services
+Coordinator --> Engines : compose shared implementations
 Main --> Support : reuse
 Registry --> Resource
 Resource --> DbContract : implement

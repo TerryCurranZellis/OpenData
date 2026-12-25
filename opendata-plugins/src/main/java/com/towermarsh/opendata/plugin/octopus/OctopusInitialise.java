@@ -39,12 +39,18 @@ import java.util.logging.Logger;
  */
 public final class OctopusInitialise {
 
+    /** Logger for Octopus statement pipeline diagnostics. */
     private static final Logger LOGGER = Logger.getLogger(OctopusInitialise.class.getName());
 
+    /** Validated statement import configuration. */
     private final OctopusConfiguration configuration;
+    /** Stage discovering new PDF statements and extracting their text. */
     private final OctopusExtract extractor;
+    /** Stage converting extracted statement text into billing records. */
     private final OctopusTransform transformer;
+    /** Stage persisting transformed statement data. */
     private final OctopusLoad loader;
+    /** Stage reporting metrics and archiving successfully processed statements. */
     private final OctopusFinalise finaliser;
 
     /**

@@ -39,7 +39,7 @@ Assert-True (-not (Test-Path -LiteralPath $legacyInfo)) `
 Assert-True (Test-Path -LiteralPath $openData -PathType Leaf) `
     'OpenData.java was not found.'
 
-$openDataText = Get-Content -LiteralPath $openData -Raw
+$openDataText = Get-Content -LiteralPath $openData -Raw -Encoding UTF8
 Assert-True ($openDataText -notmatch 'StartupSplashScreen') `
     'OpenData.java still references the retired Swing StartupSplashScreen.'
 

@@ -1,7 +1,7 @@
 # Final Release Checklist
 
-**Target:** OpenData `v4.5.0`  
-**Documentation baseline:** 11 December 2026
+**Target:** OpenData `v4.6.0`  
+**Documentation baseline:** 24 December 2026
 
 Every checked item must reference retained evidence in
 [Release-Evidence-Index.md](Release-Evidence-Index.md). Do not check an item based
@@ -10,8 +10,8 @@ only on expectation or documentation review.
 ## Source, version and secrets
 
 - [ ] Release commit identified and working tree clean.
-- [ ] `pom.xml`, bootstrap version, documentation configuration, changelog,
-      release notes and intended tag all report `4.5.0`.
+- [ ] Root Maven `revision`, filtered application identity, documentation metadata,
+      changelog, release notes and intended tag agree on `4.6.0`.
 - [ ] No live passwords, customer PDFs/data, backups or private deployment keys
       are present in the release archive or repository history being published.
 - [ ] Release certificate/private-key handling has been reviewed and deployment
@@ -21,7 +21,7 @@ only on expectation or documentation review.
 
 ## Build and quality
 
-- [ ] `mvn clean verify` succeeds on the JDK 27 with compiler release 24.
+- [ ] `mvn -Dquality.failOnViolation=true clean install` succeeds on JDK 27+ with compiler release 24.
 - [ ] The same release is smoke-tested with the packaged release runtime JDK 27.
 - [ ] The already-built CLI and GUI are separately smoke-tested on Java 25; confirm the minimum runtime of all production dependencies.
 - [ ] Dependency convergence and upper-bound checks pass in all four modules; compare the resolved graph to the ADR-0074 baseline.
@@ -60,7 +60,9 @@ only on expectation or documentation review.
       formats.
 - [ ] README, release notes, GUI guide, migration/operations material, notices
       and security policy agree with the tested release.
-- [ ] Package Javadocs render all `package-info.java` type links correctly.
+- [ ] Source audit reports zero findings on the final candidate.
+- [ ] Fresh strict root aggregate Javadoc reports zero warnings/errors and includes all four modules, private declarations and package links.
+- [ ] Both maintained Java examples compile separately against API only; no Core/Common imports.
 - [ ] No machine-specific or private paths/data appear unintentionally.
 
 ## Database and registration
@@ -71,8 +73,9 @@ only on expectation or documentation review.
 - [ ] Least-privilege application login/role is verified.
 - [ ] SQL Server uses validated certificate trust with
       `trustServerCertificate=false` for the release environment.
-- [ ] `--plugin all --register` encrypts the bootstrap password and restart loads
-      database properties.
+- [ ] First-run wizard provisions a disposable database, registers all six
+      providers disabled, publishes the verified encrypted initial backup and
+      clears `init` only on success; encrypted restart loads database properties.
 - [ ] Registry list, named/repeated/all selection and enable/disable/unregister/
       re-register are accepted against SQL Server.
 - [ ] External one-plugin registration file rules are accepted and invalid
@@ -102,10 +105,15 @@ only on expectation or documentation review.
       checked.
 - [ ] Release evidence index is complete; blockers are closed or approved
       waivers signed.
-- [ ] Annotated tag `v3.0.0` is created only after release approval.
+- [ ] Annotated tag `v4.6.0` is created only after release approval.
 
-## 4.5.0 additional gates
+## Carried-forward and ADR-0075 gates
 
 - [ ] Review class-level JaCoCo coverage and justify appropriate test exemptions against [test ownership inventory](../development/test-ownership-4.5.0.md).
 - [ ] Verify ADR-0070 catalogue export, additive synchronisation, editing, backup and recovery on disposable SQL Server.
-- [ ] Verify all six POM versions, filtered API metadata, launcher artifact and About/User-Agent identity.
+- [ ] Verify all four reactor modules resolve the root revision, filtered API metadata, launcher artifact and About/User-Agent identity.
+- [ ] Verify all six providers in the packaged runtime, including Octopus Adjustment and both independent NESO pipelines; confirm no Common JAR.
+- [ ] Fresh database retains `Latin1_General_CI_AS`; verify actual JDBC national bindings, supplementary characters, legacy encoded capacity and exact decimal storage using disposable fixtures.
+- [ ] Confirm Unicode log readback, JUL bridge routing, numeric/currency presentation and Ofgem displayed-value policy.
+- [ ] Verify normal and failed transaction/session cleanup; confirm cancellation and repeat-load behaviour.
+- [ ] Retain owner approval of end-to-end acceptance and the exact release commit.

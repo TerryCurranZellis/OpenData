@@ -23,9 +23,13 @@ import java.util.Objects;
  * @since 4.5.0
  * @version 4.5.0
  */
-record ConfigurationDatabaseSnapshot(String server, String database,
-        boolean applicationIncluded, boolean allPlugins,
-        Map<String, StoredProperty> application, Map<String, PluginState> plugins) {
+record ConfigurationDatabaseSnapshot(
+        String server,
+        String database,
+        boolean applicationIncluded,
+        boolean allPlugins,
+        Map<String, StoredProperty> application,
+        Map<String, PluginState> plugins) {
 
     /**
      * Copies the selected scopes without altering stored values.
@@ -84,7 +88,9 @@ record ConfigurationDatabaseSnapshot(String server, String database,
      * @param value original stored value
      * @param encrypted original SQL encryption flag
      */
-    record StoredProperty(String value, boolean encrypted) {
+    record StoredProperty(
+            String value,
+            boolean encrypted) {
 
         /**
          * Returns a redacted diagnostic representation.
@@ -101,7 +107,9 @@ record ConfigurationDatabaseSnapshot(String server, String database,
      * @param descriptor registry metadata
      * @param properties raw flattened properties
      */
-    record PluginState(PluginDescriptor descriptor, Map<String, String> properties) {
+    record PluginState(
+            PluginDescriptor descriptor,
+            Map<String, String> properties) {
 
         /**
          * Copies the definition for stable comparison.

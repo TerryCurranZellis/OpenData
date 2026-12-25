@@ -1,7 +1,7 @@
 # CSV Parsing Reference
 
 **Document ID:** REF-CSV-001  
-**Version:** 4.5.1  
+**Version:** 4.6.0  
 **Status:** Implemented  
 **Baseline date:** 15 August 2026  
 **Minimum Java version:** 24
@@ -33,5 +33,8 @@ Quoted delimiters, escaped quotes and multiline fields are handled by Commons
 CSV. The parser does not infer types, validate a provider schema, archive the file or write to a database.
 
 `CsvParserOptions` rejects newline, carriage-return and NUL delimiters.
+The source charset is explicit; compatible BOMs are consumed and conflicts or
+malformed byte sequences fail. Keep exact source decimal values as `BigDecimal`
+when required and apply provider-specific whitespace and missing-value rules.
 Typed reads report checked `IOException` with source/record context; the
 legacy Core map facade translates failures to `ImportException`.

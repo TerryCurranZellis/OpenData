@@ -5,6 +5,8 @@
  */
 package com.towermarsh.opendata.plugin.electricsupply.load;
 
+import static com.towermarsh.opendata.plugin.electric.NesoMeasures.PRECISION;
+import static com.towermarsh.opendata.plugin.electric.NesoMeasures.SCALE;
 import com.towermarsh.opendata.database.JdbcUpsertExecutor;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
@@ -24,12 +26,21 @@ import java.util.logging.Logger;
  */
 public class ElectricSupplyLoad {
 
+    /**
+     * Creates the load step for persisting electricity generation mix observations.
+     */
+    public ElectricSupplyLoad() {
+    }
+
+    /** Logger for electricity generation mix load diagnostics. */
     protected static final Logger LOGGER = Logger.getLogger(ElectricSupplyLoad.class.getName());
+    /** Updates existing electricity generation mix measures identified by UTC observation timestamp. */
     private static final String UPDATE
             = "UPDATE electricsupply.GenerationMix SET "
             + "GasMW=?,CoalMW=?,NuclearMW=?,WindMW=?,EmbeddedWindMW=?,HydroMW=?,"
             + "ImportsMW=?,BiomassMW=?,OtherMW=?,SolarMW=?,StorageMW=?,"
             + "GenerationMW=?,CarbonIntensity=? WHERE DateTimeUtc=?";
+    /** Inserts a new electricity generation mix observation with its identifying key. */
     private static final String INSERT
             = "INSERT INTO electricsupply.GenerationMix("
             + "DateTimeUtc,GasMW,CoalMW,NuclearMW,WindMW,EmbeddedWindMW,"
@@ -37,7 +48,7 @@ public class ElectricSupplyLoad {
             + "GenerationMW,CarbonIntensity) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
 
     /**
-     * Persists the records.
+     * Persists the records using exact decimal JDBC parameters.
      *
      * @param records parsed records
      * @param context execution context
@@ -48,11 +59,11 @@ public class ElectricSupplyLoad {
             throws SQLException {
         return JdbcUpsertExecutor.executePrepared(records, context, UPDATE, INSERT,
                 (update, record) -> {
-                    JdbcUpsertExecutor.bindNullableDecimals(update, 1, record.values());
+                    JdbcUpsertExecutor.bindNullableExactDecimals(update, 1, record.values(), PRECISION, SCALE);
                     update.setTimestamp(14, Timestamp.from(record.dateTimeUtc()));
                 }, (insert, record) -> {
                     insert.setTimestamp(1, Timestamp.from(record.dateTimeUtc()));
-                    JdbcUpsertExecutor.bindNullableDecimals(insert, 2, record.values());
+                    JdbcUpsertExecutor.bindNullableExactDecimals(insert, 2, record.values(), PRECISION, SCALE);
                 }, LOGGER, "electric-supply");
     }
 

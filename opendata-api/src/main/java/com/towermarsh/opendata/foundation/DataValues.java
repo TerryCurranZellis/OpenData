@@ -5,6 +5,8 @@
  */
 package com.towermarsh.opendata.foundation;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.Locale;
@@ -13,6 +15,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.regex.Pattern;
 
 /**
  * Shared data conversion, normalisation and validation for configuration and
@@ -20,9 +23,13 @@ import java.util.function.Predicate;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class DataValues {
+
+    /** UK thousands grouping with optional fractional digits and exponent. */
+    private static final Pattern GROUPED_DECIMAL = Pattern.compile(
+            "[+-]?[0-9]{1,3}(?:,[0-9]{3})++(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?");
 
     /**
      * Prevents instantiation.
@@ -47,7 +54,7 @@ public final class DataValues {
      *
      * @param value value to validate
      * @param name field name used in error messages
-     * @param maximumLength maximum permitted length
+     * @param maximumLength maximum permitted UTF-16 code units after legacy trimming
      * @return trimmed value
      */
     public static String requireText(String value, String name, int maximumLength) {
@@ -56,11 +63,7 @@ public final class DataValues {
             throw new IllegalArgumentException("maximumLength must be positive");
         }
         var result = requireTrimmedNonBlank(value, name + " must not be blank");
-        if (result.length() > maximumLength) {
-            throw new IllegalArgumentException(
-                    name + " must not exceed " + maximumLength + " characters");
-        }
-        return result;
+        return UnicodeText.requireUtf16Capacity(result, maximumLength, name);
     }
 
     /**
@@ -106,6 +109,22 @@ public final class DataValues {
             int minimum,
             int maximum,
             String name) {
+        requireRange((long) value, minimum, maximum, name);
+        return value;
+    }
+
+    /**
+     * Requires a long integer within an inclusive range.
+     *
+     * @param value value to validate
+     * @param minimum inclusive minimum
+     * @param maximum inclusive maximum
+     * @param name field name used in error messages
+     * @return validated value
+     * @throws IllegalArgumentException if the bounds or value are invalid
+     * @since 4.6.0
+     */
+    public static long requireRange(long value, long minimum, long maximum, String name) {
         if (minimum > maximum) {
             throw new IllegalArgumentException("minimum must not exceed maximum");
         }
@@ -117,7 +136,94 @@ public final class DataValues {
     }
 
     /**
-     * Requires a decimal number within an inclusive range.
+     * Requires a finite floating-point value, rejecting NaN and infinities.
+     *
+     * @param value value to validate
+     * @param name field name used in error messages
+     * @return validated value
+     * @throws IllegalArgumentException if the value is not finite
+     * @since 4.6.0
+     */
+    public static double requireFinite(double value, String name) {
+        if (!Double.isFinite(value)) {
+            throw new IllegalArgumentException(name + " must be a finite number");
+        }
+        return value;
+    }
+
+    /**
+     * Parses exact decimal text with optional UK thousands separators.
+     * Unformatted input uses the BigDecimal grammar. Comma-grouped input
+     * requires groups of three digits and at least one fractional digit
+     * after a decimal point, if present. A sign and exponent are permitted.
+     * The caller owns whitespace, currency symbols and missing-value policy.
+     *
+     * @param value non-null decimal token, without surrounding whitespace
+     * @return original decimal value without binary conversion or rounding
+     * @throws NumberFormatException if the token or grouping is invalid
+     * @throws NullPointerException if the token is null
+     * @since 4.6.0
+     */
+    public static BigDecimal parseGroupedDecimal(String value) {
+        Objects.requireNonNull(value, "value");
+        if (value.indexOf(',') < 0) {
+            return new BigDecimal(value);
+        }
+        if (!GROUPED_DECIMAL.matcher(value).matches()) {
+            throw new NumberFormatException("Invalid digit grouping");
+        }
+        return new BigDecimal(value.replace(",", ""));
+    }
+
+    /**
+     * Validates a SQL Server DECIMAL or NUMERIC precision and scale definition.
+     *
+     * @param precision total permitted digits, from 1 to 38
+     * @param scale fractional digits, from zero to precision
+     * @throws IllegalArgumentException if the definition is invalid
+     * @since 4.6.0
+     */
+    public static void requireDecimalDefinition(int precision, int scale) {
+        requireRange(precision, 1, 38, "precision");
+        requireRange(scale, 0, precision, "scale");
+    }
+
+    /**
+     * Requires an exact fit in a SQL Server DECIMAL or NUMERIC column and
+     * returns the value at the specified scale. Trailing zeroes may be removed
+     * or appended, but no significant digit is discarded and no rounding
+     * occurs. Negative and zero values are permitted; domain restrictions
+     * and nullable-value handling belong to the caller.
+     *
+     * @param value non-null decimal to validate
+     * @param precision total permitted digits, from 1 to 38
+     * @param scale fractional digits, from zero to precision
+     * @param name field name used in error messages
+     * @return exact value normalised to the destination scale
+     * @throws IllegalArgumentException if the definition or value is invalid
+     * @since 4.6.0
+     */
+    public static BigDecimal requirePrecisionAndScale(BigDecimal value, int precision, int scale, String name) {
+        requireDecimalDefinition(precision, scale);
+        requireValue(value, name);
+        if (value.signum() == 0) {
+            return BigDecimal.ZERO.setScale(scale);
+        }
+        // Check the integral width before scaling, including extreme exponents.
+        if ((long) value.precision() - value.scale() > precision - scale) {
+            throw new IllegalArgumentException(name + " exceeds DECIMAL(" + precision + "," + scale + ") precision");
+        }
+        var exact = value.stripTrailingZeros();
+        if (exact.scale() > scale) {
+            throw new IllegalArgumentException(name + " exceeds DECIMAL(" + precision + "," + scale + ") scale");
+        }
+        return exact.setScale(scale, RoundingMode.UNNECESSARY);
+    }
+
+
+    /**
+     * Requires a finite decimal number within an inclusive range.
+     * Infinite bounds are permitted; NaN bounds are invalid.
      *
      * @param value value to validate
      * @param minimum inclusive minimum
@@ -130,8 +236,9 @@ public final class DataValues {
             double minimum,
             double maximum,
             String name) {
-        if (!Double.isFinite(value)) {
-            throw new IllegalArgumentException(name + " must be a finite number");
+        requireFinite(value, name);
+        if (Double.isNaN(minimum) || Double.isNaN(maximum)) {
+            throw new IllegalArgumentException("range bounds must not be NaN");
         }
         if (minimum > maximum) {
             throw new IllegalArgumentException("minimum must not exceed maximum");
@@ -227,7 +334,7 @@ public final class DataValues {
      * @since 4.5.1
      */
     public static String requireNonBlank(String value, String message) {
-        return require(value, text -> !text.isBlank(), message);
+        return UnicodeText.requireWellFormed(require(value, text -> !text.isBlank(), message), "text");
     }
 
     /**
@@ -265,8 +372,8 @@ public final class DataValues {
      * @since 4.5.0
      */
     public static String requireTrimmedNonEmpty(String value, String name, String message) {
-        return require(Objects.requireNonNull(value, name).trim(),
-                text -> !text.isEmpty(), message);
+        return UnicodeText.requireWellFormed(require(Objects.requireNonNull(value, name).trim(),
+                text -> !text.isEmpty(), message), name);
     }
 
     /**

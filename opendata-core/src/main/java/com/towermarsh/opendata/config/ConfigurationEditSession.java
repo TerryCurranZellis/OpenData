@@ -15,11 +15,17 @@ import java.util.stream.Collectors;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class ConfigurationEditSession {
 
+    /**
+     * Captured database snapshot kept private to the edit session.
+     */
     private final ConfigurationDatabaseSnapshot baseline;
+    /**
+     * Eligibility and original-value checks for proposed configuration changes.
+     */
     private final ConfigurationEditPolicy policy;
 
     /**

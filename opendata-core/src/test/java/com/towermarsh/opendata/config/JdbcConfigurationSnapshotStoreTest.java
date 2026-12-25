@@ -32,31 +32,42 @@ import static org.mockito.Mockito.when;
  * database.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 @ExtendWith(MockitoExtension.class)
 class JdbcConfigurationSnapshotStoreTest {
 
+    /** Isolated temporary directory for backup and recovery fixtures. */
     @TempDir
     Path directory;
+    /** Mock resource manager supplying the transaction connection. */
     @Mock
     private DatabaseResourceManager database;
+    /** Mock JDBC connection for snapshot and change transactions. */
     @Mock
     private Connection connection;
+    /** Mock statement querying the destination database identity. */
     @Mock
     private PreparedStatement identity;
+    /** Mock statement reading captured configuration properties. */
     @Mock
     private PreparedStatement read;
+    /** Mock statement inserting missing configuration values. */
     @Mock
     private PreparedStatement insert;
+    /** Mock statement deleting properties during recovery. */
     @Mock
     private PreparedStatement recoveryDelete;
+    /** Mock statement inserting properties during recovery. */
     @Mock
     private PreparedStatement recoveryInsert;
+    /** Mock statement updating properties during recovery. */
     @Mock
     private PreparedStatement recoveryUpdate;
+    /** Mock result set supplying database identity metadata. */
     @Mock
     private ResultSet identityRows;
+    /** Mock result set supplying installed property rows. */
     @Mock
     private ResultSet propertyRows;
 
@@ -132,7 +143,7 @@ class JdbcConfigurationSnapshotStoreTest {
         when(insert.executeBatch()).thenReturn(new int[]{1});
         new JdbcConfigurationSnapshotStore(database).synchronise(plan, backup, codec);
         verify(insert).setString(1, "logging.append");
-        verify(insert).setString(2, "true");
+        verify(insert).setNString(2, "true");
         verify(insert).executeBatch();
         verify(connection).commit();
         verify(connection, never()).rollback();
@@ -172,7 +183,7 @@ class JdbcConfigurationSnapshotStoreTest {
         when(insert.executeUpdate()).thenReturn(1);
         new JdbcConfigurationSnapshotStore(database).applyEdits(expected, "application",
                 Map.of("logging.file-count", "30"), backup, codec);
-        verify(insert).setString(1, "30");
+        verify(insert).setNString(1, "30");
         verify(insert).setString(2, "logging.file-count");
         verify(insert).executeUpdate();
         verify(connection).commit();
@@ -230,7 +241,7 @@ class JdbcConfigurationSnapshotStoreTest {
         mockRecoveryStatements();
         when(recoveryUpdate.executeUpdate()).thenReturn(1);
         new JdbcConfigurationSnapshotStore(database).recover(plan, backup, codec, new AesConfigurationPasswordCipher());
-        verify(recoveryUpdate).setString(1, "10");
+        verify(recoveryUpdate).setNString(1, "10");
         verify(recoveryUpdate).setBoolean(2, false);
         verify(recoveryUpdate).setString(3, "logging.file-count");
         verify(recoveryUpdate).executeUpdate();
@@ -362,7 +373,7 @@ class JdbcConfigurationSnapshotStoreTest {
         new JdbcConfigurationSnapshotStore(database).registerNew(expected, proposed,
                 java.util.Optional.of(backup), codec);
         verify(recoveryInsert).setString(1, "logging.append");
-        verify(recoveryInsert).setString(2, "true");
+        verify(recoveryInsert).setNString(2, "true");
         verify(recoveryInsert).setBoolean(3, false);
         verify(recoveryDelete, never()).executeUpdate();
         verify(recoveryUpdate, never()).executeUpdate();
@@ -402,13 +413,13 @@ class JdbcConfigurationSnapshotStoreTest {
         when(connection.prepareStatement(contains("SERVERPROPERTY"))).thenReturn(identity);
         when(identity.executeQuery()).thenReturn(identityRows);
         when(identityRows.next()).thenReturn(true);
-        when(identityRows.getString(1)).thenReturn("server");
-        when(identityRows.getString(2)).thenReturn("OpenData");
+        when(identityRows.getNString(1)).thenReturn("server");
+        when(identityRows.getNString(2)).thenReturn("OpenData");
         when(connection.prepareStatement(contains("application_property WITH (UPDLOCK, HOLDLOCK)"))).thenReturn(read);
         when(read.executeQuery()).thenReturn(propertyRows);
         when(propertyRows.next()).thenAnswer(invocation -> cursor.incrementAndGet() < rows.size());
         when(propertyRows.getString(1)).thenAnswer(invocation -> rows.get(cursor.get()).getKey());
-        when(propertyRows.getString(2)).thenAnswer(invocation -> rows.get(cursor.get()).getValue());
+        when(propertyRows.getNString(2)).thenAnswer(invocation -> rows.get(cursor.get()).getValue());
         var stored = new java.util.LinkedHashMap<String, ConfigurationDatabaseSnapshot.StoredProperty>();
         values.forEach((key, value) -> stored.put(key, new ConfigurationDatabaseSnapshot.StoredProperty(value, false)));
         return new ConfigurationDatabaseSnapshot("server", "OpenData", true, false, stored, Map.of());
@@ -426,13 +437,13 @@ class JdbcConfigurationSnapshotStoreTest {
         when(connection.prepareStatement(contains("SERVERPROPERTY"))).thenReturn(identity);
         when(identity.executeQuery()).thenReturn(identityRows);
         when(identityRows.next()).thenReturn(true);
-        when(identityRows.getString(1)).thenReturn("server");
-        when(identityRows.getString(2)).thenReturn("OpenData");
+        when(identityRows.getNString(1)).thenReturn("server");
+        when(identityRows.getNString(2)).thenReturn("OpenData");
         when(connection.prepareStatement(contains("application_property WITH (UPDLOCK, HOLDLOCK)"))).thenReturn(read);
         when(read.executeQuery()).thenReturn(propertyRows);
         when(propertyRows.next()).thenReturn(true, false);
         when(propertyRows.getString(1)).thenReturn("logging.file-count");
-        when(propertyRows.getString(2)).thenReturn(fileCount);
+        when(propertyRows.getNString(2)).thenReturn(fileCount);
     }
 
     /**

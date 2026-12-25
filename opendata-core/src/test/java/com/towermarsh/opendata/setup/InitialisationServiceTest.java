@@ -21,10 +21,11 @@ import org.junit.jupiter.api.io.TempDir;
  * Verifies forced-disabled plugin registration and AES key-file lifecycle.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 class InitialisationServiceTest {
 
+    /** Temporary directory for initialization fixtures. */
     @TempDir
     Path directory;
 

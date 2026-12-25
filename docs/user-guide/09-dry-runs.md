@@ -1,7 +1,7 @@
 # 10. Dry Runs
 
 **Document ID:** USER-009  
-**Version:** 4.0.0  
+**Version:** 4.6.0  
 **Status:** Current  
 **Baseline date:** 15 August 2026  
 
@@ -13,6 +13,9 @@ Dry run is the recommended first execution for every enabled plugin. It still ex
 opendata --plugin ofgem --dry-run
 opendata --plugin openmeteo --dry-run
 opendata --plugin octopus --dry-run
+opendata --plugin octopus-adjustment --dry-run
+opendata --plugin electric-demand --dry-run
+opendata --plugin electric-supply --dry-run
 opendata --plugin all --dry-run --parallelism 3
 ```
 
@@ -32,8 +35,10 @@ Startup still connects to SQL Server to read `core.plugin_registry` and, when
 database-backed configuration is enabled, application/plugin properties. Dry run
 therefore means no plugin data load, not no database connection at all.
 
-Octopus deliberately skips its processed-file ledger in dry-run mode. It parses
-all matching PDFs in the input directory and does not move them.
+Both Octopus providers deliberately skip their respective processed-file
+ledgers in dry-run mode. They parse matching PDFs without moving them.
+Dry runs may still consume network bandwidth, temporary disk space and produce
+UTF-8 logs; they do not change the main table's last persisted run status/date.
 
 Dry-run success never proves SQL DML, grants, transaction behaviour, audit
 completion or archive movement. Complete a controlled write-mode acceptance run

@@ -1,25 +1,25 @@
 # OpenData Architecture Manual
 
 **Document ID:** ARCH-INDEX-001
-**Version:** 4.0.0  
-**Status:** Current version 4 documentation
+**Version:** 4.6.0  
+**Status:** Current 4.6.0 architecture; release acceptance pending
 **Baseline date:** 10 November 2026  
-**Minimum Java version:** 24
+**Compiler release:** 24; build JDK 27+; provisional runtime minimum 25
 
 ---
 
-The numbered documents describe the OpenData 4.0.0 multi-module application.
-The JavaFX desktop and command-line entry points share runtime services. Version
-4.0.0 includes SQL Server first-run initialisation, AES-256-GCM encrypted
+The numbered documents describe the OpenData 4.6.0 four-module application.
+The JavaFX desktop and command-line entry points share runtime services. The current application includes SQL Server first-run initialisation, AES-256-GCM encrypted
 credentials, database-backed plugin registration, bounded parallel execution,
 six independent provider plugins (Ofgem, OpenMeteo, Octopus, Octopus Adjustment,
 Electric Demand and Electric Supply), and the SQL Server audit infrastructure.
 
-The 4.1.0 review branch separates the plugin composition/launcher from Core and
-moves shared error contracts into API. Consult the module-boundary review
-before depending on the updated layout. First-run setup is documented in
-[030](030-first-run-initialisation.md); quality and architectural change status
-is tracked in [031](031-module-boundaries-4.1-review.md).
+ADR-0071 establishes the four-module ownership rules; ADR-0075 adds the
+shared foundation utilities and Unicode handling. The former Common module
+is retired. See [005](005-dependency-rules.md) for current boundaries,
+[028](028-shared-validation-and-jdbc-infrastructure.md) for shared utilities,
+and [030](030-first-run-initialisation.md) for setup. The
+[031](031-module-boundaries-4.1-review.md) review records historical context.
 
 ::: {.docx-linear-table}
 

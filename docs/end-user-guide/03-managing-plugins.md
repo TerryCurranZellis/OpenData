@@ -1,7 +1,7 @@
 # Working with plugins
 
 **Document ID:** USER-END-004  
-**Version:** 4.0.0 (documentation); applies to OpenData 4.5.1  
+**Version:** 4.6.0 candidate  
 **Status:** Release candidate — screenshots and walkthrough acceptance pending  
 **Baseline date:** 7 December 2026
 
@@ -89,7 +89,7 @@ If **No new plugins found** appears, the definitions may already be registered o
 
 ![Registering a plugin from a properties file](../screenshots/gui-register-from-file.png)
 
-This action registers the selected file directly. It can replace the stored configuration of an existing plugin ID, so obtain approval and a configuration backup before selecting a replacement definition. It does not install missing Java plugin implementations. Check the resulting **Enabled** state because a definition may specify that a plugin is enabled.
+This action registers a new definition. Existing matching registrations retain their settings and enabled state; different implementation identities are rejected. Use approved Settings operations instead of re-registering to change an installed plugin. It does not install missing Java plugin implementations. Check the resulting **Enabled** state because a definition may specify that a plugin is enabled.
 
 ## Review a plugin's settings
 
@@ -100,7 +100,7 @@ This action registers the selected file directly. It can replace the stored conf
 
 ![Read-only plugin detail dialog](../screenshots/gui-plugin-detail.png)
 
-The dialog is read-only. Sensitive properties are masked. To change settings, an administrator must prepare and register an approved replacement definition or use the documented configuration procedure. Simply editing a file on disk does not update the already registered database settings. In particular, confirm the supplied weather location and date range before running OpenMeteo; do not assume the shipped location is your own.
+The dialog is read-only. Sensitive properties are masked. To change installed settings, use the approved Settings procedure: Check, synchronise if necessary, edit eligible values, review and Apply. OpenData creates a verified encrypted pre-change backup. Ask your administrator to handle protected or structural settings. Simply editing a file on disk does not update the already registered database settings. In particular, confirm the supplied weather location and date range before running OpenMeteo; do not assume the shipped location is your own.
 
 ## Enable a plugin
 

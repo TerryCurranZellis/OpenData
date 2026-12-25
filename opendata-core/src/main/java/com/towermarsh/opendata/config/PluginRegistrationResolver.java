@@ -5,12 +5,12 @@
  */
 package com.towermarsh.opendata.config;
 
-import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.core.plugin.ClasspathPluginRegistry;
+import com.towermarsh.opendata.core.plugin.PluginRegistryException;
+import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.plugin.OpenDataPlugin;
 import com.towermarsh.opendata.plugin.PluginDescriptor;
-import com.towermarsh.opendata.core.plugin.PluginRegistryException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -28,10 +28,30 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class PluginRegistrationResolver {
 
+    /**
+     * Converts a value to descriptor.
+     *
+     * @param definition input definition
+     * @return result of to descriptor
+     */
+    private static PluginDescriptor toDescriptor(PluginDefinition definition) {
+        return new PluginDescriptor(
+                definition.id(),
+                definition.displayName(),
+                definition.description(),
+                definition.implementationClass(),
+                definition.enabled(),
+                definition.configurationVersion());
+    }
+
+    /**
+     * Class loader containing packaged plugin definitions and catalogue
+     * resources.
+     */
     private final ClassLoader classLoader;
 
     /**
@@ -135,22 +155,6 @@ public final class PluginRegistrationResolver {
                 .load(pluginId, Map.of());
         validateImplementation(definition.implementationClass());
         return new PluginRegistration(toDescriptor(definition), HttpTimeoutProperties.canonicalise(properties));
-    }
-
-    /**
-     * Converts a value to descriptor.
-     *
-     * @param definition input definition
-     * @return result of to descriptor
-     */
-    private static PluginDescriptor toDescriptor(PluginDefinition definition) {
-        return new PluginDescriptor(
-                definition.id(),
-                definition.displayName(),
-                definition.description(),
-                definition.implementationClass(),
-                definition.enabled(),
-                definition.configurationVersion());
     }
 
     /**

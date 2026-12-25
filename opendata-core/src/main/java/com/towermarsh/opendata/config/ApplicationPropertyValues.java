@@ -18,10 +18,13 @@ import java.util.function.Function;
  *
  * @author Terry Curran
  * @since 2.1.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class ApplicationPropertyValues {
 
+    /**
+     * Immutable property map indexed by normalized configuration keys.
+     */
     private final Map<String, String> values;
 
     /**

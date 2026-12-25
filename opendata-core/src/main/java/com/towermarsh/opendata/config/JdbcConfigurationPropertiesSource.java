@@ -5,12 +5,12 @@
  */
 package com.towermarsh.opendata.config;
 
-import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.database.DatabaseAccessException;
-import com.towermarsh.opendata.database.JdbcQueries;
-import com.towermarsh.opendata.database.JdbcTransactions;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.database.JdbcBatchExecutor;
+import com.towermarsh.opendata.database.JdbcQueries;
+import com.towermarsh.opendata.database.JdbcTransactions;
+import com.towermarsh.opendata.exception.ConfigurationException;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
@@ -24,17 +24,23 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class JdbcConfigurationPropertiesSource
         implements ConfigurationPropertiesSource {
 
+    /**
+     * Reads application property values and encryption flags in key order.
+     */
     private static final String SELECT_APPLICATION_SQL
             = """
             SELECT [property_key], [property_value], [is_encrypted]
               FROM [core].[application_property]
              ORDER BY [property_key]
             """;
+    /**
+     * Reads the selected plugin's property values in key order.
+     */
     private static final String SELECT_PLUGIN_SQL
             = """
             SELECT [property_key], [property_value]
@@ -42,6 +48,10 @@ public final class JdbcConfigurationPropertiesSource
              WHERE [plugin_id] = ?
              ORDER BY [property_key]
             """;
+    /**
+     * Inserts or updates an application property by its key, including
+     * encryption metadata.
+     */
     private static final String UPSERT_APPLICATION_SQL
             = """
             MERGE [core].[application_property] AS target
@@ -55,6 +65,10 @@ public final class JdbcConfigurationPropertiesSource
                 INSERT ([property_key], [property_value], [is_encrypted], [updated_at])
                 VALUES (source.[property_key], source.[property_value], source.[is_encrypted], source.[updated_at]);
             """;
+    /**
+     * Inserts or updates a plugin property by plugin identifier and property
+     * key.
+     */
     private static final String UPSERT_PLUGIN_SQL
             = """
             MERGE [core].[plugin_property] AS target
@@ -68,12 +82,41 @@ public final class JdbcConfigurationPropertiesSource
                 INSERT ([plugin_id], [property_key], [property_value], [updated_at])
                 VALUES (source.[plugin_id], source.[property_key], source.[property_value], source.[updated_at]);
             """;
+    /**
+     * Deletes properties belonging to the selected plugin.
+     */
     private static final String DELETE_PLUGIN_SQL
             = """
             DELETE FROM [core].[plugin_property]
              WHERE [plugin_id] = ?
             """;
 
+    /**
+     * Commits a multi-statement configuration change atomically and restores
+     * the connection's original auto-commit setting for pooled reuse.
+     *
+     * @param connection borrowed JDBC connection
+     * @param work operations to execute in one transaction
+     * @throws SQLException if the transaction fails
+     */
+    private static void inTransaction(Connection connection, SqlWork work)
+            throws SQLException {
+        try {
+            JdbcTransactions.execute(connection, current -> {
+                work.run();
+                return null;
+            });
+        } catch (SQLException | RuntimeException exception) {
+            throw exception;
+        } catch (Exception exception) {
+            throw new SQLException("Unexpected checked transaction failure", exception);
+        }
+    }
+
+    /**
+     * Resource manager supplying connections for configuration reads and
+     * writes.
+     */
     private final DatabaseResourceManager database;
 
     /**
@@ -126,8 +169,8 @@ public final class JdbcConfigurationPropertiesSource
                 var updatedAt = LocalDateTime.now();
                 JdbcBatchExecutor.executeLong(connection, UPSERT_APPLICATION_SQL, values.entrySet(),
                         Math.max(1, values.size()), (statement, entry) -> {
-                    statement.setString(1, entry.getKey());
-                    statement.setString(2, entry.getValue());
+                    statement.setString(1, ConfigurationValidation.storedKey(entry.getKey()));
+                    statement.setNString(2, ConfigurationPropertyReader.validateUnicode(entry.getValue()));
                     statement.setBoolean(3, encryptedLookup.contains(entry.getKey()));
                     statement.setObject(4, updatedAt);
                 });
@@ -148,13 +191,14 @@ public final class JdbcConfigurationPropertiesSource
         Objects.requireNonNull(values, "values");
         try (var connection = database.getConnection()) {
             inTransaction(connection, () -> {
-                JdbcQueries.update(connection, DELETE_PLUGIN_SQL, statement -> statement.setString(1, pluginId));
+                JdbcQueries.update(connection, DELETE_PLUGIN_SQL,
+                        statement -> statement.setString(1, ConfigurationValidation.storedPluginId(pluginId)));
                 var updatedAt = LocalDateTime.now();
                 JdbcBatchExecutor.executeLong(connection, UPSERT_PLUGIN_SQL, values.entrySet(),
                         Math.max(1, values.size()), (statement, entry) -> {
-                    statement.setString(1, pluginId);
-                    statement.setString(2, entry.getKey());
-                    statement.setString(3, entry.getValue());
+                    statement.setString(1, ConfigurationValidation.storedPluginId(pluginId));
+                    statement.setString(2, ConfigurationValidation.storedKey(entry.getKey()));
+                    statement.setNString(3, ConfigurationPropertyReader.validateUnicode(entry.getValue()));
                     statement.setObject(4, updatedAt);
                 });
             });
@@ -174,7 +218,7 @@ public final class JdbcConfigurationPropertiesSource
                 Map<String, String> values = new LinkedHashMap<>();
                 while (resultSet.next()) {
                     var key = resultSet.getString(1);
-                    var value = resultSet.getString(2);
+                    var value = resultSet.getNString(2);
                     var encrypted = resultSet.getBoolean(3);
                     // Retain the self-describing cipher prefix. Legacy unprefixed
                     // database values must be re-registered, not guessed as AES.
@@ -203,10 +247,10 @@ public final class JdbcConfigurationPropertiesSource
     private Map<String, String> readPluginProperties(String pluginId) {
         try (var connection = database.getConnection()) {
             return JdbcQueries.query(connection, SELECT_PLUGIN_SQL,
-                    statement -> statement.setString(1, pluginId), resultSet -> {
+                    statement -> statement.setString(1, ConfigurationValidation.storedPluginId(pluginId)), resultSet -> {
                         Map<String, String> values = new LinkedHashMap<>();
                         while (resultSet.next()) {
-                            values.put(resultSet.getString(1), resultSet.getString(2));
+                            values.put(resultSet.getString(1), resultSet.getNString(2));
                         }
                         return values;
                     });
@@ -216,27 +260,8 @@ public final class JdbcConfigurationPropertiesSource
     }
 
     /**
-     * Commits a multi-statement configuration change atomically and restores
-     * the connection's original auto-commit setting for pooled reuse.
-     *
-     * @param connection borrowed JDBC connection
-     * @param work operations to execute in one transaction
-     * @throws SQLException if the transaction fails
+     * Transaction callback that can report a checked SQL failure.
      */
-    private static void inTransaction(Connection connection, SqlWork work)
-            throws SQLException {
-        try {
-            JdbcTransactions.execute(connection, current -> {
-                work.run();
-                return null;
-            });
-        } catch (SQLException | RuntimeException exception) {
-            throw exception;
-        } catch (Exception exception) {
-            throw new SQLException("Unexpected checked transaction failure", exception);
-        }
-    }
-
     @FunctionalInterface
     private interface SqlWork {
 

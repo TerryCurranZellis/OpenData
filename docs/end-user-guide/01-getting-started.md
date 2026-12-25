@@ -1,7 +1,7 @@
 # Getting ready and starting OpenData
 
 **Document ID:** USER-END-002  
-**Version:** 4.0.0 (documentation); applies to OpenData 4.5.0  
+**Version:** 4.6.0 candidate  
 **Status:** Release candidate — screenshots and walkthrough acceptance pending  
 **Baseline date:** 7 December 2026
 
@@ -11,7 +11,7 @@ Obtain the following from your administrator or the person responsible for the i
 
 | What you need | Why |
 |---|---|
-| Approved OpenData 4.5.0 Windows application | The application and all supplied plugin components must be installed together. |
+| Approved OpenData 4.6.0 Windows application | The application and all supplied plugin components must be installed together. |
 | Windows desktop and a suitable writable working folder | OpenData saves its configuration and operational files relative to the working folder. |
 | A running Microsoft SQL Server instance | This stores configuration and collected data. The wizard does not install SQL Server itself. |
 | SQL Server hostname, TCP port and desired database name | OpenData needs to locate the server and database. |

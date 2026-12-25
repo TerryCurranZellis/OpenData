@@ -16,9 +16,13 @@ import java.sql.Connection;
  *
  * @author Terry Curran
  * @since 4.2.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 public class UnavailableDatabaseResourceManager implements DatabaseResourceManager {
+
+    /** Creates the resource manager that rejects database access during dry runs. */
+    public UnavailableDatabaseResourceManager() {
+    }
 
     /**
      * Always rejects database access to prevent writes during dry runs.

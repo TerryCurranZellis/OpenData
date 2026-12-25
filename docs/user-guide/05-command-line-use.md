@@ -1,7 +1,7 @@
 # Command-Line Use
 
 **Document ID:** USER-CLI-005  
-**Version:** 4.0.0  
+**Version:** 4.6.0  
 **Status:** Current CLI user guidance; commands originated in earlier releases  
 **Baseline date:** 15 August 2026  
 
@@ -48,6 +48,7 @@ opendata --plugin all --dry-run --parallelism 3
 | `-v`, `--verbose` | Detailed `FINE` logging |
 | `-h`, `--help` | Command help |
 | `-a`, `--about` | Graphical version/about information |
+| `-g`, `--gui` | Open the JavaFX desktop (also the no-argument default) |
 | `-l`, `--list-plugins` | Registered plugin ids and enabled/disabled status |
 
 The original requested option list used `-d` twice. OpenData uses `-d` for
@@ -112,7 +113,7 @@ then use `--detail` for the individual plugin you want to inspect.
 - `--dry-run` cannot be combined with detail or an administration operation.
 - `--file` requires `--register`, exactly one named plugin, and cannot be used
   with `all`.
-- Help, About and plugin listing cannot be mixed with operational options.
+- Help, About, GUI and plugin listing are mutually exclusive standalone actions.
 
 ## Repeated plugin selection
 
@@ -133,9 +134,9 @@ Repeated and comma-separated selections are not valid with `--detail`.
 
 ## Plugin administration
 
-Registration copies plugin metadata and the complete definition into SQL Server.
-Re-registration replaces the definition while preserving the current registry
-enabled status.
+Registration inserts new plugin metadata and definitions into SQL Server.
+Matching re-registrations retain all installed configuration and enabled status.
+Conflicting implementation identities require a dedicated migration.
 
 ```text
 opendata --plugin all --register
@@ -169,10 +170,10 @@ opendata --plugin example --unregister
 
 Unregister does not delete imported provider data or run history.
 
-## Configuration management (4.5.0 development)
+## Configuration management
 
-ADR-0070 phase 3E supports release-default export, encrypted installed backup,
-installed configuration check and guarded synchronisation:
+ADR-0070 supports release-default export, encrypted installed backup,
+installed configuration check, guarded synchronisation, import and reset:
 
 ```text
 opendata --application --plugin all --export-defaults
@@ -182,8 +183,8 @@ opendata --plugin ofgem --sync-config --dry-run
 opendata --plugin ofgem --sync-config
 ```
 
-Export creates a new `config/defaults/` directory or a new `--config-dir`
-destination without accessing SQL Server. Check and preview require an
+Release-default export creates a new destination under `config/defaults/` or a
+new `--config-dir` destination without accessing SQL Server. Check and preview require an
 initialised installation and do not write configuration. Installed backup also
 requires the configured AES key. It writes a verified encrypted file in a new
 backup directory, defaulting to a timestamped child of `config/backups/`.
@@ -214,4 +215,4 @@ or the Unix-style [`opendata(1)` manual page](../reference/opendata.1).
 
 ---
 
-Registration is insert-only from phase 3F. Repeating `--register` for an existing matching implementation preserves its installed settings and enabled state; use `--sync-config` for release changes. New registration creates verified configuration backups where applicable. A different implementation identity requires a dedicated migration.
+Registration is insert-only in the current release. Repeating `--register` for an existing matching implementation preserves its installed settings and enabled state; use `--sync-config` for release changes. New registration creates verified configuration backups where applicable. A different implementation identity requires a dedicated migration.

@@ -17,10 +17,11 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class JdbcBatchExecutor {
 
+    /** Prevents instantiation of this utility class. */
     private JdbcBatchExecutor() {
         // Utility class.
     }

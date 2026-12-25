@@ -17,6 +17,7 @@ import com.towermarsh.opendata.database.JdbcTransactionTemplate;
 import com.towermarsh.opendata.database.JdbcUpsertExecutor;
 import com.towermarsh.opendata.plugin.octopusadjustment.extract.ExtractedOctopusAdjustment;
 import com.towermarsh.opendata.plugin.octopusadjustment.transform.OctopusAdjustmentParseResult;
+import com.towermarsh.opendata.foundation.UnicodeText;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Types;
@@ -31,16 +32,19 @@ import java.util.UUID;
  * upserts and file-ledger completion share one transaction.</p>
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  * @since 3.1.0
  */
 public final class OctopusAdjustmentPersistenceRepository {
 
+    /** Upsert adapter targeting the electricity adjustment table. */
     private static final ElectricityRecordUpsertAdapter ELECTRICITY_ADAPTER
             = new ElectricityRecordUpsertAdapter(OctopusBillingTarget.ADJUSTMENT);
+    /** Upsert adapter targeting the gas adjustment table. */
     private static final GasRecordUpsertAdapter GAS_ADAPTER
             = new GasRecordUpsertAdapter(OctopusBillingTarget.ADJUSTMENT);
 
+    /** Transaction template ensuring atomic persistence of adjustment batches. */
     private final JdbcTransactionTemplate transactionTemplate;
 
     /**
@@ -138,11 +142,11 @@ public final class OctopusAdjustmentPersistenceRepository {
                 """;
         JdbcQueries.update(connection, sql, statement -> {
             var parameter = 1;
-            statement.setString(parameter++, source.fileName());
+            statement.setNString(parameter++, UnicodeText.requireUtf16Capacity(source.fileName(), 260, "file name"));
             statement.setString(parameter++, source.sha256());
             statement.setLong(parameter++, source.sizeBytes());
             statement.setObject(parameter++, runId, Types.VARCHAR);
-            statement.setString(parameter++, source.fileName());
+            statement.setNString(parameter++, UnicodeText.requireUtf16Capacity(source.fileName(), 260, "file name"));
             statement.setString(parameter++, source.sha256());
             statement.setLong(parameter++, source.sizeBytes());
             statement.setObject(parameter, runId, Types.VARCHAR);

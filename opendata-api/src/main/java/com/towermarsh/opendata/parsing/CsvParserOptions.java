@@ -12,7 +12,7 @@ import java.util.Objects;
 /**
  * Immutable header-based CSV parser settings.
  *
- * @param charset source character set
+ * @param charset explicit source character set; a conflicting BOM is rejected
  * @param delimiter field delimiter
  * @param trim whether field values are trimmed
  * @param ignoreEmptyLines whether empty lines are ignored
@@ -20,7 +20,7 @@ import java.util.Objects;
  * ignored
  * @author Terry Curran
  * @since 4.5.1
- * @version 4.5.1
+ * @version 4.6.0
  */
 public record CsvParserOptions(
         Charset charset,

@@ -29,13 +29,25 @@ import javafx.application.Platform;
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 public final class JavaFxLogHandler extends Handler {
 
+    /**
+     * JavaFX-thread consumer of formatted log batches.
+     */
     private final Consumer<String> sink;
+    /**
+     * Thread-safe queue of formatted records awaiting delivery.
+     */
     private final ConcurrentLinkedQueue<String> pending = new ConcurrentLinkedQueue<>();
+    /**
+     * Atomic flag ensuring at most one drain callback is scheduled.
+     */
     private final AtomicBoolean drainScheduled = new AtomicBoolean(false);
+    /**
+     * Atomic flag preventing publication after closure.
+     */
     private final AtomicBoolean closed = new AtomicBoolean(false);
 
     /**

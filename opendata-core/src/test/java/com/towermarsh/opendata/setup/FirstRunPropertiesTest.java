@@ -22,10 +22,11 @@ import org.junit.jupiter.api.io.TempDir;
  * Verifies first-run flag handling and encrypted write-on-success behaviour.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 class FirstRunPropertiesTest {
 
+    /** Temporary directory for first-run configuration files. */
     @TempDir
     Path directory;
 

@@ -15,15 +15,23 @@ import java.util.Map;
 /**
  * Opens the bootstrap database resources needed for one GUI plugin-table load.
  *
- * <p>The connection pool is deliberately scoped to the read operation in Batch
- * 3. Later administration/execution batches may introduce a longer-lived GUI
- * application service if several operations benefit from sharing one session.</p>
+ * <p>
+ * The connection pool is deliberately scoped to the read operation in Batch 3.
+ * Later administration/execution batches may introduce a longer-lived GUI
+ * application service if several operations benefit from sharing one
+ * session.</p>
  *
  * @author Terry Curran
  * @since 3.0.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 public final class PluginTableDataLoader {
+
+    /**
+     * Creates a loader for the current plugin table data.
+     */
+    public PluginTableDataLoader() {
+    }
 
     /**
      * Loads the current plugin-table data from the configured SQL Server

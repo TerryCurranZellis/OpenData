@@ -18,9 +18,15 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.4.0
+ * @version 4.6.0
  */
 public class PluginExceptionHandler {
+
+    /**
+     * Creates the handler that normalises plugin execution failures.
+     */
+    public PluginExceptionHandler() {
+    }
 
     /**
      * Executes a plugin and normalises any stage failure.
@@ -31,7 +37,7 @@ public class PluginExceptionHandler {
      * @return the execute result
      * @throws com.towermarsh.opendata.exception.PluginException if the
      * operation fails
-     * @throws java.lang.InterruptedException
+     * @throws java.lang.InterruptedException if plugin execution is interrupted
      */
     public PluginMetrics execute(
             String pluginId,

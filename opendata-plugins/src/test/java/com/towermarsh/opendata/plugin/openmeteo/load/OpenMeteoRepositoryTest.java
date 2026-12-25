@@ -21,6 +21,7 @@ import com.towermarsh.opendata.database.DatabaseAccessException;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.plugin.openmeteo.OpenMeteoConfiguration;
 import com.towermarsh.opendata.plugin.openmeteo.transform.DailyWeatherRecord;
+import java.math.BigDecimal;
 import java.net.URI;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -40,7 +41,7 @@ import org.junit.jupiter.api.Test;
  * Tests Open-Meteo integration with the shared JDBC transaction and batch helpers.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  * @since 2.0.0
  */
 class OpenMeteoRepositoryTest {
@@ -87,6 +88,20 @@ class OpenMeteoRepositoryTest {
         verify(fixture.connection, times(2)).commit();
         verify(fixture.connection).setAutoCommit(true);
         verify(fixture.connection, never()).rollback();
+        verify(fixture.updateLocationStatement).setNString(1, fixture.configuration.locationName());
+        verify(fixture.updateLocationStatement).setNString(4, fixture.configuration.timezone().getId());
+        verify(fixture.updateLocationStatement).setNString(5, fixture.configuration.locationKey());
+        verify(fixture.selectLocationStatement).setNString(1, fixture.configuration.locationKey());
+        verify(fixture.stageStatement).setNString(9, record(1).weatherDescription());
+        verify(fixture.updateLocationStatement).setBigDecimal(2, new BigDecimal("51.674304"));
+        verify(fixture.updateLocationStatement).setBigDecimal(3, new BigDecimal("-0.785602"));
+        verify(fixture.stageStatement).setBigDecimal(2, new BigDecimal("10.00"));
+        verify(fixture.stageStatement).setBigDecimal(3, new BigDecimal("20.00"));
+        verify(fixture.stageStatement).setBigDecimal(4, new BigDecimal("15.00"));
+        verify(fixture.stageStatement).setInt(7, 960);
+        verify(fixture.stageStatement).setInt(8, 1);
+        verify(fixture.stageStatement, never()).setDouble(
+                org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyDouble());
         verify(fixture.stageStatement).addBatch();
         verify(fixture.stageStatement).executeBatch();
         verify(fixture.sqlStatement).execute("SET XACT_ABORT OFF");
@@ -149,8 +164,8 @@ class OpenMeteoRepositoryTest {
                 URI.create("https://archive-api.open-meteo.com/v1/archive"),
                 "home",
                 "Home",
-                51.674304,
-                -0.785602,
+                new BigDecimal("51.674304"),
+                new BigDecimal("-0.785602"),
                 ZoneId.of("Europe/London"),
                 Duration.ofSeconds(30),
                 Duration.ofSeconds(60),
@@ -175,11 +190,11 @@ class OpenMeteoRepositoryTest {
         return new DailyWeatherRecord(
                 LocalDate.of(2026, 7, day),
                 "Home",
-                51.674304,
-                -0.785602,
-                10.0,
-                20.0,
-                15.0,
+                new BigDecimal("51.674304"),
+                new BigDecimal("-0.785602"),
+                new BigDecimal("10.0"),
+                new BigDecimal("20.0"),
+                new BigDecimal("15.0"),
                 LocalTime.of(5, 0),
                 LocalTime.of(21, 0),
                 960,
@@ -187,27 +202,41 @@ class OpenMeteoRepositoryTest {
                 "Clear");
     }
 
+    /** JDBC test fixture providing controlled weather persistence operations and assertions. */
     private static final class Fixture {
 
+        /** Mock database resource manager supplying the transaction connection. */
         private final DatabaseResourceManager database
                 = mock(DatabaseResourceManager.class);
+        /** Mock JDBC connection used by the repository. */
         private final Connection connection = mock(Connection.class);
+        /** Mock statement for staging table lifecycle SQL. */
         private final Statement sqlStatement = mock(Statement.class);
+        /** Mock prepared statement acquiring the application lock. */
         private final PreparedStatement lockStatement
                 = mock(PreparedStatement.class);
+        /** Mock prepared statement updating location metadata. */
         private final PreparedStatement updateLocationStatement
                 = mock(PreparedStatement.class);
+        /** Mock prepared statement selecting the persisted location identifier. */
         private final PreparedStatement selectLocationStatement
                 = mock(PreparedStatement.class);
+        /** Mock prepared statement staging daily weather observations. */
         private final PreparedStatement stageStatement
                 = mock(PreparedStatement.class);
+        /** Mock prepared statement updating existing daily observations. */
         private final PreparedStatement updateDailyStatement
                 = mock(PreparedStatement.class);
+        /** Mock prepared statement inserting new daily observations. */
         private final PreparedStatement insertDailyStatement
                 = mock(PreparedStatement.class);
+        /** Mock result set returning the application lock result. */
         private final ResultSet lockResult = mock(ResultSet.class);
+        /** Mock result set returning the persisted location identifier. */
         private final ResultSet locationResult = mock(ResultSet.class);
+        /** Weather plugin configuration used by the fixture. */
         private final OpenMeteoConfiguration configuration;
+        /** Weather persistence repository under test. */
         private final OpenMeteoRepository repository;
 
         /**

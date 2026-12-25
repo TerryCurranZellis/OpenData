@@ -19,11 +19,13 @@ import java.util.Objects;
  * Open-Meteo plugin entry point delegates flow control to Initialise.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public class OpenMeteoPlugin implements OpenDataPlugin {
 
+    /** Stable plugin identifier used by configuration and execution. */
     public static final String PLUGIN_ID = "openmeteo";
+    /** Configured entry point coordinating the weather pipeline. */
     private final OpenMeteoInitialise initialise;
 
     /**
@@ -36,8 +38,9 @@ public class OpenMeteoPlugin implements OpenDataPlugin {
     }
 
     /**
+     * Creates the weather plugin from validated settings.
      *
-     * @param configuration configuration
+     * @param configuration typed Open-Meteo configuration
      */
     public OpenMeteoPlugin(OpenMeteoConfiguration configuration) {
         this.initialise = new OpenMeteoInitialise(configuration);
@@ -71,8 +74,9 @@ public class OpenMeteoPlugin implements OpenDataPlugin {
     }
 
     /**
+     * Returns the validated configuration used by this weather plugin.
      *
-     * @return the configuration result
+     * @return current Open-Meteo configuration
      */
     public OpenMeteoConfiguration configuration() {
         return initialise.configuration();

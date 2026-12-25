@@ -1,14 +1,14 @@
-# OpenData 4.5.1 GUI Screenshot Capture Plan
+# OpenData 4.6.0 GUI Screenshot Capture Plan
 
 **Document ID:** DEV-GUI-SCREENSHOTS-001  
-**Application baseline:** 4.5.1  
-**Documentation version:** 4.5.1  
+**Application baseline:** 4.6.0  
+**Documentation version:** 4.6.0  
 **Status:** Screenshots pending operator capture  
 **Build JDK:** 27+ (compiler release 24)
 
 ## Purpose and storage
 
-This supersedes the Version 3.0.0 screenshot checklist. Screenshots must depict **actual approved 4.5.1 application behaviour**, not mock-ups. The documentation includes **temporary, visibly labelled PNG placeholders** in `docs/screenshots/`. Replace each placeholder with a reviewed, real application screenshot in that same directory, retaining the filename. Keep original captures in a secure working area outside the repository until approved; do not mix screenshot assets with PlantUML sources. The document-generation pipeline supplies captions and figure numbers.
+This supersedes the Version 3.0.0 screenshot checklist. Screenshots must depict **actual approved 4.6.0 application behaviour**, not mock-ups. The documentation includes **temporary, visibly labelled PNG placeholders** in `docs/screenshots/`. Replace each placeholder with a reviewed, real application screenshot in that same directory, retaining the filename. Keep original captures in a secure working area outside the repository until approved; do not mix screenshot assets with PlantUML sources. The document-generation pipeline supplies captions and figure numbers.
 
 A first-run SQL Server test environment is required to capture the initialisation wizard. Use a disposable database, isolated test credentials and a non-production AES key; never display usable passwords, tokens or sensitive customer data. Record the application build or commit alongside the screenshots.
 
@@ -16,7 +16,7 @@ A first-run SQL Server test environment is required to capture the initialisatio
 
 | Filename | Required content | Suggested documentation placement |
 |---|---|---|
-| [`gui-splash-screen.png`](../screenshots/gui-splash-screen.png) | Complete OpenData 4.5.0 JavaFX splash screen | User Guide: startup |
+| [`gui-splash-screen.png`](../screenshots/gui-splash-screen.png) | Complete OpenData 4.6.0 JavaFX splash screen | User Guide: startup |
 | [`gui-init-database-server.png`](../screenshots/gui-init-database-server.png) | Wizard **Step 1 of 3 — Database server**: hostname, TCP port, database name, administrator login, masked administrator password, and the self-signed certificate option | First-run guide: SQL Server connection |
 | [`gui-init-application-account.png`](../screenshots/gui-init-application-account.png) | Wizard **Step 2 of 3 — Application account and encryption**: application login, masked password and confirmation, AES key path, Browse control | First-run guide: application credentials |
 | [`gui-init-aes-key-file-chooser.png`](../screenshots/gui-init-aes-key-file-chooser.png) | JavaFX chooser for an existing or new AES key file, displaying a safe demonstration directory | First-run guide: encryption key |
@@ -37,7 +37,7 @@ The first-run wizard has **three input/review steps and an additional progress s
 | [`gui-plugin-administration-confirm.png`](../screenshots/gui-plugin-administration-confirm.png) | Enable/Disable/Unregister confirmation for selected plugin rows | GUI user guide: administration |
 | [`gui-plugin-detail.png`](../screenshots/gui-plugin-detail.png) | Read-only plugin details, with any sensitive values masked by the actual application | GUI user guide: plugin details |
 | [`gui-settings.png`](../screenshots/gui-settings.png) | Full Configuration Management window, Application selected, menu/toolbar with Check, Synchronise, Export and Backup enabled, comparison columns, status bar, secrets masked | GUI and administrator guides: settings |
-| [`gui-about-dialog.png`](../screenshots/gui-about-dialog.png) | About dialogue with 4.5.0 version, runtime and project information | GUI user guide: About |
+| [`gui-about-dialog.png`](../screenshots/gui-about-dialog.png) | About dialogue with 4.6.0 version, runtime and project information | GUI user guide: About |
 
 ## C. Execution, logs and help (6 images)
 
@@ -103,13 +103,13 @@ filenames are unchanged; do not replace placeholders with invented UI captures.
 
 ## Capture checklist
 
-1. Use the same approved 4.5.1 build for all images; note its Git commit in the release evidence.
+1. Use the same approved 4.6.0 build for all images; note its Git commit in the release evidence.
 2. Capture at native Windows scale where possible; keep captions outside the image.
 3. Remove personal paths, account numbers, passwords, SQL administrator credentials, AES key material and statement content. Do not retouch a genuinely unmasked secret: treat it as a defect.
 4. Use real application states and a disposable SQL Server database for initialisation. Do not claim completion when setup fails.
 5. Verify plugin status after setup, including that newly registered plugins are disabled.
 6. Review image legibility at 100%. Replace all 25 placeholders before a release build; the placeholder files are only for interim documentation previews.
-7. Keep historical screenshots only in historical release evidence; do not silently reuse a 3.x image for current 4.5.0 behaviour.
+7. Keep historical screenshots only in historical release evidence; do not silently reuse a 3.x image for current 4.6.0 behaviour.
 
 ## Screenshots and diagrams are different assets
 

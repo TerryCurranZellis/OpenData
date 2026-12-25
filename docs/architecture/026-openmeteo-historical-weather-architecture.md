@@ -1,7 +1,7 @@
 # OpenMeteo Historical Weather Architecture
 
 **Document ID:** ARCH-026
-**Version:** 4.0.0  
+**Version:** 4.6.0  
 **Status:** Runtime and shared persistence integration implemented; live acceptance pending
 **Baseline date:** 15 August 2026  
 
@@ -25,15 +25,15 @@ observations into a dedicated SQL Server schema.
 ## Shared configuration processing
 
 `OpenMeteoConfiguration` uses `PluginPropertyValues` for required text, decimals,
-integers, booleans, optional ISO dates and `ZoneId` parsing. `ValidationRules`
+integers, booleans, optional ISO dates and `ZoneId` parsing. `DataValues`
 validates text lengths, coordinate ranges, positive durations, integer ranges
-and date ordering. `SqlIdentifiers` validates and qualifies configurable SQL
+and date ordering. `SqlNames` validates and qualifies configurable SQL
 Server schema and table names.
 
-The former public `OpenMeteoConfiguration.sqlIdentifier(...)` method remains as
-a source-compatibility delegate. It is marked with Java
-`@Deprecated(since = "2.0.0", forRemoval = false)`, Javadoc `@deprecated` and
-`@since 2.0.0`. New code calls `SqlIdentifiers` directly.
+The obsolete `OpenMeteoConfiguration.sqlIdentifier(...)` delegate has been
+removed. Current code calls `SqlNames` directly. `OpenMeteoNumbers` owns the
+provider-specific numeric checks and unit conversions; shared API helpers
+provide exact decimal and Unicode validation.
 
 ## Date rule
 
@@ -50,7 +50,7 @@ configured timezone. The retained `default-start-days-ago` and
   translation;
 - `JdbcBatchExecutor` to populate `#OpenMeteoDaily` using the configured batch
   size; and
-- `SqlIdentifiers.qualify(...)` for target table names.
+- `SqlNames.qualify(...)` for target table names.
 
 The provider-specific persistence strategy remains:
 
@@ -58,7 +58,8 @@ The provider-specific persistence strategy remains:
 2. enable SQL Server `XACT_ABORT`;
 3. acquire a location-scoped transaction application lock;
 4. upsert the location row;
-5. create and batch-populate `#OpenMeteoDaily`;
+5. create and batch-populate `#OpenMeteoDaily`, using the database default
+   collation for staging text where required;
 6. update changed target rows with a set-based statement;
 7. insert missing rows with a set-based statement; and
 8. report unchanged rows as skipped.
@@ -87,8 +88,7 @@ updated and unchanged dates are skipped.
 
 ## Verification
 
-Focused tests cover typed configuration, default date resolution, deprecated
-compatibility behaviour, batch-size execution, commit, rollback and pooled
+Focused tests cover typed configuration, default date resolution, batch-size execution, commit, rollback and pooled
 session cleanup. Live SQL Server lock, repeat-load and permission acceptance
 remain release gates.
 

@@ -13,7 +13,7 @@ participant PropertiesPluginDefinitionLoader as Loader
 
 Operator -> CLI : --plugin id|all [--dry-run] [--parallelism n]
 CLI --> Bootstrap : validated run request
-Bootstrap -> Cipher : decrypt {enc} password
+Bootstrap -> Cipher : decrypt {aes} password
 Cipher --> Bootstrap : runtime password
 Bootstrap -> SQL : initialise registry/configuration connection
 SQL --> Registry : database resource

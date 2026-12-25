@@ -3,9 +3,8 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-package com.towermarsh.opendata.plugin.example.transform.validate;
+package com.towermarsh.opendata.plugin.example.transform;
 
-import com.towermarsh.opendata.plugin.example.transform.model.ExampleRecord;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -14,9 +13,13 @@ import java.util.Objects;
  * Enforces response-level and cross-record rules.
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 public final class ExampleValidator {
+
+    /** Creates the example validator. */
+    public ExampleValidator() {
+    }
 
     /**
      * Validate.
@@ -25,7 +28,7 @@ public final class ExampleValidator {
      * @return result of validate
      */
     public List<ExampleRecord> validate(
-            final List<ExampleRecord> records) {
+            List<ExampleRecord> records) {
         Objects.requireNonNull(records, "records");
         if (records.isEmpty()) {
             throw new IllegalArgumentException(

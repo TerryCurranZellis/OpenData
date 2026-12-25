@@ -31,22 +31,25 @@ import java.util.Optional;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class JdbcPluginRegistry implements PluginRegistry {
 
+    /** Reads all registered plugin descriptors in identifier order. */
     private static final String SELECT_ALL_SQL = """
             SELECT [plugin_id], [display_name], [description],
                    [implementation_class], [is_enabled], [configuration_version]
               FROM [core].[plugin_registry]
              ORDER BY [plugin_id]
             """;
+    /** Reads the registered descriptor for a supplied plugin identifier. */
     private static final String SELECT_ONE_SQL = """
             SELECT [plugin_id], [display_name], [description],
                    [implementation_class], [is_enabled], [configuration_version]
               FROM [core].[plugin_registry]
              WHERE [plugin_id] = ?
             """;
+    /** Inserts or updates the enabled property for a registered plugin. */
     private static final String UPSERT_ENABLED_PROPERTY_SQL = """
             MERGE [core].[plugin_property] AS target
             USING (SELECT ? AS [plugin_id], 'plugin.enabled' AS [property_key],
@@ -61,18 +64,22 @@ public final class JdbcPluginRegistry implements PluginRegistry {
                 VALUES (source.[plugin_id], source.[property_key],
                         source.[property_value], source.[updated_at]);
             """;
+    /** Removes configuration properties for a selected plugin. */
     private static final String DELETE_PROPERTIES_SQL = """
             DELETE FROM [core].[plugin_property] WHERE [plugin_id] = ?
             """;
+    /** Removes the selected plugin registry entry. */
     private static final String DELETE_REGISTRY_SQL = """
             DELETE FROM [core].[plugin_registry] WHERE [plugin_id] = ?
             """;
+    /** Updates the registered enabled flag and modification timestamp. */
     private static final String UPDATE_ENABLED_SQL = """
             UPDATE [core].[plugin_registry]
                SET [is_enabled] = ?, [updated_at] = ?
              WHERE [plugin_id] = ?
             """;
 
+    /** Resource manager supplying connections for registry operations. */
     private final DatabaseResourceManager database;
 
     /**
@@ -210,8 +217,8 @@ public final class JdbcPluginRegistry implements PluginRegistry {
             throws SQLException {
         return new PluginDescriptor(
                 resultSet.getString("plugin_id"),
-                resultSet.getString("display_name"),
-                resultSet.getString("description"),
+                resultSet.getNString("display_name"),
+                resultSet.getNString("description"),
                 resultSet.getString("implementation_class"),
                 resultSet.getBoolean("is_enabled"),
                 resultSet.getInt("configuration_version"));
@@ -233,7 +240,7 @@ public final class JdbcPluginRegistry implements PluginRegistry {
             LocalDateTime updatedAt) throws SQLException {
         JdbcQueries.update(connection, UPSERT_ENABLED_PROPERTY_SQL, statement -> {
             statement.setString(1, pluginId);
-            statement.setString(2, Boolean.toString(enabled));
+            statement.setNString(2, Boolean.toString(enabled));
             statement.setObject(3, updatedAt);
         });
     }
@@ -275,6 +282,7 @@ public final class JdbcPluginRegistry implements PluginRegistry {
         return result;
     }
 
+    /** Registry transaction callback that can report a checked SQL failure. */
     @FunctionalInterface
     private interface SqlWork {
 

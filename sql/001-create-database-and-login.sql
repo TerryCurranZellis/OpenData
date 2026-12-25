@@ -21,7 +21,7 @@ GO
 IF DB_ID(N'OpenData') IS NULL
 BEGIN
     PRINT N'Creating database [OpenData].';
-    EXEC (N'CREATE DATABASE [OpenData]');
+    EXEC (N'CREATE DATABASE [OpenData] COLLATE Latin1_General_CI_AS');
 END;
 GO
 
@@ -39,7 +39,7 @@ IF NOT EXISTS (
 BEGIN
     PRINT N'Creating SQL login [OpenData].';
     CREATE LOGIN [OpenData]
-        WITH PASSWORD = '$(OpenDataPassword)',
+        WITH PASSWORD = N'$(OpenDataPassword)',
              DEFAULT_DATABASE = [OpenData],
              CHECK_POLICY = ON,
              CHECK_EXPIRATION = OFF;
@@ -47,6 +47,12 @@ END;
 GO
 
 USE [OpenData];
+GO
+
+IF CONVERT(nvarchar(128), DATABASEPROPERTYEX(DB_NAME(), 'Collation')) <> N'Latin1_General_CI_AS'
+BEGIN
+    PRINT N'WARNING: Existing database collation differs from Latin1_General_CI_AS; retained unchanged.';
+END;
 GO
 
 IF NOT EXISTS (

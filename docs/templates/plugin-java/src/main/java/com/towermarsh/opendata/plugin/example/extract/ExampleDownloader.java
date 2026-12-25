@@ -6,50 +6,49 @@
 package com.towermarsh.opendata.plugin.example.extract;
 
 import com.towermarsh.opendata.foundation.ApplicationIdentity;
-import com.towermarsh.opendata.download.HttpDataDownloader;
-import com.towermarsh.opendata.download.HttpDownloadOptions;
-import com.towermarsh.opendata.exception.DownloadException;
-import com.towermarsh.opendata.model.DataFile;
+import static com.towermarsh.opendata.foundation.DurationConstants.TWENTY_SECONDS;
+import com.towermarsh.opendata.foundation.HttpRetryPolicy;
+import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.example.ExampleConfiguration;
-import java.time.Duration;
+import com.towermarsh.opendata.transport.HttpTransportOptions;
+import com.towermarsh.opendata.transport.ResolvedDownload;
+import java.io.IOException;
+import java.net.http.HttpRequest;
 import java.util.Objects;
 
 /**
- * Provider acquisition helper used by the extract stage.
+ * Acquires a bounded example file using the injected API transport.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class ExampleDownloader {
-
+    /** Validated acquisition settings. */
     private final ExampleConfiguration configuration;
-    private final HttpDataDownloader downloader;
 
     /**
-     * Creates a example downloader instance.
-     *
-     * @param configuration configuration
+     * Creates an acquisition helper.
+     * @param configuration validated example settings
      */
-    public ExampleDownloader( ExampleConfiguration configuration) {
-        this.configuration = Objects.requireNonNull(
-                configuration, "configuration");
-        this.downloader = new HttpDataDownloader(new HttpDownloadOptions(
-                Duration.ofSeconds(20),
-                configuration.requestTimeout(),
-                ApplicationIdentity.current().userAgent(),
-                true,
-                configuration.maximumBytes()));
+    public ExampleDownloader(ExampleConfiguration configuration) {
+        this.configuration = Objects.requireNonNull(configuration, "configuration");
     }
 
     /**
-     * Download.
-     *
-     * @return result of download
-     * @throws DownloadException if download fails
+     * Downloads a source using bounded retries and staged publication.
+     * @param context execution context supplying transport
+     * @return completed download metadata
+     * @throws IOException if acquisition fails
+     * @throws InterruptedException if interrupted
      */
-    public DataFile download() throws DownloadException {
-        return downloader.download(
-                configuration.sourceUri(),
-                configuration.downloadPath());
+    public ResolvedDownload download(PluginExecutionContext context)
+            throws IOException, InterruptedException {
+        var request = HttpRequest.newBuilder(configuration.sourceUri())
+                .timeout(configuration.requestTimeout())
+                .header("User-Agent", ApplicationIdentity.current().userAgent())
+                .GET().build();
+        var options = HttpTransportOptions.secure(TWENTY_SECONDS, HttpRetryPolicy.defaults());
+        return context.httpTransport().download(request, options,
+                configuration.downloadPath(), true, configuration.maximumBytes());
     }
 }

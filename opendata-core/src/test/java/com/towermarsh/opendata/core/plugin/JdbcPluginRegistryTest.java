@@ -27,23 +27,30 @@ import org.mockito.junit.jupiter.MockitoExtension;
  * Tests persistent plugin registry reads and status changes.
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 @ExtendWith(MockitoExtension.class)
 class JdbcPluginRegistryTest {
 
+    /** Mock resource manager supplying registry connections. */
     @Mock
     private DatabaseResourceManager database;
+    /** Mock connection used by registry operations. */
     @Mock
     private Connection connection;
+    /** Mock prepared statement used for registry queries. */
     @Mock
     private PreparedStatement statement;
+    /** Mock statement operating on plugin properties. */
     @Mock
     private PreparedStatement propertyStatement;
+    /** Mock statement operating on plugin registry rows. */
     @Mock
     private PreparedStatement registryStatement;
+    /** Mock prepared statement for deletion operations. */
     @Mock
     private PreparedStatement deleteStatement;
+    /** Mock result set returning plugin metadata. */
     @Mock
     private ResultSet resultSet;
 
@@ -69,8 +76,8 @@ class JdbcPluginRegistryTest {
         when(statement.executeQuery()).thenReturn(resultSet);
         when(resultSet.next()).thenReturn(true, false);
         when(resultSet.getString("plugin_id")).thenReturn("ofgem");
-        when(resultSet.getString("display_name")).thenReturn("Ofgem");
-        when(resultSet.getString("description")).thenReturn("Price cap");
+        when(resultSet.getNString("display_name")).thenReturn("Ofgem");
+        when(resultSet.getNString("description")).thenReturn("Price cap");
         when(resultSet.getString("implementation_class")).thenReturn("example.OfgemPlugin");
         when(resultSet.getBoolean("is_enabled")).thenReturn(false);
         when(resultSet.getInt("configuration_version")).thenReturn(2);
@@ -122,7 +129,7 @@ class JdbcPluginRegistryTest {
         verify(statement).setBoolean(1, true);
         verify(statement).setString(3, "ofgem");
         verify(propertyStatement).setString(1, "ofgem");
-        verify(propertyStatement).setString(2, "true");
+        verify(propertyStatement).setNString(2, "true");
         verify(connection).commit();
     }
 

@@ -1,7 +1,7 @@
 # Logs, help and troubleshooting
 
 **Document ID:** USER-END-006  
-**Version:** 4.0.0 (documentation); applies to OpenData 4.5.1  
+**Version:** 4.6.0 candidate  
 **Status:** Release candidate — screenshots and walkthrough acceptance pending  
 **Baseline date:** 7 December 2026
 
@@ -17,7 +17,7 @@ The live execution window shows the current task. The separate application log v
 
 ![Application log viewer](../screenshots/gui-log-viewer.png)
 
-Logs can contain local paths, configuration information or provider details. Share only the relevant, sanitised extract with authorised support personnel; never publish an entire operational log without checking it.
+The log file uses UTF-8. Logs can contain local paths, configuration information or provider details. Share only the relevant, sanitised extract with authorised support personnel; never publish an entire operational log without checking it.
 
 ## Troubleshoot common problems
 
@@ -58,7 +58,7 @@ Press **F1** in the main window, choose **Help > Help**, or click the blue circl
 
 ![OpenData Help window](../screenshots/gui-help.png)
 
-Choose **Help > About** to view the application version, Java runtime and other product information. For this guide, the application version should be 4.5.1. Select **OK** to close the About dialog.
+Choose **Help > About** to view the application version, Java runtime and other product information. For this guide, the application version should be 4.6.0. Select **OK** to close the About dialog.
 
 ![OpenData About dialog](../screenshots/gui-about-dialog.png)
 

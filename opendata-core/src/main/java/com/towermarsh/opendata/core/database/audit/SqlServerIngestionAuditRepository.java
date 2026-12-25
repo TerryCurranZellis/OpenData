@@ -8,6 +8,7 @@ package com.towermarsh.opendata.core.database.audit;
 import com.towermarsh.opendata.core.database.DatabaseConnectionManager;
 import com.towermarsh.opendata.database.DatabaseException;
 import com.towermarsh.opendata.database.JdbcQueries;
+import com.towermarsh.opendata.foundation.UnicodeText;
 import java.net.InetAddress;
 import java.net.URI;
 import java.net.UnknownHostException;
@@ -21,7 +22,7 @@ import java.util.Objects;
  *
  * @author Terry Curran
  * @since 1.0.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class SqlServerIngestionAuditRepository
         implements IngestionAuditRepository {
@@ -77,6 +78,45 @@ public final class SqlServerIngestionAuditRepository
             VALUES (?, ?, ?, ?, ?, ?, ?)
             """;
 
+    /**
+     * fix null values
+     *
+     * @param statement statement
+     * @param index index
+     * @param value value
+     * @throws DatabaseException if the operation fails
+     */
+    private static void setNullableLong(
+            PreparedStatement statement,
+            int index,
+            Long value) throws DatabaseException {
+        try {
+            if (value == null) {
+                statement.setNull(index, java.sql.Types.BIGINT);
+            } else {
+                statement.setLong(index, value);
+            }
+        } catch (SQLException ex) {
+            throw new DatabaseException(ex.getMessage(), ex);
+        }
+    }
+
+    /**
+     * get name from url
+     *
+     * @return the host name result
+     */
+    private static String hostName() {
+        try {
+            return InetAddress.getLocalHost().getHostName();
+        } catch (UnknownHostException exception) {
+            return "unknown";
+        }
+    }
+
+    /**
+     * Connection manager supplying connections for ingestion audit operations.
+     */
     private final DatabaseConnectionManager connectionManager;
 
     /**
@@ -107,8 +147,9 @@ public final class SqlServerIngestionAuditRepository
         Objects.requireNonNull(datasetCode, "datasetCode");
         try (var connection = connectionManager.getConnection()) {
             return JdbcQueries.insertReturningKey(connection, START_RUN_SQL, statement -> {
-                statement.setString(1, sourcePageUri == null ? null : sourcePageUri.toString());
-                statement.setString(2, hostName());
+                statement.setNString(1, sourcePageUri == null ? null
+                        : UnicodeText.requireUtf16Capacity(sourcePageUri.toString(), 2048, "source page URI"));
+                statement.setNString(2, UnicodeText.diagnosticPrefix(hostName(), 255));
                 statement.setString(3, applicationVersion);
                 statement.setString(4, datasetCode);
             }, "ingestion run", count -> {
@@ -137,9 +178,10 @@ public final class SqlServerIngestionAuditRepository
         try (var connection = connectionManager.getConnection()) {
             return JdbcQueries.insertReturningKey(connection, SOURCE_FILE_SQL, statement -> {
                 statement.setLong(1, ingestionRunId);
-                statement.setString(2, metadata.sourceUri().toString());
-                statement.setString(3, metadata.fileName());
-                statement.setString(4, metadata.contentType());
+                statement.setNString(2, UnicodeText.requireUtf16Capacity(metadata.sourceUri().toString(), 2048, "source URI"));
+                statement.setNString(3, UnicodeText.requireUtf16Capacity(metadata.fileName(), 512, "source file name"));
+                statement.setNString(4, metadata.contentType() == null ? null
+                        : UnicodeText.requireUtf16Capacity(metadata.contentType(), 255, "content type"));
                 statement.setLong(5, metadata.sizeBytes());
                 statement.setString(6, metadata.sha256());
                 statement.setTimestamp(7, Timestamp.from(metadata.downloadedAt()));
@@ -168,7 +210,7 @@ public final class SqlServerIngestionAuditRepository
                 statement.setLong(3, completion.rowsExtracted());
                 statement.setLong(4, completion.rowsLoaded());
                 statement.setLong(5, completion.rowsRejected());
-                statement.setString(6, completion.message());
+                statement.setNString(6, UnicodeText.diagnosticPrefix(completion.message(), 2000));
                 statement.setLong(7, ingestionRunId);
             });
             if (count != 1) {
@@ -209,47 +251,12 @@ public final class SqlServerIngestionAuditRepository
                 setNullableLong(statement, 3, sourceRowNumber);
                 statement.setString(4, stage);
                 statement.setString(5, errorCode);
-                statement.setString(6, message);
-                statement.setString(7, rawPayload);
+                statement.setNString(6, UnicodeText.diagnosticPrefix(message, 4000));
+                statement.setNString(7, rawPayload == null ? null : UnicodeText.requireWellFormed(rawPayload, "raw payload"));
             });
         } catch (SQLException ex) {
             throw new DatabaseException(ex.getMessage(), ex);
         }
     }
 
-    /**
-     * fix null values
-     *
-     * @param statement statement
-     * @param index index
-     * @param value value
-     * @throws DatabaseException if the operation fails
-     */
-    private static void setNullableLong(
-            PreparedStatement statement,
-            int index,
-            Long value) throws DatabaseException {
-        try {
-            if (value == null) {
-                statement.setNull(index, java.sql.Types.BIGINT);
-            } else {
-                statement.setLong(index, value);
-            }
-        } catch (SQLException ex) {
-            throw new DatabaseException(ex.getMessage(), ex);
-        }
-    }
-
-    /**
-     * get name from url
-     *
-     * @return the host name result
-     */
-    private static String hostName() {
-        try {
-            return InetAddress.getLocalHost().getHostName();
-        } catch (UnknownHostException exception) {
-            return "unknown";
-        }
-    }
 }

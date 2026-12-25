@@ -5,6 +5,10 @@
  */
 package com.towermarsh.opendata.plugin.openmeteo.transform;
 
+import com.towermarsh.opendata.foundation.UnicodeText;
+import com.towermarsh.opendata.foundation.DataValues;
+import com.towermarsh.opendata.plugin.openmeteo.OpenMeteoNumbers;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Objects;
@@ -26,43 +30,44 @@ import java.util.Objects;
  * @param weatherDescription human-readable weather description
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 public record DailyWeatherRecord(
         LocalDate observationDate,
         String locationName,
-        double latitude,
-        double longitude,
-        double minimumTemperatureC,
-        double maximumTemperatureC,
-        double meanTemperatureC,
+        BigDecimal latitude,
+        BigDecimal longitude,
+        BigDecimal minimumTemperatureC,
+        BigDecimal maximumTemperatureC,
+        BigDecimal meanTemperatureC,
         LocalTime sunrise,
         LocalTime sunset,
-        long daylightMinutes,
+        int daylightMinutes,
         int weatherCode,
         String weatherDescription) {
 
     /**
-     * Validates and normalises record components.
+     * Validates and normalises exact decimals and the SQL domain bounds.
      */
     public DailyWeatherRecord {
         Objects.requireNonNull(observationDate, "observationDate");
-        Objects.requireNonNull(locationName, "locationName");
+        UnicodeText.requireUtf16Capacity(locationName, 200, "locationName");
         Objects.requireNonNull(sunrise, "sunrise");
         Objects.requireNonNull(sunset, "sunset");
-        Objects.requireNonNull(weatherDescription, "weatherDescription");
+        UnicodeText.requireUtf16Capacity(weatherDescription, 200, "weatherDescription");
 
         if (locationName.isBlank()) {
             throw new IllegalArgumentException("locationName must not be blank");
         }
-        if (latitude < -90.0 || latitude > 90.0) {
-            throw new IllegalArgumentException("latitude must be between -90 and 90");
+        latitude = OpenMeteoNumbers.latitude(latitude);
+        longitude = OpenMeteoNumbers.longitude(longitude);
+        minimumTemperatureC = OpenMeteoNumbers.temperature(minimumTemperatureC, "minimumTemperatureC");
+        maximumTemperatureC = OpenMeteoNumbers.temperature(maximumTemperatureC, "maximumTemperatureC");
+        meanTemperatureC = OpenMeteoNumbers.temperature(meanTemperatureC, "meanTemperatureC");
+        if (minimumTemperatureC.compareTo(maximumTemperatureC) > 0) {
+            throw new IllegalArgumentException("minimumTemperatureC must not exceed maximumTemperatureC");
         }
-        if (longitude < -180.0 || longitude > 180.0) {
-            throw new IllegalArgumentException("longitude must be between -180 and 180");
-        }
-        if (daylightMinutes < 0) {
-            throw new IllegalArgumentException("daylightMinutes must not be negative");
-        }
+        DataValues.requireRange(daylightMinutes, 0, OpenMeteoNumbers.MAX_DAYLIGHT_MINUTES, "daylightMinutes");
+        DataValues.requireRange(weatherCode, 0, OpenMeteoNumbers.MAX_WEATHER_CODE, "weatherCode");
     }
 }

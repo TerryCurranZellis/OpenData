@@ -8,7 +8,8 @@ package com.towermarsh.opendata.plugin.example;
 import com.towermarsh.opendata.config.model.HttpTimeoutProperty;
 import com.towermarsh.opendata.config.model.PluginDefinition;
 import com.towermarsh.opendata.validation.PluginPropertyValues;
-import com.towermarsh.opendata.validation.DataValues;
+import com.towermarsh.opendata.foundation.DataValues;
+import static com.towermarsh.opendata.foundation.DurationConstants.ONE_MINUTE;
 import java.net.URI;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -24,7 +25,7 @@ import java.util.Objects;
  * @since 2.0.0
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 public record ExampleConfiguration(
         URI sourceUri,
@@ -33,7 +34,12 @@ public record ExampleConfiguration(
         long maximumBytes) {
 
     /**
-     * Validates record components.
+     * Validates record components and normalises the download path.
+     *
+     * @param sourceUri provider source URI
+     * @param downloadPath local destination path
+     * @param requestTimeout positive request timeout
+     * @param maximumBytes maximum permitted response size
      *
      * @since 2.0.0
      */
@@ -69,7 +75,7 @@ public record ExampleConfiguration(
         return new ExampleConfiguration(
                 definition.requireEndpoint("source").uri(),
                 properties.requiredPath("download-path"),
-                properties.httpTimeout(HttpTimeoutProperty.REQUEST_TIMEOUT, Duration.ofMinutes(1)),
+                properties.httpTimeout(HttpTimeoutProperty.REQUEST_TIMEOUT, ONE_MINUTE),
                 properties.longValue("maximum-bytes", 10_000_000L));
     }
 }

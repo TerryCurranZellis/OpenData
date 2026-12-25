@@ -13,15 +13,20 @@ import java.util.Objects;
  *
  *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 public class OpenMeteoResponseValidator {
 
+    /** Creates the validator for parallel daily weather arrays. */
+    public OpenMeteoResponseValidator() {
+    }
+
     /**
+     * Checks that daily data exists and every parallel array has the expected length and no null elements.
      *
-     * @param response response
-     * @return the validate result
-     * @throws IllegalArgumentException if the operation fails
+     * @param response decoded weather API response
+     * @return the validated response
+     * @throws IllegalArgumentException if daily data is missing or inconsistent
      */
     public OpenMeteoResponse validate(OpenMeteoResponse response)
             throws IllegalArgumentException {

@@ -27,10 +27,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *
  * @author Terry Curran
  * @since 4.5.1
- * @version 4.5.1
+ * @version 4.6.0
  */
 class PdfBoxTextExtractorTest {
 
+    /** PDF text extraction implementation exercised by the tests. */
     private final PdfTextExtractorService extractor = new PdfBoxTextExtractor();
 
     /**
@@ -110,5 +111,23 @@ class PdfBoxTextExtractorTest {
             stream.showText(text);
             stream.endText();
         }
+    }
+
+    /**
+     * Tests PDF font-mapped text, rather than treating the PDF as a UTF-8 file.
+     * The standard Helvetica font covers this Western European fixture.
+     *
+     * @param directory temporary fixture location
+     * @throws IOException if the PDF cannot be created or extracted
+     */
+    @Test
+    void preservesFontMappedCurrencyAndAccents(@TempDir Path directory) throws IOException {
+        var file = directory.resolve("currency.pdf");
+        var sample = "Café £123.45 €67.89 – résumé";
+        try (var document = new PDDocument()) {
+            addPage(document, sample);
+            document.save(file.toFile());
+        }
+        assertEquals(sample, extractor.extract(file).strip());
     }
 }

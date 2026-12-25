@@ -1,19 +1,21 @@
 # 11. Logs, Audit and Troubleshooting
 
 **Document ID:** USER-010  
-**Version:** 4.0.0  
-**Status:** Current version 4 documentation
+**Version:** 4.6.0  
+**Status:** Current 4.6.0 candidate guidance
 **Baseline date:** 3 August 2026
 
 ---
 
 OpenData uses `java.util.logging` with console output and rotating files named
-`opendata-%g.log`. Use `--verbose` for `FINE` output.
+`opendata-%g.log`. File output is UTF-8; the GUI log viewer uses the same
+encoding. Use `--verbose` for `FINE` output. Counts and elapsed durations may
+be formatted for readability; SQL audit values retain their native types.
 
 Concurrent plugin records contain context similar to:
 
 ```text
-[thread=opendata-plugin-1] [plugin=openmeteo] [run=<uuid>]
+[2026-12-23 11:12]:[INFO]:[opendata-plugin-1][openmeteo]:[<run-uuid>]Logger - message
 ```
 
 Use the UUID to correlate write-run logs with `core.PluginRun`. Dry runs do not
@@ -21,9 +23,10 @@ create `core.PluginRun` rows.
 
 ## Failure records
 
-When a plugin fails, the log receives a SEVERE entry containing the plugin id,
-run id, full stack trace and a summary. `core.PluginRun.ErrorMessage` (up to
-4000 characters) stores the same summary:
+When a plugin fails, the log receives diagnostic context and a summary; full
+stack traces are retained for failures requiring them. The write-run
+`core.PluginRun.ErrorMessage` is bounded to 4,000 UTF-16 code units without
+splitting a supplementary character. Consult the complete log for details:
 
 ```text
 Step: load (com.towermarsh.opendata.plugin.octopus.load.OctopusLoad.load)
@@ -47,11 +50,13 @@ root cause.
 | `--file` rejected | it is valid only with `--register` and one named plugin |
 | `-d` starts disable | use `-n` or `--dry-run` for dry-run execution |
 | Registry table missing | apply `003a-create-plugin-registry.sql` and grants |
-| Plugin tables missing | re-register the plugin; its `RegisterPlugin` creates the schema and tables (the SQL login needs `CREATE SCHEMA`/`CREATE TABLE`) |
+| Plugin tables missing | check provisioning evidence and the provider SQL resource with an authorised administrator; matching re-registration does not repair schema |
 | Registration fails with class not found | the provider project is not on the runtime classpath or `plugin.implementation-class` is misspelled |
 | Octopus finds no files | the log lists the expected file name pattern; statements are `octopus-energy-statement-YYYY-MM-DD.pdf`, adjustments start with the account number followed by `-` |
-| Configuration database fails | encrypted bootstrap password, certificate/PFX, SQL URL and grants |
+| Configuration database fails | AES-encrypted bootstrap password, original AES key file, SQL TLS trust, URL and grants |
 | Pool timeout | SQL availability, long transactions, leaked connections and parallelism |
+| Malformed text or Unicode | inspect declared charset/BOM, source bytes and target capacity; do not silently replace characters or change database collation |
+| HTTP request retries | check network/DNS, service response, configured attempt/time limits; mid-transfer failures do not retry automatically |
 | Ofgem extraction fails | publisher page, link text and workbook layout |
 | OpenMeteo fails | explicit dates, coordinates, timezone, HTTP response and array lengths |
 | Octopus archive warning | commit succeeded but file move failed; reconcile ledger and directories |

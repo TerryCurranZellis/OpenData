@@ -5,6 +5,8 @@
  */
 package com.towermarsh.opendata.plugin.electric;
 
+import com.towermarsh.opendata.foundation.DataValues;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import com.towermarsh.opendata.parsing.DataRow;
 
@@ -12,7 +14,7 @@ import com.towermarsh.opendata.parsing.DataRow;
  * Parsing helpers for NESO CSV files, which use several header and date styles.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class NesoCsv {
 
@@ -23,15 +25,37 @@ public final class NesoCsv {
     }
 
     /**
-     * Reads a nullable number.
+     * Reads an exact nullable decimal directly from source text.
+     * Blank and case-insensitive NULL tokens are absent; malformed values,
+     * invalid grouping and non-finite tokens are rejected.
      *
      * @param r CSV record
-     * @param aliases accepted header names
-     * @return number, or {@code null} when blank
+     * @param aliases accepted header names in priority order
+     * @return original exact decimal, or {@code null} for a missing token
+     * @throws IllegalArgumentException if a required field or numeric token is invalid
      */
-    public static Double number(DataRow r, String... aliases) {
+    public static BigDecimal number(DataRow r, String... aliases) {
         return r.nullable(value -> value.isBlank() || value.equalsIgnoreCase("null"),
-                value -> Double.valueOf(value.replace(",", "")), aliases);
+                value -> parseDecimal(value, r.rowNumber(), aliases), aliases);
+    }
+
+    /**
+     * Parses a decimal with optional valid comma grouping without binary conversion.
+     *
+     * @param value trimmed non-blank source token
+     * @param rowNumber logical source row
+     * @param aliases accepted source column names
+     * @return exact decimal
+     * @throws IllegalArgumentException if the token is malformed
+     */
+    private static BigDecimal parseDecimal(String value, long rowNumber, String... aliases) {
+        try {
+            return DataValues.parseGroupedDecimal(value);
+        }
+        catch (NumberFormatException exception) {
+            throw new IllegalArgumentException("Invalid decimal at record " + rowNumber
+                    + ", column " + String.join(" / ", aliases), exception);
+        }
     }
 
     /**

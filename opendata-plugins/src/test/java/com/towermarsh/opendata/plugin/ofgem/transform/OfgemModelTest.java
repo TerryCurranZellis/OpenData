@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 class OfgemModelTest {
 
@@ -51,7 +51,7 @@ class OfgemModelTest {
      */
     @Test
     void levelAcceptsZero() {
-        assertEquals(BigDecimal.ZERO,
+        assertEquals(new BigDecimal("0.000000"),
                 new OfgemPriceCapLevel("GB", "DD", "SVT", "TYPICAL", BigDecimal.ZERO, true, "Sheet", "A1").amountGbp());
     }
 
@@ -63,5 +63,41 @@ class OfgemModelTest {
     void levelRejectsNegativeAmount() {
         assertThrows(IllegalArgumentException.class, ()
                 -> new OfgemPriceCapLevel("GB", "DD", "SVT", "TYPICAL", BigDecimal.valueOf(-1), true, "Sheet", "A1"));
+    }
+
+    /** Checks the exact DECIMAL(19,6) boundary and scale normalisation. */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void validatesExactAmountPrecision() {
+        assertEquals(new BigDecimal("1234.567891"),
+                OfgemPriceCapLevel.validateAmount(new BigDecimal("1234.56789100")));
+        assertEquals(new BigDecimal("9999999999999.999999"),
+                OfgemPriceCapLevel.validateAmount(new BigDecimal("9999999999999.999999")));
+        assertThrows(IllegalArgumentException.class,
+                () -> OfgemPriceCapLevel.validateAmount(new BigDecimal("10000000000000")));
+        assertThrows(IllegalArgumentException.class,
+                () -> OfgemPriceCapLevel.validateAmount(new BigDecimal("0.0000001")));
+        assertThrows(NullPointerException.class, () -> OfgemPriceCapLevel.validateAmount(null));
+        assertThrows(IllegalArgumentException.class,
+                () -> new OfgemPriceCapLevel("GB", "DD", "SVT", "TYPICAL",
+                        new BigDecimal("1.1234567"), true, "Sheet", "A1"));
+    }
+
+    /** National text is bounded in UTF-16 units and provider codes remain ASCII. */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void validatesTextWidthsWithoutNormalising() {
+        var date = LocalDate.of(2026, 1, 1);
+        var period = "\uD83D\uDE80".repeat(50);
+        assertEquals(period, new OfgemPriceCapPeriod(period, date, date, 1, false).periodName());
+        assertThrows(IllegalArgumentException.class,
+                () -> new OfgemPriceCapPeriod(period + "a", date, date, 1, false));
+        var sheet = "cafe\u0301 中文";
+        assertEquals(sheet, new OfgemPriceCapLevel("GB", "DD", "SVT", "TYPICAL",
+                BigDecimal.ONE, true, sheet, "A1").sourceSheet());
+        assertThrows(IllegalArgumentException.class, () -> new OfgemPriceCapLevel("GＢ", "DD", "SVT", "TYPICAL",
+                BigDecimal.ONE, true, sheet, "A1"));
+        assertThrows(IllegalArgumentException.class, () -> new OfgemPriceCapLevel("GB", "DD", "SVT", "TYPICAL",
+                BigDecimal.ONE, true, "a".repeat(129), "A1"));
     }
 }

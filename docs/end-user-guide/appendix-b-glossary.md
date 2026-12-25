@@ -1,7 +1,7 @@
 # Appendix B — Everyday terms and further help
 
 **Document ID:** USER-END-008  
-**Version:** 4.0.0 (documentation); applies to OpenData 4.5.0  
+**Version:** 4.6.0 candidate  
 **Status:** Release candidate — screenshots and walkthrough acceptance pending  
 **Baseline date:** 7 December 2026
 

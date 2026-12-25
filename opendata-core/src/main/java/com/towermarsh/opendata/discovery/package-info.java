@@ -4,7 +4,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 /**
- * Shared HTML parsing, link discovery models and selection strategies.
+ * Shared HTML parsing, strict response decoding, charset declaration checks,
+ * link discovery models and selection strategies.
  *
  * <h2>Classes</h2>
  * <ul>
@@ -26,6 +27,6 @@
  * </ul>
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 package com.towermarsh.opendata.discovery;

@@ -1,10 +1,10 @@
 # Dependency Rules
 
 **Document ID:** ARCH-005  
-**Version:** 4.5.1  
+**Version:** 4.6.0  
 **Status:** Current version 4 documentation
 **Baseline date:** 10 November 2026  
-**Minimum Java version:** 24
+**Compiler release:** 24; build JDK 27; provisional runtime minimum 25
 
 ---
 
@@ -46,7 +46,10 @@ resources using interfaces defined in API.
 ## Verification
 
 `opendata-core` contains `ModuleBoundariesTest`, which checks POM
-declarations, Java imports, the API and Core module descriptors, and the exact four-module reactor. Run the full
+declarations, Java imports, the API and Core module descriptors, the exact four-module reactor,
+unique production package and compilation-unit ownership, JDK-only API dependencies,
+and shared foundation and selected provider-policy ownership. Test packages may
+intentionally overlap under the classpath integration-test exception. Run the full
 reactor with strict Checkstyle, SpotBugs and tests:
 
 ```powershell

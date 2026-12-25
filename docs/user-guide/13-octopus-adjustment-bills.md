@@ -1,8 +1,8 @@
 # 13. Octopus Energy Adjustment Bills
 
 **Document ID:** USER-013-OCTOPUS-ADJUSTMENT  
-**Version:** 4.0.0  
-**Status:** Current version 4 documentation
+**Version:** 4.6.0  
+**Status:** Current 4.6.0 candidate guidance
 **Baseline date:** 15 August 2026  
 
 ---
@@ -30,13 +30,13 @@ Do not process these PDFs with the ordinary `octopus` plugin.
 Example source file:
 
 ```text
-C:\Attachments\octopus\A-5F191685-419015087-1.pdf
+C:\OpenDataTest\adjustments\A-EXAMPLE-123456789-1.pdf
 ```
 
-The initial account number is:
+For this synthetic example the configured account prefix is:
 
 ```text
-A-5F191685
+A-EXAMPLE
 ```
 
 The plugin accepts PDF files whose names begin with the configured account
@@ -44,7 +44,7 @@ number followed by a hyphen.
 
 The date is not taken from the filename. Dates are parsed from the PDF.
 
-## Suggested Version 3.1.0 configuration
+## Example configuration for a new registration
 
 ```properties
 plugin.id=octopus-adjustment
@@ -56,24 +56,26 @@ plugin.configuration-version=1
 
 dataset.id=octopus-energy-adjustments
 
-property.account.number.value=A-5F191685
-property.input.directory.value=C:\\Attachments\\octopus
-property.working.directory.value=work\\octopus-adjustment
-property.archive.directory.value=archive\\octopus-adjustment
+property.account.number.value=A-EXAMPLE
+property.input.directory.value=C:/OpenDataTest/adjustments/incoming
+property.working.directory.value=C:/OpenDataTest/adjustments/working
+property.archive.directory.value=C:/OpenDataTest/adjustments/archive
 ```
 
 ## Registration
 
-Register the Version 3.1.0 plugin through the OpenData **GUI**. Registration of
-new plugins is not available from the CLI.
+The first-run wizard registers supplied plugins disabled. For a new external
+definition, retain all required metadata from the complete packaged properties
+file and use GUI Register from File or:
 
-Place the plugin `.properties` definition in the normal plugin configuration
-location, start the GUI and use the **Register** action. The GUI discovers the
-new plugin definition and registers it in the OpenData plugin registry.
+```text
+opendata --plugin octopus-adjustment --register --file C:\OpenDataTest\adjustment.properties
+```
 
-Do **not** use a `--register` CLI command for `octopus-adjustment`.
-
-After GUI registration, the CLI may still be used for normal plugin operations.
+Existing matching definitions are retained. The ordinary Settings editor does
+not permit account-number changes; arrange an approved protected configuration
+change for a different installed account rather than unregistering or replacing
+configuration casually. Verify the configured account and paths before enabling.
 Check the registered configuration with:
 
 ```text
@@ -86,6 +88,7 @@ Run a dry run before the first write execution and whenever Octopus changes the
 adjustment-bill layout:
 
 ```text
+opendata --plugin octopus-adjustment --enable
 opendata --plugin octopus-adjustment --dry-run
 ```
 
@@ -98,7 +101,9 @@ Dry run should:
 - validate the parsed data; and
 - report counts and failures.
 
-It does not load data or archive PDFs.
+It does not read the completed-file ledger, load data, create provider run-audit
+rows or archive PDFs; it examines matching candidates independently of previous
+successful imports.
 
 ## Write run
 

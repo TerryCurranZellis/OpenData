@@ -30,6 +30,7 @@ import java.util.logging.Logger;
  */
 public final class OpenMeteoDownloader {
 
+    /** Logger for weather API download diagnostics. */
     private static final Logger LOGGER
             = Logger.getLogger(OpenMeteoDownloader.class.getName());
     /**
@@ -45,7 +46,9 @@ public final class OpenMeteoDownloader {
                     "daylight_duration",
                     "weather_code");
 
+    /** Typed weather configuration controlling the request and date range. */
     private final OpenMeteoConfiguration configuration;
+    /** HTTP policy disabling redirects and applying configured connection and retry settings. */
     private final HttpTransportOptions transportOptions;
 
     /**
@@ -97,14 +100,14 @@ public final class OpenMeteoDownloader {
         LOGGER.log(Level.INFO, () -> "Downloading Open-Meteo history for %s from %s to %s"
                 .formatted(configuration.locationName(), DateTimeParsers.formatDate(startDate),
                         DateTimeParsers.formatDate(endDate)));
-        HttpResponse<String> response;
+        HttpResponse<byte[]> response;
         try {
-            response = transport.getText(request, transportOptions, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            response = transport.getBytes(request, transportOptions);
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
             throw new IOException("Open-Meteo request interrupted for " + HttpRequests.destination(request.uri()), exception);
         }
-        return response.body();
+        return HttpRequests.decodeJsonUtf8(response);
     }
 
     /**
@@ -130,8 +133,8 @@ public final class OpenMeteoDownloader {
      */
     URI buildUri(LocalDate startDate, LocalDate endDate) {
         var separator = configuration.endpoint().toString().contains("?") ? "&" : "?";
-        var query = "latitude=" + configuration.latitude()
-                + "&longitude=" + configuration.longitude()
+        var query = "latitude=" + configuration.latitude().toPlainString()
+                + "&longitude=" + configuration.longitude().toPlainString()
                 + "&start_date=" + DateTimeParsers.formatDate(startDate)
                 + "&end_date=" + DateTimeParsers.formatDate(endDate)
                 + "&daily=" + encode(DAILY_VARIABLES)

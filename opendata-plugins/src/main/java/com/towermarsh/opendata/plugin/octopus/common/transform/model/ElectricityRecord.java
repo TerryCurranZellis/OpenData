@@ -36,21 +36,20 @@ import java.util.Objects;
  * @param mpan 13-digit Meter Point Administration Number
  * @param meterId physical meter serial number
  * @param startReadingDate opening meter reading date in {@code yyyy-MM-dd}
- * @param startReadingValue opening meter reading (kWh) as a string
+ * @param startReadingValue opening meter reading (kWh)
  * @param startReadingType how the opening reading was obtained
  * @param endReadingDate closing meter reading date in {@code yyyy-MM-dd}
- * @param endReadingValue closing meter reading (kWh) as a string
+ * @param endReadingValue closing meter reading (kWh)
  * @param endReadingType how the closing reading was obtained
- * @param energyUsedKwh energy consumed (kWh) as a string; may be negative
- * @param unitRatePKwh unit rate in pence per kWh as a string
- * @param standingChargeRatePDay standing charge rate in pence per day as a
- * string
- * @param standingChargeTotalGbp billed standing charge total (£) as a string
- * @param totalCostGbp total electricity charge including VAT (£) as a string
+ * @param energyUsedKwh energy consumed (kWh); may be negative
+ * @param unitRatePKwh unit rate in pence per kWh
+ * @param standingChargeRatePDay standing charge rate in pence per day
+ * @param standingChargeTotalGbp signed billed standing charge total (£)
+ * @param totalCostGbp signed total electricity charge including VAT (£)
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public record ElectricityRecord(
         LocalDate billDate,
@@ -74,28 +73,37 @@ public record ElectricityRecord(
         BigDecimal totalCostGbp) {
 
     /**
-     * Validates and normalises record components.
+     * Validates record components and normalises exact decimals to six fractional digits.
+     * Readings and rates must be non-negative; signed consumption and charges are retained.
+     *
+     * @throws IllegalArgumentException if a value violates the billing or SQL decimal contract
+     * @throws NullPointerException if a required component is null
      */
     public ElectricityRecord {
         Objects.requireNonNull(billDate, "billDate");
         Objects.requireNonNull(billPeriodStart, "billPeriodStart");
         Objects.requireNonNull(billPeriodEnd, "billPeriodEnd");
         tariffName = BillingRecordValidation.normaliseText(tariffName, "tariffName", false);
+        tariffName = BillingRecordValidation.nationalText(tariffName, 200, "tariffName");
         Objects.requireNonNull(tariffPeriodStart, "tariffPeriodStart");
         Objects.requireNonNull(tariffPeriodEnd, "tariffPeriodEnd");
         mpan = BillingRecordValidation.normaliseText(mpan, "mpan", true);
+        mpan = BillingRecordValidation.legacyText(mpan, 13, "mpan");
         meterId = BillingRecordValidation.normaliseText(meterId, "meterId", true);
+        meterId = BillingRecordValidation.legacyText(meterId, 100, "meterId");
         Objects.requireNonNull(startReadingDate, "startReadingDate");
-        Objects.requireNonNull(startReadingValue, "startReadingValue");
+        startReadingValue = BillingRecordValidation.reading(startReadingValue, "startReadingValue");
         startReadingType = BillingRecordValidation.normaliseText(startReadingType, "startReadingType", false);
+        startReadingType = BillingRecordValidation.nationalText(startReadingType, 100, "startReadingType");
         Objects.requireNonNull(endReadingDate, "endReadingDate");
-        Objects.requireNonNull(endReadingValue, "endReadingValue");
+        endReadingValue = BillingRecordValidation.reading(endReadingValue, "endReadingValue");
         endReadingType = BillingRecordValidation.normaliseText(endReadingType, "endReadingType", false);
-        Objects.requireNonNull(energyUsedKwh, "energyUsedKwh");
-        Objects.requireNonNull(unitRatePKwh, "unitRatePKwh");
-        Objects.requireNonNull(standingChargeRatePDay, "standingChargeRatePDay");
-        Objects.requireNonNull(standingChargeTotalGbp, "standingChargeTotalGbp");
-        Objects.requireNonNull(totalCostGbp, "totalCostGbp");
+        endReadingType = BillingRecordValidation.nationalText(endReadingType, 100, "endReadingType");
+        energyUsedKwh = BillingRecordValidation.quantity(energyUsedKwh, "energyUsedKwh");
+        unitRatePKwh = BillingRecordValidation.rate(unitRatePKwh, "unitRatePKwh");
+        standingChargeRatePDay = BillingRecordValidation.rate(standingChargeRatePDay, "standingChargeRatePDay");
+        standingChargeTotalGbp = BillingRecordValidation.amount(standingChargeTotalGbp, "standingChargeTotalGbp");
+        totalCostGbp = BillingRecordValidation.amount(totalCostGbp, "totalCostGbp");
         DataValues.require(billPeriodStart, date -> !date.isAfter(billPeriodEnd),
                 "billPeriodStart must not be after billPeriodEnd");
         DataValues.require(tariffPeriodStart, date -> !date.isAfter(tariffPeriodEnd),

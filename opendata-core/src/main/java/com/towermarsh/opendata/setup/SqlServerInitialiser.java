@@ -4,22 +4,22 @@
  */
 package com.towermarsh.opendata.setup;
 
-import com.towermarsh.opendata.exception.ConfigurationException;
-import com.towermarsh.opendata.database.SqlScriptExecutor;
-import com.towermarsh.opendata.database.JdbcQueries;
 import com.towermarsh.opendata.config.PluginRegistration;
 import com.towermarsh.opendata.core.plugin.PluginRegistrarLocator;
 import com.towermarsh.opendata.database.DatabaseResourceManager;
+import com.towermarsh.opendata.database.JdbcQueries;
+import com.towermarsh.opendata.database.SqlScriptExecutor;
+import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.foundation.SqlNames;
-import java.io.IOException;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 
 /**
  * Creates an SQL Server database, SQL login, core schema, and permissions.
@@ -28,9 +28,14 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
  *
  * @author Terry Curran
  * @since 4.0.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 public final class SqlServerInitialiser {
+
+    /**
+     * Agreed default for newly created OpenData databases.
+     */
+    private static final String DATABASE_COLLATION = "Latin1_General_CI_AS";
 
     /**
      * Ordered core DDL resources, excluding CLI-only login creation scripts.
@@ -41,111 +46,6 @@ public final class SqlServerInitialiser {
                     "sql/setup/003-create-configuration-store.sql",
                     "sql/setup/003a-create-plugin-registry.sql",
                     "sql/setup/006-create-plugin-run-audit.sql");
-
-    /**
-     * Creates an SQL Server initialiser.
-     */
-    public SqlServerInitialiser() {
-        // Intentionally stateless.
-    }
-
-    /**
-     * Creates the database and application SQL login when absent, then runs the
-     * established core DDL scripts and grants the access needed for plugin
-     * schema installation. On a retry, existing objects are retained.
-     *
-     * @param request validated first-run settings
-     * @param progress status callback, never sent credentials
-     */
-    public void initialise(InitialisationRequest request, Consumer<String> progress) {
-        Objects.requireNonNull(request, "request");
-        Objects.requireNonNull(progress, "progress");
-        try {
-            Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
-            progress.accept("Connecting to SQL Server using the temporary administrator login...");
-            try (var master = DriverManager.getConnection(
-                    request.jdbcUrl("master"), request.administrator(), request.administratorPassword())) {
-                createDatabase(master, request);
-                createSqlLogin(master, request);
-            }
-            try (var database = DriverManager.getConnection(
-                    request.jdbcUrl(request.database()), request.administrator(), request.administratorPassword())) {
-                progress.accept("Creating OpenData core tables and schema...");
-                for (var resource : CORE_SCRIPTS) {
-                    runResource(database, resource, request.database());
-                }
-                progress.accept("Granting SQL permissions to the OpenData application login...");
-                createApplicationUser(database, request);
-            }
-        } catch (SQLException | ClassNotFoundException exception) {
-            throw new ConfigurationException(
-                    "SQL Server initialisation failed. Verify login permissions, TLS and network settings. "
-                    + exception.getMessage(), exception);
-        }
-    }
-
-    /**
-     * Uses administrator privileges for plugin DDL and GRANT statements.
-     * Database metadata is still subsequently persisted by the normal
-     * application login; the administrative password is never persisted.
-     *
-     * @param request temporary administrator connection settings
-     * @param plugins validated plugins to initialise
-     * @param progress status callback
-     */
-    public void installPluginSchemas(
-            InitialisationRequest request,
-            List<PluginRegistration> plugins,
-            Consumer<String> progress) {
-        Objects.requireNonNull(request, "request");
-        Objects.requireNonNull(plugins, "plugins");
-        Objects.requireNonNull(progress, "progress");
-        try (var adminDatabase = new AdministratorDatabase(request)) {
-            var locator = new PluginRegistrarLocator();
-            for (var registration : plugins) {
-                progress.accept("Installing database tables for " + registration.descriptor().id() + "...");
-                locator.install(registration.descriptor(), adminDatabase);
-            }
-        }
-    }
-
-    /**
-     * Minimal connection-owning adapter for administrative plugin DDL. Every
-     * plugin registration hook borrows a fresh SQL Server connection.
-     */
-    private static final class AdministratorDatabase implements DatabaseResourceManager {
-
-        private final InitialisationRequest request;
-
-        /**
-         * Stores the temporary administrator credentials for this setup run.
-         *
-         * @param request first-run settings
-         */
-        private AdministratorDatabase(InitialisationRequest request) {
-            this.request = request;
-        }
-
-        /**
-         * Opens one administrator connection to the new database.
-         *
-         * @return database connection owned by the caller
-         * @throws SQLException if the connection cannot be established
-         */
-        @Override
-        public Connection getConnection() throws SQLException {
-            return DriverManager.getConnection(request.jdbcUrl(request.database()),
-                    request.administrator(), request.administratorPassword());
-        }
-
-        /**
-         * Closes this connection factory; connections are scoped per call.
-         */
-        @Override
-        public void close() {
-            // No pooled connections or state to close.
-        }
-    }
 
     /**
      * Creates the target database if it does not already exist.
@@ -164,7 +64,25 @@ public final class SqlServerInitialiser {
             return;
         }
         try (var sql = master.createStatement()) {
-            sql.execute("CREATE DATABASE " + SqlNames.quote(db, "database"));
+            sql.execute("CREATE DATABASE " + SqlNames.quote(db, "database") + " COLLATE " + DATABASE_COLLATION);
+        }
+    }
+
+    /**
+     * Reports an existing database collation without changing it.
+     *
+     * @param connection target database connection
+     * @param progress setup status callback
+     * @throws SQLException if metadata cannot be read
+     */
+    private static void reportCollation(Connection connection, Consumer<String> progress) throws SQLException {
+        try (var statement
+                = connection.createStatement(); var result
+                = statement.executeQuery("SELECT CONVERT(nvarchar(128), DATABASEPROPERTYEX(DB_NAME(), 'Collation'))")) {
+            if (result.next() && !DATABASE_COLLATION.equalsIgnoreCase(result.getNString(1))) {
+                progress.accept("WARNING: Database collation differs from " + DATABASE_COLLATION
+                        + "; existing collation retained.");
+            }
         }
     }
 
@@ -248,6 +166,116 @@ public final class SqlServerInitialiser {
             throw new ConfigurationException("Unable to read core SQL setup resource " + resource, exception);
         }
         SqlScriptExecutor.execute(connection, script, "Core SQL " + resource);
+    }
+
+    /**
+     * Creates an SQL Server initialiser.
+     */
+    public SqlServerInitialiser() {
+        // Intentionally stateless.
+    }
+
+    /**
+     * Creates the database and application SQL login when absent, then runs the
+     * established core DDL scripts and grants the access needed for plugin
+     * schema installation. On a retry, existing objects are retained.
+     *
+     * @param request validated first-run settings
+     * @param progress status callback, never sent credentials
+     */
+    public void initialise(InitialisationRequest request, Consumer<String> progress) {
+        Objects.requireNonNull(request, "request");
+        Objects.requireNonNull(progress, "progress");
+        try {
+            Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
+            progress.accept("Connecting to SQL Server using the temporary administrator login...");
+            try (var master = DriverManager.getConnection(
+                    request.jdbcUrl("master"), request.administrator(), request.administratorPassword())) {
+                createDatabase(master, request);
+                createSqlLogin(master, request);
+            }
+            try (var database = DriverManager.getConnection(
+                    request.jdbcUrl(request.database()), request.administrator(), request.administratorPassword())) {
+                reportCollation(database, progress);
+                progress.accept("Creating OpenData core tables and schema...");
+                for (var resource : CORE_SCRIPTS) {
+                    runResource(database, resource, request.database());
+                }
+                progress.accept("Granting SQL permissions to the OpenData application login...");
+                createApplicationUser(database, request);
+            }
+        } catch (SQLException | ClassNotFoundException exception) {
+            throw new ConfigurationException(
+                    "SQL Server initialisation failed. Verify login permissions, TLS and network settings. "
+                    + exception.getMessage(), exception);
+        }
+    }
+
+    /**
+     * Uses administrator privileges for plugin DDL and GRANT statements.
+     * Database metadata is still subsequently persisted by the normal
+     * application login; the administrative password is never persisted.
+     *
+     * @param request temporary administrator connection settings
+     * @param plugins validated plugins to initialise
+     * @param progress status callback
+     */
+    public void installPluginSchemas(
+            InitialisationRequest request,
+            List<PluginRegistration> plugins,
+            Consumer<String> progress) {
+        Objects.requireNonNull(request, "request");
+        Objects.requireNonNull(plugins, "plugins");
+        Objects.requireNonNull(progress, "progress");
+        try (var adminDatabase = new AdministratorDatabase(request)) {
+            var locator = new PluginRegistrarLocator();
+            for (var registration : plugins) {
+                progress.accept("Installing database tables for " + registration.descriptor().id() + "...");
+                locator.install(registration.descriptor(), adminDatabase);
+            }
+        }
+    }
+
+    /**
+     * Minimal connection-owning adapter for administrative plugin DDL. Every
+     * plugin registration hook borrows a fresh SQL Server connection.
+     */
+    private static final class AdministratorDatabase implements DatabaseResourceManager {
+
+        /**
+         * First-run request containing connection settings and temporary
+         * administrator credentials.
+         */
+        private final InitialisationRequest request;
+
+        /**
+         * Stores the temporary administrator credentials for this setup run.
+         *
+         * @param request first-run settings
+         */
+        private AdministratorDatabase(InitialisationRequest request) {
+            this.request = request;
+        }
+
+        /**
+         * Opens one administrator connection to the new database.
+         *
+         * @return database connection owned by the caller
+         * @throws SQLException if the connection cannot be established
+         */
+        @Override
+        public Connection getConnection() throws SQLException {
+            return DriverManager.getConnection(request.jdbcUrl(request.database()),
+                    request.administrator(), request.administratorPassword());
+        }
+
+        /**
+         * Closes this connection factory; connections are scoped per call.
+         */
+        @Override
+        public void close() {
+            // No pooled connections or state to close.
+        }
     }
 
 }

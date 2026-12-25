@@ -4,11 +4,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 /**
- * Workbook extraction for Ofgem price-cap source files.
+ * Workbook extraction for Ofgem price-cap source files under the fixed GBP dataset contract.
  *
  * <h2>Classes</h2>
  * <ul>
- * <li>{@link OfgemPriceCapWorkbookExtractor} &mdash; Extracts the levelised annual default-tariff-cap values from Ofgem Annex 9.</li>
+ * <li>{@link OfgemPriceCapWorkbookExtractor} &mdash; Validates displayed Annex 9 amounts, with numeric comparison diagnostics.</li>
  * <li>{@link OfgemWorkbookDownloader} &mdash; Ofgem-specific discovery, download, and optional source-file archiving.</li>
  * </ul>
  *
@@ -17,7 +17,9 @@
  * <li>{@link OfgemOutputColumn} &mdash; fixed Annex 9 output-column mappings.</li>
  * </ul>
  *
+ * <p>Published display amounts are retained; numeric differences are classified for diagnostics only.</p>
+ *
  * @author Terry Curran
- * @version 4.5.0
+ * @version 4.6.0
  */
 package com.towermarsh.opendata.plugin.ofgem.extract;

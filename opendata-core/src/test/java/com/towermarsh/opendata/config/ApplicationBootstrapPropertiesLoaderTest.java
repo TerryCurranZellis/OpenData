@@ -19,10 +19,11 @@ import org.junit.jupiter.api.io.TempDir;
  * Tests bootstrap property loading and encrypted password persistence.
  *
  * @author Terry Curran
- * @version 2.1
+ * @version 4.6.0
  */
 class ApplicationBootstrapPropertiesLoaderTest {
 
+    /** Isolated temporary directory for writable bootstrap configuration. */
     @TempDir
     Path temporaryDirectory;
 
@@ -36,6 +37,7 @@ class ApplicationBootstrapPropertiesLoaderTest {
     @Test
     void storesEncryptedPasswordAndLoadsPlainTextValue() throws Exception {
         ConfigurationPasswordCipher cipher = new ConfigurationPasswordCipher() {
+            /** {@inheritDoc} */
             @Override
             public String encrypt(String plainText) {
                 return plainText.isBlank()
@@ -43,6 +45,7 @@ class ApplicationBootstrapPropertiesLoaderTest {
                         : "{enc}" + Base64.getEncoder().encodeToString(plainText.getBytes());
             }
 
+            /** {@inheritDoc} */
             @Override
             public String decrypt(String storedValue) {
                 return storedValue.startsWith("{enc}")
@@ -50,6 +53,7 @@ class ApplicationBootstrapPropertiesLoaderTest {
                         : storedValue;
             }
 
+            /** {@inheritDoc} */
             @Override
             public boolean isEncrypted(String storedValue) {
                 return storedValue != null && storedValue.startsWith("{enc}");

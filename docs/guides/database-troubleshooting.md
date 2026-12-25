@@ -1,7 +1,7 @@
 # Database Troubleshooting
 
 **Document ID:** GUIDE-DB-TROUBLE-001  
-**Version:** 4.0.0  
+**Version:** 4.6.0  
 **Status:** Current  
 **Baseline date:** 15 August 2026  
 
@@ -15,6 +15,7 @@
 | named plugin disabled | status row false | run `--plugin <id> --enable` |
 | register cannot write properties | missing DML grants | apply `008`/`009`, inspect role membership |
 | dry run fails before plugin starts | registry/configuration read failed | SQL startup is still required |
+| malformed Unicode or encoded capacity failure | invalid source text or target capacity exceeded | inspect source encoding and destination type/length; preserve database collation |
 | pool timeout | unavailable SQL, blocking or exhausted pool | inspect server sessions, transactions and parallelism |
 | Octopus archive warning | post-commit file move failed | reconcile ledger and directories before retry |
 

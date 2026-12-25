@@ -14,9 +14,13 @@ import java.util.Objects;
  * Loads transformed Ofgem records into the configured database tables.
  *
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 public class OfgemLoad {
+
+    /** Creates the load stage for validated price-cap data. */
+    public OfgemLoad() {
+    }
 
     /**
      * Persists validated price-cap records or counts them without writes in

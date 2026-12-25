@@ -29,10 +29,11 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** Tests Octopus statement discovery and dry-run database isolation.
  * @author Terry Curran
- * @version 4.5.1
+ * @version 4.6.0
  */
 class OctopusExtractTest {
 
+    /** Temporary directory for statement discovery and extraction fixtures. */
     @TempDir
     Path temporaryDirectory;
 

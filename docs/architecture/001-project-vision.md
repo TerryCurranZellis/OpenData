@@ -1,10 +1,10 @@
 # Project Vision
 
 **Document ID:** ARCH-001  
-**Version:** 4.0.0  
+**Version:** 4.6.0  
 **Status:** Current version 4 documentation
 **Baseline date:** 15 August 2026  
-**Minimum Java version:** 24
+**Compiler release:** 24; build JDK 27+; provisional runtime minimum 25
 
 ---
 
@@ -58,8 +58,11 @@ execution logging complete the desktop-operator workflow.
 | Ofgem | Acquire and persist Energy Price Cap workbook data |
 | OpenMeteo | Acquire and persist historical daily weather data |
 | Octopus | Process local customer statement PDFs into electricity and gas records |
+| Octopus Adjustment | Process separate adjustment bills and retain their own provenance |
+| Electric Demand | Acquire historical NESO electricity demand CSV data |
+| Electric Supply | Acquire historical NESO generation-mix CSV data |
 
-Octopus remains deliberately local-file based in Version 3.0.0. Direct account or API
+Both Octopus providers remain deliberately local-file based. Direct account or API
 integration remains a future option and is not part of the current release
 baseline.
 
@@ -72,7 +75,7 @@ documentation as code.
 
 ## Success criteria
 
-Version 3.0.0 succeeds when a clean installation can create the database,
+The 4.6.0 candidate succeeds when a clean installation can create the database,
 register configuration, restart using the encrypted bootstrap password, operate
 the installed plugins from the CLI and JavaFX GUI, avoid duplicate Octopus
 statement processing, and produce documentation that accurately describes the

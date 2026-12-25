@@ -17,23 +17,21 @@ import java.util.TreeSet;
  *
  * @author Terry Curran
  * @since 4.5.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 final class ConfigurationManagementComparison {
 
-    private static final Set<String> SAFE_APPLICATION_KEYS = Set.of(
-            "application.version", "application.use-database-properties",
-            "database.driver-class", "database.user", "database.pool.name",
-            "database.pool.max-total", "database.pool.max-idle", "database.pool.min-idle",
-            "database.pool.max-wait-seconds", "database.pool.validation-query",
-            "execution.max-parallel-plugins", "execution.shutdown-timeout-seconds",
-            "logging.directory", "logging.file-limit-bytes", "logging.file-count", "logging.append");
-
     /**
-     * Prevents instantiation of the static comparison utility.
+     * Application keys whose non-protected values may be shown in comparisons.
      */
-    private ConfigurationManagementComparison() {
-    }
+    private static final Set<String> SAFE_APPLICATION_KEYS
+            = Set.of(
+                    "application.version", "application.use-database-properties",
+                    "database.driver-class", "database.user", "database.pool.name",
+                    "database.pool.max-total", "database.pool.max-idle", "database.pool.min-idle",
+                    "database.pool.max-wait-seconds", "database.pool.validation-query",
+                    "execution.max-parallel-plugins", "execution.shutdown-timeout-seconds",
+                    "logging.directory", "logging.file-limit-bytes", "logging.file-count", "logging.append");
 
     /**
      * Compares raw stored and default values without revealing protected data.
@@ -150,6 +148,12 @@ final class ConfigurationManagementComparison {
         return !defaults.containsKey(key) && !(name.startsWith("property.")
                 && name.endsWith(".value") && "false".equalsIgnoreCase(
                 current.get(name.substring(0, name.length() - 6) + ".sensitive")));
+    }
+
+    /**
+     * Prevents instantiation of the static comparison utility.
+     */
+    private ConfigurationManagementComparison() {
     }
 
 }

@@ -29,7 +29,7 @@ import static org.mockito.Mockito.when;
  *
  * @author Terry Curran
  * @since 4.3.0
- * @version 4.5.1
+ * @version 4.6.0
  */
 class SqlServerRepositoryTest {
 
@@ -155,5 +155,44 @@ class SqlServerRepositoryTest {
         verify(statement).executeBatch();
         verify(connection, never()).commit();
         verify(connection, never()).rollback();
+    }
+
+    /**
+     * Rejects malformed UTF-16 in any record before acquiring a connection.
+     *
+     * @throws Exception if the mock connection contract fails
+     */
+    @Test
+    void rejectsMalformedUnicodeBeforeWritingAnyRecords() throws Exception {
+        var database = mock(DatabaseResourceManager.class);
+        var repository = new SqlServerRepository(new DatabaseConnectionManager(database));
+        for (var invalid : List.of("\uD800", "\uDC00")) {
+            assertThrows(ImportException.class, () -> repository.insert("dbo.readings",
+                    List.of(Map.of("name", "Llŷn 中文"), Map.of("name", invalid))));
+        }
+        verify(database, never()).getConnection();
+    }
+
+    /**
+     * Preserves valid Unicode and SQL null without assuming destination types.
+     *
+     * @throws Exception if mocked persistence fails
+     */
+    @Test
+    void preservesUnicodeAndNullBindings() throws Exception {
+        var database = mock(DatabaseResourceManager.class);
+        var connection = mock(Connection.class);
+        var statement = mock(PreparedStatement.class);
+        when(database.getConnection()).thenReturn(connection);
+        when(connection.prepareStatement(anyString())).thenReturn(statement);
+        when(statement.executeBatch()).thenReturn(new int[]{1});
+        var value = "Llŷn cafe\u0301 中文 \uD83D\uDE80 ";
+        var record = new LinkedHashMap<String, String>();
+        record.put("name", value);
+        record.put("optional", null);
+        var repository = new SqlServerRepository(new DatabaseConnectionManager(database));
+        assertEquals(1L, repository.insert("dbo.readings", List.of(record)));
+        verify(statement).setString(1, value);
+        verify(statement).setString(2, null);
     }
 }

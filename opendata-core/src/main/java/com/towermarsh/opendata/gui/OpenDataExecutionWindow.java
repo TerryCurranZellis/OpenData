@@ -6,6 +6,7 @@
 package com.towermarsh.opendata.gui;
 
 import com.towermarsh.opendata.core.plugin.PluginExecutionSummary;
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import java.util.List;
 import java.util.Objects;
 import javafx.geometry.Insets;
@@ -30,14 +31,29 @@ import javafx.stage.Window;
  * operator can review the complete scrollable log before closing it.</p>
  *
  * @author Terry Curran
- * @version 4.4.0
+ * @version 4.6.0
  */
 final class OpenDataExecutionWindow {
 
+    /**
+     * Modal stage displaying plugin execution progress.
+     */
     private final Stage stage = new Stage();
+    /**
+     * Scrollable text area receiving formatted execution logs.
+     */
     private final TextArea logArea = new TextArea();
+    /**
+     * Label displaying the current execution state.
+     */
     private final Label statusLabel = new Label("Executing...");
+    /**
+     * Close action enabled after the execution task finishes.
+     */
     private final Button closeButton = new Button("Close");
+    /**
+     * Whether execution remains active and window closure must be prevented.
+     */
     private boolean running = true;
 
     /**
@@ -128,10 +144,10 @@ final class OpenDataExecutionWindow {
         Objects.requireNonNull(summary, "summary");
         running = false;
         statusLabel.setText(summary.allSuccessful()
-                ? "Completed successfully — %d plugin%s processed."
-                        .formatted(summary.results().size(), summary.results().size() == 1 ? "" : "s")
-                : "Completed with failures — %d succeeded, %d failed or cancelled."
-                        .formatted(summary.succeeded(), summary.failed()));
+                ? "Completed successfully — %s plugin%s processed."
+                        .formatted(formatInteger(summary.results().size()), summary.results().size() == 1 ? "" : "s")
+                : "Completed with failures — %s succeeded, %s failed or cancelled."
+                        .formatted(formatInteger(summary.succeeded()), formatInteger(summary.failed())));
         closeButton.setDisable(false);
     }
 

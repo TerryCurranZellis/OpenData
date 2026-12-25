@@ -5,6 +5,8 @@
  */
 package com.towermarsh.opendata.plugin.electricdemand.load;
 
+import static com.towermarsh.opendata.plugin.electric.NesoMeasures.PRECISION;
+import static com.towermarsh.opendata.plugin.electric.NesoMeasures.SCALE;
 import com.towermarsh.opendata.database.JdbcUpsertExecutor;
 import com.towermarsh.opendata.plugin.PluginExecutionContext;
 import com.towermarsh.opendata.plugin.PluginMetrics;
@@ -23,12 +25,21 @@ import java.util.logging.Logger;
  */
 public class ElectricDemandLoad {
 
+    /**
+     * Creates the load step for persisting electricity demand observations.
+     */
+    public ElectricDemandLoad() {
+    }
+
+    /** Logger for electricity demand load diagnostics. */
     protected static final Logger LOGGER = Logger.getLogger(ElectricDemandLoad.class.getName());
+    /** Updates existing electricity demand measures identified by settlement date and period. */
     private static final String UPDATE
             = "UPDATE electricdemand.Demand SET "
             + "NationalDemandMW=?,TransmissionSystemDemandMW=?,EnglandWalesDemandMW=?,"
             + "EmbeddedWindMW=?,EmbeddedSolarMW=?,PumpingMW=? "
             + "WHERE SettlementDate=? AND SettlementPeriod=?";
+    /** Inserts a new electricity demand observation with its identifying key. */
     private static final String INSERT
             = "INSERT INTO electricdemand.Demand("
             + "SettlementDate,SettlementPeriod,NationalDemandMW,TransmissionSystemDemandMW,"
@@ -36,7 +47,7 @@ public class ElectricDemandLoad {
             + "VALUES (?,?,?,?,?,?,?,?)";
 
     /**
-     * Persists the records.
+     * Persists the records using exact decimal JDBC parameters.
      *
      * @param records parsed records
      * @param context execution context
@@ -47,13 +58,13 @@ public class ElectricDemandLoad {
             throws SQLException {
         return JdbcUpsertExecutor.executePrepared(records, context, UPDATE, INSERT,
                 (update, record) -> {
-                    JdbcUpsertExecutor.bindNullableDecimals(update, 1, record.values());
+                    JdbcUpsertExecutor.bindNullableExactDecimals(update, 1, record.values(), PRECISION, SCALE);
                     update.setDate(7, Date.valueOf(record.settlementDate()));
                     update.setInt(8, record.settlementPeriod());
                 }, (insert, record) -> {
                     insert.setDate(1, Date.valueOf(record.settlementDate()));
                     insert.setInt(2, record.settlementPeriod());
-                    JdbcUpsertExecutor.bindNullableDecimals(insert, 3, record.values());
+                    JdbcUpsertExecutor.bindNullableExactDecimals(insert, 3, record.values(), PRECISION, SCALE);
                 }, LOGGER, "electric-demand");
     }
 

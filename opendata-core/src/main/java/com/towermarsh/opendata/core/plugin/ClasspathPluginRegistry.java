@@ -32,15 +32,18 @@ import java.util.Properties;
  *
  * @author Terry Curran
  * @since 2.0.0
- * @version 4.5.0
+ * @version 4.6.0
  */
 public final class ClasspathPluginRegistry implements PluginRegistry {
 
+    /** Classpath index listing packaged plugin definitions. */
     private static final String INDEX_RESOURCE
             = "config/plugins/index.properties";
+    /** Classpath resource path template for an individual plugin definition. */
     private static final String PLUGIN_RESOURCE_PATTERN
             = "config/plugins/%s.properties";
 
+    /** Packaged plugin descriptors indexed by plugin identifier. */
     private final Map<String, PluginDescriptor> plugins;
 
     /**
@@ -115,10 +118,11 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
     }
 
     /**
-     * Returns load plugins.
+     * Loads plugin descriptors from the packaged catalogues.
      *
-     * @param classLoader input class loader
-     * @return result of load plugins
+     * @param classLoader class loader containing the plugin resources
+     * @param allowMissing whether an absent catalogue is permitted
+     * @return immutable map of descriptors by plugin identifier
      */
     private static Map<String, PluginDescriptor> loadPlugins(
             ClassLoader classLoader, boolean allowMissing) {
@@ -163,10 +167,11 @@ public final class ClasspathPluginRegistry implements PluginRegistry {
     }
 
     /**
-     * Returns load required indexes.
+     * Reads the plugin indexes exposed by the class loader.
      *
-     * @param classLoader input class loader
-     * @return result of load required indexes
+     * @param classLoader class loader containing catalogue resources
+     * @param allowMissing whether no index resources are permitted
+     * @return map of resource names to decoded index properties
      */
     private static Map<String, Properties> loadIndexes(ClassLoader classLoader, boolean allowMissing) {
         var indexes = new LinkedHashMap<String, Properties>();

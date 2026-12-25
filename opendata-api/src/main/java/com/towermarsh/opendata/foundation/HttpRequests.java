@@ -4,6 +4,10 @@
  */
 package com.towermarsh.opendata.foundation;
 
+import java.util.regex.Pattern;
+import java.nio.charset.StandardCharsets;
+import java.nio.charset.Charset;
+import static com.towermarsh.opendata.foundation.NumberFormatter.formatInteger;
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
@@ -40,9 +44,108 @@ import java.util.logging.Logger;
  */
 public final class HttpRequests {
 
+    /** Class logger for shared HTTP retry diagnostics. */
     private static final Logger LOGGER = Logger.getLogger(HttpRequests.class.getName());
 
+    /** Prevents instantiation of this utility class. */
     private HttpRequests() {
+    }
+
+    /**
+     * HTTP parameter grammar, including quoted values containing semicolons.
+     * Parse parameters consecutively rather than matching charset text inside
+     * an unrelated quoted parameter.
+     */
+    private static final Pattern CONTENT_PARAMETER = Pattern.compile(
+            ";\\s*([!#$%&'*+.^_\u0060|~0-9A-Za-z-]+)\\s*=\\s*(\"(?:[^\"\\\\\\r\\n]|\\\\.)*\"|[^;\\s\"]+)\\s*(?=;|$)");
+
+    /**
+     * Decodes an accepted network JSON response under its fixed UTF-8 contract.
+     * An optional UTF-8 BOM is accepted for interoperability. Contradictory or
+     * invalid HTTP charset declarations fail; no host fallback or replacement
+     * decoding is used. Media-type validation and JSON syntax belong to the
+     * caller. Failure is outside the HTTP retry boundary.
+     *
+     * @param response accepted byte response
+     * @return strictly decoded JSON text
+     * @throws IOException if the charset declaration or body is invalid
+     * @since 4.6.0
+     */
+    public static String decodeJsonUtf8(HttpResponse<byte[]> response) throws IOException {
+        Objects.requireNonNull(response, "response");
+        var host = destination(response.uri());
+        var declared = responseCharset(response);
+        if (declared.isPresent() && !StandardCharsets.UTF_8.equals(declared.orElseThrow())) {
+            throw new IOException("Non-UTF-8 charset declared for JSON from " + host);
+        }
+        LOGGER.log(Level.FINE, "JSON from {0}: UTF-8 ({1})",
+                new Object[]{host, declared.isPresent() ? "HTTP declaration" : "JSON interchange contract"});
+        try {
+            return TextEncoding.decodeUtf8(response.body());
+        } catch (IOException exception) {
+            throw new IOException("Invalid UTF-8 JSON encoding from " + host, exception);
+        }
+    }
+
+    /**
+     * Resolves explicit HTTP charset declarations across all Content-Type
+     * fields, rejecting unsupported, malformed or conflicting parameters.
+     *
+     * @param response accepted response
+     * @return declared charset, or empty when absent
+     * @throws IOException if declarations are invalid
+     * @since 4.6.0
+     */
+    public static Optional<Charset> responseCharset(HttpResponse<?> response) throws IOException {
+        Charset declared = null;
+        for (var contentType : response.headers().allValues("Content-Type")) {
+            var current = contentTypeCharset(contentType);
+            if (current.isPresent()) {
+                if (declared != null && !declared.equals(current.orElseThrow())) {
+                    throw new IOException("Conflicting HTTP charset declarations");
+                }
+                declared = current.orElseThrow();
+            }
+        }
+        return Optional.ofNullable(declared);
+    }
+
+    /**
+     * Parses charset parameters without interpreting text inside unrelated
+     * quoted parameters. No untrusted header text is included in errors.
+     *
+     * @param contentType media type and parameters
+     * @return declared charset, or empty when absent
+     * @throws IOException if declarations are invalid
+     * @since 4.6.0
+     */
+    public static Optional<Charset> contentTypeCharset(String contentType) throws IOException {
+        var position = contentType.indexOf(';');
+        Charset declared = null;
+        while (position >= 0 && position < contentType.length()) {
+            var parameter = CONTENT_PARAMETER.matcher(contentType).region(position, contentType.length());
+            if (!parameter.lookingAt()) {
+                throw new IOException("Malformed Content-Type parameter");
+            }
+            if ("charset".equalsIgnoreCase(parameter.group(1))) {
+                var value = parameter.group(2);
+                if (value.startsWith("\"")) {
+                    value = value.substring(1, value.length() - 1);
+                }
+                Charset current;
+                try {
+                    current = Charset.forName(value);
+                } catch (IllegalArgumentException exception) {
+                    throw new IOException("Invalid charset declaration");
+                }
+                if (declared != null && !declared.equals(current)) {
+                    throw new IOException("Conflicting charset parameters");
+                }
+                declared = current;
+            }
+            position = parameter.end();
+        }
+        return Optional.ofNullable(declared);
     }
 
     /**
@@ -140,6 +243,11 @@ public final class HttpRequests {
         return uri.getPort() < 0 ? host : host + ":" + uri.getPort();
     }
 
+    /**
+     * Determines whether an HTTP response status permits another attempt.
+     * @param status HTTP response status code
+     * @return true for a recognised transient failure status
+     */
     private static boolean retryableStatus(int status) {
         return switch (status) {
             case 408, 429, 500, 502, 503, 504 -> true;
@@ -147,6 +255,11 @@ public final class HttpRequests {
         };
     }
 
+    /**
+     * Interprets Retry-After as seconds or an HTTP date.
+     * @param response response supplying the optional header
+     * @return non-negative delay, or empty if absent or invalid
+     */
     private static Optional<Duration> retryAfter(HttpResponse<?> response) {
         return response.headers().firstValue("Retry-After").flatMap(value -> {
             try {
@@ -164,14 +277,29 @@ public final class HttpRequests {
         });
     }
 
+    /**
+     * Logs a retry and waits for the selected delay.
+     * @param host diagnostic destination
+     * @param reason failure description
+     * @param attempt completed attempt number
+     * @param policy retry policy
+     * @param delay interval before the next attempt
+     * @throws InterruptedException if the wait is interrupted
+     */
     private static void pause(String host, String reason, int attempt, HttpRetryPolicy policy,
             Duration delay) throws InterruptedException {
         LOGGER.log(Level.WARNING,
                 "HTTP request to {0} failed ({1}); retrying after {2} ms (attempt {3} of {4})",
-                new Object[]{host, reason, Long.toString(delay.toMillis()), attempt + 1, policy.maxAttempts()});
+                new Object[]{host, reason, formatInteger(delay.toMillis()), formatInteger(attempt + 1),
+                    formatInteger(policy.maxAttempts())});
         Thread.sleep(delay);
     }
 
+    /**
+     * Classifies a failure by inspecting its cause chain without following cycles.
+     * @param exception failure to classify
+     * @return diagnostic category and associated retry eligibility
+     */
     private static Failure classify(Throwable exception) {
         var visited = Collections.newSetFromMap(new IdentityHashMap<Throwable, Boolean>());
         var result = Failure.IO;
@@ -204,18 +332,33 @@ public final class HttpRequests {
         return result;
     }
 
+    /** Network failure categories and associated retry eligibility. */
     private enum Failure {
+        /** DNS or proxy address resolution failure. */
         DNS("Unable to resolve network address (DNS or proxy resolution failure)", true),
+        /** Connection establishment timed out. */
         CONNECT_TIMEOUT("HTTP connection timed out", true),
+        /** HTTP request or socket read timed out. */
         REQUEST_TIMEOUT("HTTP request timed out", true),
+        /** Network connection failed or was interrupted. */
         CONNECTION("Network connection failed or was interrupted", true),
+        /** TLS or certificate validation failure; not retryable. */
         TLS("TLS or certificate validation failed", false),
+        /** Interrupted operation; not retryable. */
         INTERRUPTED("HTTP operation interrupted", false),
+        /** Other I/O failure; not retryable by default. */
         IO("HTTP I/O failure", false);
 
+        /** Safe diagnostic description of this failure category. */
         private final String description;
+        /** Whether this category permits another attempt under the retry policy. */
         private final boolean retryable;
 
+        /**
+         * Creates a failure category with its diagnostic and retry policy.
+         * @param description diagnostic description
+         * @param retryable whether another attempt is permitted
+         */
         Failure(String description, boolean retryable) {
             this.description = description;
             this.retryable = retryable;
