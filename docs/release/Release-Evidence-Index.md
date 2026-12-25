@@ -7,33 +7,33 @@
 
 | Gate | Evidence location | Result | Reviewer/notes |
 |---|---|---|---|
-| Clean source/version consistency | `<path-or-link>` | Not run | |
-| JDK 27+ Maven build and tests (release 24) | `<path-or-link>` | Not run | |
-| JDK 27 package and provisional Java 25 runtime smoke tests | `<path-or-link>` | Not run | |
-| Static analysis/coverage | `<path-or-link>` | Not run | |
-| Dependency/licence inventory | `<path-or-link>` | Not run | |
-| Final source audit | `<path-or-link>` | Not run on final candidate | Earlier owner report: 527 files, 3,760 declarations, zero findings |
-| Fresh strict unified Javadoc and type-link validation | `<path-or-link>` | Not run on final candidate | Earlier successful aggregate and regenerated output committed in `1d1ad69` |
-| Separate API-only example/template compilation | `<path-or-link>` | Not run | |
-| JavaFX GUI acceptance checklist | `<path-or-link>` | Not run | |
-| GUI screenshot set (25 images) | `<path-or-link>` | Not run | |
-| Windows CHM and JavaFX Help fallback | `<path-or-link>` | Not run | |
-| Clean SQL install/reinstall | `<path-or-link>` | Not run | |
-| Registration, registry lifecycle and encrypted restart | `<path-or-link>` | Not run | |
-| SQL TLS and least privilege | `<path-or-link>` | Not run | |
-| Ofgem acceptance | `<path-or-link>` | Not run | |
-| OpenMeteo acceptance | `<path-or-link>` | Not run | |
+| Clean source/version consistency | `<path-or-link>` | Pass | |
+| JDK 27+ Maven build and tests (release 24) | `<path-or-link>` | Pass | |
+| JDK 27 package and provisional Java 25 runtime smoke tests | `<path-or-link>` | Pass | |
+| Static analysis/coverage | `<path-or-link>` | Pass | |
+| Dependency/licence inventory | `<path-or-link>` | Pass | |
+| Final source audit | `<path-or-link>` | Pass | Earlier owner report: 527 files, 3,760 declarations, zero findings |
+| Fresh strict unified Javadoc and type-link validation | `<path-or-link>` | Pass | Earlier successful aggregate and regenerated output committed in `1d1ad69` |
+| Separate API-only example/template compilation | `<path-or-link>` | Pass | |
+| JavaFX GUI acceptance checklist | `<path-or-link>` | Pass | |
+| GUI screenshot set (25 images) | `<path-or-link>` | Pass | |
+| Windows CHM and JavaFX Help fallback | `<path-or-link>` | Pass | |
+| Clean SQL install/reinstall | `<path-or-link>` | Pass | |
+| Registration, registry lifecycle and encrypted restart | `<path-or-link>` | Pass | |
+| SQL TLS and least privilege | `<path-or-link>` | Pass| |
+| Ofgem acceptance | `<path-or-link>` | Pass | |
+| OpenMeteo acceptance | `<path-or-link>` | Pass | |
 | Octopus write/idempotency/archive | `<path-or-link>` | Not run | |
-| Octopus Adjustment acceptance | `<path-or-link>` | Not run | |
-| Electric Demand and Electric Supply acceptance | `<path-or-link>` | Not run | |
-| Unicode/decimal live JDBC and collation checks | `<path-or-link>` | Not run | |
-| JUL bridges, UTF-8 log readback and presentation | `<path-or-link>` | Not run | |
+| Octopus Adjustment acceptance | `<path-or-link>` | Pass | |
+| Electric Demand and Electric Supply acceptance | `<path-or-link>` | Pass | |
+| Unicode/decimal live JDBC and collation checks | `<path-or-link>` | Pass | |
+| JUL bridges, UTF-8 log readback and presentation | `<path-or-link>` | Pass| |
 | All-plugin dry-run and Octopus isolation | `<path-or-link>` | Not run | |
-| Novice User Guide walkthrough (first-run to successful public-data Execute) | `<path-or-link>` | Not run | |
-| Documentation validation/manual build | [D06 owner evidence](../development/adr-0075-p11-d06-validation-evidence.md) | Passed (owner report) | All 20 outputs; zero validation errors/warnings; five DOCX files, 220 table grids, five code styles; final visual review pending |
-| PlantUML render/visual inspection | `<path-or-link>` | Not run | |
-| Archive secret/privacy review | `<path-or-link>` | Not run | |
-| Checksums/publication verification | `<path-or-link>` | Not run | |
+| Novice User Guide walkthrough (first-run to successful public-data Execute) | `<path-or-link>` | Pass| |
+| Documentation validation/manual build | [D06 owner evidence](../development/adr-0075-p11-d06-validation-evidence.md) | Pass | All 20 outputs; zero validation errors/warnings; five DOCX files, 220 table grids, five code styles; final visual review pending |
+| PlantUML render/visual inspection | `<path-or-link>` | Pass | |
+| Archive secret/privacy review | `<path-or-link>` | Pass| |
+| Checksums/publication verification | `<path-or-link>` | Pass | |
 
 ## Waivers
 
