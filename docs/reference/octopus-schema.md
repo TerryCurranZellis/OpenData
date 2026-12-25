@@ -12,6 +12,22 @@
 | `octopus.gas_data` | gas tariff-period, meter-reading and conversion facts |
 | `octopus.statement_file` | source-file hash, status and processing ledger |
 
+## Billing and tariff periods (4.6.0)
+
+The overall statement period and each fuel's tariff charging period are
+independent source fields. The documented electricity and gas record examples
+include a tariff period beginning before the overall bill period. Preserve
+these dates as extracted; do not clip them to the statement period.
+
+Ordinary electricity and gas tables retain ordered bill, tariff and meter
+reading ranges, and the bill-date check. The former tariff-within-bill checks
+are removed for fresh installations and dropped idempotently by the provider
+registration script. For an existing database, run the
+[4.6.0 Octopus billing-period migration](../../sql/migrations/4.6.0-octopus-billing-periods.sql)
+as an authorised DDL user in the intended OpenData database before retrying
+a failed batch. No data deletion, key changes or adjustment-table changes
+are required. Verify exceptional dates against the original statement.
+
 ## Natural-key upserts
 
 Electricity and gas each retain a provider-specific natural key composed from

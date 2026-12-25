@@ -23,12 +23,12 @@
 | SQL TLS and least privilege | `<path-or-link>` | Pass| |
 | Ofgem acceptance | `<path-or-link>` | Pass | |
 | OpenMeteo acceptance | `<path-or-link>` | Pass | |
-| Octopus write/idempotency/archive | `<path-or-link>` | Not run | |
+| Octopus write/idempotency/archive | `<path-or-link>` | Retest pending | Owner reported SQL Server error 547 on ordinary electricity tariff containment; schema correction delivered; live write/replay/archive verification pending |
 | Octopus Adjustment acceptance | `<path-or-link>` | Pass | |
 | Electric Demand and Electric Supply acceptance | `<path-or-link>` | Pass | |
 | Unicode/decimal live JDBC and collation checks | `<path-or-link>` | Pass | |
 | JUL bridges, UTF-8 log readback and presentation | `<path-or-link>` | Pass| |
-| All-plugin dry-run and Octopus isolation | `<path-or-link>` | Fail | Error is check constraint to investigate |
+| All-plugin dry-run and Octopus isolation | `<path-or-link>` | Retest pending | Owner reported error 547 in ordinary Octopus persistence during release acceptance; failed write is not a dry-run result; verify dry-run separately and repeat normal load after migration |
 | Novice User Guide walkthrough (first-run to successful public-data Execute) | `<path-or-link>` | Pass| |
 | Documentation validation/manual build | [D06 owner evidence](../development/adr-0075-p11-d06-validation-evidence.md) | Pass | All 20 outputs; zero validation errors/warnings; five DOCX files, 220 table grids, five code styles; final visual review pending |
 | PlantUML render/visual inspection | `<path-or-link>` | Pass | |

@@ -9,6 +9,7 @@ import com.towermarsh.opendata.database.DatabaseResourceManager;
 import com.towermarsh.opendata.database.SqlResourcePluginRegistrar;
 import com.towermarsh.opendata.database.SqlScriptExecutor;
 import com.towermarsh.opendata.database.SqlBatchParser;
+import java.io.IOException;
 import java.lang.reflect.Proxy;
 import java.sql.Connection;
 import java.sql.Statement;
@@ -18,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Verifies all conventional registration hooks resolve and execute their own resources.
@@ -55,6 +57,28 @@ class SqlResourceRegistrationTest {
             assertEquals(expected, events, id);
         }
     }
+    /**
+     * Verifies that new and existing ordinary billing schemas permit tariff
+     * periods outside the overall bill period while retaining date-order checks.
+     *
+     * @throws IOException if the SQL resource cannot be read
+     */
+    @Test
+    void ordinaryOctopusSchemaRetainsIndependentPeriodChecks() throws IOException {
+        var script = SqlScriptExecutor.readResource(
+                SqlResourceRegistrationTest.class.getClassLoader(), "sql/plugins/octopus.sql");
+        for (var fuel : List.of("electric", "gas")) {
+            var prefix = "CK_octopus_" + fuel + "_data_";
+            var obsolete = "[" + prefix + "tariff_within_bill]";
+            assertFalse(script.contains("CONSTRAINT " + obsolete + "\n"));
+            assertTrue(script.contains("DROP CONSTRAINT IF EXISTS " + obsolete + ";"));
+            assertTrue(script.contains("CONSTRAINT [" + prefix + "bill_period]"));
+            assertTrue(script.contains("CONSTRAINT [" + prefix + "tariff_period]"));
+            assertTrue(script.contains("CONSTRAINT [" + prefix + "reading_period]"));
+            assertTrue(script.contains("CONSTRAINT [" + prefix + "bill_date]"));
+        }
+    }
+
     /**
      * Creates a JDK-only database test double recording connection and statement ownership.
      * @param events ordered event log
