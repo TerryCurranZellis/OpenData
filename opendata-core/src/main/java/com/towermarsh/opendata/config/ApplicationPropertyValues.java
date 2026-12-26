@@ -7,6 +7,11 @@ package com.towermarsh.opendata.config;
 
 import com.towermarsh.opendata.exception.ConfigurationException;
 import com.towermarsh.opendata.foundation.DataValues;
+import com.towermarsh.opendata.foundation.TextEncoding;
+import java.io.IOException;
+import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -37,6 +42,32 @@ public final class ApplicationPropertyValues {
         var normalised = new LinkedHashMap<String, String>();
         values.forEach((key, value) -> normalised.put(ConfigurationPropertyReader.normaliseKey(key), value));
         this.values = Map.copyOf(normalised);
+    }
+
+    /**
+     * Reads a generic application properties document using the existing
+     * normalisation and conflicting-key validation. The caller owns the reader.
+     *
+     * @param reader decoded application properties
+     * @return validated typed property reader
+     * @throws IOException if reading fails
+     */
+    public static ApplicationPropertyValues read(Reader reader) throws IOException {
+        return new ApplicationPropertyValues(ConfigurationPropertyReader.read(reader));
+    }
+
+    /**
+     * Loads an application properties file as strict UTF-8, allowing one
+     * initial UTF-8 BOM. No database or provider configuration is loaded.
+     *
+     * @param file application properties file
+     * @return validated typed property reader
+     * @throws IOException if the file cannot be read or decoded
+     */
+    public static ApplicationPropertyValues load(Path file) throws IOException {
+        try (var input = Files.newInputStream(file); var reader = TextEncoding.utf8Reader(input)) {
+            return read(reader);
+        }
     }
 
     /**
