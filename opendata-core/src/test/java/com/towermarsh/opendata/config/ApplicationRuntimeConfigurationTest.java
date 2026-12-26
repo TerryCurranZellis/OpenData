@@ -56,6 +56,7 @@ class ApplicationRuntimeConfigurationTest {
         assertEquals(10_485_760, runtime.logging().fileLimitBytes());
         assertEquals(10, runtime.logging().fileCount());
         assertEquals(true, runtime.logging().append());
+        assertEquals("opendata", runtime.logging().filePrefix());
     }
 
     /**
@@ -70,9 +71,11 @@ class ApplicationRuntimeConfigurationTest {
                 "database.user", "OpenData",
                 "database.password", "",
                 "database.pool.max-total", "20",
-                "database.pool.max-wait-seconds", "45");
+                "database.pool.max-wait-seconds", "45",
+                "logging.file-prefix", "custom-app");
         var runtime = ApplicationRuntimeConfiguration.load(overrides);
         assertEquals(20, runtime.database().maxTotal());
+        assertEquals("custom-app", runtime.logging().filePrefix());
         assertEquals(java.time.Duration.ofSeconds(45), runtime.database().maxWait());
         assertThrows(ConfigurationException.class, () -> new DatabasePoolConfiguration(
                 runtime.database().driverClass(), runtime.database().jdbcUrl(),

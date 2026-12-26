@@ -9,6 +9,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import com.towermarsh.opendata.config.ApplicationPropertyValues;
+import com.towermarsh.opendata.exception.ConfigurationException;
+import com.towermarsh.opendata.foundation.ApplicationIdentity;
+import java.util.Map;
 
 import com.towermarsh.opendata.config.LoggingConfiguration;
 import java.nio.file.Files;
@@ -291,6 +296,42 @@ class LoggingManagerScopedHandlerTest {
             assertTrue(LoggingManager.isVerbose());
         } finally {
             LoggingManager.setVerbose(false);
+        }
+    }
+    /**
+     * Verifies that consumers use their own identity and optional explicit stem.
+     *
+     * @throws Exception if file logging fails
+     */
+    @Test
+    void usesConsumerIdentityAndExplicitFilePrefix() throws Exception {
+        var identity = new ApplicationIdentity("ExampleAnalysis", "1.0.0", "");
+        var defaults = LoggingConfiguration.fromProperties(
+                new ApplicationPropertyValues(Map.of()), identity, temporaryDirectory);
+        assertEquals("exampleanalysis", defaults.filePrefix());
+        var configured = LoggingConfiguration.fromProperties(
+                new ApplicationPropertyValues(Map.of("logging.file-prefix", "analysis-custom")),
+                identity, temporaryDirectory);
+        LoggingManager.configure(configured, true);
+        Logger.getLogger("example.analysis").log(Level.FINE, "consumer log");
+        LoggingManager.flush();
+        assertEquals("analysis-custom", LoggingManager.activeLogFilePrefix().orElseThrow());
+        try (var files = Files.list(temporaryDirectory)) {
+            var log = files.filter(path -> path.getFileName().toString()
+                    .matches("analysis-custom-\\d{14}-\\d+\\.log")).findFirst().orElseThrow();
+            assertTrue(Files.readString(log).contains("consumer log"));
+        }
+    }
+
+    /**
+     * Rejects path traversal and JUL filename pattern injection.
+     */
+    @Test
+    @SuppressWarnings("ThrowableResultIgnored")
+    void rejectsUnsafeFilePrefixes() {
+        for (var prefix : new String[]{"../other", "other/path", "a%h", "a\\b", ".hidden", ""}) {
+            assertThrows(ConfigurationException.class,
+                    () -> new LoggingConfiguration(temporaryDirectory, 1024, 1, true, prefix));
         }
     }
 }

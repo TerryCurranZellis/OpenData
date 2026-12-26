@@ -57,4 +57,18 @@ class LogViewerServiceTest {
         assertTrue(snapshot.content().contains("Batch 5 log viewer test message"));
         assertTrue(snapshot.content().contains("Unicode: " + unicode));
     }
+    /**
+     * Verifies the viewer follows the configured filename stem.
+     *
+     * @throws Exception if the log cannot be written or read
+     */
+    @Test
+    void readsCustomFilePrefix() throws Exception {
+        LoggingManager.configure(
+                new LoggingConfiguration(temporaryDirectory, 1024 * 1024, 3, true, "custom-app"), false);
+        LoggingManager.getLogger().log(Level.INFO, "custom prefix probe");
+        var snapshot = new LogViewerService().load();
+        assertTrue(snapshot.file().getFileName().toString().startsWith("custom-app-"));
+        assertTrue(snapshot.content().contains("custom prefix probe"));
+    }
 }

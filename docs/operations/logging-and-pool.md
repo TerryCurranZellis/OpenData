@@ -18,10 +18,12 @@ logging.directory=logs
 logging.file-limit-bytes=10485760
 logging.file-count=10
 logging.append=true
+# Optional override; defaults to the application product name in lowercase.
+logging.file-prefix=opendata
 ```
 
 Each configuration creates one console handler and one rotating file handler
-using pattern `opendata-%g.log`. `--verbose` changes the root level from `INFO` to
+using pattern `opendata-YYYYMMDDHHMMSS-%g.log` by default. The optional `logging.file-prefix` changes the literal stem, not the timestamp or rotation index. The GUI viewer follows the active prefix. `--verbose` changes the root level from `INFO` to
 `FINE` after runtime configuration is loaded.
 
 Concurrent plugin records include thread, plugin and run UUID. File output

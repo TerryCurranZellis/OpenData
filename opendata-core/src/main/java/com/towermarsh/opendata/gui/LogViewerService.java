@@ -6,6 +6,9 @@
 package com.towermarsh.opendata.gui;
 
 import com.towermarsh.opendata.core.logging.LoggingManager;
+import com.towermarsh.opendata.config.LoggingConfiguration;
+import com.towermarsh.opendata.foundation.ApplicationIdentity;
+import java.util.regex.Pattern;
 import com.towermarsh.opendata.foundation.FileOperations;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -23,40 +26,34 @@ import java.util.Optional;
  */
 public final class LogViewerService {
 
-    /**
-     * Fallback filename for the current rotating log.
-     */
-    private static final String CURRENT_LOG_NAME = "opendata-0.log";
 
     /**
      * Locate log file.
      *
      * @param directory target directory
-     * @return result of locate log file
+     * @param prefix active filename stem
+     * @return latest matching rotating log file
      * @throws IOException if locate log file fails
      */
-    private static Optional<Path> locateLogFile(Path directory) throws IOException {
-        var current = directory.resolve(CURRENT_LOG_NAME);
-        if (Files.isRegularFile(current)) {
-            return Optional.of(current);
-        }
+    private static Optional<Path> locateLogFile(Path directory, String prefix) throws IOException {
         if (!Files.isDirectory(directory)) {
             return Optional.empty();
         }
-        return FileOperations.listFiles(directory, LogViewerService::isOpenDataLogFile).stream()
+        return FileOperations.listFiles(directory, path -> isApplicationLogFile(path, prefix)).stream()
                 .max(Comparator.comparingLong(LogViewerService::lastModified));
     }
 
     /**
-     * Checks whether open data log file.
+     * Checks whether a file belongs to the application's rotation sets.
      *
      * @param path target path
-     * @return result of is open data log file
+     * @param prefix active filename stem
+     * @return true for matching timestamped or legacy log files
      */
-    private static boolean isOpenDataLogFile(Path path) {
+    private static boolean isApplicationLogFile(Path path, String prefix) {
         var fileName = path.getFileName();
         return fileName != null
-                && fileName.toString().matches("opendata-(?:\\d{14}-)?\\d+\\.log");
+                && fileName.toString().matches(Pattern.quote(prefix) + "-(?:\\d{14}-)?\\d+\\.log(?:\\.\\d+)?");
     }
 
     /**
@@ -89,7 +86,9 @@ public final class LogViewerService {
         LoggingManager.flush();
         var directory = LoggingManager.activeLogDirectory()
                 .orElseGet(() -> Path.of("logs").toAbsolutePath().normalize());
-        var file = locateLogFile(directory).orElse(directory.resolve(CURRENT_LOG_NAME));
+        var prefix = LoggingManager.activeLogFilePrefix()
+                .orElseGet(() -> LoggingConfiguration.defaultFilePrefix(ApplicationIdentity.current()));
+        var file = locateLogFile(directory, prefix).orElse(directory.resolve(prefix + "-0.log"));
         if (!Files.isRegularFile(file)) {
             return new LogSnapshot(
                     file,

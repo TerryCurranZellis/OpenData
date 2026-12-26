@@ -31,3 +31,5 @@ The entry point logs final status and elapsed duration in `finally`. Each plugin
 task has a UUID shared by contextual logs and `core.PluginRun`. The Ofgem domain
 ingestion row currently uses a separate identity; this is a documented audit
 model gap.
+
+The shared `LoggingConfiguration` resolves `logging.file-prefix` from application properties, falling back to the lowercase product name of the supplied `ApplicationIdentity`. The default OpenData filename remains `opendata-YYYYMMDDHHMMSS-%g.log`. Consumers such as OpenDataAnalysis supply their own identity; the same manager and formatter are reused. Prefixes are literal safe filename stems (letters, digits, underscores and hyphens; 1–64 characters, starting with a letter/digit), not paths or JUL patterns. The log viewer follows the active prefix. Only one application owns root JUL handlers per JVM.

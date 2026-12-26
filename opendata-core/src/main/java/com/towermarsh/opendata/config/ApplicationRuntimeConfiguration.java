@@ -5,6 +5,7 @@
  */
 package com.towermarsh.opendata.config;
 
+import com.towermarsh.opendata.foundation.ApplicationIdentity;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.LinkedHashMap;
@@ -33,12 +34,6 @@ public record ApplicationRuntimeConfiguration(
     private static final int DEFAULT_SHUTDOWN_TIMEOUT_SECONDS = 30;
     /** Fallback log directory relative to the working directory. */
     private static final String DEFAULT_LOG_DIRECTORY = "logs";
-    /** Fallback log file rotation size, in bytes. */
-    private static final int DEFAULT_LOG_FILE_LIMIT_BYTES = 10_485_760;
-    /** Fallback number of log files retained by the file handler. */
-    private static final int DEFAULT_LOG_FILE_COUNT = 10;
-    /** Fallback policy for appending to an existing log file. */
-    private static final boolean DEFAULT_LOG_APPEND = true;
 
 
     /**
@@ -83,11 +78,8 @@ public record ApplicationRuntimeConfiguration(
         var execution = new ExecutionConfiguration(
                 properties.integer("execution.max-parallel-plugins", DEFAULT_MAX_PARALLEL_PLUGINS),
                 Duration.ofSeconds(properties.integer("execution.shutdown-timeout-seconds", DEFAULT_SHUTDOWN_TIMEOUT_SECONDS)));
-        var logging = new LoggingConfiguration(
-                Path.of(properties.text("logging.directory", DEFAULT_LOG_DIRECTORY)),
-                properties.integer("logging.file-limit-bytes", DEFAULT_LOG_FILE_LIMIT_BYTES),
-                properties.integer("logging.file-count", DEFAULT_LOG_FILE_COUNT),
-                properties.bool("logging.append", DEFAULT_LOG_APPEND));
+        var logging = LoggingConfiguration.fromProperties(
+                properties, ApplicationIdentity.current(), Path.of(DEFAULT_LOG_DIRECTORY));
         return new ApplicationRuntimeConfiguration(database, execution, logging);
     }
 
@@ -108,10 +100,8 @@ public record ApplicationRuntimeConfiguration(
         result.put("database.pool.validation-query", DatabasePoolConfiguration.DEFAULT_VALIDATION_QUERY);
         result.put("execution.max-parallel-plugins", Integer.toString(DEFAULT_MAX_PARALLEL_PLUGINS));
         result.put("execution.shutdown-timeout-seconds", Integer.toString(DEFAULT_SHUTDOWN_TIMEOUT_SECONDS));
-        result.put("logging.directory", DEFAULT_LOG_DIRECTORY);
-        result.put("logging.file-limit-bytes", Integer.toString(DEFAULT_LOG_FILE_LIMIT_BYTES));
-        result.put("logging.file-count", Integer.toString(DEFAULT_LOG_FILE_COUNT));
-        result.put("logging.append", Boolean.toString(DEFAULT_LOG_APPEND));
+        result.putAll(LoggingConfiguration.defaultPropertyValues(
+                ApplicationIdentity.current(), Path.of(DEFAULT_LOG_DIRECTORY)));
         return result;
     }
     /**

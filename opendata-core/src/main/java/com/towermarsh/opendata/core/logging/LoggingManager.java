@@ -8,6 +8,9 @@ package com.towermarsh.opendata.core.logging;
 
 import java.nio.charset.StandardCharsets;
 import com.towermarsh.opendata.foundation.DateTimeParsers;
+import com.towermarsh.opendata.foundation.ApplicationIdentity;
+import com.towermarsh.opendata.config.ApplicationPropertyValues;
+import java.util.Map;
 import com.towermarsh.opendata.config.LoggingConfiguration;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -58,6 +61,9 @@ public class LoggingManager {
     /** Currently configured log directory, visible across application threads. */
     private static volatile Path activeLogDirectory;
 
+    /** Filename stem of the currently configured rotation set. */
+    private static volatile String activeLogFilePrefix;
+
     /**
      * Prevents instantiation of this utility class.
      */
@@ -71,8 +77,8 @@ public class LoggingManager {
      * @throws IOException if logging cannot be initialised
      */
     public static void initialise(Path logDirectory) throws IOException {
-        configure(new LoggingConfiguration(
-                logDirectory, 10_485_760, 10, true), false);
+        configure(LoggingConfiguration.fromProperties(
+                new ApplicationPropertyValues(Map.of()), ApplicationIdentity.current(), logDirectory), false);
     }
 
     /**
@@ -88,9 +94,6 @@ public class LoggingManager {
             boolean verbose) throws IOException {
         synchronized (LOCK) {
             Files.createDirectories(configuration.directory());
-            activeLogDirectory = configuration.directory()
-                    .toAbsolutePath()
-                    .normalize();
             for (var handler : ROOT.getHandlers()) {
                 ROOT.removeHandler(handler);
                 handler.close();
@@ -102,9 +105,9 @@ public class LoggingManager {
             console.setLevel(level);
             console.setFormatter(formatter);
             ROOT.addHandler(console);
-            var pattern = configuration.directory()
-                    .resolve("opendata-" + STARTUP_TIMESTAMP + "-%g.log")
-                    .toString();
+            var directory = configuration.directory().toAbsolutePath().normalize();
+            var pattern = directory.toString().replace("%", "%%")
+                    + java.io.File.separator + configuration.filePrefix() + "-" + STARTUP_TIMESTAMP + "-%g.log";
             var file = new FileHandler(
                     pattern,
                     configuration.fileLimitBytes(),
@@ -114,6 +117,8 @@ public class LoggingManager {
             file.setLevel(level);
             file.setFormatter(formatter);
             ROOT.addHandler(file);
+            activeLogDirectory = directory;
+            activeLogFilePrefix = configuration.filePrefix();
             LOGGER.setLevel(level);
             configureFilters();
         }
@@ -191,6 +196,15 @@ public class LoggingManager {
     }
 
     /**
+     * Returns the filename stem of the active rotating file set.
+     *
+     * @return active stem when logging has been configured
+     */
+    public static Optional<String> activeLogFilePrefix() {
+        return Optional.ofNullable(activeLogFilePrefix);
+    }
+
+    /**
      * Flushes all currently configured handlers without closing them.
      */
     public static void flush() {
@@ -220,6 +234,8 @@ public class LoggingManager {
                 handler.close();
                 ROOT.removeHandler(handler);
             }
+            activeLogDirectory = null;
+            activeLogFilePrefix = null;
         }
     }
 }
