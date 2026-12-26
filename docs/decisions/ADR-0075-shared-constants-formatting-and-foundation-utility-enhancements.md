@@ -815,3 +815,28 @@ and other installer outputs are preserved. Cleanup errors terminate the
 script with a diagnostic; the owner should close running launchers and
 retain any required files outside the generated image before rebuilding.
 Windows execution and consecutive image-build verification remain pending.
+
+
+### P11-D08 ordinary Octopus billing-period correction — 25 December 2026
+
+The owner reviewed the release evidence and reported one remaining failure:
+SQL Server error 547 (SQLState 23000) against
+CK_octopus_electric_data_tariff_within_bill during normal Octopus load.
+The batch contained 58 statements, 53 electricity records and 65 gas
+records; the reported final counts were zero. Existing ElectricityRecord
+and GasRecord Javadoc examples both have tariff start 4 December 2021,
+before overall bill start 7 December 2021. The parser extracts the bill
+and tariff periods separately; the record model checks date ordering,
+not containment. The ordinary gas table had the same restrictive rule.
+
+Remove the two ordinary tariff-within-bill checks from fresh schema DDL
+and add guarded idempotent drops for existing provider registration.
+Provide a standalone administrative migration at
+sql/migrations/4.6.0-octopus-billing-periods.sql. All other checks, keys,
+decimal definitions, ledger transaction and adjustment tables remain
+unchanged. Add a registration-resource regression test. The actual failing
+PDF dates have not been inspected; owner should reconcile them with
+source statements and verify successful normal load, file ledger, archive,
+replay and dry-run before closing ADR-0075. The release evidence index
+records retest pending; no merge, release tag or successful live retest
+is claimed.

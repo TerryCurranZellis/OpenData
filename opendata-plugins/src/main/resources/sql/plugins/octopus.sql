@@ -89,9 +89,6 @@ BEGIN
             CHECK ([end_reading_date] >= [start_reading_date]),
         CONSTRAINT [CK_octopus_electric_data_bill_date]
             CHECK ([bill_date] >= [bill_period_end]),
-        CONSTRAINT [CK_octopus_electric_data_tariff_within_bill]
-            CHECK ([tariff_period_start] >= [bill_period_start]
-                AND [tariff_period_end] <= [bill_period_end]),
         CONSTRAINT [CK_octopus_electric_data_mpan]
             CHECK ([mpan] = ''
                 OR (LEN([mpan]) = 13 AND [mpan] NOT LIKE '%[^0-9]%')),
@@ -165,9 +162,6 @@ BEGIN
             CHECK ([end_reading_date] >= [start_reading_date]),
         CONSTRAINT [CK_octopus_gas_data_bill_date]
             CHECK ([bill_date] >= [bill_period_end]),
-        CONSTRAINT [CK_octopus_gas_data_tariff_within_bill]
-            CHECK ([tariff_period_start] >= [bill_period_start]
-                AND [tariff_period_end] <= [bill_period_end]),
         CONSTRAINT [CK_octopus_gas_data_mprn]
             CHECK ([mprn] = '' OR [mprn] NOT LIKE '%[^0-9]%'),
         CONSTRAINT [CK_octopus_gas_data_readings_and_rates]
@@ -184,6 +178,14 @@ BEGIN
     CREATE INDEX [IX_octopus_gas_data_last_run]
         ON [octopus].[gas_data] ([last_run_id], [bill_date] DESC);
 END;
+GO
+
+-- Tariff charging periods are independent of the overall statement period.
+-- Remove the obsolete containment rule from existing ordinary billing tables.
+ALTER TABLE [octopus].[electric_data]
+    DROP CONSTRAINT IF EXISTS [CK_octopus_electric_data_tariff_within_bill];
+ALTER TABLE [octopus].[gas_data]
+    DROP CONSTRAINT IF EXISTS [CK_octopus_gas_data_tariff_within_bill];
 GO
 
 IF DATABASE_PRINCIPAL_ID(N'opendata_app') IS NOT NULL
